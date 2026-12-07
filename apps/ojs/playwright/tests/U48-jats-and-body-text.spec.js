@@ -20,8 +20,8 @@
  * - A11 🐞: S3's Funding Coordinator never presses "Download".
  * - A12 🐞: a published version's "Upload" and "Delete" are never read
  *   (S4 and S6 use the published page's box and XML only).
- * - A14 🐞: "Unsaved Changes" is never read on a never-saved Body Text's
- *   arrival (S2, S3, S10); S2 reads it only after its first save.
+ * - A14 🐞: no test imports a file with images into a never-saved Body
+ *   Text (S2 imports after its first save, and never reads "Saved" then).
  * - A19 🐞: S8 reads the download after signing in, never where the tab
  *   stays.
  * - A20 🐞: S1 uploads without reading the server's log.
@@ -378,8 +378,10 @@ test.describe('JATS & Body Text', () => {
         });
         const {page, frame, body} = await pageAs(asUser, MANAGER, JOURNAL);
 
-        // The page: heading, an empty editor, "Bold" and "Italic" greyed,
-        // "Save" and "Fullscreen" (Fields; Rule 14).
+        // The page: heading, an empty editor with no "Unsaved Changes",
+        // "Bold" and "Italic" greyed, "Save" and "Fullscreen" (Fields;
+        // Rule 14). The badge's absence is read once the editor has loaded
+        // and the buttons have settled; the typed text below shows it (M4).
         await frame.gotoEditorial(submission.submissionId);
         await body.openFromMenu();
         await expect(frame.heading()).toHaveText('Publication: Body Text');
@@ -388,6 +390,7 @@ test.describe('JATS & Body Text', () => {
         await expect(body.toolbarButton('Italic')).toBeDisabled();
         await expect(body.saveButton()).toHaveText(TEXT.save);
         await expect(body.fullscreenButton()).toHaveText(TEXT.fullscreen);
+        await expect(body.unsavedBadge()).toBeHidden();
 
         // "References": open, "Citation style" on "IEEE", the hint, both
         // references under "Not cited yet (2)", each with a greyed "Cite"
@@ -1168,20 +1171,24 @@ test.describe('JATS & Body Text', () => {
     test('S11: citation style and custom citation text', async ({asUser, ojsApi}, testInfo) => {
         test.setTimeout(180_000);
         const tag = makeTag('s11', testInfo);
+        // A journal of its own with the Citation Style Language plugin on,
+        // its settings as they come: the styles beyond "IEEE" (Rule 17a).
+        const {manager, author} = await seedJournal(ojsApi, tag, {plugins: {citationstylelanguageplugin: {enabled: true}}});
         const submission = await ojsApi.createSubmission({
             tag,
-            context: JOURNAL,
-            submitter: AUTHOR,
+            context: tag,
+            submitter: author,
             title: `Citation style ${tag}`,
             citationsRaw: [REF_ALPHA, REF_BETA],
             decisions: PRODUCTION,
         });
-        const {frame, body} = await pageAs(asUser, MANAGER, JOURNAL);
+        const {frame, body} = await pageAs(asUser, manager, tag);
         const styleOf = () => body.citationStyle().locator('option:checked');
         const citeOf = (ref) => body.citeButton(body.referenceItems().filter({hasText: ref}));
 
         // Two citations: "Cite" on the second reference at the start, on
-        // the first at the end: "[1]First sentence.[2]" (Rule 17).
+        // the first at the end: "[1]First sentence.[2]", in "IEEE", the
+        // style a new Body Text starts on (Rules 17, 17a).
         await frame.gotoEditorial(submission.submissionId);
         await body.openFromMenu();
         await body.typeAtEnd('First sentence.');
@@ -1192,6 +1199,7 @@ test.describe('JATS & Body Text', () => {
         await citeOf(REF_ALPHA).click();
         await expect(body.citations()).toHaveText(['[1]', '[2]']);
         await expect.poll(() => body.editorText()).toBe('[1]First sentence.[2]');
+        await expect(styleOf()).toHaveText(TEXT.defaultStyle);
 
         // Another style: "Vancouver (NLM)": "(1)", "(2)"; "Unsaved Changes"
         // (Rule 17a).
