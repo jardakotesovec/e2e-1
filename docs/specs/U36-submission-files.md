@@ -286,6 +286,18 @@ record what each role is offered once the list is on screen. <sup>b</sup>
       "Update File Details" save adds (Rule 13a). An edit asking for
       nothing else, or nothing at all, also succeeds and adds that line.
       No screen sends such a request. <sup>d23</sup>
+    - 10c. **Downloading through the REST API.** A program holding an
+      API token (sent as `Authorization: Bearer` or as `apiToken`)
+      downloads a file's current revision with
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=…`,
+      on the terms of the file's own details: those who may open the
+      file in that stage get it, the `stageId` of the file's stage
+      required; anyone else, and a request without the `stageId`, gets
+      401 "The current role does not have access to this operation.".
+      A Subscription Manager {OJS} gets the production-ready files of a
+      published submission, with or without a `stageId`, and nothing
+      else. The JATS record's file links use it (*JATS & Body Text*
+      Settings bullet 1). <sup>d24</sup>
 <a id="dependent-files"></a>
 11. **Dependent files.** An HTML or XML file carries its own "Dependent
     Files" list (images, style sheets, media the page needs), shown under
@@ -1065,6 +1077,7 @@ Left out of the scenarios above, by reason:
   - "2. Review Details" reopened from "3. Confirm": the button reads "Continue", and one "Complete" on step 3 closes the window ([A15](#a15)): the guard the issue report proposes [report 2026-10-02]
   - step 1 of the upload wizard with a component chosen: Tab stops on "Upload File", and Enter opens the computer's file picker ([A26](#a26)): the guard the issue report proposes [incidental 2026-10-05]
   - "Change File" on step 1 of a new file's upload {OJS OMP}, then "Cancel": the list as it was before the window opened ([A14](#a14), Rule 7): the guard, waits for the fix [incidental 2026-11-27]
+  - a file downloaded with an API token through `…/files/{fileId}/download?stageId=…`: the file for an Editor, 401 without the `stageId`, and a Subscription Manager limited to a published submission's production-ready files (Rule 10c) [upstream 2026-12-07]
 - **Nothing new to test**:
   - "Cancel" after revising a file renamed since its last upload: the previous file back, its rename kept, and no line of the cancelled upload in its "History" (Rule 9)
   - the header "Close" after a revision: the new file kept, the earlier version a "Download" in "History" (Rule 9)
@@ -2359,6 +2372,9 @@ after and the database kept the stored `fileStage`, `assocType` and `assocId`
 by {username}.") rows, one on the file and one on the submission, under the
 editor's name.
 
+<a id="fn-d24"></a>
+**d24** — Rule 10c. At the PR heads pkp-lib `5ea4ca411c` (pkp/pkp-lib#13996) and ojs `1dd29b48f3` (pkp/ojs#6207), before their merge: `PKPSubmissionFileController` routes `GET {submissionFileId}/download` to `download()`, which streams the file through `PKPFileService::download()` (`Content-Disposition: attachment`), for Manager, Site admin, Sub editor, Assistant, Author and Subscription Manager, behind `SubmissionAccessPolicy` and `SubmissionFileAccessPolicy` in read mode (the stage policies read `stageId`); the Subscription Manager's branch in both is `SubmissionPublishedPolicy` (a published publication) and, for the file, `SubmissionFileStageRequiredPolicy` on `SUBMISSION_FILE_PRODUCTION_READY`, read mode only. No other route or handler gives the Subscription Manager role to a request that runs `SubmissionAccessPolicy`. Live-probed 2026-12-07 on the OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh`: `dbarnes`, `dbuskins` and `rvaca` get article 1's submission file with `stageId=1` (200, `application/pdf`), `dbarnes` 401 `user.authorization.roleBasedAccessDenied` without it; `rsharif` (Subscription Manager) gets article 1's production-ready file with any `stageId` or none, and 401 for article 2's (in Review), for article 1's submission and galley files, the file's metadata, the list, `PUT`, `DELETE` (the file unchanged), the submission and its publication; signed out 401; a missing submission 404.
+
 <a id="fn-u"></a>
 **u** — `Repository::supportsDependentFiles()`: mimetype `text/html`,
 `application/xml` or `text/xml`, not itself a dependent or discussion file.
@@ -3042,7 +3058,7 @@ live.
 | "More Information" window (History, Notes) | row › "More Information"; a galley's row | AFFW-481 (window: legacy information center) |
 | Downloads (one file, all files) | a file's name; "Download All Files" | GRID-001 |
 | Submission wizard "Files" panel | `{journal}/submission?id={id}` › "Upload Files" | AFFW-133 · AFFW-134 · AFFW-135 · AFFW-136 · AFFW-137 · AFFW-138 · AFFW-139 · AFFW-140 · AFFW-141 · AFFW-142 · AFFW-143 · AFFW-144 · VUE-100 |
-| Submission files API (the lists, the panel) | `{journal}/api/v1/submissions/{id}/files` | API-043 |
+| Submission files API (the lists, the panel, the download by API token) | `{journal}/api/v1/submissions/{id}/files` | API-043 |
 | Temporary-file upload (other features' upload boxes: the composer, discussions, settings images) | `{journal}/api/v1/temporaryFiles` | API-045 (waived: no submission-file surface of this feature uses it) |
 | "Edit Metadata" tab of a proof file | no screen on a journal or preprint server; OMP publication formats only (UNASSIGNED) | AFFW-599 |
 | "Select proof files" window | OMP publication formats only (UNASSIGNED, the production-stage entry) | AFFW-612 |
@@ -3056,6 +3072,6 @@ live.
 - File operations: `lib/pkp/controllers/api/file/PKPManageFileApiHandler.php` (`deleteFile`, `cancelFileUpload`, `editMetadata`, `editMetadataTab`, `saveMetadata`) and each app's `controllers/api/file/ManageFileApiHandler.php` (OJS, OPS: identifiers ops only; OMP: also `editMetadata` for proof files and `getUpdateNotifications()` adding internal revisions); `lib/pkp/controllers/api/file/FileApiHandler.php`; link actions under `lib/pkp/controllers/api/file/linkAction/`.
 - More Information: `lib/pkp/controllers/informationCenter/{InformationCenterHandler,FileInformationCenterHandler}.php`, `form/{NewNoteForm,NewFileNoteForm}.php`; `lib/pkp/controllers/grid/eventLog/{SubmissionEventLogGridHandler,SubmissionFileEventLogGridHandler,EventLogGridRow,EventLogGridCellProvider}.php`; templates `lib/pkp/templates/controllers/informationCenter/*.tpl`, `controllers/grid/eventLog/eventLogGridFilter.tpl`.
 - Legacy grids: `lib/pkp/controllers/grid/files/` (`SubmissionFilesGridHandler`, `SelectableSubmissionFileListCategoryGridHandler`, `SubmissionFilesGridRow`, `FileNameGridColumn`, `dependent/`, `fileList/`, `review/ManageReviewFilesGridHandler`, `final/ManageFinalDraftFilesGridHandler`, `copyedit/ManageCopyeditFilesGridHandler`, `form/ManageSubmissionFilesForm`), `lib/pkp/templates/controllers/grid/files/*.tpl`.
-- Model, access and API: `lib/pkp/classes/submissionFile/Repository.php` (`add`, `edit`, `copy`, `delete`, `deleteRevisionLogEntries`, `getAssignedFileStages`, `supportsDependentFiles`, `getRevisions`), `lib/pkp/classes/security/authorization/SubmissionFileAccessPolicy.php`, `internal/SubmissionFileStageAccessPolicy.php`, `lib/pkp/api/v1/submissions/PKPSubmissionFileController.php`, `lib/pkp/api/v1/temporaryFiles/PKPTemporaryFilesController.php`, `lib/pkp/schemas/submissionFile.json` (OMP overlay `schemas/submissionFile.json`, `chapterId`).
+- Model, access and API: `lib/pkp/classes/submissionFile/Repository.php` (`add`, `edit`, `copy`, `delete`, `deleteRevisionLogEntries`, `getAssignedFileStages`, `supportsDependentFiles`, `getRevisions`), `lib/pkp/classes/security/authorization/SubmissionFileAccessPolicy.php`, `internal/SubmissionFileStageAccessPolicy.php`, `internal/SubmissionPublishedPolicy.php`, `lib/pkp/api/v1/submissions/PKPSubmissionFileController.php` (`download()`), `lib/pkp/api/v1/temporaryFiles/PKPTemporaryFilesController.php`, `lib/pkp/schemas/submissionFile.json` (OMP overlay `schemas/submissionFile.json`, `chapterId`).
 - Components: `registry/genres.xml` per app, `lib/pkp/classes/submission/GenreDAO.php`, `lib/pkp/controllers/grid/settings/genre/`.
 - Galleys' entries: `lib/ui-library/src/managers/GalleyManager/useGalleyManager{Config,Actions}.js`.
