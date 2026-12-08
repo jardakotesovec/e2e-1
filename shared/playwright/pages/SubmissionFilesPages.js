@@ -1142,9 +1142,9 @@ exports.WizardFilesPanel = class WizardFilesPanel extends BasePage {
         return this.page.locator('.submissionFilesListPanel').first();
     }
 
-    /** The panel's heading ("Files"). */
+    /** The panel's heading ("Files"), one level under the step's (an h3 since pkp/pkp-lib#9358). */
     heading() {
-        return this.panel().locator('.pkpHeader h2').first();
+        return this.panel().locator('.pkpHeader').getByRole('heading', {level: 3}).first();
     }
 
     /** "Add File" in the panel's header. */
