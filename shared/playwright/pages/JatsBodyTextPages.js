@@ -184,9 +184,9 @@ exports.JatsPage = class JatsPage extends BasePage {
         return this.panel().locator('.filePanel__ready');
     }
 
-    /** The box's heading ("JATS XML"). */
+    /** The box's heading ("JATS XML"), one level under the page's (an h3 since pkp/pkp-lib#9358). */
     boxHeading() {
-        return this.panel().locator('.filePanel__header h2');
+        return this.panel().locator('.filePanel__header').getByRole('heading', {level: 3});
     }
 
     /** The heading row's buttons. */
