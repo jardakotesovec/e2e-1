@@ -943,13 +943,43 @@ test.describe('author response to reviews', () => {
         expect(await pkpMail.count({to: authorMail, contains: title, subject: REQUEST_SUBJECT})).toBe(2);
 
         // The editor sees the second response; the activity log holds the
-        // two request email rows and none for the response's edit/delete.
+        // two request email rows and a History line for each step of the
+        // response, none showing its text (Side effects; note p).
         await managerWorkflow.gotoEditorial(submissionId);
         await table.expectStatus(ALEX, STATUS.submittedOn(daysSince(startDay)));
         await expect(table.moreActions(ALEX)).toBeVisible();
         const log = await openActivityLog(managerPage);
         await expect(log.getByRole('row').filter({hasText: REQUEST_EMAIL_ROW})).toHaveCount(2, {timeout: 30_000});
+        const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
+        await expect(historyLine('An author response was requested for review round 1.')).toHaveCount(2);
+        await expect(historyLine('An author response was submitted for review round 1.')).toHaveCount(2);
+        await expect(historyLine('The author response was modified for review round 1.')).toHaveCount(1);
+        await expect(historyLine('The author response for review round 1 was confirmed by an editor.')).toHaveCount(1);
+        await expect(historyLine('The author response confirmation was reverted for review round 1.')).toHaveCount(1);
+        await expect(historyLine('The author response for review round 1 was deleted.')).toHaveCount(1);
         await expect(log.getByRole('row').filter({hasText: 'reworked the analysis'})).toHaveCount(0);
+        await expect(log.getByRole('row').filter({hasText: 'power analysis'})).toHaveCount(0);
+
+        // "View changes" on the modified line: the text as the Journal
+        // Manager left it over the Author's, and no "Associated Authors",
+        // the ticked author being unchanged.
+        const modifiedLine = historyLine('The author response was modified for review round 1.');
+        await modifiedLine.locator('a.show_extras').click();
+        await modifiedLine
+            .locator('xpath=following-sibling::tr[1]')
+            .getByRole('link', {name: 'View changes', exact: true})
+            .click();
+        const changes = managerPage.getByRole('dialog', {name: 'View Review', exact: true});
+        await expect(changes).toContainText('We added a control group and a power analysis.', {timeout: 30_000});
+        const changesText = (await changes.innerText()).replace(/\s+/g, ' ');
+        const order = ['Updated Value', 'Author Response', 'We added a control group and a power analysis.', 'Previous Value', 'Author Response', 'We added a control group.'];
+        let at = -1;
+        for (const text of order) {
+            const next = changesText.indexOf(text, at + 1);
+            expect(next, `"${text}" after the text before it in "View Review"`).toBeGreaterThan(at);
+            at = next;
+        }
+        expect(changesText).not.toContain('Associated Authors');
     });
 
     test('S4: revisions requested — the card without a request, and the co-author responds', async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -1682,6 +1712,16 @@ test.describe('author response to reviews', () => {
         await expect(pageNotice(managerPage, 'Your changes have been saved.')).toBeVisible({timeout: 10_000});
         await expect(controlView.modal()).toContainText('Our public answer, revised.', {timeout: 30_000});
         await controlView.cancel();
+
+        // The activity log: a History line for each completion, each revert
+        // and the saved modification; the save abandoned at the question
+        // wrote none (Side effects; note p).
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        const log = await openActivityLog(managerPage);
+        const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
+        await expect(historyLine('The author response for review round 1 was confirmed by an editor.')).toHaveCount(2, {timeout: 30_000});
+        await expect(historyLine('The author response confirmation was reverted for review round 1.')).toHaveCount(2);
+        await expect(historyLine('The author response was modified for review round 1.')).toHaveCount(1);
     });
 
     test('S10: two assigned authors on the Contributors list', async ({asUser, ojsApi}, testInfo) => {

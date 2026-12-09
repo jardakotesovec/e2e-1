@@ -108,6 +108,7 @@ preprint server an Editorial Board Member). <sup>c</sup>
    | Decisions and recommendations | "{editor} declined this submission.", "An email about the decision was sent to {n} reviewer(s) with the subject {subject}." | [Editorial decision recording](U34-editorial-decision-recording.md#email-page) <sup>g</sup> |
    | Participants | "{name} ({username}) was assigned to this submission as a {role}.", "Notification sent to users." | [Stage participants](U35-stage-participants.md#assignment) <sup>g</sup> |
    | Reviewers and reviews {OJS OMP} | the request, reminders, the reviewer's answer, completion, "The following was modified in this review: Comments." | [Reviewer assignment & management](U27-reviewer-assignment-and-management.md#read-review), [Reviewer's review](U28-reviewers-review.md) <sup>g</sup> |
+| Author responses {OJS} | "An author response was submitted for review round 1. Select "View changes" to see the response.", "The author response for review round 1 was deleted." | [Author response to reviews](U30-author-response-to-reviews.md) <sup>g</sup> |
    | Publishing and versions | "The submission was published." ("The submission was posted." on a preprint server), "A new version was created." (with a "Submission metadata updated" line from the same act) | [Publish, schedule & versions](U49-publish-schedule-and-versions.md) <sup>g</sup> |
    | Metadata | "Submission metadata updated" | [Publication metadata](U40-publication-metadata.md), [Contributors & affiliations](U41-contributors-and-affiliations.md) <sup>g</sup> |
    | Files | uploads, revisions, edits, deletions | this spec, Rule 6 <sup>g</sup> |
@@ -153,8 +154,9 @@ preprint server an Editorial Board Member). <sup>c</sup>
    left (a screen reader reads "Settings"). Pressing the arrow opens a
    strip under the line holding the action: "Download" on a file's
    upload or revision line (Rule 6a), "View Email" on an email line
-   (Rule 7), "View changes" on a review-change line (Actors row 3).
-   Other lines have no arrow. <sup>f</sup>
+   (Rule 7), "View changes" on a review-change line and on an author
+   response's submitted or modified line {OJS} (Actors row 3). Other
+   lines have no arrow. <sup>f</sup>
    - 5a. **Another submission's change** {OJS OMP}. The address of a
      "View changes" link names the submission and the change, each by
      its number. When one of that submission's editorial readers opens
@@ -925,8 +927,10 @@ out of time order (the seeded file lines above "Article submitted");
 `SUBMISSION_LOG_FILE_REVISION_UPLOAD`; `ReviewChangeLinkAction`
 (`common.viewChanges` "View changes", window `submission.event.viewReview`
 "View Review", `SubmissionReviewEventLogGridHandler::viewReviewChange()`)
-for the four `*_MODIFIED` review types unless the reader is an assigned
-author; `EmailLinkAction` (`submission.event.viewEmail` "View Email", an
+for the four `*_MODIFIED` review types and, since pkp/pkp-lib#13869,
+`SUBMISSION_LOG_REVIEW_AUTHOR_RESPONSE_SUBMITTED` and `…_MODIFIED`
+(rendered by `SubmissionGenericFieldChangedEventLogFormatter`; the author
+response spec's note p), unless the reader is an assigned author; `EmailLinkAction` (`submission.event.viewEmail` "View Email", an
 `AjaxModal` on `viewEmail`) for every email entry. `gridRow.tpl` puts
 default-position actions behind `a.show_extras` (screen-reader text
 `grid.settings` "Settings") and a `row_controls` row. Live-probed
@@ -955,7 +959,10 @@ in Rule 3's table. OJS overrides `submission.event.submissionSubmitted`
 (seed-facts, Install defaults). Discussion events (`submission.event.task.*`)
 are logged on the task, not on the submission
 (`EditorialTaskController`); the tasks spec's note td18 saw none of them on
-this log. Other specs state that their actions write no line: reader
+this log. The author response's six lines (`PKPReviewController`, since
+pkp/pkp-lib#13869) are quoted and probed in the author response spec's
+note p, driven at the PR head `31402fa6a3` before its merge. Other specs
+state that their actions write no line: reader
 comments, reviewer suggestions, funding. Live-probed 2026-09-24 (Rule 3), all three apps:
 the Author's "Submit" in the wizard wrote "Article submitted" (OJS),
 "Initial submission completed." (OMP), "Preprint submitted" (OPS) under
