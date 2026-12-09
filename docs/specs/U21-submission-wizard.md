@@ -283,14 +283,14 @@ itself enforces before submission is Rule 13.
 7a. **The steps' headings for a screen reader.** A screen reader lists
     a step's headings under the page's level-1 "Make a Submission:
     {step}", the step's sections at level 2 ("Upload Files", "Submission
-    Details", "Contributors"). On two screens that list has empty
-    entries or a repeat ⚠ [A30](#a30):
-    - *Details*: the references box, and a data availability statement
-      or funding statement that follows data citations or Funders
-      (Rule 7), each sits under a level-2 heading with no text.
-    - *Contributors*: two level-2 "Contributors" headings follow each
-      other.
-    On two more it skips a level ⚠ [A31](#a31):
+    Details", "Contributors"). A list inside a section has its heading
+    one level below, at level 3 ("Files" under "Upload Files",
+    "Contributors" under "Contributors", "Reviewer Suggestions" under
+    "Reviewer Suggestions"). A section with no name of its own, such as
+    the references box on "Details", or a data availability statement
+    or funding statement that follows data citations or Funders
+    (Rule 7), has no heading and sits under the heading before it. On
+    two screens the list skips a level ⚠ [A31](#a31):
     - *Upload Files* on a preprint server: the "Files" list's heading is
       level 4, straight under the level-2 "Upload Files", with no level
       3 between. On a journal or press "Files" is level 2, like "Upload
@@ -1278,7 +1278,6 @@ Left out of the scenarios above, by reason:
   - A27 (a step's save after signing in afresh in another tab, its retries and the reload's "Unsaved Changes")
   - A28 (a reload while the wizard is resending a save)
   - A29 (the sidebar's "Start A New Submission" pressed on the open wizard)
-  - A30 (the steps' headings in a screen reader's heading list)
   - A31 (the level of a legacy list's heading in a screen reader's heading list, on a preprint server's "Upload Files" and a press's "Details")
   - OMP2 (a second copy address on a press)
   - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang)
@@ -1343,7 +1342,6 @@ are the source; badges, Impact and Basis:
 | [A25](#a25) | A journal or press manager is turned away from "Make a Submission" once no author role allows self-registration | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A29](#a29) | On the open submission wizard, the side menu's "Start A New Submission" does nothing | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
-| [A30](#a30) | A screen reader's list of the wizard's headings has empty entries on "Details" and "Contributors" listed twice | 🐞 | minor | — |
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-09 — re-verified |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
@@ -1832,18 +1830,6 @@ The draft stays as it was. Clicking "My Submissions" first and the entry
 there opens the start form, but the page gives no hint of that.
 Basis: test run, 2026-12-01 (OJS, OMP); code (OPS). <sup>[fn-a29](#fn-a29)</sup>
 
-<a id="a30"></a>
-**A30 — A screen reader's list of the wizard's headings has empty entries and repeats** · 🐞 · minor.
-An author who moves through a step by its headings, as screen-reader
-users do, expects each heading to name a section, once. Instead, on
-"Details" the references box, and a data availability statement or
-funding statement that follows data citations or Funders, each sits
-under a level-2 heading with no text, which the list offers as an empty
-entry. On "Contributors" two level-2 "Contributors" headings follow each
-other. Nothing is missing from the page; only finding one's way through
-it by headings is harder.
-Basis: probe, 2026-12-09. <sup>[fn-a30](#fn-a30)</sup>
-
 <a id="a31"></a>
 **A31 — In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section** · 🐞 · low.
 An author who moves through a submission wizard step by its headings,
@@ -2087,6 +2073,9 @@ Basis: probe, 2026-12-01. <sup>[fn-ops12](#fn-ops12)</sup>
 
 <a id="a20"></a>
 **A20 — Requiring a plain language summary made the submission wizard refuse saves of other fields** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13585).
+
+<a id="a30"></a>
+**A30 — A screen reader's list of the wizard's headings has empty entries and repeats** · ✅ · retired. Fixed upstream (pkp/pkp-lib#9358).
 
 <a id="omp3"></a>
 **OMP3 — "Submit As" lists its roles in a changing order** · ✅ · retired. Not reproduced.
@@ -3406,7 +3395,7 @@ Submissions. The run logs record no server error and no page error.
 Issue report: [pkp-e2e#1128](https://github.com/pkp/e2e/issues/1128) ([docs/issues/U21-A29-wizard-sidebar-start-does-nothing.md](../issues/U21-A29-wizard-sidebar-start-does-nothing.md)).
 
 <a id="fn-a30"></a>
-**fn-a30** — Rule 7a, A30, A31. `templates/submission/wizard.tpl` writes an
+**fn-a30** — Rule 7a, A31. `templates/submission/wizard.tpl` writes an
 `<h2>` with each step section's name, and `PKPSubmissionHandler::getDetailsStep()`
 names the citations section `''` and every data or funding section after
 the first of its group `''` (note g). The step section's `<h2>` sits
@@ -3423,7 +3412,13 @@ level 3, and leave the empty headings and OPS's grid alone; at their
 round-2 heads (pkp/pkp-lib#13673 `001a690322`, 2026-12-09) `wizard.tpl`
 also leaves out the `<h2>` of a section with no name, which takes A30's
 empty entries too (pkp/pkp-lib#9356), and the developer asked for A31
-to be filed on its own. A31's `<h4>` is
+to be filed on its own. Driven at the PR heads `6c0fd0d989`
+(ui-library#1039) and `001a690322` (pkp-lib#13673), before their merge,
+2026-12-09, with `shared/playwright/checks/sync/pkp-lib-9358/outline.js`
+on OJS, OMP and OPS: "Details" read h2 "Submission Details", h2
+"Funding", h3 "Funders" (OMP then h2 "Chapters", h4 "Chapters"),
+"Contributors" h2, h3 "Contributors", "Upload Files" h2, h3 "Files" on
+OJS and OMP and h2, h4 "Files" on OPS. A31's `<h4>` is
 `lib/pkp/templates/controllers/grid/gridHeader.tpl`'s, the header every
 legacy grid writes whatever page it sits on. Live-probed
 2026-12-09, two runs per app on OJS, OMP and OPS `main` (OPS

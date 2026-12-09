@@ -123,9 +123,9 @@ exports.BodyTextExport = class BodyTextExport extends BasePage {
         return this.page.locator('section.body-text-pdf-preview');
     }
 
-    /** Its heading. */
+    /** Its heading, an h3 under the page's h2 "Publication: Body Text". */
     previewHeading() {
-        return this.preview().locator('h2').first();
+        return this.preview().locator('h3').first();
     }
 
     /** The text in its frame. */
