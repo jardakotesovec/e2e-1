@@ -1,0 +1,13 @@
+diff --git a/src/pages/workflow/components/publication/WorkflowPublicationBodyText.vue b/src/pages/workflow/components/publication/WorkflowPublicationBodyText.vue
+index 78c66080..0fbe7fda 100644
+--- a/src/pages/workflow/components/publication/WorkflowPublicationBodyText.vue
++++ b/src/pages/workflow/components/publication/WorkflowPublicationBodyText.vue
+@@ -21,7 +21,7 @@
+ 							name: 'exportHTML',
+ 							label: t('publication.bodyText.exportToHTML'),
+ 							disabled: !canConvert || isExporting,
+-							actionFn: exportHTML,
++							actionFn: () => exportHTML(),
+ 						},
+ 						{
+ 							name: 'previewPDF',

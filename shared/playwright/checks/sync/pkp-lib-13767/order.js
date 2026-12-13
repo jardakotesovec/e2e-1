@@ -1,4 +1,4 @@
-// PR review check — pkp/pkp-lib#13767 round 6, "Save citations ordering from the editor":
+// PR review check — pkp/pkp-lib#13767 round 6 (still the order evidence in round 7), "Save citations ordering from the editor":
 // ui-library#1053 471c7a26b3 + pkp-lib#13776 4fa0ade593 + ojs#6060 3377a3e840. A "Body Text" save sends
 // `citationOrder` (the cited references in the style's bibliography order) and the server rewrites the
 // version's `citations.seq` to it, uncited references last in their earlier order.
