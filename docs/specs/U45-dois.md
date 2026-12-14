@@ -601,8 +601,8 @@ links under the list. <sup>g</sup>
       records for {count} item(s) for {agency}. Are you sure you want to
       export these records?". Confirmed, it is meant to download the
       ticked items' metadata in the agency's format (one file; a journal
-      whose "Peer Review" kind the agency accepts gets a second file for
-      the reviews Rule 7 lets go) and show "Items successfully
+      with the "Peer Review" kind ticked gets a second file for the
+      reviews Rule 7 lets go) and show "Items successfully
       exported". On the "Issues" tab an export the server accepts leaves
       the window open instead, with no message and no download, and the
       issue stays ticked ⚠ [OJS15](#ojs15). A Crossref file, in
@@ -611,8 +611,8 @@ links under the list. <sup>g</sup>
       (Rule 33). A work's Crossref file is named
       `crossrefplugin-{date}-{time}-articles-{journal id}.xml`
       (`…-preprints-{journal id}.xml` on a preprint server), where
-      {journal id} is the number the install gave the journal, not a
-      count of the items. <sup>q56</sup> The install checks a DataCite file against
+      {journal id} is the journal's internal number, not a count of the
+      items. <sup>q56</sup> The install checks a DataCite file against
       DataCite's published format, which it fetches from DataCite's
       site. A file that fails the check downloads nothing: an "Error"
       window reads "An XML validation error occurred and the XML could
@@ -2026,10 +2026,9 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       metadata records for 1 item(s) for Crossref. Are you sure you want
       to export these records?"; press "Export DOIs": the window closes,
       "Items successfully exported" shows, no "Error" window opens, and
-      the browser downloads
-      `crossrefplugin-{date}-{time}-articles-{journal id}.xml`
-      (`…-preprints-{journal id}.xml` on a preprint server), {journal id}
-      the number the install gave the scratch journal (Rule 29).
+      the browser downloads one file (no "Peer Review" kind is ticked),
+      `crossrefplugin-{date}-{time}-articles-{n}.xml`
+      (`…-preprints-{n}.xml` on a preprint server), {n} a number (Rule 29).
     - **"Deposit DOIs"**: tick "Axolotl limb memory" alone and run
       "Deposit DOIs": "Items successfully submitted for deposit"; its
       badge and its "Article" row read "Submitted" at once, and its
@@ -2425,7 +2424,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     (its depositor fields saved; on a journal its "Publisher" and
     "Online ISSN" saved), holding "Axolotl limb memory", "Tardigrade
     desiccation" and "Coral spawning", each published as version 1.0
-    with its DOI, "Unregistered".
+    with its DOI, "Unregistered"; "Tardigrade desiccation" saved with
+    "desiccation" in italics and the subtitle "rocks & sand".
 
     - **A major version not yet published**: on "Axolotl limb memory"'s
       workflow press "Create New Version" and choose "Major Revision"
@@ -2452,6 +2452,17 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       desiccation"'s both blocks read "Submitted"; "Coral spawning"'s
       "Article" ("Preprint") row, the DOI 1.0 and 1.1 share, reads
       "Submitted" (Rule 29a).
+    - **What the Crossref file holds**: tick "Tardigrade desiccation"
+      alone and run "Export DOIs": "Items successfully exported", and the
+      downloaded file holds two records, one with 1.0's DOI and one with
+      2.0's ("View all" shows both), on a journal 1.0's first, on a
+      preprint server 2.0's first; each record reads
+      `<title>Tardigrade <i>desiccation</i></title>` and
+      `<subtitle>rocks &amp; sand</subtitle>`, and the file holds no
+      `&amp;amp;` and no `&lt;i&gt;` (Rule 29b). On a journal, tick
+      "Coral spawning" alone and run "Export DOIs": its file holds one
+      record, with the DOI 1.0 and 1.1 share and the address of 1.1's
+      page, not 1.0's (Rules 29b, 33b).
     - **Control**: right after its publication, before "Deposit All",
       "Axolotl limb memory"'s 2.0 row still read "Unregistered"
       (Rule 26). <sup>sc</sup>
@@ -2590,10 +2601,6 @@ Left out of the scenarios above, by reason:
   - a preprint server's unlisted "%b" in "Submissions" giving the
     version's own ID number (Rule 6c) {OPS}, which waits for the body to
     say where a tester reads a version's ID number [incidental 2026-12-04]
-  - what a work's Crossref file holds (Rule 29b), read from the file
-    scenario 13's "Export DOIs" downloads: the newest published
-    version's record, and the title and subtitle with their formatting
-    written as Crossref's markup {OJS OPS} [upstream 2026-12-14]
   - the guard for OJS17 (Rule 40), written once the fix lands: on a
     journal with the Crossref Manager Plugin enabled, the command-line
     task tool's list names the plugin's hourly reference match and
@@ -5842,7 +5849,10 @@ and 23 (OJS).
 Works through `POST scenarios/submission`: `decisions[]` for the
 Copyediting, Production and Review stages (scenario 4's "Moss
 regrowth" `sendExternalReview` then `accept`, its DOI made by that move;
-its "Coral spawning" `initialDecline`), `published: true`,
+its "Coral spawning" `initialDecline`), `published: true`, scenario
+22's "Tardigrade desiccation" with `title` `Tardigrade <i>desiccation</i>`
+and `subtitle` `rocks &amp; sand` (what the "Title" and "Subtitle" boxes
+store, note q51),
 `galleys[]` "PDF" (`article.pdf`, `preprint.pdf`), OMP's
 `publicationFormats[]` "PDF" (with `file` in scenarios 4, 5 and 11)
 and in scenario 5 "EPUB" with `file` and `approved: false`, OMP's
@@ -5887,7 +5897,12 @@ deposit in the scenarios is read before any run, "Submitted". Scenario 13's Site
 fleet, other tests' included. Scenario 13's "Export DOIs" of "Axolotl limb
 memory" alone answers 200 (`api/v1/dois/submissions/export`), and the
 download's name ends in the scratch journal's ID, not a fixed number
-(`…-articles-2.xml` seen 2026-12-14; note q56). Scenarios 1–11 run on all three apps,
+(`…-articles-2.xml` seen 2026-12-14; note q56). Scenario 22's files are
+read from the download: the `journal_article` (`posted_content`)
+records' `<doi>`, `<title>`, `<subtitle>` and `<resource>`, a version's
+page `…/article/view/{id}/version/{publication id}`
+(`…/preprint/view/…`), 1.1's the version page of the publication
+"Create New Version" made (notes q51, q52). Scenarios 1–11 run on all three apps,
 12 and 13 on OJS and OPS, 14–18 on OJS, 19 on OMP, 20 and 21 on all three, 22 on OJS and OPS and
 23 on OJS. In the scenarios {its number} is the number
 the item's row shows, the submission's. Live-probed 2026-09-26: these

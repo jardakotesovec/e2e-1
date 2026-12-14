@@ -31,7 +31,8 @@
  * - A14 🐞: the "stale" sentence of "Mark DOIs Needs Sync" (S9).
  * - A17 🐞: 1.0's block after a major version is posted (S11, S22).
  * - OPS5 ❓: a draft listed or not (S4, S20 read "DOI Assigned" alone).
- * - OPS6 🐞: what a deposit sends.
+ * - OPS6 🐞: a DOI two posted versions share, listed twice in the
+ *   Crossref file (S22 reads "Tardigrade desiccation"'s file alone).
  *
  * Seeding: scenario endpoints only; publicknowledge is read, never
  * changed (S1). Every other scenario seeds its own scratch preprint server
@@ -40,7 +41,9 @@
  * `enabledDoiTypes`, `doiVersioning`, `context.acronym`, the Crossref
  * plugin with `registrationAgency`; preprints through the submission
  * scenario (`published`, `galleys[]` with `preprint.pdf`, `submitted:
- * false` for the drafts of S4 and S20). A seeded preprint without
+ * false` for the drafts of S4 and S20; S22's "Tardigrade desiccation"
+ * with the `title` and `subtitle` the boxes store, an `<i>` and an
+ * `&amp;`). A seeded preprint without
  * `published` is submitted and waits in Production, unposted. The DOI
  * settings, the agency choice and the plugin row are driven on screen
  * only where the scenario tests them, and "Immediately…", which no key
@@ -77,6 +80,7 @@ const {
     openDoisFromSideMenu,
     readerDoiItem,
     readerDoiLink,
+    crossrefRecords,
 } = require('../../../../shared/playwright/pages/DoisPages.js');
 const {GalleyManager} = require('../../../../shared/playwright/pages/GalleysPages.js');
 const {openWorkflow, openPublicationPage, postPreprint, unpostPreprint} = require('../pages/PublicationPages.js');
@@ -105,6 +109,8 @@ const AXOLOTL = 'Axolotl limb memory';
 const TARDIGRADE = 'Tardigrade desiccation';
 const CORAL = 'Coral spawning';
 const MOSS = 'Moss regrowth';
+/** S22's "Tardigrade desiccation" as the "Title" and "Subtitle" boxes store it, "desiccation" in italics (note sc). */
+const TARDIGRADE_SAVED = {title: 'Tardigrade <i>desiccation</i>', subtitle: 'rocks &amp; sand'};
 const GALLEYS = 'Preprint galleys, such as a published PDF';
 const KINDS = ['Preprints', GALLEYS];
 const IMMEDIATELY = TEXT.immediately;
@@ -1421,7 +1427,7 @@ test.describe('DOIs', () => {
             registrationAgency: 'crossrefplugin',
         });
         const axolotl = await seedPreprint(opsApi, tag, 'ax', ada, AXOLOTL, {published: true});
-        const tardigrade = await seedPreprint(opsApi, tag, 'ta', mary, TARDIGRADE, {published: true});
+        const tardigrade = await seedPreprint(opsApi, tag, 'ta', mary, TARDIGRADE_SAVED.title, {published: true, subtitle: TARDIGRADE_SAVED.subtitle});
         const coral = await seedPreprint(opsApi, tag, 'co', mary, CORAL, {published: true});
         const page = await pageAs(asUser, manager);
         const dois = new DoisPage(page, tag);
@@ -1526,5 +1532,23 @@ test.describe('DOIs', () => {
         await dois.expand(coRow, coral.submissionId);
         await expect(dois.doiBox(coRow, PREPRINT)).toHaveValue(co);
         await expect(dois.doiBadge(coRow, PREPRINT)).toHaveText('Submitted');
+
+        // What the Crossref file holds (Rule 29b): "Tardigrade desiccation"
+        // alone gives one file with two records, 2.0's DOI first, then
+        // 1.0's, each with the title and subtitle as Crossref's markup, no
+        // entity written twice and no tag escaped. "Coral spawning"'s file
+        // is not read: it lists the DOI 1.0 and 1.1 share twice (OPS6).
+        const taExport = await dois.exportFiles([tardigrade.submissionId]);
+        expect(taExport.response.status(), 'the export is accepted').toBe(200);
+        expect(taExport.files.map((f) => f.name)).toEqual([expect.stringMatching(/^crossrefplugin-\d{8}-\d{6}-preprints-\d+\.xml$/)]);
+        const taFile = taExport.files[0].text;
+        const taRecords = crossrefRecords(taFile);
+        expect(taRecords.map((r) => r.doi), 'one record per posted version, the newest first').toEqual([ta2, ta1]);
+        for (const r of taRecords) {
+            expect(r.title).toBe(TARDIGRADE_SAVED.title);
+            expect(r.subtitle).toBe(TARDIGRADE_SAVED.subtitle);
+        }
+        expect(taFile).not.toContain('&amp;amp;');
+        expect(taFile).not.toContain('&lt;i&gt;');
     });
 });

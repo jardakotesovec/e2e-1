@@ -32,7 +32,9 @@
  *   itself;
  * - S15's Crossmark button is read as the side column's last block with
  *   the logo named "Crossmark"; the window it opens (Crossref's own site)
- *   is not pressed.
+ *   is not pressed;
+ * - S22 reads the files "Export DOIs" downloads as text, each work record
+ *   by its `doi_data` and its `<titles>` (`crossrefRecords`).
  *
  * Seeding: scenario endpoints only, a scratch journal with a throwaway
  * Journal Manager and the Authors "Ada Lovelace" and (S13, S16) "Mary
@@ -40,7 +42,8 @@
  * DataCite plugins with Crossref's depositor fields and
  * `registrationAgency`, `publisherInstitution` / `onlineIssn` (S13, S22),
  * works seeded `published` (with `galleys[]`) or sent to Production
- * (`decisions[]`); "Create New Version", the publishes and the DataCite
+ * (`decisions[]`), S22's "Tardigrade desiccation" with the `title` and
+ * `subtitle` the boxes store (an `<i>`, an `&amp;`); "Create New Version", the publishes and the DataCite
  * choice (S16) are pressed on screen. The typed DOI carries the run's tag
  * (Rule 9). S13's Site Administrator is the installer's `admin`.
  */
@@ -57,6 +60,7 @@ const {
     readerDoiItem,
     readerDoiLink,
     crossmarkBlock,
+    crossrefRecords,
 } = require('../../../../../shared/playwright/pages/DoisPages.js');
 const {PublishScreen} = require('../../pages/PublishSchedulePages.js');
 const {PublicationScreen} = require('../../pages/PublicationMetadataPages.js');
@@ -68,6 +72,8 @@ const AXOLOTL = 'Axolotl limb memory';
 const TARDIGRADE = 'Tardigrade desiccation';
 const CORAL = 'Coral spawning';
 const MOSS = 'Moss regrowth';
+/** S22's "Tardigrade desiccation" as the "Title" and "Subtitle" boxes store it, "desiccation" in italics (note sc). */
+const TARDIGRADE_SAVED = {title: 'Tardigrade <i>desiccation</i>', subtitle: 'rocks &amp; sand'};
 const GALLEYS = 'Article galleys, such as a published PDF';
 const DATACITE_KINDS = ['Articles', 'Issues', GALLEYS];
 const TO_PRODUCTION = ['skipExternalReview', 'sendToProduction'];
@@ -459,9 +465,9 @@ test.describe('DOIs (serial)', () => {
         await expect(dois.rowBadge(axRow)).toHaveText('Unregistered');
         await expect(dois.rowBadge(moRow)).toHaveText('Unpublished');
 
-        // "Export DOIs" with the published work alone: the file downloads as
-        // built, in Crossref's format 5.5.0, which the install no longer
-        // checks (Rule 29).
+        // "Export DOIs" with the published work alone: one file (no "Peer
+        // Review" kind ticked) downloads as built, in Crossref's format
+        // 5.5.0, which the install no longer checks (Rule 29).
         await dois.tick([axolotl.submissionId]);
         const exportingOne = await dois.chooseBulkAction('Export DOIs');
         await expect(exportingOne).toContainText(TEXT.exportQuestion(1, 'Crossref'));
@@ -470,6 +476,8 @@ test.describe('DOIs (serial)', () => {
         expect(exportedOne.status(), 'the export is accepted').toBe(200);
         expect((await download).suggestedFilename()).toMatch(/^crossrefplugin-\d{8}-\d{6}-articles-\d+\.xml$/);
         await dois.expectNotice(TEXT.exported);
+        await expect(dois.errorDialog()).toHaveCount(0);
+        expect(downloads, 'one file').toHaveLength(1);
 
         // "Deposit DOIs": "Submitted" at once, "Edit" greyed (Rules 19, 29,
         // 32; A4 not asserted).
@@ -781,9 +789,9 @@ test.describe('DOIs (serial)', () => {
         });
         const page = await pageAs(asUser, manager);
         try {
-            const seed = (key, title) => ojsApi.createSubmission({tag: `${tag}${key}`, context: tag, submitter: ada, title, published: true});
+            const seed = (key, title, rest = {}) => ojsApi.createSubmission({tag: `${tag}${key}`, context: tag, submitter: ada, title, published: true, ...rest});
             const axolotl = await seed('ax', AXOLOTL);
-            const tardigrade = await seed('ta', TARDIGRADE);
+            const tardigrade = await seed('ta', TARDIGRADE_SAVED.title, {subtitle: TARDIGRADE_SAVED.subtitle});
             const coral = await seed('co', CORAL);
             const dois = new DoisPage(page, tag);
             const screen = new PublicationScreen(page, tag);
@@ -840,7 +848,9 @@ test.describe('DOIs (serial)', () => {
                 /^\s*Version of Record 2\.0 \(.+\)\s*$/,
             ]);
             await expect(box(v2)).toHaveValue(MADE);
-            expect(await box(v2).inputValue()).not.toBe(await box(v1).inputValue());
+            const ta1 = await box(v1).inputValue();
+            const ta2 = await box(v2).inputValue();
+            expect(ta2).not.toBe(ta1);
             await expect(badge(v2)).toHaveText(/^\s*Unregistered\s*$/);
             await dois.closeVersionsWindow();
 
@@ -887,6 +897,34 @@ test.describe('DOIs (serial)', () => {
             await dois.expand(coRow, coral.submissionId);
             await expect(dois.doiBox(coRow, ARTICLE)).toHaveValue(coDoi);
             await expect(dois.doiBadge(coRow, ARTICLE)).toHaveText('Submitted');
+
+            // What the Crossref file holds (Rule 29b): "Tardigrade
+            // desiccation" alone gives one file with two records, 1.0's DOI
+            // first, then 2.0's, each with the title and subtitle as
+            // Crossref's markup, no entity written twice and no tag escaped.
+            const taExport = await dois.exportFiles([tardigrade.submissionId]);
+            expect(taExport.response.status(), 'the export is accepted').toBe(200);
+            expect(taExport.files.map((f) => f.name)).toEqual([expect.stringMatching(/^crossrefplugin-\d{8}-\d{6}-articles-\d+\.xml$/)]);
+            const taFile = taExport.files[0].text;
+            const taRecords = crossrefRecords(taFile);
+            expect(taRecords.map((r) => r.doi), 'one record per family, 1.0\'s first').toEqual([ta1, ta2]);
+            for (const r of taRecords) {
+                expect(r.title).toBe(TARDIGRADE_SAVED.title);
+                expect(r.subtitle).toBe(TARDIGRADE_SAVED.subtitle);
+            }
+            expect(taFile).not.toContain('&amp;amp;');
+            expect(taFile).not.toContain('&lt;i&gt;');
+
+            // "Coral spawning" alone: one record, the DOI 1.0 and 1.1 share,
+            // with 1.1's page address, not 1.0's (Rules 29b, 33b).
+            const coExport = await dois.exportFiles([coral.submissionId]);
+            expect(coExport.response.status(), 'the export is accepted').toBe(200);
+            expect(coExport.files).toHaveLength(1);
+            const coRecords = crossrefRecords(coExport.files[0].text);
+            expect(coRecords).toHaveLength(1);
+            expect(coRecords[0].doi).toBe(coDoi);
+            expect(coRecords[0].resource).toMatch(new RegExp(`/article/view/${coral.submissionId}/version/${coMinor}$`));
+            expect(coRecords[0].resource).not.toMatch(new RegExp(`/version/${coral.publicationId}$`));
         } finally {
             await restoreVersioningNo(page, tag);
         }

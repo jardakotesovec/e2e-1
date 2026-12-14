@@ -32,7 +32,8 @@
  *   "Deposit all DOIs"), "DOI Updates Failed", an "Error" DOI's "View
  *   Error" (its table row's and the agency panel's) with the window
  *   "Registration Error Message", the "DOIs for all versions" side window
- *   and the top-right notices.
+ *   and the top-right notices; the files "Export DOIs" downloads
+ *   (`exportFiles`) and a Crossref file's work records (`crossrefRecords`).
  * - The reader side: the "DOI:" line of a work's page and an issue's page,
  *   a book page's format DOI rows, and the article page's Crossmark button.
  *   A book's table of contents and a chapter's page are
@@ -62,6 +63,7 @@
  * to `api/v1/contexts/{id}`, the Registration "Save" to
  * `api/v1/contexts/{id}/registrationAgency`.
  */
+const fs = require('fs');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
@@ -999,6 +1001,35 @@ class DoisPage extends BasePage {
         return this.confirmAction(dialog, label, {list});
     }
 
+    /**
+     * Tick `ids`, run "Export DOIs" and read what it downloads (Rule 29):
+     * the action's response, then "Items successfully exported", then
+     * every download the action gave, read after the notice (one file, or
+     * a reviews file beside it, Rule 29). Returns the response and the
+     * downloads' names and texts, in the order they came.
+     *
+     * @param {number[]} ids
+     */
+    async exportFiles(ids, {type = 'submission', list = 'submissions'} = {}) {
+        /** @type {import('@playwright/test').Download[]} */
+        const downloads = [];
+        const onDownload = (/** @type {import('@playwright/test').Download} */ d) => downloads.push(d);
+        this.page.on('download', onDownload);
+        try {
+            const first = this.page.waitForEvent('download', {timeout: T});
+            const response = await this.runBulk('Export DOIs', ids, {type, list});
+            await first;
+            await this.expectNotice(DOIS_TEXT.exported);
+            const files = [];
+            for (const d of downloads) {
+                files.push({name: d.suggestedFilename(), text: fs.readFileSync(await d.path(), 'utf8')});
+            }
+            return {response, files};
+        } finally {
+            this.page.off('download', onDownload);
+        }
+    }
+
     /** The "DOI Updates Failed" window. */
     failedDialog() {
         return this.dialog(DOIS_TEXT.failedTitle);
@@ -1185,3 +1216,33 @@ function crossmarkBlock(page) {
     return page.locator('.item.crossmark');
 }
 exports.crossmarkBlock = crossmarkBlock;
+
+/**
+ * The work records of a Crossref file (Rule 29b), in file order: a
+ * journal's `journal_article`, a preprint server's `posted_content`. Each
+ * record's DOI and address (its `doi_data`, Rule 33b) and its `<title>` and
+ * `<subtitle>` inner XML as written (null when absent), so the markup and
+ * the entities are read as the file holds them.
+ *
+ * @param {string} xml
+ */
+function crossrefRecords(xml) {
+    const records = [];
+    for (const m of xml.matchAll(/<(journal_article|posted_content)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+        const body = m[2];
+        const data = body.match(/<doi_data>\s*<doi>([^<]*)<\/doi>\s*<resource>([^<]*)<\/resource>/);
+        const titles = body.match(/<titles>([\s\S]*?)<\/titles>/);
+        const inner = titles ? titles[1] : '';
+        const title = inner.match(/<title>([\s\S]*?)<\/title>/);
+        const subtitle = inner.match(/<subtitle>([\s\S]*?)<\/subtitle>/);
+        records.push({
+            element: m[1],
+            doi: data ? data[1].trim() : null,
+            resource: data ? data[2].trim() : null,
+            title: title ? title[1] : null,
+            subtitle: subtitle ? subtitle[1] : null,
+        });
+    }
+    return records;
+}
+exports.crossrefRecords = crossrefRecords;
