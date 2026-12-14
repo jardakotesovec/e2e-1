@@ -1,0 +1,39 @@
+--- a/jobs/statistics/DeleteCompiledDailyMetrics.php
++++ b/jobs/statistics/DeleteCompiledDailyMetrics.php
+@@ -18,8 +18,10 @@
+ 
+ namespace PKP\jobs\statistics;
+ 
++use APP\statistics\StatisticsHelper;
+ use PKP\db\DAORegistry;
+ use PKP\site\SiteDAO;
++use PKP\task\FileLoader;
+ 
+ class DeleteCompiledDailyMetrics extends UsageStatsJob
+ {
+@@ -72,8 +74,25 @@
+      */
+     public static function deleteFromTable(string $dailyTable, string $month): bool
+     {
++        // A log file of the month still in dispatch belongs to a job chain that has not finished, e.g. one that failed
++        // and waits to be retried. Its day is in neither the daily nor the monthly metrics, so they can match, but the
++        // retried chain compiles the month again from the daily metrics and needs the other days' rows.
++        if (static::hasUnfinishedLogFiles($month)) {
++            return false;
++        }
+         return $dailyTable === 'metrics_submission_geo_daily'
+             ? app()->get('geoStats')->deleteCompiledDailyMetrics($month)
+             : app()->get('sushiStats')->deleteCompiledDailyMetrics($month, $dailyTable);
+     }
++
++    /**
++     * Is a log file of the month in the dispatch folder, i.e. its job chain has not finished
++     *
++     * @param string $month In format YYYYMM
++     */
++    protected static function hasUnfinishedLogFiles(string $month): bool
++    {
++        $dispatchDir = StatisticsHelper::getUsageStatsDirPath() . '/' . FileLoader::FILE_LOADER_PATH_DISPATCH;
++        return !empty(glob($dispatchDir . '/usage_events_' . $month . '[0-9][0-9].log*'));
++    }
+ }
