@@ -363,15 +363,27 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     "plainLanguageSummary", the first of them in the file, "This element
     is not expected." <sup>h</sup>
 20b. **From the server's command line.** The Native XML Plugin also
-    runs on the server, without the screens. `php tools/importExport.php
-    NativeImportExportPlugin import {file} {journal path} {username}`
-    imports an XML file into the journal whose address carries that
-    path, in the name of that account; `… export {file} {journal path}
-    article {number}` (`monograph` on a press, `preprint` on a server)
-    writes that submission to a file. Each prints the messages of the
-    results tabs: the import those of Rules 10 and 11, the export "The
-    export completed successfully." with the lines of Rule 16a. A
-    journal's published article and a server's published preprint
+    runs on the server, without the screens:
+    - **Importing**: `php tools/importExport.php NativeImportExportPlugin import {file} {journal path} --user_name {username}`
+      imports an XML file into the journal whose address carries that
+      path, in the name of that account (the imported submission's
+      activity log names it). Without `--user_name`, or with a name no
+      account has, the import runs as the Site Administrator, and the
+      tool does not say so. A name written without `--user_name` is
+      ignored. <sup>y</sup>
+    - **Exporting**: `… export {file} {journal path} article {number}`
+      (`monograph` on a press, `preprint` on a server) writes that
+      submission to a file. <sup>y</sup>
+    - **What it prints**: the export prints "The export completed
+      successfully." with the lines of Rule 16a; the import prints the
+      texts of Rules 10 and 11, except for a file that does not match
+      the format. That file's offending lines ("- Line {n} Column {m}:
+      …") come among the "Errors occured:" lines, with no "Validation
+      errors:" list, and a PHP exception with its stack trace goes to
+      the error output. Whatever the outcome, a failed import included,
+      the tool ends with a success status. <sup>y</sup>
+
+    A journal's published article and a server's published preprint
     export and import this way. On a press, a file with any book that
     has a publication format fails to import ("The process failed.
     Check below for errors/warnings."), and nothing is imported; once
@@ -600,14 +612,39 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     file still names NLM's address for the format. A file that passes
     downloads at once, with no results tab. One that fails leaves the
     tool for a page listing "Validation errors:" and, under "Invalid
-    XML:", the file's text; no file downloads, and nothing skips the
+    XML:", the file's text, and the server fails behind that page
+    ⚠ [OJS14](#ojs14); no file downloads, and nothing skips the
     check. With nothing ticked, the file holds no article, and the check
     refuses it ("Element ArticleSet content does not follow the DTD,
     expecting (Article)+, got"). <sup>n</sup> <sup>td17</sup> <sup>x</sup>
 32. **Exporting issues.** The issue list is the one of Rule 18; "Export
     Issues" makes the PubMed file of every article assigned to the
     ticked issues, a scheduled article in an unpublished issue included,
-    and checks it as Rule 31 says. <sup>n</sup>
+    and checks it as Rule 31 says. Such an article whose "Publication
+    Date" was left empty, as it normally is before its issue is
+    published ([Publish schedule & versions](U49-publish-schedule-and-versions.md)),
+    has no publication date in the file, and the file fails the check:
+    the "Validation errors:" page reads "Element Journal content does
+    not follow the DTD, expecting (PublisherName , JournalTitle , Issn ,
+    Volume? , Issue? , PubDate), got (PublisherName JournalTitle Issn
+    Volume Issue)", and nothing downloads. "Export Articles" with that
+    article ticked is refused the same way. <sup>n</sup>
+32a. **From the server's command line.** The PubMed tool runs on the
+    server too:
+    - `php tools/importExport.php PubMedExportPlugin {file} {journal path} articles {number} …`
+      writes the PubMed file of the articles with those submission
+      numbers, checked as Rule 31 says. When the file passes, the tool
+      prints nothing. When it fails, the tool prints "Validation
+      errors:", the errors, "Invalid XML:", the file's text and "Could
+      not convert selected objects.", and writes no file.
+    - `… issue {number}` stops with a PHP error and writes no file, for
+      a published and an unpublished issue alike ⚠ [OJS13](#ojs13). An
+      issue number the journal lacks prints "ERROR:" and "No issue
+      matched the specified issue ID "{number}"."
+    - With neither `articles` nor `issue`, the tool prints its usage.
+
+    Like the screens, it needs no other website. <sup>n</sup>
+    <sup>f-ojs13</sup>
 
 **DOAJ Export Plugin** {OJS}
 
@@ -1562,6 +1599,13 @@ Left out of the scenarios above, by reason:
     {organization name} does not have an email." and keeps the file's
     ORCID iD (Rules 10a, 12b, 20c): waits for OMP and OPS `main` to
     take pkp-lib#11972 [upstream 2026-11-24]
+  - the PubMed "Export Issues" with an unpublished issue ticked that
+    holds a scheduled article with no publication date, and "Export
+    Articles" with that article ticked: each the "Validation errors:"
+    page reading "Element Journal content does not follow the DTD,
+    expecting (PublisherName , JournalTitle , Issn , Volume? , Issue? ,
+    PubDate), got (PublisherName JournalTitle Issn Volume Issue)", and
+    nothing downloaded {OJS} (Rule 32) [incidental 2026-12-14]
 - **Nothing new to test**:
   - the PubMed file of a journal whose "NLM Title Abbreviation" was
     never saved: the journal's name, the same fallback as the box saved
@@ -1656,6 +1700,10 @@ Left out of the scenarios above, by reason:
     deposit; Rule 43)
   - OJS12 (an unpublished article that DOAJ still lists; Side effects
     bullet 5)
+  - OJS13 (the PubMed tool's `issue` form on the server's command line;
+    Rule 32a)
+  - OJS14 (the server failure behind every PubMed "Validation errors:"
+    page; Rule 31)
   - OMP1 (the press's "Tab Delimited Content Import Plugin" link; Rule
     6; scenario 1 marks it)
   - OMP4 (the same tool run from the server's command line; Rule 6)
@@ -1678,8 +1726,18 @@ Left out of the scenarios above, by reason:
   - the Native XML Plugin run from the server's command line: a
     published article (preprint) exported and the file imported back,
     "The export completed successfully." and the success text of Rule
-    10 printed, the copy added {OJS OPS} (Rule 20b), since no test tool
-    runs the command line
+    10 printed, the copy added {OJS OPS}; the import made with
+    `--user_name`, the copy's activity log naming that account, and
+    without it, naming the Site Administrator; a file that does not
+    match the format, its offending lines under "Errors occured:" with
+    no "Validation errors:" (Rule 20b), since no test tool runs the
+    command line
+  - the PubMed tool run from the server's command line: `articles`
+    with a published article writing its file and printing nothing,
+    `articles` with nothing to export printing "Validation errors:" and
+    writing no file, and an unknown issue number printing "No issue
+    matched the specified issue ID …" {OJS} (Rule 32a), for the same
+    reason
 - **Owned by another feature**:
   - the Crossref and DataCite tools' pages (Rules 4, 6;
     *[DOIs](U45-dois.md)*, Rule 44, left out of its scenarios)
@@ -1726,6 +1784,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS7](#ojs7) | Where DOAJ's site cannot be reached, every validated DOAJ export fails with a "Validation errors:" page | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OJS9](#ojs9) | A DOAJ deposit that cannot connect to DOAJ leaves the article "Submitted" for good, with no error | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OJS10](#ojs10) | A journal manager's "Export Issues" list shows the issues in no set order | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
+| [OJS13](#ojs13) | From the command line, the PubMed tool's issue export stops with a PHP error and writes no file | 🐞 | user-visible · crash: server | — |
 | [OMP1](#omp1) | Pressing "Tab Delimited Content Import Plugin" on a press's Tools page opens a blank page | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | A press's command-line CSV import stops with a fatal error, imports nothing and leaves an empty submission | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OMP5](#omp5) | A press importing an OMP Native XML export is warned "Unknown element sequence" for every book in a series | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
@@ -1735,6 +1794,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS8](#ojs8) | DOAJ "Register" checks nothing, "Validate XML before the export and registration." ticked or not | ❓ | minor | — |
 | [OJS11](#ojs11) | The daily DOAJ deposit never sends an article that reads "Failed" again | ❓ | minor | — |
 | [OJS12](#ojs12) | Unpublishing an article sends DOAJ nothing, and the DOAJ tool has nothing that removes an article there | ❓ | minor | — |
+| [OJS14](#ojs14) | Every PubMed export the check refuses ends in a server failure behind the "Validation errors:" page | ❓ | minor · crash: server | — |
 | [OMP2](#omp2) | A press's Native XML export reminds the manager to fill in the press's ONIX details | ✅ | minor | — |
 | [OMP3](#omp3) | A press's import creates a series the file names but the press lacks | ✅ | minor | — |
 
@@ -2205,6 +2265,31 @@ removal request just before it registers again an article whose DOI or
 address has changed. For an article that is only "Marked registered"
 it holds no such number and could do nothing.
 Basis: probe, 2026-10-09. <sup>f-ojs12</sup>
+
+<a id="ojs13"></a>
+**OJS13 — From the command line, the PubMed tool's issue export stops with a PHP error and writes no file** · 🐞 · user-visible · crash: server.
+Run from the server's command line, the PubMed tool's `issue {number}`
+form (Rule 32a) should write the PubMed file of that issue's articles,
+as "Export Issues" does on the tool's page. Instead it stops with a PHP
+fatal error and writes no file, for every issue, published or not, so
+a script that exports issues gets nothing. The way round: the tool's
+page exports the same issue, and the `articles` form exports its
+articles listed by number. Releases 3.4 and 3.5 have the same fault.
+Basis: probe, 2026-12-14. <sup>f-ojs13</sup>
+
+<a id="ojs14"></a>
+**OJS14 — Every PubMed export the check refuses ends in a server failure** · ❓ · minor · crash: server.
+When a PubMed export fails the check (Rule 31: nothing ticked, or an
+article with no publication date), the journal manager gets the
+"Validation errors:" page, the tool's intended answer, but the server
+fails while sending it instead of answering normally. The page reads the
+same and nothing is lost; each refusal leaves an error in the server's
+log, so whoever watches that log sees server failures that are only
+refused files.
+Question: should a refused export be answered as a normal page? Lean:
+🐞 minor: the refusal is expected, and the failure comes from an error
+the tool never catches.
+Basis: probe, 2026-12-14. <sup>f-ojs14</sup>
 
 ### OMP
 
@@ -2941,11 +3026,40 @@ file text an empty `<ArticleSet/>`), 7 presses; from that page's
 file text, `JournalTitle` read the journal's name before any save, "J
 Pub Knowl" after saving it, and was empty after the box was saved empty
 (OJS3); an issue's file held its two published articles, and the
-unpublished issue's file its scheduled article. "NLM Title
+unpublished issue's file its scheduled article (read, like the rest,
+from the refusal page's file text, since every export was refused
+then). "NLM Title
 Abbreviation" kept 100 of 105 characters typed; "search the NLM
 Catalog" links `https://www.ncbi.nlm.nih.gov/nlmcatalog/` in the same
 tab. OMP and OPS have no PubMed tool; its address gives Rule 5's raw
 text there.
+Live-probed 2026-12-14 (Rules 29–32a; Fields), OJS `main`
+(`a3434179fb`, lib/pkp `8b5643375d`), PHP 8.3, PostgreSQL, two runs on
+a scratch journal holding two articles published in "Vol. 61 No. 1
+(2026)", "Caracal den survey" scheduled in the unpublished "Vol. 61
+No. 2 (2026)" (neither it nor its issue dated), and one submitted
+(kept script `shared/playwright/checks/U63/I1/i1.js`): tabs
+"Settings" (open), "Export Articles", "Export Issues"; "Save" showed
+"Your changes have been saved." and the box kept "U63 I1 Abbr" after a
+reload; `JournalTitle` was the journal's name before any save, the
+abbreviation after, and the name again once saved empty, on the
+screens and the command line. "Export Articles" (one published
+article) and "Export Issues" (the published issue, both articles)
+answered 200 with `attachment; filename="pubmed-{date}-articles|issues-{journal id}.xml"`,
+the page staying on the tool. "Export Issues" with the unpublished
+issue ticked, and "Export Articles" with "Caracal den survey" ticked,
+gave the "Validation errors:" page with the `PubDate` line of Rule 32
+and no download (the file's `Journal` had no `PubDate`;
+`ArticlePubMedXmlFilter::createJournalNode()` takes the publication's
+`datePublished`, else the issue's; a date set on either, which would
+put `PubDate` in, read in the code and not driven); the command line's `articles` with that article
+gave the same lines. Every file opens `<!DOCTYPE ArticleSet PUBLIC "-//NLM//DTD PubMed 2.8//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/in/PubMed.dtd">`.
+The command line was also run with every PHP stream sent through a
+dead proxy, under which a fetch of NLM's DTD failed ("Connection
+refused") and libxml could not load it: `articles` with a published
+article still wrote a valid file, and `articles` with nothing got the
+DTD's own refusal, through the same `executeExportFilter()` the
+screens' two exports call.
 
 <a id="fn-o"></a>
 **o** — `ojs/plugins/generic/doaj/settings.xml` installs `enabled`
@@ -3202,6 +3316,38 @@ published, exported ("The export completed successfully.") and the
 file imported back ("The import completed successfully. The following
 items were imported:", "Submission", `-"21" - "{title}"`); OMP: note
 f-omp6. Kept script: `shared/playwright/checks/U63/H19/h19.js`.
+The account: `CommandLineTool::checkArgsForUsername()` (lib/pkp
+`classes/cliTool/`), which every command-line tool runs, takes the name
+after `--user_name` (or `-u`, not driven) out of the arguments and
+looks it up; with no such option, or a name no account has, it sets
+the first account of `Repo::user()->getAdminUsers()`, and
+`PKPNativeImportExportPlugin::executeCLI()` imports as that user. The
+usage line (`plugins.importexport.native.cliUsage`) reads
+`import [xmlFileName] [journal_path] [--user_name] ...`. A file that
+does not match the format: `XMLTypeDescription::checkType()` throws
+"XML validation failed with:", written to the error output, and
+`getCLIProblems()` prints the deployment's errors, with no
+"Validation errors:" list. Live-probed 2026-12-14, OJS, OMP and OPS
+`main` (OJS `a3434179fb`, lib/pkp `8b5643375d`; OMP `a97675df4c`; OPS
+`fd42978548`), two runs per app on scratch journals (kept script
+`shared/playwright/checks/U63/I1/i1.js`): a published article (OJS,
+OPS) and a book without a publication format (OMP) imported into a
+second journal with the other journal's Journal Manager's username
+written after the path, with a name no account has, and with nothing
+after the path: each imported, its activity log naming `admin`; with
+`--user_name` and that manager's username, the log named the manager;
+with `--user_name` and an unknown name, `admin`, with no message. A
+file with an element the format lacks (`bogus_element`) printed "The
+process failed. Check below for errors/warnings.", "Errors occured:",
+"1.Generic Items" and "2.Generic Items" with "- Line 2 Column 0:
+Element '{http://pkp.sfu.ca}bogus_element': This element is not
+expected. …", no "Validation errors:", wrote "Exception: XML
+validation failed with: Array ( … )" and a stack trace to the error
+output, imported nothing, and exited 0; the same file on the "Import"
+tab, as that Journal Manager, read the same "Errors occured:" lines
+and then "Validation errors:" with the element. Every Native command
+line outcome exited 0. The export of Rule 16a's lines held (OJS and
+OMP, a submission with a file in a review round).
 
 <a id="fn-z"></a>
 **z** — Rules 10a (the Anonymous contributor's line), 12, 12b and 20c.
@@ -4100,6 +4246,57 @@ stable-3_5_0, two runs: the same three
 buttons, and its DOAJ plugin has no removal request at all (code). The
 question was left out of the retired A5's issue report.
 
+<a id="fn-f-ojs13"></a>
+**f-ojs13** — `PubMedExportPlugin::executeCLI()` looks the issue up with
+`Repo::issue()->getByBestId()` and hands `[$issue]`, the `Issue`
+object, to `exportIssues(array $issueIds, …)`, whose
+`Repo::section()->getByIssueId(int $issueId)` refuses it; the
+`catch (Exception $e)` around the call does not catch a `TypeError`.
+Live-probed 2026-12-14, OJS `main` (`a3434179fb`, lib/pkp
+`8b5643375d`), PHP 8.3, PostgreSQL, two runs on a scratch journal
+(kept script `shared/playwright/checks/U63/I1/i1.js`): `issue {id}`
+for the published issue (two articles) and for the unpublished one
+(one scheduled article), before and after an "NLM Title Abbreviation"
+was saved, and with every outside address cut off, each exited 255
+with "PHP Fatal error: Uncaught TypeError:
+APP\section\Repository::getByIssueId(): Argument #1 ($issueId) must be
+of type int, APP\issue\Issue given" and its stack trace on the error
+output, nothing on the standard output, and no file;
+`publicknowledge issue 1` the same. An unknown issue number printed "ERROR:" and "No
+issue matched the specified issue ID "999999"." (exit 0, no file).
+`articles {id} {id}` wrote a valid file of the two published articles
+and printed nothing; `articles` with no number printed "Validation
+errors:", "Element ArticleSet content does not follow the DTD,
+expecting (Article)+, got", "Invalid XML:", the `<ArticleSet/>` text
+and "Could not convert selected objects." (exit 0, no file); with no
+`articles` or `issue`, the usage ("Usage:", then the `articles` and
+`issue` lines). The same journal's "Export Issues" on the tool's page
+downloaded the published issue's file with both articles. Code read:
+`stable-3_5_0` holds the same lines, and `stable-3_4_0` the same call
+(`$issues = [$issue]` into `exportIssues($issueIds, …)` →
+`getByIssueId(int $issueId)`).
+
+<a id="fn-f-ojs14"></a>
+**f-ojs14** — `ImportExportPlugin::displayXMLValidationErrors()` (lib/pkp)
+prints the "Validation errors:" page and then throws
+`Exception(__('plugins.importexport.common.error.validation'))`
+("Could not convert selected objects."), which
+`PubMedExportPlugin::display()` does not catch on the screens (on the
+command line `executeCLI()` catches it and prints its message, Rule
+32a). Live-probed 2026-12-14, OJS `main` (`a3434179fb`), two runs on a
+scratch journal (kept script `shared/playwright/checks/U63/I1/i1.js`):
+"Export Articles" with nothing ticked and with the scheduled article
+of an unpublished issue ticked, and "Export Issues" with nothing
+ticked and with that unpublished issue ticked: each
+`POST …/PubMedExportPlugin/exportSubmissions` or `…/exportIssues` answered
+500 with the "Validation errors:" page, and the server log gained
+"PHP Fatal error: Uncaught Exception: Could not convert selected
+objects." each time, the same four in each run. The command line's
+`articles` with nothing to export also wrote "Exception: Filter output
+validation failed, expected "dtd", but found "object"" with a stack
+trace to the error output. The DOAJ tool's validated "Export" refuses
+through the same method (its 500: note f-ojs7; code).
+
 <a id="fn-f-omp1"></a>
 **f-omp1** — Note v. Seen 2026-09-27 on OMP (Plugins management claim
 check): the "Import/Export Plugins" row of the CSV tool has no link for
@@ -4230,7 +4427,7 @@ Issue report: [pkp-e2e#1033](https://github.com/pkp/e2e/issues/1033) ([docs/issu
 | Native export list, "Select All", "View", export | `…/exportSubmissionsBounce`, `…/exportSubmissions`, `…/downloadExportFile` | AFFM-165 |
 | Native "Export Issues" {OJS} | `…/exportIssuesBounce`, `…/exportIssues`; grid `grid.issues.ExportableIssuesListGridHandler` | AFFM-166, GRID-071 |
 | Users XML Plugin {OJS OMP} | `…/plugin/UserImportExportPlugin` (`importBounce`, `import`, `export`, `exportAllUsers`); grid `grid.users.exportableUsers.ExportableUsersGridHandler` | PLUG-035, AFFM-167, GRID-052 |
-| PubMed XML Export Plugin {OJS} | `…/plugin/PubMedExportPlugin` (`exportSubmissions`, `exportIssues`); settings via `grid.settings.plugins.settingsPluginGridHandler` `manage` | PLUG-034, AFFM-168 |
+| PubMed XML Export Plugin {OJS} | `…/plugin/PubMedExportPlugin` (`exportSubmissions`, `exportIssues`); settings via `grid.settings.plugins.settingsPluginGridHandler` `manage`; command line `tools/importExport.php PubMedExportPlugin` (`executeCLI()`) | PLUG-034, AFFM-168 |
 | DOAJ Plugin and DOAJ Export Plugin {OJS} | generic `doajplugin`; `…/plugin/DOAJExportPlugin` (`exportSubmissions`, `exportPublications`) | PLUG-012 |
 | DOAJ Articles list {OJS} | `grid.submissions.ExportPublishedSubmissionsListGridHandler` | GRID-078 |
 | DOAJ Publications list {OJS} | `grid.publications.ExportPublishedPublicationsListGridHandler` | GRID-076 |
@@ -4251,6 +4448,8 @@ Issue report: [pkp-e2e#1033](https://github.com/pkp/e2e/issues/1033) ([docs/issu
   `ojs/classes/plugins/{PubObjectsExportPlugin,PubObjectsExportGenericPlugin}.php`.
 - Native: `lib/pkp/plugins/importexport/native/` (plugin, deployment,
   filters), `{ojs,omp,ops}/plugins/importexport/native/`.
+- Command line: `{ojs,omp,ops}/tools/importExport.php`,
+  `lib/pkp/classes/cliTool/CommandLineTool.php` (`--user_name`).
 - Users: `lib/pkp/plugins/importexport/users/` (plugin, filters),
   `{ojs,omp}/plugins/importexport/users/`.
 - PubMed: `ojs/plugins/importexport/pubmed/`.

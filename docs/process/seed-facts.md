@@ -144,9 +144,11 @@ validation-variant server (harness.md) covers the config-file settings.
   Error": a DataCite or OPS Crossref deposit stores none, U45 S13 and S16; a DOAJ "Register" still stays
   "Submitted" until pkp/ojs#6047 merges, U63 OJS9); every "Export DOIs"
   answers 400 "An XML validation error occurred and the XML could not be
-  exported." because the agency's schema is fetched from the web, and an OJS
-  PubMed export or a DOAJ "Export" with validation ticked answers 500 with a
-  "Validation errors:" page for the same reason; "Check for updates" answers
+  exported." because the agency's schema is fetched from the web, and a DOAJ
+  "Export" with validation ticked answers 500 with a "Validation errors:" page
+  for the same reason, while an OJS PubMed export of published articles
+  downloads, its check reading the copy of PubMed's format that ships with the
+  tool (U63 Rule 32, checked 2026-12-14); "Check for updates" answers
   500; and the "Plugin Gallery" tab reads "Loading" forever behind a 500 on
   every load, which adds a crash to a probe's run record.
 - The reference lookup never runs on a test install (no job runner, no
