@@ -119,7 +119,9 @@ review comments it points to, is done on the same branches.
    4. Walk, on this slot's apps with the update applied, every screen
       step 3 named under "a user may see a difference" that no test of
       the suite covers. Walk it on `main` first, so that what differs
-      is the update's doing.
+      is the update's doing. The update is applied like a fix that is
+      being tried, and taken out again the same way (harness.md "Trying
+      a fix").
 
 6. **Settle every failure.** A red test or a difference on a screen
    has one of three ends:
