@@ -20,8 +20,8 @@ above). Five packages `npm audit` reports: vue 3.5.47, dompurify 3.5.1,
 http-proxy-middleware 3.0.11, brace-expansion and follow-redirects
 (behind others); no change to our code. Branches
 `dep-update-2026-12-14` on `pkp-e2e-bot/ui-library` (`051f9a8b`, one
-`[dep update] …` commit), `/ojs` (`c67a053574`), `/omp` (`f5511611b`),
-`/ops` (`05e408ea02`), each `Submodule update ##…##`: the same trees CI
+`[dep update] …` commit), `/ojs` (`1ef5e3a3ca`), `/omp` (`e6b2aa9e1`),
+`/ops` (`de0b49d1d8`), each `Submodule update`: the same trees CI
 ran, under other commit messages then. CI [49312551876](https://github.com/pkp-e2e-bot/e2e/actions/runs/49312551876)
 9/9 green (OPS U01 S7 green on retry, not the update's: ci-triage
 "Flake watch"). The ui-library pull request's description is

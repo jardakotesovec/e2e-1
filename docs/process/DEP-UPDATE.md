@@ -102,8 +102,8 @@ review comments it points to, is done on the same branches.
    what it changes, in the repository the code lives in. In each app,
    point `lib/ui-library` (and `lib/pkp`, when it changed) at the new
    commit, run `npm run sync-lock` and commit the pointer and
-   `package-lock.json` with PKP's general message, which ends with the
-   fork and branch: `Submodule update ##pkp-e2e-bot/dep-update-<date>##`.
+   `package-lock.json` with the general message `Submodule update`
+   (without the `##<fork>/<branch>##` ending PKP's convention has).
    No commit names a pkp-lib issue: a dependency update has none of its
    own (the maintainer's ruling, 2026-12-14).
 
