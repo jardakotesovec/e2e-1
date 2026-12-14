@@ -120,6 +120,16 @@ forEachApp(async (app) => {
             L.escape = await press(page, 'Escape');
             L.after = await page.evaluate((i) => ({editor: !!window.tinymce.get(i), windowOpen: !!document.querySelector('.pkp_modal.is_visible, .pkp_modal_panel')}), id);
             await shot(page, `legacy-${app.name}`);
+            // the same window, the bar reached with Alt+F10 (the component's own key; works at the base and on a
+            // stale compiled bundle): does Escape on a button reach the window (its "data changed" question)?
+            L.asked = [];
+            page.on('dialog', (d) => { L.asked.push(`${d.type()}: ${d.message()}`); d.dismiss().catch(() => {}); });
+            await page.frameLocator(`#${id}_ifr`).locator('body').click();
+            await page.keyboard.press('End');
+            L.alt = await press(page, 'Alt+F10');
+            L.altEscape = await press(page, 'Escape');
+            await pause(page, 800);
+            L.altAfter = await page.evaluate((i) => ({editor: !!window.tinymce.get(i), windowOpen: !!document.querySelector('.pkp_modal.is_visible, .pkp_modal_panel')}), id);
         }
     } catch (e) {
         facts.error = String(e).slice(0, 800);
