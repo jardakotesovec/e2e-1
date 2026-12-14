@@ -565,19 +565,17 @@ links under the list. <sup>g</sup>
       ticked items' metadata in the agency's format (one file; a journal
       whose "Peer Review" kind the agency accepts gets a second file for
       the reviews Rule 7 lets go) and show "Items successfully
-      exported". The install
-      checks that file against the agency's published format, which it
-      fetches from the agency's site. A file that fails the check
+      exported". A Crossref file is in Crossref's format 5.5.0 and
+      downloads as built: the install does not check it (its checker
+      cannot read that format), so a file Crossref would refuse is
+      found out only at a deposit (Rule 33). <sup>q49</sup> The install
+      checks a DataCite file against DataCite's published format, which
+      it fetches from DataCite's site. A file that fails the check
       downloads nothing: an "Error" window reads "An XML validation error
       occurred and the XML could not be exported." over a list of what the
-      check found, such as, for a Crossref work whose first author has no
-      given name, "Element '{http://www.crossref.org/schema/5.4.0}surname':
-      [facet 'minLength'] The value has a length of '0'; this underruns the
-      allowed minimum length of '1'." and the same element's pattern. An
-      install that cannot reach the agency's site gets the same window,
-      listing "Failed to locate the main schema resource at
-      'https://www.crossref.org/schemas/crossref5.4.0.xsd'." for Crossref,
-      as on the test installs. Any ticked item without a published DOI (an
+      check found. An install that cannot reach DataCite's site gets the
+      same window, listing "Failed to locate the main schema resource
+      at" with the format's address, as on the test installs. Any ticked item without a published DOI (an
       unpublished work, a published work whose DOI was cleared, an
       unpublished issue) makes the whole action fail, nothing exported,
       with an "Error" window: "One or more invalid publication objects
@@ -705,14 +703,9 @@ links under the list. <sup>g</sup>
     "View Error" open the window "Registration Error Message": "The
     deposit to {agency} failed. The details below explain the cause of
     the error:" over the agency's message (from Crossref, the messages of
-    the records it did not take, then its whole answer). With Crossref, a
-    work whose file fails the check of Rule 29 is not sent: its DOI reads
-    "Error" once the background deposit has run, and the window reads
-    "The XML is not valid against the Crossref schema and was not
-    deposited. Validation errors:" over the check's list; a work deposited
-    in the same action whose file passes is sent as usual. When the
-    install cannot fetch Crossref's format, the file is sent unchecked
-    and Crossref checks it. When the install cannot reach Crossref, the
+    the records it did not take, then its whole answer). A Crossref file
+    is sent unchecked (Rule 29) and Crossref checks it: a file it refuses
+    gives "Error" with Crossref's own message. <sup>q49</sup> When the install cannot reach Crossref, the
     DOI reads "Error" once the background deposit has run, and "View
     Error" shows the connection error. A DataCite deposit that cannot
     reach the agency never gets there: its background job fails, is
@@ -3284,6 +3277,29 @@ DataCite: note f-ojs5; DataCite under "Yes": note f-ojs8; a work the
 export accepts on a leftover galley DOI: note f-a15. What an agency is sent rests
 here on the statuses, the queued jobs and the code: the test installs
 hold no agency credentials.
+
+<a id="fn-q49"></a>
+**q49** — At the PR heads of `pkp/pkp-lib#13021`'s port to `ore`
+(`pkp/pkp-lib#14023` `c2c2c19800`, `pkp/ojs#6243` `64efbdd0cc`:
+`plugins/generic/crossref` `4557b97` → `e4920c3`, crossref-ojs#111),
+before their merge: `CrossrefExportPlugin::exportXML()` passes
+`$noValidation = true` to `PubObjectsExportPlugin::exportXML()` whatever
+its caller asks, so `NativeExportFilter::supports()` sets
+`XML_TYPE_DESCRIPTION_VALIDATE_NONE` for the export, the download and the
+deposit alike (`exportAndDeposit()` goes through the same method); the
+file's namespace and `schemaLocation` are 5.5.0 (`CrossrefExportDeployment`),
+the stored filter groups' output type is not read against it (a site
+whose groups still say `crossref5.4.0.xsd` builds the same file).
+Live on an `ore` dataset fleet (`checks/sync/ore/pkp-lib-13021/export.js`,
+after `drive.php`), work 17 published with a DOI, Crossref chosen:
+"Export DOIs" answered 200, downloaded
+`crossrefplugin-…-articles-1.xml` and showed "Items successfully
+exported"; at the `ore` tip's crossref `4557b97` the same press answered
+400, the "Error" window listing "Failed to locate the main schema
+resource at 'https://www.crossref.org/schemas/crossref5.4.0.xsd'.",
+nothing downloaded. The built files pass Crossref's
+`crossref5.5.0.xsd` under an XSD 1.1 processor (Python `xmlschema`).
+`DataciteExportPlugin` keeps the check.
 
 <a id="fn-m"></a>
 **m** — `components/ListPanel/doi/DoiListItem.vue`: tick box, title link
