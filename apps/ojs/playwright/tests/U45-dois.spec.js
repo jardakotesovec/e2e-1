@@ -42,7 +42,7 @@
  *
  * Deposits are never drained here (the test installs run no background
  * job by themselves and reach no agency: a deposit reads "Submitted" until
- * its job runs, "Export DOIs" answers 400), so no test of this file reads
+ * its job runs, a DataCite "Export DOIs" answers 400), so no test of this file reads
  * a status after a background job; S13 and S16 do, in the serial file. Every absence is read settled (the
  * list's own fetch, the action's answer) and paired with a positive
  * control taken the same way (M4, M6); the mail catcher's silence is

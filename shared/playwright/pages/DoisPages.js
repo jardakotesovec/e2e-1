@@ -111,6 +111,7 @@ const DOIS_TEXT = {
     markedUnregistered: 'Items successfully marked unregistered',
     markedStale: 'Items successfully marked needs sync',
     depositQueued: 'Items successfully submitted for deposit',
+    exported: 'Items successfully exported',
     takeAction: (count) => `Take action on ${count} selected item(s).`,
     notPublished: 'This item cannot be deposited until it has been published.',
     manuallyRegistered: 'This item has been manually registered with a registration agency.',

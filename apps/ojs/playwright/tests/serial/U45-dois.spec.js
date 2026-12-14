@@ -459,6 +459,18 @@ test.describe('DOIs (serial)', () => {
         await expect(dois.rowBadge(axRow)).toHaveText('Unregistered');
         await expect(dois.rowBadge(moRow)).toHaveText('Unpublished');
 
+        // "Export DOIs" with the published work alone: the file downloads as
+        // built, in Crossref's format 5.5.0, which the install no longer
+        // checks (Rule 29).
+        await dois.tick([axolotl.submissionId]);
+        const exportingOne = await dois.chooseBulkAction('Export DOIs');
+        await expect(exportingOne).toContainText(TEXT.exportQuestion(1, 'Crossref'));
+        const download = page.waitForEvent('download', {timeout: 30_000});
+        const exportedOne = await dois.confirmAction(exportingOne, 'Export DOIs');
+        expect(exportedOne.status(), 'the export is accepted').toBe(200);
+        expect((await download).suggestedFilename()).toMatch(/^crossrefplugin-\d{8}-\d{6}-articles-\d+\.xml$/);
+        await dois.expectNotice(TEXT.exported);
+
         // "Deposit DOIs": "Submitted" at once, "Edit" greyed (Rules 19, 29,
         // 32; A4 not asserted).
         const deposited = await dois.runBulk('Deposit DOIs', [axolotl.submissionId]);

@@ -51,7 +51,7 @@
  * a run.
  *
  * This file never runs the background jobs (outbound HTTP is dead on the
- * test installs and "Export DOIs" answers 400), so S22 reads "Submitted"
+ * test installs), so S22 reads "Submitted"
  * right after its deposits; S13's run is the serial file's. Every absence
  * is read settled (the list's own fetch, the action's answer) and paired
  * with a positive control taken the same way (M4, M6); the mail catcher's silence is

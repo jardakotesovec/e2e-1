@@ -605,21 +605,22 @@ links under the list. <sup>g</sup>
       the reviews Rule 7 lets go) and show "Items successfully
       exported". On the "Issues" tab an export the server accepts leaves
       the window open instead, with no message and no download, and the
-      issue stays ticked ⚠ [OJS15](#ojs15). The install
-      checks the file against the agency's published format, which it
-      fetches from the agency's site. A file that fails the check
-      downloads nothing: an "Error" window reads "An XML validation error
-      occurred and the XML could not be exported." over a list of what the
-      check found, such as, for a Crossref work whose first author has no
-      given name, "Element '{http://www.crossref.org/schema/5.4.0}surname':
-      [facet 'minLength'] The value has a length of '0'; this underruns the
-      allowed minimum length of '1'." and the same element's pattern. An
-      install that cannot reach the agency's site gets the same window,
-      listing "Failed to locate the main schema resource at
-      'https://www.crossref.org/schemas/crossref5.4.0.xsd'." for Crossref
-      and "Failed to locate the main schema resource at
-      'http://schema.datacite.org/meta/kernel-4/metadata.xsd'." for
-      DataCite, as on the test installs. Any ticked item without a published DOI (an
+      issue stays ticked ⚠ [OJS15](#ojs15). A Crossref file, in
+      Crossref's format 5.5.0, downloads as built: the install does not
+      check it, so a file Crossref would refuse shows only at a deposit
+      (Rule 33). A work's Crossref file is named
+      `crossrefplugin-{date}-{time}-articles-{journal id}.xml`
+      (`…-preprints-{journal id}.xml` on a preprint server), where
+      {journal id} is the number the install gave the journal, not a
+      count of the items. <sup>q56</sup> The install checks a DataCite file against
+      DataCite's published format, which it fetches from DataCite's
+      site. A file that fails the check downloads nothing: an "Error"
+      window reads "An XML validation error occurred and the XML could
+      not be exported." over a list of what the check found. An install
+      that cannot reach DataCite's site gets the same window, listing
+      "Failed to locate the main schema resource at
+      'http://schema.datacite.org/meta/kernel-4/metadata.xsd'.", as on
+      the test installs. Any ticked item without a published DOI (an
       unpublished work, a published work whose DOI was cleared and whose
       galleys carry none, an unpublished issue) makes the whole action
       fail, nothing exported, with an "Error" window: "One or more
@@ -718,9 +719,8 @@ links under the list. <sup>g</sup>
 29b. **What a Crossref file holds** {OJS OPS}. The files "Export DOIs"
     downloads are the ones a deposit sends (Rule 33), except for the
     addresses a preprint server's deposit may give (Rule 33b).
-    <sup>f-ops8</sup> A test install downloads none (Rule 29): there
-    they are read by hand on the
-    server, format check off. <sup>q49</sup> <sup>q52</sup> A work's file holds: <sup>q51</sup>
+    <sup>f-ops8</sup> A work's file holds: <sup>q49</sup> <sup>q52</sup>
+    <sup>q51</sup>
     - **Its versions**: on a journal one record per family (Rule 12),
       the newest published version's: with 1.0 and 1.1 published,
       1.1's; once 2.0 is published with a DOI of its own, 1.1's, then
@@ -801,14 +801,10 @@ links under the list. <sup>g</sup>
     "View Error" open the window "Registration Error Message": "The
     deposit to {agency} failed. The details below explain the cause of
     the error:" over the agency's message (from Crossref, the messages of
-    the records it did not take, then its whole answer). With Crossref, a
-    work whose file fails the check of Rule 29 is not sent: its DOI reads
-    "Error" once the background deposit has run, and the window reads
-    "The XML is not valid against the Crossref schema and was not
-    deposited. Validation errors:" over the check's list; a work deposited
-    in the same action whose file passes is sent as usual. When the
-    install cannot fetch Crossref's format, the file is sent unchecked
-    and Crossref checks it. When the install cannot reach the agency,
+    the records it did not take, then its whole answer). A Crossref file
+    is sent unchecked (Rule 29) and Crossref checks it: a file it refuses
+    gives "Error" with Crossref's own message. <sup>q56</sup> When the
+    install cannot reach the agency,
     the DOI reads "Error" once the background deposit has run, and "View
     Error" opens the same window over the connection error: with no
     connection, from Crossref "cURL error 7: Failed to connect to
@@ -925,7 +921,10 @@ links under the list. <sup>g</sup>
     enabled, the journal's deposited references are matched to DOIs on an
     hourly schedule
     ([Citations & references](U42-citations-and-references.md), Side
-    effects). <sup>d</sup>
+    effects). An install whose host runs its scheduled tasks with the
+    command-line task tool, as a cron job, never runs that match: there
+    the Crossref plugin fails to load, and the tool's task list has no
+    reference match ⚠ [OJS17](#ojs17). <sup>d</sup>
 41. **"Automatic Deposit".** Ticked, the box promises deposits "at
     scheduled intervals". A journal's install runs that deposit once a
     day, on the DOIs "Deposit All" takes (Rule 29a). The test installs
@@ -2022,6 +2021,15 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       deposit these records?"; press "Deposit DOIs": the same "Error"
       window; "OK" closes it, nothing is marked, and "Axolotl limb memory"
       still reads "Unregistered" (Rule 29).
+    - **"Export DOIs"**: tick "Axolotl limb memory" alone and choose
+      "Export DOIs": the window asks "You are about to export DOI
+      metadata records for 1 item(s) for Crossref. Are you sure you want
+      to export these records?"; press "Export DOIs": the window closes,
+      "Items successfully exported" shows, no "Error" window opens, and
+      the browser downloads
+      `crossrefplugin-{date}-{time}-articles-{journal id}.xml`
+      (`…-preprints-{journal id}.xml` on a preprint server), {journal id}
+      the number the install gave the scratch journal (Rule 29).
     - **"Deposit DOIs"**: tick "Axolotl limb memory" alone and run
       "Deposit DOIs": "Items successfully submitted for deposit"; its
       badge and its "Article" row read "Submitted" at once, and its
@@ -2582,6 +2590,14 @@ Left out of the scenarios above, by reason:
   - a preprint server's unlisted "%b" in "Submissions" giving the
     version's own ID number (Rule 6c) {OPS}, which waits for the body to
     say where a tester reads a version's ID number [incidental 2026-12-04]
+  - what a work's Crossref file holds (Rule 29b), read from the file
+    scenario 13's "Export DOIs" downloads: the newest published
+    version's record, and the title and subtitle with their formatting
+    written as Crossref's markup {OJS OPS} [upstream 2026-12-14]
+  - the guard for OJS17 (Rule 40), written once the fix lands: on a
+    journal with the Crossref Manager Plugin enabled, the command-line
+    task tool's list names the plugin's hourly reference match and
+    prints no "failed to be registered" {OJS} [incidental 2026-12-14]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -2642,6 +2658,7 @@ Left out of the scenarios above, by reason:
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
   - OJS15 (an issue's "Export DOIs" the server accepts leaving its window open with the issue ticked; Rules 24, 29)
   - OJS16 (a DataCite journal's export with no tar program configured reporting success and downloading nothing; Rule 29; Settings bullet 16)
+  - OJS17 (the command-line tools failing to load the Crossref plugin on a journal, and the hourly reference match never run from a cron job; Rule 40)
   - A4 (a deposited item's agency panel; Rule 30; scenario 13 passes it)
   - OPS8 (a preprint server's Crossref deposit run by the job tool giving each preprint the site's address; Rule 33b)
   - A16 (a "Needs Sync" item's agency panel; Rule 30)
@@ -2654,7 +2671,7 @@ Left out of the scenarios above, by reason:
   - A23 (a journal's or a preprint server's galley given its DOI alone at a publish; Side effects)
   - A29 (an install upgraded from 3.3 keeping an old leftover prefix, an upgrade no test runs; Fields, "DOI Prefix")
 - **No seed**:
-  - the "Export DOIs" download, "Items successfully exported" and what the file holds: the test installs cannot reach the agency's site (Rules 29, 29b; Side effects)
+  - a DataCite journal's "Export DOIs" download and "Items successfully exported": the test installs cannot reach DataCite's site (Rule 29; Side effects)
   - the reviews file of a work whose review was taken out of public view, which leaves that review out: no screen shows the file the deposit sends (Rules 29, 29b)
   - a deposit the agency itself answers with an error, and the agency's message in the "Registration Error Message" window (Rule 33)
   - a deposit the agency accepted: the panel's "Registered" through the agency and "View Record" (Rules 30, 32)
@@ -2697,6 +2714,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [OJS14](#ojs14) | A journal whose settings still hold the removed author-response DOI kind cannot save the DOIs "Setup" tab | 🐞 | medium | upstream sync (claude), 2026-12-01 — regression report |
 | [OJS15](#ojs15) | On the "Issues" tab, an "Export DOIs" the server accepts leaves its window open with no message and downloads nothing | 🐞 | user-visible · crash: script | — |
 | [OJS16](#ojs16) | A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured | 🐞 | medium · crash: server | — |
+| [OJS17](#ojs17) | On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job | 🐞 | user-visible | — |
 | [OMP1](#omp1) | A press's DOIs page lists no books when only "Files" is ticked, and "Needs DOI" skips missing file DOIs | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
 | [OMP2](#omp2) | A DOI typed into a book's file row on a press's DOIs page is saved, but "Save" reports a failure | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OPS1](#ops1) | A preprint server's "DOIs" settings box is labelled "Allow … (DOIs) to assigned to works …" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -3281,10 +3299,11 @@ the Crossref block; only the "Registration" tab, opened again, shows the
 box starred and empty. Until someone fills it, every Crossref file of
 the journal (Rule 29b) carries an empty `<crossmark_policy/>`; once
 "10.1234/policy" is saved, the next carries
-`<crossmark_policy>10.1234/policy</crossmark_policy>`. Read in the code,
-not seen: an install that reaches crossref.org refuses the empty one
-with Rule 29's "Error" window, and each deposit stops unsent, its DOI
-reading "Error".
+`<crossmark_policy>10.1234/policy</crossmark_policy>`. The install
+does not check a Crossref file (Rule 29), so the file downloads and
+each deposit is sent; read in Crossref's format, not seen: Crossref
+refuses the empty policy, and each deposited DOI reads "Error" with
+Crossref's message (Rule 33).
 Question: should saving "Yes" ask for "Update Policy DOI" when Crossref
 is the agency (or the file leave the policy out while it is empty)?
 Lean: a low 🐞; the save that makes the box required gives no sign of
@@ -3348,11 +3367,12 @@ window, but the issue stays ticked until the page is reloaded. The
 manager expects the issue's file and "Items successfully exported", as
 the "Articles" tab gives.
 
-On the test installs it shows only on a DataCite journal whose install
-names no tar program ([OJS16](#ojs16)); with one named, both agencies
-stop earlier, at the format check's "Error" window. An install that can
-fetch the agency's format meets it on every issue export that passes
-the check (read in the code).
+On a DataCite journal the test installs show it only when the install
+names no tar program ([OJS16](#ojs16)); with one named, the export
+stops earlier, at the format check's "Error" window, and an install
+that can fetch DataCite's format meets it on every issue export that
+passes the check. A Crossref journal's issue export is not checked
+(Rule 29), so it meets it on every install (both read in the code).
 Since: 2026-07-01 (pkp/pkp-lib#12509) · Basis: probe, 2026-12-14. <sup>f-ojs15</sup>
 
 <a id="ojs16"></a>
@@ -3368,6 +3388,19 @@ the failed address, not the missing program. On the "Issues" tab the
 same export leaves its window open instead ([OJS15](#ojs15)). The
 shipped configuration file names a tar program.
 Since: 2022-02-15 (pkp/pkp-lib#7014) · Basis: probe, 2026-12-14; issue report walk, 2026-12-09. <sup>f-ojs16</sup>
+
+<a id="ojs17"></a>
+**OJS17 — On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job** · 🐞 · user-visible.
+On a journal's install with the "Crossref Manager Plugin" enabled,
+every command-line tool, the job tool and the scheduled-task tool
+included, prints that the Crossref plugin "failed to be registered",
+followed by a PHP error, and goes on without the plugin. A host who
+runs the install's scheduled tasks with the task tool, as a cron job,
+expects the plugin's hourly match of deposited references to DOIs
+(Rule 40); the tool's task list has no such task, so the match never
+runs and nothing says so. Crossref deposits the job tool runs are
+still sent.
+Since: 2026-09-29 (pkp/pkp-lib#13221, pkp/ojs#5810) · Basis: probe, 2026-12-14. <sup>f-ojs17</sup>
 
 
 ### OMP
@@ -3793,7 +3826,10 @@ then the empty box; the tab without a plugin (all three apps) still has
 survived a move to "Setup" and back and was gone after leaving the
 page. The install's own task list (`lib/pkp/tools/scheduler.php list`,
 read only) shows `CrossrefCitationDoiCheckTask` hourly on the journal
-install, none on the press and preprint-server installs.
+install, none on the press and preprint-server installs. Since
+pkp/ojs#5810 (2026-09-29) the journal install's list run from the
+command line names none: the plugin fails to load there (OJS17, note
+f-ojs17; seen 2026-12-14).
 The empty box came from the select's value: with no agency stored the
 form passes `null`, and `Field::getConfig()` handed the client `''`
 (pkp/pkp-lib 87999c45b5), which matches no option. pkp/pkp-lib#14016
@@ -4281,6 +4317,55 @@ tests (`TitleFaceMarkupTest`): `<strong>` and `<em>` are written as
 themselves (Crossref 5.3.1 and 5.4.0 accept both), a line break as a
 space, a script's content is dropped, and any other tag a site's
 `allowed_title_html` lets through is dropped with its text kept.
+
+<a id="fn-q56"></a>
+**q56** — pkp/crossref-ojs#111 and pkp/crossref-ops#84
+(pkp/pkp-lib#13021), merged 2026-12-14 into OJS `main` by pkp/ojs#5876
+(`49ec37941d`, crossref `f5bf67b4dc` → `642275280d`) and into OPS `main`
+by pkp/ops#1531 (`ee7b1ef39e`, crossref `1b8340e303` → `ce9eae9d43`):
+the Crossref file's namespace and `schemaLocation` are 5.5.0
+(`http://www.crossref.org/schema/5.5.0`, `crossref5.5.0.xsd`,
+`CrossrefExportDeployment`), and `CrossrefExportPlugin::exportXML()`
+passes `$noValidation = true` to `PubObjectsExportPlugin::exportXML()`
+whatever its caller asks (Crossref's 5.5.0 schema is XSD 1.1, which
+libxml cannot read), so the download, the deposit
+(`exportAndDeposit()`), the scheduled deposit and OPS's deposit on
+publish all skip the check; `DataciteExportPlugin` keeps it. The file
+name is `ImportExportPlugin::getExportFileName()`: the plugin's prefix,
+the date and time, the objects part (`articles`, `preprints`) and
+`$context->getId()`. Live-probed 2026-12-14 (Rules 29, 33) on `main`'s
+dataset fleets (`shared/playwright/checks/sync/crossref-ojs-111/`,
+`agency.php` then `export.js`), as `dbarnes`, Crossref chosen, one
+published work with a DOI ticked: OJS work 17, the question for "1
+item(s) for Crossref", `POST api/v1/dois/submissions/export` answered
+200 `{"temporaryFileIds":[1]}`, the browser downloaded
+`crossrefplugin-20261214-113212-articles-1.xml` (the dataset journal's
+ID is 1) and "Items successfully exported" showed, no "Error" window;
+OPS preprint 19 the same, `crossrefplugin-20261214-113219-preprints-1.xml`.
+Before (crossref `f5bf67b`, `1b8340e303`) the same press answered 400,
+the "Error" window listing "Failed to locate the main schema resource
+at 'https://www.crossref.org/schemas/crossref5.4.0.xsd'.", nothing
+downloaded. DataCite (OJS) unchanged: 400, "An XML validation error
+occurred and the XML could not be exported." over "Failed to locate
+the main schema resource at
+'http://schema.datacite.org/meta/kernel-4/metadata.xsd'.", nothing
+downloaded. "Deposit DOIs" with Crossref answered 200, "Items
+successfully submitted for deposit"; after the job ran the DOI read
+"Error" with "cURL error 7: Failed to connect to api.crossref.org port
+443 …", no schema fetch. The files of 9 OJS objects (works 1 and 17,
+issue 1, six reviews) and 17 OPS preprints, built with the plugin's
+`exportXML()` (`drive.php`), and seven contributor variants (several
+Crossref roles, CRediT roles, translator only, "Other", organizations,
+an anonymous contributor) are valid against `crossref5.5.0.xsd` under an
+XSD 1.1 processor (Python `xmlschema`, `validate.py`); before, the same
+objects' files were valid against 5.4.0. A contributor's roles are
+written as repeatable `<role>` elements (vocab `crossref` or `credit`)
+inside `person_name` and `anonymous`, an organization keeps one
+`contributor_role`; a CRediT degree is not written. A site whose stored
+Crossref filter groups still name `crossref5.4.0.xsd` builds the same
+file; `tools/upgrade.php upgrade` moves them to 5.5.0
+(pkp/pkp-lib#13895). Scenario 13's scratch journal gave
+`…-articles-2.xml`.
 
 <a id="fn-m"></a>
 **m** — `components/ListPanel/doi/DoiListItem.vue`: tick box, title link
@@ -5283,9 +5368,16 @@ Live-probed 2026-09-26 (Rule 44): see q26. Checked 2026-11-23 on
 `php tools/importExport.php list` names no Crossref plugin (a
 journal: DOAJ, Native, Users, PubMed; a preprint server: Native), and
 `tools/importExport.php CrossrefExportPlugin export <file> <context> articles <id>`
-prints the tool's usage and writes nothing: the export
-plugin is registered by the Crossref Manager Plugin inside a context,
-which the tool does not load.
+prints the tool's usage and writes nothing. Corrected 2026-12-14: the
+cause is not the context. `DOIPubIdExportPlugin::supportsCLI()`, which
+the Crossref and DataCite export plugins inherit, returns `false` in
+both apps (pkp/pkp-lib#8962, ojs `2de6418b5a`, 2023-05-04), and the
+tool lists only plugins that support it and prints the usage for one
+that does not. Seen 2026-12-14 on `main` (`PKP_CONFIG_FILE=config.test.ds1.inc.php php tools/importExport.php list`):
+the same lists, and on a journal each run also printed "Plugin
+APP\plugins\generic\crossref\CrossrefPlugin failed to be registered"
+with a `TypeError` from `CrossrefCitedBy::__construct()` (OJS17, note
+f-ojs17); a preprint server printed no error.
 
 <a id="fn-q26"></a>
 **q26** — Live-probed 2026-09-26 (Rule 44; A20), all three apps: Tools ›
@@ -5792,7 +5884,10 @@ the serial project only), and read "Error" after it (Rule 33, note
 q53), each with its message (Rule 33a, note f-a31); every other
 deposit in the scenarios is read before any run, "Submitted". Scenario 13's Site Administrator is the installer's
 `admin` (`docs/process/users.md`); "Failed Jobs" lists every job of the
-fleet, other tests' included. Scenarios 1–11 run on all three apps,
+fleet, other tests' included. Scenario 13's "Export DOIs" of "Axolotl limb
+memory" alone answers 200 (`api/v1/dois/submissions/export`), and the
+download's name ends in the scratch journal's ID, not a fixed number
+(`…-articles-2.xml` seen 2026-12-14; note q56). Scenarios 1–11 run on all three apps,
 12 and 13 on OJS and OPS, 14–18 on OJS, 19 on OMP, 20 and 21 on all three, 22 on OJS and OPS and
 23 on OJS. In the scenarios {its number} is the number
 the item's row shows, the submission's. Live-probed 2026-09-26: these
@@ -6630,7 +6725,11 @@ the same messages. `ArticleCrossrefXmlFilter::createJournalArticleNode()`
 adds the Crossmark node whenever "DOI Versioning" is on, and
 `appendCrossmarkNode()` writes the stored `updatePolicyDoi` as it is.
 3.5 is not affected: a journal there has neither "DOI Versioning" nor
-"Update Policy DOI".
+"Update Policy DOI". Since 2026-12-14 (pkp/crossref-ojs#111, note q56)
+the install checks no Crossref file: the export downloads the file with
+the empty policy and the deposit sends it; `common5.5.0.xsd` still
+types `crossmark_policy` as `doi_t`, so Crossref's check refuses it
+(read in the schema, not driven).
 
 <a id="fn-f-ojs13"></a>
 **f-ojs13** — Live-probed 2026-11-05, OJS `main` (`9552aa521a`) and
@@ -6744,7 +6843,10 @@ to answer `temporaryFileIds` and left the issues' twin as it was. With
 an install that fetches the agency's format gets a 200 with a file id
 from every issue export that passes the check, and the same loop fails
 (code). `stable-3_5_0` is not affected: its `DoiListPanel.vue` reads
-the single `temporaryFileId` its `DoiController` answers (code). First
+the single `temporaryFileId` its `DoiController` answers (code).
+Since 2026-12-14 (pkp/crossref-ojs#111, note q56) a Crossref issue
+export is not checked, so it reaches the same 200 and the same loop on
+the test installs too (code; not driven since). First
 seen 2026-12-09 on the walks of pkp/pkp-lib#13170's report (note
 f-ojs16).
 
@@ -6771,6 +6873,34 @@ Since ojs `81664e1421` (pkp/pkp-lib#7014, 2022-02-15); 3.3's
 export plugin refused with an error notification. Upstream:
 pkp/pkp-lib#13170 (open).
 Issue report: [pkp-e2e#1221](https://github.com/pkp/e2e/issues/1221) ([docs/issues/pkp-lib-13170-datacite-export-without-tar-downloads-nothing.md](../issues/pkp-lib-13170-datacite-export-without-tar-downloads-nothing.md)).
+
+<a id="fn-f-ojs17"></a>
+**f-ojs17** — Live-probed 2026-12-14, OJS `main` (`49ec37941d`,
+crossref `642275280d`), dataset fleet 1 with the Crossref Manager Plugin
+enabled on `publicknowledge`: `php tools/importExport.php list`,
+`php lib/pkp/tools/scheduler.php list` (read only) and
+`php lib/pkp/tools/jobs.php work` each printed "Plugin
+APP\plugins\generic\crossref\CrossrefPlugin failed to be registered"
+and
+`TypeError: APP\plugins\generic\crossref\CrossrefCitedBy::__construct(): Argument #2 ($context) must be of type PKP\context\Context, null given, called in …/plugins/generic/crossref/CrossrefPlugin.php on line 223`;
+the scheduler's list named no `CrossrefCitationDoiCheckTask` (it did on
+2026-09-26, note d), and the queued Crossref deposit job still ran.
+Cause: `CrossrefPlugin::register()` calls `_pluginInitialization()` for
+an enabled plugin, which hooks `ArticleHandler::view` to
+`$this->getCitedBy()->setupCitedByComponents(...)`; `getCitedBy()`
+builds `CrossrefCitedBy` with
+`Application::get()->getRequest()->getContext()`, null without a web
+request, so the constructor throws inside `PluginRegistry::register()`,
+which logs it and leaves the plugin unregistered; then
+`PKPScheduler::registerPluginSchedules()` (all enabled plugins) never
+calls the plugin's `registerSchedules()`. The export plugin is
+registered before the throw; the tool's list leaves it out for another
+reason (note x). Since crossref `017c189`/`3426129` (pkp/pkp-lib#13221,
+pkp/crossref-ojs#108), brought into OJS `main` by `efd71c9e0e`
+(pkp/ojs#5810, 2026-09-29); `ore`'s crossref (`e4920c3`) has the same
+line 223; `stable-3_5_0`'s crossref has no `CrossrefCitedBy`. OPS's
+Crossref plugin has no cited-by and prints no error. A run of the
+scheduled tasks at the end of a page load was not checked.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `omp/classes/submission/Collector.php`
