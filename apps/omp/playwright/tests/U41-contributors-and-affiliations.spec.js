@@ -20,9 +20,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞: nothing reads a row's affiliation line or S6's dangling comma
- *   (the five-contributor book's affiliated contributor is read only for
- *   the institution's absence).
+ * - A1 🐞: nothing reads a row's affiliation line.
  * - A2 ❓: S3 reads the publish window's own sentence, never its silence.
  * - A3 🐞: journal and preprint server only.
  * - A5 🐞: S4's registry-backed step answers the browser's registry
@@ -1634,9 +1632,7 @@ test.describe('Contributors & affiliations (U41)', () => {
         await expect(screen.primaryContactBadge(`Bob ${family}`)).toHaveCount(0);
 
         // The second book: four more contributors (five with the
-        // submitter), the first of them, Cara, with a typed affiliation
-        // (her trace on the compacted line, A1's dangling comma, is never
-        // read).
+        // submitter), the first of them, Cara, with a typed affiliation.
         screen = await openContributors(managerPage, tag, five.submissionId);
         const givens = ['Cara', 'Dana', 'Erik', 'Fola'];
         for (const [i, given] of givens.entries()) {
@@ -1698,12 +1694,12 @@ test.describe('Contributors & affiliations (U41)', () => {
         await expect(authorLine).not.toContainText('Primary Contact');
 
         // A book with five contributors: the credits compact to a single
-        // flowed line of semicolon-joined names — no per-contributor
-        // blocks, no affiliations (Cara's institution name absent), ROR
-        // marks, ORCID icons or role names (OMP1); the controls are the
-        // first book's credits above, which carry the affiliation and the
-        // roles. Name order is not asserted: this list is never pinned
-        // and the rule is presence, not order.
+        // flowed line joined by semicolons — Cara as "{name}, {affiliation}",
+        // the others by name alone; no per-contributor blocks, ROR marks,
+        // ORCID icons or role names (OMP1); the controls are the first
+        // book's credits above, which carry the roles. Name order is not
+        // asserted: this list is never pinned and the rule is presence,
+        // not order.
         await page.goto(bookUrl(tag, five.submissionId));
         const fiveBlock = authorsBlock(page);
         await expect(fiveBlock).toContainText('Ada Author', {timeout: 30_000});
@@ -1714,7 +1710,11 @@ test.describe('Contributors & affiliations (U41)', () => {
         await expect(fiveBlock.locator('.sub_item')).toHaveCount(0);
         await expect(fiveBlock.locator('.contributor_roles')).toHaveCount(0);
         await expect(fiveBlock.locator('.value.affiliation')).toHaveCount(0);
-        await expect(fiveBlock).not.toContainText(fiveInst);
+        await expect(fiveBlock).toContainText(`Cara F0${tag}, ${fiveInst}`);
+        for (const [i, given] of givens.slice(1).entries()) {
+            await expect(fiveBlock).not.toContainText(`${given} F${i + 1}${tag},`);
+        }
+        await expect(fiveBlock).not.toContainText('Ada Author,');
         await expect(fiveBlock.locator('a[href*="ror.org"]')).toHaveCount(0);
         await expect(fiveBlock.locator('a[href*="orcid.org"], .orcid')).toHaveCount(0);
     });

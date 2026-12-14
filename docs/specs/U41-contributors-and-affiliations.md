@@ -319,8 +319,9 @@ screen, Rule 12): <sup>e</sup>
     Biography" for one). Above each statement it shows "{name}, {affiliations}", or the name with no
     comma for a contributor without an affiliation. On a press, a book
     with five or more contributors compacts the credits to a single
-    flowed line of names joined by semicolons, without affiliations, ROR
-    marks, ORCID icons or role names [OMP1](#omp1). An Edited Volume's
+    flowed line joined by semicolons, each entry "{name}, {affiliations}"
+    or the name alone for a contributor without one, with no ROR marks,
+    ORCID icons or role names [OMP1](#omp1). An Edited Volume's
     book page credits its volume editors in place of the contributor
     list, each name suffixed "(ed)", with the role name [OMP2](#omp2).
     <sup>h</sup>
@@ -795,10 +796,10 @@ catcher's address.
      either contributor as the primary contact (Rule 10).
    - **A book with five contributors**: on a press, open the second
      book's page: with five or more contributors the credits compact to
-     a single flowed line of names joined by semicolons, with no
-     affiliations, ROR marks, ORCID icons or role names ([OMP1](#omp1));
-     the affiliated contributor's only trace is a dangling comma after
-     the name (⚠ [A1](#a1)) (Rule 14).
+     a single flowed line joined by semicolons, the affiliated
+     contributor as "{name}, {affiliation}" and the others by name
+     alone, with no ROR marks, ORCID icons or role names
+     ([OMP1](#omp1)) (Rule 14).
    - **Control**: in the workflow, the item's "Contributors" list shows
      the "Primary Contact" badge on the submitting author's row, the
      choice readers never see (Rules 3, 10). <sup>s6</sup>
@@ -1049,9 +1050,6 @@ Left out of the scenarios above, by reason:
   - the guard for A1 (issue report
     `docs/issues/U41-A1-contributor-rows-no-affiliation.md`): a
     contributor row showing the affiliation its "Edit" window lists [report 2026-10-03]
-  - the guard for A1 (issue report
-    `docs/issues/U41-A1-book-page-long-credits-dangling-comma.md`): on a
-    book page with five or more contributors, each affiliation shown [report 2026-10-03]
   - the guard for A9 (issue report
     `docs/issues/U41-A9-ror-logo-link-unnamed.md`): scenario 6's landing
     page, every ROR logo link with a name [report 2026-10-03]
@@ -1201,7 +1199,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
-| [A1](#a1) | Contributor rows never show affiliations, though the list reserves a line for them; a press's book page with five or more contributors shows "Name, ;" | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
+| [A1](#a1) | Contributor rows never show affiliations, though the list reserves a line for them | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A3](#a3) | Journal and preprint server listings still name contributors unticked from "Publication Lists" | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A5](#a5) | A registry pick the server cannot cache raises an error dialog, then saves and publishes with no name until the install's registry copy gains it | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A14](#a14) | With a single contributor role, as on an upgraded preprint server, saving any contributor fails with an error | 🐞 | medium · crash: server | issues (claude), 2026-10-15 — re-verified |
@@ -1245,12 +1243,7 @@ The wizard's "Review" step lists each contributor by name with its role
 badges, and the primary contact with "Primary Contact", but never with
 the affiliation. An editor or author checking the contributors must
 open each "Edit" window to see an affiliation.
-The affiliations are stored and reach the reader pages, with one
-exception on a press, from a fault of its own: a book page that lists
-five or more names in one compact byline ([OMP1](#omp1)) shows every
-affiliated contributor as "{name}, ;", the comma with nothing after it.
-That holds for a book's contributors, a chapter page's authors and an
-edited volume's volume editors.
+The affiliations are stored and reach the reader pages.
 Basis: code reading + probe, 2026-11-23. <sup>f-a1</sup>
 
 <a id="a2"></a>
@@ -1384,8 +1377,8 @@ link.
 
 The link is in the three apps' own page templates, which the default
 theme uses. On a press, it shows only on books with fewer than five
-contributors. With five or more, the book page lists names only, with no
-logos.
+contributors. With five or more, the book page lists names and
+affiliation names only, with no logos.
 Basis: probe, 2026-10-03. <sup>f-a9</sup>
 
 <a id="a10"></a>
@@ -1717,9 +1710,10 @@ On a press, a catalog book page with five or more contributors switches
 from the full per-contributor blocks to a single flowed line of names
 joined by semicolons, with no ROR marks, no ORCID icons, no role names
 and no CRediT roles. This is a deliberate layout for long author lists.
-In practice the line is names-only: every affiliation is missing from
-it, so a contributor with one renders as "{name}, ;", a dangling comma
-with nothing after it, from a fault in the page itself (⚠ [A1](#a1)).
+A contributor with an affiliation reads "{name}, {affiliations}" (several
+joined by commas), one without reads as the name alone. The same line
+serves a chapter page's authors and an edited volume's volume editors
+when they number five or more.
 Basis: code reading + probe. <sup>f-omp1</sup>
 
 <a id="omp2"></a>
@@ -2901,22 +2895,9 @@ commits. Live-confirmed 2026-08-28: the empty reserved line sits in the
 DOM on OJS, OMP and OPS, workflow list and wizard Review list alike; a
 contributor whose Edit panel held a saved affiliation (one migrated
 from the submitter's profile) still showed no affiliation text on
-either surface. The OMP reader-side symptom, same date: on a
-five-contributor book page the one contributor with a (typed, saved)
-affiliation rendered as "Ben Beta, ;" in the compacted line —
-`submission.authorWithAffiliation` with an empty affiliation value.
-It comes from a fault in the book page itself, not from the rows' dead
-field; settled by the issue report's walk of 2026-10-03 (OMP `main` and `stable-3_5_0`;
-kept script
-`shared/playwright/checks/issues/book-page-long-credits-dangling-comma/walk.js`;
-the "Preview" of a book with five or more contributors read "Dietmar
-Kennepohl, ; Terry Anderson, ; …"): OMP
-`templates/frontend/components/authors.tpl`'s five-or-more branch
-captures the names into `$authorAffiliations` and passes
-`$authorAffiliation`, never assigned, to the text, since pkp/omp#1819
-(`17f2661a46`, 2025-01-30) renamed the capture and left the `translate`
-line. The chapter page and an edited volume's editors run the same
-branch (code read).
+either surface. The OMP book page's compacted byline ("Ben Beta, ;"),
+once read as part of this entry, was a fault of its own, fixed by
+`pkp/omp#2659`; its evidence is f-omp1's.
 Drift sweep, live-probed 2026-11-20 (OJS, OMP and OPS on `main`, two
 runs each, a scratch context; kept script `shared/playwright/checks/U41/SW20/sw20.js`, part `access`): the
 wizard's "Review" step read "Contributors Edit Ada Author Primary
@@ -2924,7 +2905,6 @@ Contact Author Wendy Wizard Author", Wendy Wizard holding "Wizard
 Institute" in her "Edit" window; the workflow and wizard rows' subtitle
 line was present and empty for every affiliated contributor.
 Issue report: [pkp-e2e#756](https://github.com/pkp/e2e/issues/756) ([docs/issues/U41-A1-contributor-rows-no-affiliation.md](../issues/U41-A1-contributor-rows-no-affiliation.md)).
-Issue report: [pkp-e2e#758](https://github.com/pkp/e2e/issues/758) ([docs/issues/U41-A1-book-page-long-credits-dangling-comma.md](../issues/U41-A1-book-page-long-credits-dangling-comma.md)). The team's copy is `pkp/pkp-lib#14024` (2026-12-14).
 
 <a id="fn-f-a2"></a>
 **f-a2 — A2 evidence.** `PKP\author\DAO::delete()` sets
@@ -3571,7 +3551,16 @@ branch renders `submission.authorWithAffiliation` entries. Live-probed
 2026-08-28 (five-contributor scratch monograph): one flowed line,
 "Alicia Alpha; Ben Beta, ; Carl Gamma; Dana Delta; Erik Epsilon" —
 semicolon-joined names, the dangling comma on the one contributor with
-an affiliation (A1's footnote).
+an affiliation. That comma was the fault of
+`pkp/pkp-lib#14024`, fixed by `pkp/omp#2659` (`main`) and `pkp/omp#2658`
+(3.5): at the PR heads `8107e94d8c` and `a24270c8ae`, before their
+merge, the walk of its issue report
+([pkp-e2e#758](https://github.com/pkp/e2e/issues/758), PKP's test
+dataset) read submission 7's "Preview" as "Dietmar
+Kennepohl, Athabasca University; Terry Anderson, University of Calgary;
+Paul Gorsky, University of Alberta; Gale Parchoma, Athabasca University;
+Stuart Palmer, University of Alberta", and a sixth contributor added
+without an affiliation as "Ana u41a Person", no comma.
 
 <a id="fn-f-omp2"></a>
 **f-omp2 — OMP2 evidence.** OMP `monograph_full.tpl` passes `$editors`
