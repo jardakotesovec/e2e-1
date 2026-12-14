@@ -3948,7 +3948,7 @@ hook IssueHandler::view::galley", "Call to a member function
 getLocalizedFullTitle() on null" (Eidos's
 `pdfJsViewer/templates/display.blade`) and "Undefined variable
 $publication"; the Default Theme opens the viewer.
-Issue report: [docs/issues/U76-A22-full-issue-pdf-downloads-under-eidos.md](../issues/U76-A22-full-issue-pdf-downloads-under-eidos.md).
+Issue report: [pkp-e2e#1252](https://github.com/pkp/e2e/issues/1252) ([docs/issues/U76-A22-full-issue-pdf-downloads-under-eidos.md](../issues/U76-A22-full-issue-pdf-downloads-under-eidos.md)).
 
 <a id="fn-f-a23"></a>
 **f-a23** — Note n. Live-probed 2026-12-03 (two runs): the current
@@ -4057,7 +4057,7 @@ holding a verified iD and an access token, `{journal}/about/editorialMasthead`
 answered 500 with an empty page, logging "Call to a member function
 getData() on string (View: …/editorialMasthead.blade)"; the Default
 Theme's page shows, the reviewer with the icon.
-Issue report: [docs/issues/U76-A37-eidos-masthead-reviewer-orcid-error.md](../issues/U76-A37-eidos-masthead-reviewer-orcid-error.md).
+Issue report: [pkp-e2e#1253](https://github.com/pkp/e2e/issues/1253) ([docs/issues/U76-A37-eidos-masthead-reviewer-orcid-error.md](../issues/U76-A37-eidos-masthead-reviewer-orcid-error.md)).
 
 <a id="fn-f-a38"></a>
 **f-a38** — Note r. Live-probed 2026-12-03 (two runs): an editor with a
@@ -4131,7 +4131,7 @@ a list.
 name, the site's home page and search answered 500, Login and Register
 opened, Login reading "Sign in to your account at ."; a saved "Site
 Name" ended it.
-Issue report: [docs/issues/U76-A47-eidos-site-without-name-server-error.md](../issues/U76-A47-eidos-site-without-name-server-error.md).
+Issue report: [pkp-e2e#1254](https://github.com/pkp/e2e/issues/1254) ([docs/issues/U76-A47-eidos-site-without-name-server-error.md](../issues/U76-A47-eidos-site-without-name-server-error.md)).
 
 <a id="fn-f-a48"></a>
 **f-a48** — Note u. Live-probed 2026-12-03 (two runs): on the site's
@@ -4250,7 +4250,7 @@ public comments on, the page of an article whose version stage is
 "Author's Original" logged the page error "Invalid or unexpected token"
 as it loaded and showed no "Comments" tab; the journal's Version of
 Record articles showed it. The failing script was not traced.
-Issue report: [docs/issues/U76-A65-author-original-article-comments-never-show.md](../issues/U76-A65-author-original-article-comments-never-show.md).
+Issue report: [pkp-e2e#1255](https://github.com/pkp/e2e/issues/1255) ([docs/issues/U76-A65-author-original-article-comments-never-show.md](../issues/U76-A65-author-original-article-comments-never-show.md)).
 
 <a id="fn-f-a66"></a>
 **f-a66** — Note n. Live-probed 2026-12-03 (two runs): on the earlier
