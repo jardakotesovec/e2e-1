@@ -1,0 +1,22 @@
+--- a/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
++++ b/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
+@@ -208,6 +208,9 @@
+ 		 */
+ 		compiledInit() {
+ 			var self = this;
++			// Without an upload address a picture has nowhere to be kept, so the box
++			// takes none pasted or dropped, and sends none it holds for upload
++			const canUploadImages = !!this.uploadUrl;
+ 			var urlConverterCallback = function (url) {
+ 				// removes script_host from smarty variables
+ 				const smartyVariable = /\{\$(\w*)\}/.exec(url);
+@@ -224,7 +227,8 @@
+ 				sandbox_iframes: false,
+ 				skin_url: pkp?.tinyMCE?.skinUrl,
+ 				content_css: $.pkp.app.tinyMceContentCSS,
+-				paste_data_images: true,
++				paste_data_images: canUploadImages,
++				automatic_uploads: canUploadImages,
+ 				relative_urls: false,
+ 				remove_script_host: false,
+ 				convert_urls: true,

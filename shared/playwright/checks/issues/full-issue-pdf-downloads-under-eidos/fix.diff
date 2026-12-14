@@ -1,0 +1,24 @@
+--- a/plugins/themes/eidos/templates/plugins/generic/pdfJsViewer/templates/display.blade
++++ b/plugins/themes/eidos/templates/plugins/generic/pdfJsViewer/templates/display.blade
+@@ -1,11 +1,19 @@
++@php
++    /**
++     * The plugin's issue callback (a full-issue galley) assigns no
++     * submission or publication: the bar names the issue instead.
++     */
++    $isIssueGalley = !isset($galleyPublication);
++@endphp
++
+ <x-layout.galley
+     title="{{ $galleyTitle }}"
+-    submissionTitle="{{ $publication->getLocalizedFullTitle() }}"
++    submissionTitle="{{ $isIssueGalley ? $issue->getIssueIdentification() : $publication->getLocalizedFullTitle() }}"
+     class="page-galley page-galley-pdf"
+     backUrl="{{ $parentUrl }}"
+     downloadUrl="{{ $pdfUrl }}"
+     notice="{!!
+-        !$isLatestPublication
++        $isIssueGalley || !$isLatestPublication
+         ? ''
+         : __('submission.outdatedVersion', [
+             'datePublished' => ViewHelper::dateFormat($galleyPublication->getData('datePublished'), $dateFormatLong),

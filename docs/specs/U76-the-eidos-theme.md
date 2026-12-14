@@ -1891,7 +1891,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A18](#a18) | A highlight's picture is cut to fill its frame; its arrow and dots are hard to see on it | 🐞 | minor | — |
 | [A20](#a20) | The issue page shows no DOI for an issue that has one | 🐞 | user-visible | — |
 | [A21](#a21) | Listings show no page numbers; tables of contents show authors a section hides | 🐞 | user-visible | — |
-| [A22](#a22) | A full-issue PDF downloads instead of opening in the viewer | 🐞 | user-visible · crash: server | — |
+| [A22](#a22) | Under the Eidos theme, a reader pressing an issue's full-issue "PDF" gets a download instead of the PDF viewer | 🐞 | low · crash: server | issues (claude), 2026-12-14 — re-verified |
 | [A23](#a23) | The galley viewers call the current version outdated and say nothing on an old one | 🐞 | user-visible | — |
 | [A24](#a24) | A locked galley shows neither its price nor that it needs a subscription or fee | 🐞 | minor | — |
 | [A25](#a25) | "Peer Review" and "Reviewer Recommendations" show on every article, reviewed or not | 🐞 | user-visible | — |
@@ -1900,7 +1900,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A32](#a32) | Sorted by reviewer, anonymous reviews fall under one empty heading | 🐞 | minor | — |
 | [A33](#a33) | "Author Response" is dated with the round's last review | 🐞 | minor | — |
 | [A34](#a34) | Comment dates always read as time passed, never as a date | 🐞 | minor | — |
-| [A37](#a37) | "Editorial Masthead" fails when it lists a reviewer with a verified ORCID iD | 🐞 | user-visible · crash: server | — |
+| [A37](#a37) | Under Eidos, "Editorial Masthead" is an empty error page once a reviewer it lists has a verified ORCID iD | 🐞 | medium · crash: server | issues (claude), 2026-12-14 — re-verified |
 | [A38](#a38) | Masthead and history ORCID icons all link to one made-up iD; reviewers get an empty link | 🐞 | user-visible | — |
 | [A39](#a39) | "Editorial History" shows no years | 🐞 | user-visible | — |
 | [A40](#a40) | "Contact" shows template code in place of the contact's affiliation | 🐞 | user-visible | — |
@@ -2158,11 +2158,20 @@ where the Default Theme shows them in all of them.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a21</sup>
 
 <a id="a22"></a>
-**A22 — A full-issue PDF downloads instead of opening in the viewer** · 🐞 · user-visible · crash: server.
-On an issue with a full-issue PDF, the galley's link downloads the file,
-where the Default Theme opens it in the PDF viewer: the viewer's page
-fails on every press, and the file is downloaded in its place.
-Since: 2026-12-01 (new) · Basis: probe. <sup>f-a22</sup>
+**A22 — Under the Eidos theme, a reader pressing an issue's full-issue "PDF" gets a download instead of the PDF viewer** · 🐞 · low · crash: server.
+On a journal that uses the Eidos theme, a reader who presses the "PDF"
+button of a full-issue galley on the issue's page gets the file as a
+download. Under the Default Theme the same press opens the PDF viewer.
+
+The app fails on the server: drawing the Eidos viewer page throws an
+error. The app logs the error and sends the PDF file instead of the
+page. The reader gets the whole issue and can open it on their own
+computer, but cannot read it in the browser.
+
+Eidos is new on `main` and in no release yet; a journal uses it only
+after choosing it under "Theme". Articles' PDF galleys open in the
+viewer under Eidos as usual.
+Since: 2026-12-01 (new) · Basis: probe, 2026-12-14. <sup>f-a22</sup>
 
 <a id="a23"></a>
 **A23 — The galley viewers call the current version outdated and say nothing on an old one** · 🐞 · user-visible.
@@ -2280,11 +2289,24 @@ journal's name? Lean: yes.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a36</sup>
 
 <a id="a37"></a>
-**A37 — "Editorial Masthead" fails when it lists a reviewer with a verified ORCID iD** · 🐞 · user-visible · crash: server.
-With "Enable listing of reviewers on the masthead" on and one of last
-year's reviewers holding a verified ORCID iD, the whole "Editorial
-Masthead" page fails with a server error instead of showing.
-Since: 2026-12-01 (new) · Basis: probe. <sup>f-a37</sup>
+**A37 — Under Eidos, "Editorial Masthead" is an empty error page once a reviewer it lists has a verified ORCID iD** · 🐞 · medium · crash: server.
+On a journal that uses the Eidos theme and lists its reviewers on the
+masthead, every visitor gets a server error and an empty page on
+"Editorial Masthead". This happens once a reviewer listed under "Peer
+Reviewers in Previous Year" has a verified ORCID iD. Reviewers are
+listed there when they completed a review in the previous calendar
+year.
+
+The page stays down for every visitor until the list changes, and
+nobody at the journal is told. The only way to get the page back is to
+give up the reviewer list or the theme.
+
+Eidos is new on `main` and is in no release yet, so no live journal
+loses its masthead today. On a journal it needs the Eidos theme and
+"Enable listing of reviewers on the masthead", which are both off on a
+new journal. Under the Default Theme the same page shows the reviewer
+with the ORCID icon.
+Since: 2026-12-01 (new) · Basis: probe, 2026-12-14. <sup>f-a37</sup>
 
 <a id="a38"></a>
 **A38 — Masthead and history ORCID icons all link to one made-up iD; reviewers get an empty link** · 🐞 · user-visible.
@@ -3845,6 +3867,7 @@ hook IssueHandler::view::galley", "Call to a member function
 getLocalizedFullTitle() on null" (Eidos's
 `pdfJsViewer/templates/display.blade`) and "Undefined variable
 $publication"; the Default Theme opens the viewer.
+Issue report: [docs/issues/U76-A22-full-issue-pdf-downloads-under-eidos.md](../issues/U76-A22-full-issue-pdf-downloads-under-eidos.md).
 
 <a id="fn-f-a23"></a>
 **f-a23** — Note n. Live-probed 2026-12-03 (two runs): the current
@@ -3946,6 +3969,7 @@ holding a verified iD and an access token, `{journal}/about/editorialMasthead`
 answered 500 with an empty page, logging "Call to a member function
 getData() on string (View: …/editorialMasthead.blade)"; the Default
 Theme's page shows, the reviewer with the icon.
+Issue report: [docs/issues/U76-A37-eidos-masthead-reviewer-orcid-error.md](../issues/U76-A37-eidos-masthead-reviewer-orcid-error.md).
 
 <a id="fn-f-a38"></a>
 **f-a38** — Note r. Live-probed 2026-12-03 (two runs): an editor with a
