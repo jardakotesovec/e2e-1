@@ -636,6 +636,29 @@ async function closeTopModal(page) {
 }
 
 /**
+ * Open a Reviewers-panel row's "More Actions" › "Review Details" (the
+ * entry an editor has before the review is submitted, where "Read Review"
+ * is not offered yet) and resolve the "Review Details: {title}" window once
+ * its "Reviewer Files" table shows (U28 S6). Anchored by the dialog's
+ * title, never by [data-cy="active-modal"], whose wrapper computes
+ * visibility:hidden for this window. While it is open the workflow
+ * modal's rows are unmounted: read the window, then reopen the workflow.
+ */
+async function openReviewDetailsFromMenu(page, row) {
+    await row.getByRole('button', {name: 'More Actions'}).click();
+    await page.getByRole('menuitem', {name: 'Review Details', exact: true}).click();
+    const window = page.getByRole('dialog', {name: /^Review Details:/});
+    await expect(window).toBeVisible({timeout: 20_000});
+    await expect(reviewDetailsFilesTable(window)).toBeVisible({timeout: 20_000});
+    return window;
+}
+
+/** The "Reviewer Files" table of a "Review Details" window (U28 S6). */
+function reviewDetailsFilesTable(window) {
+    return window.getByRole('table', {name: 'Reviewer Files'});
+}
+
+/**
  * Open the "Files for Review" panel's selection window ("Current Review
  * Files For Round N": the submission's workflow files with checkboxes, an
  * "Upload Review File" link, "OK" to confirm). Resolves the window.
@@ -1262,6 +1285,8 @@ module.exports = {
     expectRoundStatusLines,
     recordRecommendation,
     closeTopModal,
+    openReviewDetailsFromMenu,
+    reviewDetailsFilesTable,
     openReviewFilesDialog,
     showAllStageFiles,
     reviewFileCheckbox,

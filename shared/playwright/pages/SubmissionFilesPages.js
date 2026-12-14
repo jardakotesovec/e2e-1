@@ -35,6 +35,10 @@
  * - captureDownload / zipEntryNames — a download read through Playwright's
  *   download event (a list's name link opens a new tab, so the tab's
  *   download counts too), and the entry names of a downloaded zip.
+ * - downloadByAddress / expectFileAddressRefused — a file link's address
+ *   opened as another account (a reviewer's step-1 link pasted by an
+ *   editor, an author, a reader): the download, or the page's refusal
+ *   with no download.
  *
  * DOM shapes: the U36 claim check (.reports/U36/screen-notes.md, ccK1–ccK5)
  * and the templates they cite; verified by the OJS suite 2026-09-23.
@@ -186,6 +190,53 @@ async function downloadHead(download, length = 8) {
     return fs.readFileSync(file).subarray(0, length).toString('latin1');
 }
 exports.downloadHead = downloadHead;
+
+/**
+ * Open a file link's address in the page, the way a user pastes a link
+ * copied from another screen (a reviewer's step-1 link opened by an
+ * editor), and return the download it starts. Rejects when nothing
+ * downloads within `timeout`.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} href the link's address
+ * @param {{timeout?: number}} [options]
+ * @returns {Promise<import('@playwright/test').Download>}
+ */
+async function downloadByAddress(page, href, {timeout = 30_000} = {}) {
+    const [download] = await Promise.all([
+        page.waitForEvent('download', {timeout}),
+        // A download aborts the navigation ("Download is starting").
+        page.goto(href).catch(() => null),
+    ]);
+    return download;
+}
+exports.downloadByAddress = downloadByAddress;
+
+/**
+ * Open a file link's address the app refuses to this account: the page
+ * shows `message` and no download starts. Settled: a download would have
+ * started before the page's text arrived (it aborts the navigation that
+ * the text answers). The refusal's shape (a line of machine text on a
+ * page with no header, U28 A6) is asserted neither way.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} href the link's address
+ * @param {string} message the sentence the page shows
+ */
+async function expectFileAddressRefused(page, href, message) {
+    /** @type {import('@playwright/test').Download[]} */
+    const got = [];
+    const onDownload = (/** @type {import('@playwright/test').Download} */ d) => got.push(d);
+    page.on('download', onDownload);
+    try {
+        await page.goto(href);
+        await expect(page.getByText(message)).toBeVisible({timeout: 30_000});
+        expect(got.map((d) => d.suggestedFilename()), 'no file downloads').toEqual([]);
+    } finally {
+        page.off('download', onDownload);
+    }
+}
+exports.expectFileAddressRefused = expectFileAddressRefused;
 
 // ---------------------------------------------------------------------------
 // Browser dialogs (confirm/alert)

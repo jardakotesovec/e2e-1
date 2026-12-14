@@ -16,7 +16,7 @@
  * everything else left out; 🐞 findings are never asserted as contract,
  * PRINCIPLES M3, and a claim parked on an open ❓ is not a coverage gap):
  * A1, A2, A3, A4, A5, A6, A7, A9, A10, A11, A12, A13, A14, A15, A16, A17,
- * A18, OMP3. Retired: A8, OMP2, OMP4.
+ * A18, A19, A20, A21, A22, OMP3, OMP5. Retired: A8, OMP2, OMP4.
  *
  * Seeding: scenario endpoints only. Scenarios 1–4, 6, 7, 11, 12, 14 and 18
  * run on the seeded press with the roster reviewers and scratch monographs
@@ -51,6 +51,8 @@ const {
     closeTopModal,
     uploadRoundReviewFile,
     assignParticipant,
+    openReviewDetailsFromMenu,
+    reviewDetailsFilesTable,
 } = require('../pages/ReviewStagePages.js');
 const {
     reviewerRow,
@@ -78,6 +80,10 @@ const JULIA = 'reviewer.julia';
 const PAUL = 'reviewer.paul';
 const RAVI = 'sectioneditor.ravi';
 const MAYA = 'manager.maya';
+const RITA = 'assistant.rita';
+const ALEX = 'author.alex';
+const ROSA = 'reader.rosa';
+const ADMIN = 'admin';
 const ANONYMOUS = 'Anonymous Reviewer/Anonymous Author';
 const PRIVATE_BOX = 'For editor only';
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
@@ -288,6 +294,19 @@ async function submitReviewInFrench(page, contextPath, submissionId) {
     await dialog.getByRole('button', {name: 'OK', exact: true}).click();
     await expect(dialog).toBeHidden({timeout: 30_000});
     await expect(page.getByRole('heading', {name: 'Évaluation envoyée'})).toBeVisible({timeout: 30_000});
+}
+
+/**
+ * Open a file link by typing its address and return the download the
+ * navigation ends in (the navigation itself throws "Download is
+ * starting", screen notes ccK2).
+ */
+async function downloadByAddress(page, href) {
+    const [download] = await Promise.all([
+        page.waitForEvent('download', {timeout: 30_000}),
+        page.goto(href).catch(() => null),
+    ]);
+    return download;
 }
 
 /** Every address of the install an email's HTML links to (entities decoded). */
@@ -566,7 +585,14 @@ test.describe("Reviewer's review (U28)", () => {
         const tag = makeTag(testInfo, 'u28s4');
         const ticked = `${tag}A.txt`;
         const unticked = `${tag}B.txt`;
-        const seeded = await seedExternal(ompApi, tag, [{username: JULIA, status: 'accepted'}]);
+        // The given adds the Funding coordinator rita on the monograph beside
+        // ana; alex submitted it, and rosa and admin hold no part in it.
+        const seeded = await seedExternal(ompApi, tag, [{username: JULIA, status: 'accepted'}], {
+            participants: [
+                {username: ANA, role: 'sectionEditor'},
+                {username: RITA, role: 'funding'},
+            ],
+        });
 
         // The editor puts two files on the round and ticks one for Julia.
         const editorPage = await (await asUser('manager.maya')).newPage();
@@ -610,6 +636,27 @@ test.describe("Reviewer's review (U28)", () => {
             anaPage.goto(fileHref).catch(() => null),
         ]);
         expect(anaDownload.suggestedFilename()).toBeTruthy();
+
+        // The Funding coordinator and the Site Administrator: each opens the
+        // same link and the file downloads.
+        for (const username of [RITA, ADMIN]) {
+            const download = await downloadByAddress(await (await asUser(username)).newPage(), fileHref);
+            expect(download.suggestedFilename(), username).toBeTruthy();
+        }
+
+        // The Author and the Reader: each opens the same link and gets no
+        // file (the navigation answers, where a download would have thrown
+        // on it, and carries no attachment), the page showing the refusal
+        // sentence; its shape, one line of machine text rather than the
+        // access-denied page, is register finding A6, unasserted. The
+        // downloads above, through the same address, are the control.
+        for (const username of [ALEX, ROSA]) {
+            const refusedPage = await (await asUser(username)).newPage();
+            const refusal = await refusedPage.goto(fileHref);
+            expect(refusal, username).not.toBeNull();
+            expect(refusal.headers()['content-disposition'], username).toBeUndefined();
+            await expect(refusedPage.getByText(ACCESS_DENIED)).toBeVisible({timeout: 30_000});
+        }
     });
 
     test('S5: save a review for later', async ({ompApi, asUser, pkpMail, browser, baseURL}, testInfo) => {
@@ -814,6 +861,22 @@ test.describe("Reviewer's review (U28)", () => {
         await expect(wizard.reviewerFileRow(firstFile)).toHaveCount(0);
         await expect(wizard.reviewerFileRow(secondFile)).toBeVisible();
 
+        // The editor's "Review Details" before the submit: the first Series
+        // Editor's row of Julia (no "Read Review" yet) › "More Actions" ›
+        // "Review Details": its "Reviewer Files" lists both files, the
+        // first by its new name, and nothing else.
+        const anaPage = await (await asUser(ANA)).newPage();
+        const preModal = await openEditorial(anaPage, PK, seeded.submissionId);
+        const preRow = reviewerRow(preModal, 'Julia Reviewer');
+        await expect(preRow).toContainText('Request Accepted');
+        await expect(preRow.getByRole('button', {name: 'Read Review'})).toHaveCount(0);
+        const preDetails = await openReviewDetailsFromMenu(anaPage, preRow);
+        const preFiles = reviewDetailsFilesTable(preDetails);
+        await expect(preFiles.getByRole('row').filter({hasText: RENAMED})).toBeVisible({timeout: 30_000});
+        await expect(preFiles.getByRole('row').filter({hasText: secondFile})).toBeVisible();
+        await expect(preFiles.getByRole('row').filter({hasText: firstFile})).toHaveCount(0);
+        await expect(preFiles.locator('tbody tr')).toHaveCount(2);
+
         // The submit: "4. Completion" with "Review Submitted", the thank-you
         // text and the discussions panel under them.
         await wizard.typeComments(`Review text ${tag}`);
@@ -862,7 +925,6 @@ test.describe("Reviewer's review (U28)", () => {
         // The Section Editor's header "Tasks" panel gains no entry for it
         // (bounded by the panel's own table); the Reviewers panel row reads
         // "Review Submitted", and the activity log records the completion.
-        const anaPage = await (await asUser(ANA)).newPage();
         await anaPage.goto(`/index.php/${PK}/dashboard/editorial`);
         const anaTasks = await openTasksPanel(anaPage);
         await expect(anaTasks.getByText(tag)).toHaveCount(0);

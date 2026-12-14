@@ -11,14 +11,16 @@
  * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
  * Coverage section is the record of everything else left out):
  * - A1 🐞, A2 🐞, A4 🐞, A5 🐞, A6 🐞, A7 🐞, A9 🐞, A10 🐞, A12 🐞, A14 🐞,
- *   A15 🐞, A17 🐞, A18 🐞.
- * - A3 ❓, A11 ❓, A13 ❓, A16 ❓.
- * - Retired: A8, OMP2, OMP4. OMP1, OMP3 and OPS1 are the other apps'.
+ *   A15 🐞, A17 🐞, A18 🐞, A19 🐞, A21 🐞, A22 🐞.
+ * - A3 ❓, A11 ❓, A13 ❓, A16 ❓, A20 ❓.
+ * - Retired: A8, OMP2, OMP4. OMP1, OMP3, OMP5 and OPS1 are the other apps'.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
  * are read-only; scenarios 1–7, 11, 12, 14, 16 and 18 use scratch
  * submissions on the seeded journal with reviewer.julia / reviewer.paul,
- * author.alex and sectioneditor.ana (S6 also has editor.diana assign
+ * author.alex and sectioneditor.ana (S4 also opens julia's file link as
+ * assistant.rita, the assigned Funding coordinator, as admin, as the
+ * author and as reader.rosa; S6 also has editor.diana assign
  * sectioneditor.ravi on screen and reads manager.maya's mailbox);
  * scenarios 8, 9, 10 and 13 seed a scratch journal through the `review` /
  * `reviewForms[]` / `metadata` passthrough keys
@@ -53,6 +55,7 @@ const {
     openActivityLog,
     closeSideWindow,
     openReviewDetails,
+    openReviewDetailsFromMenu,
     awaitReviewDetailsSettled,
     closeReviewDetails,
     createNewReviewRound,
@@ -66,7 +69,12 @@ const {
     signInAtContext,
 } = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
-const {EditFileWindow, recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
+const {
+    EditFileWindow,
+    recordBrowserDialogs,
+    downloadByAddress,
+    expectFileAddressRefused,
+} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 
@@ -79,6 +87,10 @@ const REVIEWER_MAIL = `${REVIEWER}@mail.test`;
 const SECOND_REVIEWER = 'reviewer.paul';
 const SECOND_REVIEWER_NAME = 'Paul Reviewer';
 const AUTHOR = 'author.alex';
+/** S4: the Funding coordinator assigned to the submission, the Reader, the Site Administrator. */
+const FUNDING = 'assistant.rita';
+const READER = 'reader.rosa';
+const SITE_ADMIN = 'admin';
 /** S6: the editors the seeded submission's stage holds when it comes in (the section's and the participant). */
 const STAGE_EDITORS = ['sectioneditor.ana', 'editor.diana', 'sectioneditor.omar'];
 /** S6: the Section Editor added to the stage with "Assign" afterwards. */
@@ -230,15 +242,6 @@ async function expectLogged(page, text) {
     const log = await openActivityLog(page);
     await expect(log.getByRole('row').filter({hasText: text})).toBeVisible();
     await closeSideWindow(log);
-}
-
-/** Open a page address that answers a file: the download it starts. */
-async function downloadByAddress(page, href) {
-    const [download] = await Promise.all([
-        page.waitForEvent('download', {timeout: 30_000}),
-        page.goto(href).catch(() => null),
-    ]);
-    return download;
 }
 
 /**
@@ -470,18 +473,12 @@ test.describe('reviewer\'s review', () => {
         expect(own.suggestedFilename()).toMatch(/\.pdf$/);
 
         // A reviewer with no assignment: the wizard address is refused, and
-        // the file's address answers the text and no file (its shape is A6,
-        // asserted neither way).
+        // the file's address gives no file and shows the sentence (its
+        // shape is A6, not judged).
         const paulPage = await (await asUser(SECOND_REVIEWER)).newPage();
         await paulPage.goto(wizard.url(submissionId));
         await expect(paulPage.getByText(NOT_ASSIGNED)).toBeVisible({timeout: 30_000});
-        let paulDownload = null;
-        paulPage.on('download', (download) => {
-            paulDownload = download;
-        });
-        await paulPage.goto(fileHref);
-        await expect(paulPage.getByText(ACCESS_DENIED)).toBeVisible({timeout: 30_000});
-        expect(paulDownload).toBeNull();
+        await expectFileAddressRefused(paulPage, fileHref, ACCESS_DENIED);
 
         // "Decline Review Request": the window opens prefilled; a line is
         // added; declining leaves the wizard (where it lands is A3).
@@ -545,6 +542,10 @@ test.describe('reviewer\'s review', () => {
         const tag = makeTag('s4', testInfo);
         const {submissionId} = await seedInReview(ojsApi, tag, {
             reviewers: [{username: REVIEWER, status: 'accepted'}],
+            participants: [
+                {username: EDITOR, role: 'sectionEditor'},
+                {username: FUNDING, role: 'funding'},
+            ],
         });
 
         // Editor: two files into the round, one of them ticked for Julia.
@@ -582,6 +583,24 @@ test.describe('reviewer\'s review', () => {
         // Section Editor.
         const editorDownload = await downloadByAddress(editorPage, fileHref);
         expect(editorDownload.suggestedFilename()).toMatch(/\.pdf$/);
+
+        // The Funding coordinator assigned to the submission and the Site
+        // Administrator: the same link downloads for each, signed in as
+        // themselves (the positive control of the refusals below).
+        for (const username of [FUNDING, SITE_ADMIN]) {
+            const other = await (await asUser(username)).newPage();
+            const got = await downloadByAddress(other, fileHref);
+            expect(got.suggestedFilename(), `${username} downloads the file`).toMatch(/\.pdf$/);
+            await other.close();
+        }
+
+        // The submission's Author and a Reader: no file, and the page shows
+        // the sentence (its shape is A6, not judged).
+        for (const username of [AUTHOR, READER]) {
+            const other = await (await asUser(username)).newPage();
+            await expectFileAddressRefused(other, fileHref, ACCESS_DENIED);
+            await other.close();
+        }
     });
 
     test('S5: save a review for later', async ({asUser, browser, baseURL, ojsApi, pkpMail}, testInfo) => {
@@ -776,6 +795,21 @@ test.describe('reviewer\'s review', () => {
         await expect(wizard.reviewerFileRow(secondFile)).toBeVisible();
         await expect(fileRows).toHaveCount(2);
 
+        // The editor's "Review Details" before the submit: the first Section
+        // Editor's menu of the Reviewer's row, "Review Details": its
+        // "Reviewer Files" lists both files (the first by its new name).
+        const editorPage = await (await asUser(EDITOR)).newPage();
+        const workflow = new WorkflowPage(editorPage, JOURNAL);
+        await workflow.gotoEditorial(submissionId);
+        const rowBefore = workflow.panelRow('Reviewers', REVIEWER_NAME);
+        await expect(statusTitle(rowBefore)).toHaveText('Request Accepted', {timeout: 30_000});
+        const detailsBefore = await openReviewDetailsFromMenu(editorPage, rowBefore);
+        const filesBefore = detailsBefore.getByRole('table', {name: 'Reviewer Files'});
+        await expect(filesBefore.getByRole('rowheader', {name: renamed, exact: true})).toBeVisible({timeout: 30_000});
+        await expect(filesBefore.getByRole('rowheader', {name: secondFile, exact: true})).toBeVisible();
+        await expect(filesBefore.getByRole('rowheader')).toHaveCount(2);
+        await closeReviewDetails(editorPage, detailsBefore);
+
         // The submit.
         await wizard.typeComments(`Sound method, thin data. ${tag}`);
         await wizard.typePrivateComments(`Check the second table. ${tag}`);
@@ -828,7 +862,6 @@ test.describe('reviewer\'s review', () => {
 
         // The editor's "Tasks" panel gains no entry for it (bounded by the
         // mail that the same submit sent).
-        const editorPage = await (await asUser(EDITOR)).newPage();
         await editorPage.goto(`/index.php/${JOURNAL}/dashboard/editorial`);
         const editorTasks = new TasksPanel(editorPage);
         await editorTasks.open();
@@ -837,7 +870,6 @@ test.describe('reviewer\'s review', () => {
         await editorTasks.close();
 
         // The editor's row and the activity log.
-        const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
         const reviewerRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
         await expect(reviewerRow).toContainText('Review Submitted');

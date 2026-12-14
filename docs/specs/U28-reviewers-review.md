@@ -59,7 +59,7 @@ give no access to any screen in this spec. <sup>l</sup>
 | **See "My Assignments as Reviewer"** (the sidebar group and its list) | • Reviewer: always, listing only their own assignments in this journal (Rule 2)<br>• Any other account: no sidebar group; the typed address shows the access-denied page <sup>a</sup> <sup>l</sup> |
 | **Open the review wizard** | • The assigned reviewer: while the assignment is neither declined nor cancelled, in any round; also after the review is submitted (to read it; nothing can be saved then, Rule 13), and after the submission moved on without the review (the review can still be written and submitted, Rule 17)<br>• The assigned reviewer of a declined or cancelled assignment, and everyone else: refused, with the message Rule 15 gives for each case <sup>l</sup> |
 | **Accept or decline** the request (step 1) | • The assigned reviewer: while the request is unanswered (the editor's side of the answer is [→ Log Response](U27-reviewer-assignment-and-management.md#unassign)) <sup>f</sup> |
-| **Download the files for review** | • The assigned reviewer: on steps 1 and 3, the files the editor ticked for them; with "Restrict File Access" on, on step 3 only, after accepting (Settings)<br>• The submission's editors: a file link from the wizard downloads for them too (Rule 15)<br>• An account with no access to the submission's files (a reviewer with no assignment on it): opening a file link is refused (Rule 15) <sup>e</sup> <sup>l</sup> |
+| **Download the files for review** | • The assigned reviewer: on steps 1 and 3, the files the editor ticked for them; with "Restrict File Access" on, on step 3 only, after accepting (Settings)<br>• A Section Editor or an assistant assigned to the submission, a Journal Manager, the Site Administrator: a file link from the wizard downloads for them too (Rule 15)<br>• An account with no access to the submission's review files (a reviewer with no assignment on it, the submission's author, a Reader): opening a file link is refused (Rule 15) <sup>e</sup> <sup>l</sup> |
 | **Write, save and submit the review** (step 3) | • The assigned reviewer: after accepting, until the review is submitted <sup>h</sup> <sup>i</sup> |
 | **Upload reviewer files** (step 3) | • The assigned reviewer: until the review is submitted; afterwards "Upload File" and each row's "Delete" are gone and only the row's "Edit" is offered, which still renames the file (Rule 13) <sup>h</sup> <sup>j</sup> |
 | **Use the "Review Tasks & Discussions" panel** on steps 3 and 4 | • The assigned reviewer: add a discussion, reply, edit or delete their own. The mechanics are *Tasks & discussions*; this spec owns only the fact that the panel is offered here <sup>h</sup> |
@@ -89,7 +89,7 @@ give no access to any screen in this spec. <sup>l</sup>
 | "For author and editor" | no | Rich text under "Review", shown when the assignment carries no review form. Nothing requires it: "Submit Review" with both boxes empty and no file under "Reviewer Files" ({OJS}: with a recommendation chosen) submits the review, as intended (Rule 13) |
 | "For editor" {OJS} / "For editor only" {OMP} | no | Rich text, same condition. Never required |
 | The review form's questions | per question, marked "*" | Shown instead of the two text boxes when the assignment carries a review form: the form's title and description, then each question as the form defines it (a text box, a checkbox group, a radio group or a drop-down). A required question left unanswered stops "Submit Review" only after its confirmation: the step stays, nothing is submitted, and the box "Please fill in required fields." / "Some required fields are not filled in. Please complete them before submitting your review." appears under the buttons ({OMP}: the first sentence prints as a raw key ⚠ [OMP3](#omp3)). On a form with a required "Single line text box" question (an item type), "This field is required." also appears under each unanswered required question, a radio group included; on a form whose only required question is a radio group, a press marks no question and a journal shows none in view ⚠ [A16](#a16). The page stays scrolled at the buttons, so a mark on a question higher up is out of sight until the reviewer scrolls up. "Save for Later" saves whether or not a required question is answered and shows "Your changes have been saved.". With that question unanswered it also shows the box and the marks, as a refused submit does; {OJS} so does any review form saved while "Recommendation" reads "Choose One", with the mark under the list ⚠ [A14](#a14). A reload keeps what was saved and clears the box and the marks |
-| "Reviewer Files" (the list under "Upload") | no | The reviewer's own attachments. "Upload File" opens the shared upload wizard ([→ the upload wizard](U36-submission-files.md#upload-wizard)), here with three steps, "1. Upload File", "2. Review Details" and "3. Confirm", and no file-type question. It never asks which file an upload revises, even with files listed: a corrected version of a listed file is uploaded as a new file and lists beside the earlier one, which stays until deleted. As everywhere the wizard is used, "Change File" in step 1 leaves the first file in the list too ⚠ [→ Submission files A14](U36-submission-files.md#a14). Each row offers "Edit" and "Delete" ([→ deleting](U36-submission-files.md#delete)). "Edit" opens "Edit a file" with only the name box "Name the file (e.g., Manuscript; Table 1)", "Cancel" and "Save"; a saved name shows in the list at once and after a reload. Once the review is submitted, "Upload File" and "Delete" are gone and "Edit" stays (Rule 13) <sup>h</sup> |
+| "Reviewer Files" (the list under "Upload") | no | The reviewer's own attachments. "Upload File" opens the shared upload wizard ([→ the upload wizard](U36-submission-files.md#upload-wizard)), here with three steps, "1. Upload File", "2. Review Details" and "3. Confirm", and no file-type question. It never asks which file an upload revises, even with files listed: a corrected version of a listed file is uploaded as a new file and lists beside the earlier one, which stays until deleted. As everywhere the wizard is used, "Change File" in step 1 leaves the first file in the list too ⚠ [→ Submission files A14](U36-submission-files.md#a14). Each row offers "Edit" and "Delete" ([→ deleting](U36-submission-files.md#delete)). "Edit" opens "Edit a file" with only the name box "Name the file (e.g., Manuscript; Table 1)", "Cancel" and "Save"; a saved name shows in the list at once and after a reload. An HTML or XML file brings two browser alerts and a "Loading" line under the name box that stays, at "2. Review Details" and at each "Edit", though the file is saved ⚠ [A22](#a22). Once the review is submitted, "Upload File" and "Delete" are gone and "Edit" stays (Rule 13) <sup>h</sup> |
 | "Recommendation" {OJS} | yes, on submit | Drop-down preset to "Choose One" listing the journal's active recommendations (by default "Accept Submission", "Revisions Required", "Resubmit for Review", "Resubmit Elsewhere", "Decline Submission" and "See Comments"), in no fixed order [→ recommendation order](U29-review-setup-and-review-forms.md#a7); a recommendation the journal has switched off [→ "Activate" on "Reviewer Recommendations"](U29-review-setup-and-review-forms.md#recommendations) is not listed. "Submit Review" with "Choose One" is asked for confirmation first; after "OK" the step stays and "This field is required." appears under the list. Of the values the list offers, that is the only check a free-form submit meets (row 1). Only an edited page sends a value the list never offers: one that is not a number makes "Submit Review" fail, and a number that is no recommendation makes "Save for Later" fail, each with no message ⚠ [A19](#a19); a switched-off recommendation is submitted with the review ⚠ [A20](#a20). "Save for Later" keeps whatever is chosen. A press has no such field [OMP1](#omp1); one of that name added to its form makes "Submit Review" and "Save for Later" fail with no message ⚠ [OMP5](#omp5) |
 
 ## Rules & state
@@ -338,13 +338,16 @@ give no access to any screen in this spec. <sup>l</sup>
     a reviewer for the requested document.". A signed-out visitor gets the
     journal's Login page, and signing in there as the assigned reviewer
     continues to the wizard. A file link from the wizard downloads for the
-    reviewer it was ticked for and for the submission's editors (an
-    assigned Section Editor, a Journal Manager); an account with no access
-    to the submission's files, such as a reviewer with no assignment on
-    it, gets a bare line of text, "The current role does not have access
-    to this operation.", and no file, instead of the access-denied page
-    ⚠ [A6](#a6). With "Restrict File Access" on, step 1 lists no files at
-    all; the reviewer reaches them on step 3 after accepting (Settings).
+    reviewer it was ticked for, for a Section Editor or an assistant (a
+    Funding coordinator, say) assigned to the submission, for a Journal
+    Manager and for the Site Administrator. An account with no access to
+    the submission's review files, such as a reviewer with no assignment
+    on it, the submission's author or a Reader, gets no file: instead of
+    the access-denied page, a page with no header or menu shows one line
+    of machine text with "The current role does not have access to this
+    operation." inside it ⚠ [A6](#a6). With "Restrict File Access" on,
+    step 1 lists no files at all; the reviewer reaches them on step 3
+    after accepting (Settings).
     "My Assignments as Reviewer" typed by an account without a
     reviewer role shows the access-denied page. <sup>l</sup>
 <a id="one-click"></a>
@@ -442,10 +445,11 @@ give no access to any screen in this spec. <sup>l</sup>
 - **Saving for later** → nothing leaves the reviewer's screen beyond the
   saved values; no email, no task, no log entry. <sup>i</sup>
 - **Uploading a reviewer file** → the file joins "Reviewer Files" on step 3
-  and, once the review is submitted, the editor's "Reviewer Files" in the
-  Review Details window
-  ([→ Review Details](U27-reviewer-assignment-and-management.md#read-review)).
-  <sup>h</sup>
+  and, at once, the editor's "Reviewer Files" in the Review Details window
+  ([→ Review Details](U27-reviewer-assignment-and-management.md#read-review)),
+  which the editor opens from "Review Details" in the menu of the
+  reviewer's row before the review is submitted, and from "Read Review"
+  after. <sup>h</sup>
 
 ## Settings that modify behavior
 
@@ -596,9 +600,11 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **A reviewer with no assignment**: the second Reviewer types the
      wizard address: the page reads "The current user is not assigned as a
      reviewer for the requested document.". Opening the address of the
-     file's download link, copied from the first Reviewer's step 1, shows a
-     page holding one bare line of text, "The current role does not have
-     access to this operation.", and no file ⚠ [A6](#a6).
+     file's download link, copied from the first Reviewer's step 1, gives
+     no file, and the page shows "The current role does not have access to
+     this operation."; that it shows as one line of machine text on a page
+     with no header or menu, not as the access-denied page, is not judged
+     here ⚠ [A6](#a6).
    - **"Decline Review Request"**: Reviewer: on step 1 press it: the window
      opens with the prefilled message ("Editors:" {OJS} / "Editor(s):"
      {OMP}, "I am afraid that at this time I am unable to review the
@@ -626,7 +632,10 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 4. **Download the files for review**
 
    Given: Reviewer, with an accepted request on a round where the editor
-   ticked one file for them and left a second file unticked.
+   ticked one file for them and left a second file unticked, on a
+   submission with an assigned Section Editor and an assigned Funding
+   coordinator; the submission's Author, a Reader and the Site
+   Administrator.
 
    - **Step 1**: the "Review Files" list shows the ticked file, one row
      with its name as a download link, its date and its component; press
@@ -636,6 +645,13 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      downloads the file there too.
    - **The editor's download**: the Section Editor assigned to the
      submission opens the same download link: the file downloads.
+   - **The Funding coordinator and the Site Administrator**: each opens
+     the same download link: the file downloads.
+   - **The Author and the Reader**: each opens the same download link:
+     no file downloads, and the page shows "The current role does not
+     have access to this operation."; that it shows as one line of
+     machine text on a page with no header or menu, not as the
+     access-denied page, is not judged here ⚠ [A6](#a6).
    - **Control**: the second file of the round, which the editor did not
      tick, is in neither list.
 
@@ -689,8 +705,12 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      Manuscript; Table 1)", "Cancel" and "Save"; type "Annotated
      manuscript" into the box and press "Save": the row shows "Annotated
      manuscript" at once, and again after a reload of the page.
-   - **The submit**: type "Sound method, thin data." into "For author and
-     editor" and "Check the second table." into the other box, {OJS}
+   - **The editor's "Review Details" before the submit**: first Section
+     Editor: on the Reviewers panel open the menu of the Reviewer's row
+     and choose "Review Details": the window's "Reviewer Files" lists both
+     files.
+   - **The submit**: Reviewer: type "Sound method, thin data." into "For
+     author and editor" and "Check the second table." into the other box, {OJS}
      choose "Revisions Required", press "Submit Review" and "OK" on "Are
      you sure you want to submit this review?": "4. Completion" opens
      reading "Review Submitted" and "Thank you for completing the review of
@@ -1097,6 +1117,7 @@ Left out of the scenarios above, by reason:
     fixed [report 2026-10-02]
   - {OPS} a user invited to a home-made "Reviewer"-level role beside Author landing on "Active submissions" after sign-in, with no "My Assignments as Reviewer" group and the typed reviewer-list address refused ([OPS1](#ops1); Purpose, scenario 17): the guard the issue report proposes, once fixed [report 2026-10-02]
   - a one-click link mailed by 3.4 and opened signed out after the journal's upgrade signing the reviewer in onto the review ([A21](#a21); Rule 16): the guard, waits for the fix and for a seed of a journal upgraded from 3.4 with a one-click link mailed [incidental 2026-12-02]
+  - a reviewer's HTML file uploaded under "Reviewer Files" reaching "2. Review Details", and its row's "Edit", with the name box alone: no alert and no "Loading" ([A22](#a22); Fields step 3): the guard, waits for the fix [incidental 2026-12-14]
 - **Rarely met**:
   - the "Read Round {N} Review" window of a round declined with an empty message, showing the "Decline Review Request" window's prefilled text in place of a typed reason (Rule 14)
 - **Nothing new to test**:
@@ -1112,7 +1133,7 @@ Left out of the scenarios above, by reason:
   - A3 (the decline landing on the journal's public home page; Rule 10)
   - A4 (a saved text emptied and saved again keeping its old content on record; Rule 13)
   - A5 (the accepted row's due date printed with a midnight clock time; Rule 3)
-  - A6 (the file refusal as a bare line of text, not the access-denied page; Rule 15)
+  - A6 (the file refusal as one line of machine text, not the access-denied page; Rule 15)
   - A7 (the journal's step 3 saying "You must enter a review or upload a file before selecting a recommendation.", a check the step does not make; Rule 12)
   - A9 (a reminder or another submission's request killing the earlier one-click link with a bare "404 Not Found"; Rule 16)
   - A10 (a one-click link opened while signed in as somebody else showing a blank page; Actors row 9, Rule 16)
@@ -1127,6 +1148,7 @@ Left out of the scenarios above, by reason:
   - A19 (a "Recommendation" value the list never offers, put into the page, making "Submit Review" or "Save for Later" fail with no message; Fields step 3)
   - A20 (a review sent with a recommendation the journal has switched off submitted with it; Fields step 3)
   - A21 (a one-click link mailed before the journal's upgrade from 3.4 landing on the Login page; Rule 16)
+  - A22 (an HTML or XML reviewer file bringing two alerts and a "Loading" line that stays, at upload and at "Edit"; Fields step 3)
   - OMP3 (the press's review-form refusal opening with a raw key; Fields)
   - OMP5 (a recommendation added to a press's step 3 making "Submit Review" fail and leaving the review half submitted; Fields step 3)
   - OPS1 (a home-made reviewer role landing on a page headed "undefined (0)" that lists nothing under an "Error" window; Purpose, scenario 17)
@@ -1168,6 +1190,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A18](#a18) | On its due date a review already reads as overdue, to the reviewer and to the editor | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | A recommendation value step 3's list never offers makes "Submit Review" or "Save for Later" fail with no message | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A21](#a21) | A reviewer's one-click link mailed before the upgrade from 3.4 opens the Login page, with no message | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
+| [A22](#a22) | A reviewer uploading an HTML or XML file under "Reviewer Files" gets two error boxes, though the file is saved | 🐞 | low | — |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
@@ -1569,6 +1592,32 @@ It needs One-click Reviewer Access on, which is off by default, and
 reviews still open at the upgrade, including on installs upgraded
 straight from 3.3.
 Basis: probe, 2026-12-02. <sup>[f-a21](#fn-a21)</sup>
+
+<a id="a22"></a>
+**A22 — A reviewer uploading an HTML or XML file under "Reviewer Files" gets two error boxes, though the file is saved** · 🐞 · low.
+A reviewer who uploads an HTML or XML file under "Reviewer Files" on
+step 3 gets two browser alerts as the upload window moves to "2. Review
+Details": "The current role does not have access to this operation."
+and then "undefined". Under the file's name box a "Loading" line stays
+for good. The same alerts and the same "Loading" come back each time
+the reviewer opens the file's "Edit", also after the review is
+submitted. They expect the name box alone, as a PDF or a plain-text
+file gets.
+
+The alerts read as a failed upload, but nothing failed: "Continue" and
+"Complete" still work, and the file is listed under "Reviewer Files",
+at once and after a reload.
+
+It happens on every journal and press, with no setting needed. The
+window tries to show the "Dependent Files" list an HTML or XML file
+carries
+([→ dependent files](U36-submission-files.md#dependent-files)), and a
+reviewer is not allowed to open that list. The second alert,
+"undefined", follows every such refusal
+([→ Submission files A27](U36-submission-files.md#a27)). Until 3.1.2,
+which added the list to the window, a reviewer's HTML upload showed no
+error.
+Since: 2018-07-18 (pkp/pkp-lib#3942) · Basis: probe, 2026-12-14 (HTML files); code for XML files. <sup>[f-a22](#fn-a22)</sup>
 
 ### OMP
 
@@ -2008,6 +2057,23 @@ files were listed and stored (the shared wizard's fault,
 submission the section editor's "Review Details: {title}" window listed
 every file still on the reviewer's list, by its current name, on its
 first opening in all four runs. No response of 500 in any run.
+Live-probed 2026-12-14 on OJS and OMP `main` (OJS a3434179fb, OMP
+a97675df4, pkp-lib 8b5643375d), two runs each on scratch journals and
+presses (Fields step 3 "Reviewer Files", Side effects "Uploading a
+reviewer file"): the steps, the second upload, "Change File" (the same
+refused removal and log warning) and "Edit" on a PDF as above; "Delete"
+asked "Are you sure you wish to delete this item? This action cannot be
+undone.", and "OK" showed "Removed file." with the row gone on the page
+and after a reload. Before the review was submitted, with four files
+listed, the section editor's row of the reviewer read "Request
+Accepted" with no "Read Review"; its menu offered "Review Details",
+"Edit", "Cancel Reviewer", "Email Reviewer", "History" and "Editorial
+Notes", and "Review Details: {title}" listed all four files under
+"Reviewer Files" ("Any supporting files the reviewer chose to
+upload."). After the submit, "Read Review" listed them for the section
+editor and the Journal Manager; step 3 offered no "Upload File" and each
+row's actions only "Edit". An HTML file's alerts: footnote f-a22. No
+response of 500 in any run.
 
 <a id="fn-i"></a>
 **i** — Save vs submit: `ReviewerReviewStep3FormHandler.js` sets the hidden
@@ -2221,6 +2287,28 @@ assignment on the submission got the JSON refusal above. A file address
 before acceptance with "Restrict File Access" on was not driven (step 1
 offers no link to copy); `SubmissionFileAssignedReviewerAccessPolicy`
 skips unconfirmed assignments when the setting is on.
+Live-probed 2026-12-14 on OJS and OMP `main` (OJS a3434179fb, OMP
+a97675df4, pkp-lib 8b5643375d), two runs each on scratch journals and
+presses (Rule 15; Actors rows 1, 2, 4): the wizard address typed by the
+Site Administrator, a Journal Manager, the assigned Section Editor, a
+Funding coordinator assigned to the submission, the author and a Reader
+landed on the `roleBasedAccessDenied` page (HTTP 200, the reader-side
+header, heading "Error"), and the list address the same for each; a
+reviewer with no assignment, a declined one and one cancelled with
+"Cancel Reviewer" on screen landed on the `submissionReviewer` page;
+signed out → `login?source=…`, and signing in there as the assigned
+reviewer opened "Review: {title}"; that reviewer's submitted review
+still opened. The step-1 file link
+(`$$$call$$$/api/file/file-api/download-file?submissionFileId=…&submissionId=…&stageId=3`)
+downloaded `article.pdf` (`Content-Disposition: attachment`) for the
+Section Editor, the Journal Manager, the Site Administrator and the
+Funding coordinator; a reviewer with no assignment, the author, a Reader
+and a signed-out browser got the JSON refusal above (HTTP 200,
+`application/json`, no page title, no layout). With "Restrict File
+Access" on, step 1 still offered no link to copy, and step 3 listed the
+file with its link after accepting. The OPS control: as `admin` the
+wizard address answered a bare "404 Not Found" and the list address the
+access-denied page.
 
 <a id="fn-m"></a>
 **m** — One-click: `EditorAction::createReviewRequestMailable()` (OJS/OMP
@@ -2552,7 +2640,11 @@ assignment's due dates are not seed keys). Per scenario: 1 and 2: julia seeded `
 julia `invited` on a round with one uploaded file ticked for her; paul
 holds no assignment there; the resend is the row's "Resend Review
 Request". 4: julia `accepted`, two files uploaded to the round, one
-ticked. 5, 6 and 16: julia `accepted`; on 6, `reviewer.paul` `accepted`
+ticked; `participants` holding `sectioneditor.ana` and `assistant.rita`
+(the Funding coordinator, `role: 'funding'`), `author.alex` the
+submitter, `reader.rosa` the Reader and `admin` the Site Administrator,
+each opening the address of julia's step-1 link in a browser signed in
+as themselves. 5, 6 and 16: julia `accepted`; on 6, `reviewer.paul` `accepted`
 beside her, `sectioneditor.ravi` (OMP: as Series Editor) assigned on screen
 by `editor.diana` through the Participants panel's "Assign" after the
 seed, since a seeded participant is not everything "Assign" leaves, and
@@ -2560,7 +2652,8 @@ seed, since a seeded participant is not everything "Assign" leaves, and
 English and submits from the wizard opened at `{journal}/fr_CA/reviewer/submission/{id}`
 (the French interface; the email follows the request's language,
 footnote n); julia's two reviewer files are uploaded and the first
-renamed on screen; 16's round 2 is "Create New Review
+renamed on screen, and `sectioneditor.ana` opens the row menu's "Review
+Details" before julia submits; 16's round 2 is "Create New Review
 Round" recorded on screen and julia added again through "Add Reviewer".
 7: two submissions, julia `accepted` on both. 8: a scratch journal with
 `reviewForms[]` holding one active form of four `elements[]`, a
@@ -3012,6 +3105,42 @@ delete the reviewer's other PENDING invitations in the context, so a
 reviewer holding 3.4 links on two reviews would keep only the last one
 migrated (the fault of A9).
 Issue report: [pkp-e2e#1133](https://github.com/pkp/e2e/issues/1133) ([docs/issues/U28-A21-reviewer-link-from-before-upgrade-opens-login.md](../issues/U28-A21-reviewer-link-from-before-upgrade-opens-login.md)).
+
+<a id="fn-a22"></a>
+**f-a22** — Step 2 of the upload window and "Edit a file" render
+`submissionFileMetadataForm.tpl`, which loads the "Dependent Files" list
+(`DependentFilesGridHandler::fetchGrid`) whenever
+`Repo::submissionFile()->supportsDependentFiles()` holds: any
+`text/html`, `application/xml` or `text/xml` file outside the dependent
+and query file stages, so a review attachment too.
+`DependentFilesGridHandler` grants the list to managers, sub editors,
+assistants and authors, never reviewers. `UrlInDivHandler::handleLoadedContent_()`
+hands the refusal to `Handler::handleJson()`, which alerts its message
+and returns `false`, then alerts `handledJsonData.content` on that
+`false` ("undefined"; the same line on `main`, `stable-3_5_0`,
+`stable-3_4_0` and `stable-3_3_0`). Introduced by pkp-lib 1e60740936
+("Permit dependent files anywhere in the workflow", pkp/pkp-lib#3942,
+first tagged 3.1.2-0). Live-probed 2026-12-14 on OJS and OMP `main`
+(OJS a3434179fb, OMP a97675df4, pkp-lib 8b5643375d), two runs each on
+scratch journals and presses (Fields step 3 "Reviewer Files"): an
+accepted reviewer's upload of a whole HTML page (`text/html`) showed
+"2. Review Details" with the name box and "Loading" under it, and the
+browser alerted "The current role does not have access to this
+operation." then "undefined"; the request
+`GET $$$call$$$/grid/files/dependent/dependent-files-grid/fetch-grid?…&submissionFileId=…`
+answered 200 with `status:false` and the refusal's sentence as its
+`content`. "Continue" and "Complete" worked and the file listed on the
+same page and after a reload. The row's
+"Edit" brought the same two alerts and "Loading" (the request with
+`stageId=3`), before and after "Submit Review". Controls: PDF uploads
+and a PDF row's "Edit" showed no alert and no "Loading". No response of
+500 and no script error in any run. Walked 2026-12-08 on OJS and OMP
+`main` and `stable-3_5_0` on PKP's default test dataset (`jjanssen`):
+the same two alerts at step 2 and at "Edit", the same refused request,
+and none with a plain-text file. XML files and the editor's upload of a
+review attachment read in the code only; pkp/pkp-lib#13974 is the
+upstream issue.
+Issue report: [pkp-e2e#1188](https://github.com/pkp/e2e/issues/1188) ([docs/issues/pkp-lib-13974-reviewer-upload-html-error.md](../issues/pkp-lib-13974-reviewer-upload-html-error.md)).
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `classes/core/Application.php::hasCustomizableReviewerRecommendation()`
