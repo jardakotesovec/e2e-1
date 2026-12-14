@@ -5,8 +5,6 @@ the set of pull requests waiting for review, the packages held back,
 and what still has to be in place before the first run. Only open
 items; a merged set and a package that got through are deleted.
 
-**Issue for commits and titles**: not chosen yet (see below).
-
 ## Before the first run
 
 The process cannot run until these are done. Delete a line when it is.
@@ -14,21 +12,17 @@ The process cannot run until these are done. Delete a line when it is.
 - The bot account has signed PKP's contributor agreement
   (`https://cla-assistant.io/pkp/ojs`), or the `license/cla` check fails
   on every pull request it opens.
-- A pkp-lib issue for dependency updates exists, and its number is
-  written at the top of this file.
 
 ## Open set
 
-**2026-12-14, checked, pull requests not opened yet** (the two lines
+**2026-12-14, checked, pull requests not opened yet** (the line
 above). Five packages `npm audit` reports: vue 3.5.47, dompurify 3.5.1,
 http-proxy-middleware 3.0.11, brace-expansion and follow-redirects
 (behind others); no change to our code. Branches
-`dep-update-2026-12-14` on `pkp-e2e-bot/ui-library` (`d0c0434e`),
-`/ojs` (`d1b3cd6730`), `/omp` (`9f7a396ed`), `/ops` (`7d2c78432c`);
-their commits begin with `pkp/pkp-lib#ISSUE`, which becomes the issue's
-number (a reword and a force-push to the forks; the app commits then
-point at the reworded ui-library commit) before the pull requests open.
-CI [49312551876](https://github.com/pkp-e2e-bot/e2e/actions/runs/49312551876)
+`dep-update-2026-12-14` on `pkp-e2e-bot/ui-library` (`c5bedded`),
+`/ojs` (`4d93862e4c`), `/omp` (`db8c3fde3`), `/ops` (`3c9c140f6c`),
+their commits starting with `[dep update]` (the same trees CI ran,
+then under a placeholder issue in the messages). CI [49312551876](https://github.com/pkp-e2e-bot/e2e/actions/runs/49312551876)
 9/9 green (OPS U01 S7 green on retry, not the update's: ci-triage
 "Flake watch"). The ui-library pull request's description is
 `docs/reports/dep-update/2026-12-14-ui-library.md` (the app pull

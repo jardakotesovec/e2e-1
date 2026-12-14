@@ -101,7 +101,10 @@ review comments it points to, is done on the same branches.
    `lib/ui-library` (and `lib/pkp`, when it changed) at the new commit,
    run `npm run sync-lock` and commit the pointer and `package-lock.json`.
    The submodule commit's message ends with the fork and branch, as
-   PKP's convention has it: `Submodule update ##pkp-e2e-bot/dep-update-<date>##`.
+   PKP's convention has it: `[dep update] Submodule update ##pkp-e2e-bot/dep-update-<date>##`.
+   Every commit's message and every pull request's title starts with
+   `[dep update]`, where pkp's other commits name a pkp-lib issue; a
+   dependency update has no issue of its own.
 
 5. **Check it**, in this order, cheapest first. A failure is traced to
    its package before going on.
@@ -145,9 +148,8 @@ review comments it points to, is done on the same branches.
    (`GH_CONFIG_DIR=~/.config/gh-ci git push <fork's URL> <branch>`) and
    open the ui-library pull request first, then pkp-lib's when there is
    one, then the three apps', each naming the others
-   (`GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<repo> --head pkp-e2e-bot:<branch>`). A commit and a
-   title start with the pkp-lib issue `dep-updates.md` names for
-   dependency updates. The ui-library pull request carries the report;
+   (`GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<repo> --head pkp-e2e-bot:<branch>`), each
+   title starting with `[dep update]` (step 4). The ui-library pull request carries the report;
    the others link to it. The report, for a reviewer who has not
    followed the run:
    - the table of the batch from step 2, each package with its answer
