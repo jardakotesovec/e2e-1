@@ -16,6 +16,8 @@
 - **Checked** 2026-12-08, each branch's tip (the commits in Evidence)
 - **Model** claude-mythos-5-2
 
+**Update 2026-12-14**: the team ruled, in the PR review of pkp/pkp-lib#13814 (taslangraham, on Mattermost), that a report the merge leaves on the kept account's own comment is kept. The PR's head `1cb6a16f0a` also moves the approvals, as the Proposed fix does.
+
 ## Summary
 
 Merging one account into another (Users & Roles › Users › the row's
@@ -331,7 +333,7 @@ walk, is a state the screens never offer: a reader's own comment has
 no "Report" in its menu. A merge produces it whenever one of the two
 accounts had reported the other's comment. The diff keeps such a
 report, and a moderator can delete it from the comment's window.
-Dropping it in `transfer()` instead is the team's call.
+Dropping it in `transfer()` instead was the team's call; they ruled to keep it (below).
 
 The fix follows the merge's own pattern: `Repo::note()->transfer()` and
 `Repo::notification()->transfer()` are one update each, called from the
