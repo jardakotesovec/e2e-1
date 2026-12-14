@@ -1,0 +1,40 @@
+--- a/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
++++ b/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
+@@ -192,6 +192,16 @@
+ 	toolbar.setAttribute('role', 'toolbar');
+ 	setTabStop(getItems()[0]);
+ 
++	// TinyMCE moves buttons into and out of the "More" overflow when the
++	// editor's width changes. Keep one button of the visible toolbar as the
++	// tab stop, or the toolbar drops out of the tab order.
++	new MutationObserver(() => {
++		const items = getItems();
++		if (items.length && !items.some((i) => i.getAttribute('tabindex') === '0')) {
++			setTabStop(items[0]);
++		}
++	}).observe(toolbar, {childList: true, subtree: true});
++
+ 	// Remember the last used button as the tab stop
+ 	toolbar.addEventListener('focusin', (event) => {
+ 		const item = event.target.closest(itemSelector);
+--- a/lib/pkp/js/controllers/SiteHandler.js
++++ b/lib/pkp/js/controllers/SiteHandler.js
+@@ -288,6 +288,18 @@
+ 		toolbar.setAttribute('role', 'toolbar');
+ 		setTabStop(getItems()[0]);
+ 
++		// TinyMCE moves buttons into and out of the "More" overflow when the
++		// editor's width changes. Keep one button of the visible toolbar as
++		// the tab stop, or the toolbar drops out of the tab order.
++		new MutationObserver(function() {
++			var items = getItems();
++			if (items.length && !items.some(function(i) {
++				return i.getAttribute('tabindex') === '0';
++			})) {
++				setTabStop(items[0]);
++			}
++		}).observe(toolbar, {childList: true, subtree: true});
++
+ 		// Remember the last used button as the tab stop
+ 		toolbar.addEventListener('focusin', function(event) {
+ 			var item = event.target.closest(itemSelector);
