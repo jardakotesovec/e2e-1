@@ -1,0 +1,32 @@
+--- a/templates/frontend/objects/article_details.tpl
++++ b/templates/frontend/objects/article_details.tpl
+@@ -296,7 +296,7 @@
+ 					<h2 class="label">
+ 						{translate key="userComment.commentsOnThisPublication"}
+ 					</h2>
+-        			<pkp-comments v-bind='{$userCommentsInitConfig|json_encode}'></pkp-comments>
++        			<pkp-comments v-bind='{$userCommentsInitConfig|json_encode_html_attribute}'></pkp-comments>
+ 			    </section>
+ 			{/if}
+ 
+--- a/plugins/themes/eidos/templates/components/article/tab-comments.blade
++++ b/plugins/themes/eidos/templates/components/article/tab-comments.blade
+@@ -1,7 +1,7 @@
+ <div class="article-tab-comments">
+     @php
+         $userCommentsInitConfig['loginUrl'] = str_replace(urlencode('#public-comments'), urlencode('?section=comments#add-comment'), $userCommentsInitConfig['loginUrl']);
+-        $json = json_encode($userCommentsInitConfig);
++        $json = json_encode($userCommentsInitConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+         $json = str_replace('{{', '{ {', $json);
+         $json = str_replace('}}', '} }', $json);
+     @endphp
+--- a/plugins/themes/eidos/templates/components/article/tab-metrics.blade
++++ b/plugins/themes/eidos/templates/components/article/tab-metrics.blade
+@@ -1,6 +1,6 @@
+ <div class="article-tab-metrics">
+     @php
+-        $json = json_encode($metricsChartConfig);
++        $json = json_encode($metricsChartConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+         $json = str_replace('{{', '{ {', $json);
+         $json = str_replace('}}', '} }', $json);
+     @endphp

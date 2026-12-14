@@ -1,0 +1,94 @@
+--- a/plugins/themes/eidos/EidosTheme.php
++++ b/plugins/themes/eidos/EidosTheme.php
+@@ -214,13 +214,18 @@
+     /**
+      * Get the name of the context or site, depending
+      * on what kind of page we're viewing.
++     *
++     * The site has no name until an administrator saves one, so fall
++     * back to the application's name, as PKPTemplateManager::smartyTitle()
++     * and the default theme's header do.
+      */
+     public function contextName(): string
+     {
+         $context = $this->request->getContext();
+-        return $context
++        $name = $context
+             ? $context->getLocalizedName()
+             : $this->request->getSite()->getLocalizedTitle();
++        return $name ?: __('common.software');
+     }
+ 
+     /**
+--- a/plugins/themes/eidos/templates/components/header/mobile.blade
++++ b/plugins/themes/eidos/templates/components/header/mobile.blade
+@@ -1,5 +1,5 @@
+ @php
+-    $siteName = $currentContext ? $currentContext->getLocalizedName() : $site->getLocalizedTitle();
++    $siteName = $contextName;
+     $dropdownId = 'header-mobile-dropdown';
+ @endphp
+ 
+--- a/plugins/themes/eidos/templates/components/footer/index.blade
++++ b/plugins/themes/eidos/templates/components/footer/index.blade
+@@ -1,5 +1,5 @@
+ @php
+-    $siteName = $currentContext ? $currentContext->getLocalizedName() : $site->getLocalizedTitle();
++    $siteName = $contextName;
+     $siteDescription = $currentContext ? $currentContext->getLocalizedDescription() : $site->getLocalizedData('about')
+ @endphp
+ 
+--- a/plugins/themes/eidos/templates/frontend/pages/userLogin.blade
++++ b/plugins/themes/eidos/templates/frontend/pages/userLogin.blade
+@@ -8,9 +8,7 @@
+             </h1>
+             <p class="system-desc">
+                 @php
+-                    $siteName = $currentContext
+-                        ? $currentContext->getLocalizedName()
+-                        : $site->getLocalizedTitle();
++                    $siteName = $contextName;
+                 @endphp
+                 {!!
+                     __('plugins.themes.eidos.loginTo', [
+--- a/plugins/themes/eidos/templates/frontend/pages/userRegister.blade
++++ b/plugins/themes/eidos/templates/frontend/pages/userRegister.blade
+@@ -8,9 +8,7 @@
+             </h1>
+             <p class="system-desc">
+                 @php
+-                    $siteName = $currentContext
+-                        ? $currentContext->getLocalizedName()
+-                        : $site->getLocalizedTitle();
++                    $siteName = $contextName;
+                 @endphp
+                 {!!
+                     __('plugins.themes.eidos.registerAt', [
+--- a/plugins/themes/eidos/templates/frontend/pages/userRegisterComplete.blade
++++ b/plugins/themes/eidos/templates/frontend/pages/userRegisterComplete.blade
+@@ -39,9 +39,7 @@
+             </ul>
+             <p>
+                 @php
+-                    $siteName = $currentContext
+-                        ? $currentContext->getLocalizedName()
+-                        : $site->getLocalizedTitle();
++                    $siteName = $contextName;
+                 @endphp
+                 {!!
+                     __('navigation.backTo', [
+--- a/plugins/themes/eidos/templates/frontend/pages/indexSite.blade
++++ b/plugins/themes/eidos/templates/frontend/pages/indexSite.blade
+@@ -1,10 +1,10 @@
+ <x-layout
+-    title="{{ $site->getLocalizedTitle() }}"
++    title="{{ $contextName }}"
+     description="{{ $site->getLocalizedData('about') }}"
+ >
+     <div class="page-container page-homepage" id="skip-to-main">
+         <h1 class="sr-only">
+-            {{ $site->getLocalizedTitle() }}
++            {{ $contextName }}
+         </h1>
+         <x-homepage-blocks />
+     </div>

@@ -1938,7 +1938,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A43](#a43) | Site-level registration fails silently once a site privacy statement is written | 🐞 | user-visible | — |
 | [A45](#a45) | "Create Account" on the Login page drops the page the visitor came from | 🐞 | minor | — |
 | [A46](#a46) | A message page shows its text's formatting tags as text | 🐞 | minor | — |
-| [A47](#a47) | The site's home page and search fail while the site has no name | 🐞 | user-visible · crash: server | — |
+| [A47](#a47) | With Eidos as the site's theme and no site name yet, the site's home and search pages are blank errors | 🐞 | medium · crash: server | issues (claude), 2026-12-14 — re-verified |
 | [A48](#a48) | The site's home page shows no journals on Eidos's default blocks | 🐞 | user-visible | — |
 | [A49](#a49) | The site's "search all journals" link leads to a page that does not exist | 🐞 | minor | — |
 | [A52](#a52) | Browsers and password managers may not fill the Login page's "Password" | 🐞 | minor | — |
@@ -1951,7 +1951,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A60](#a60) | A new version's preview also calls itself outdated | 🐞 | minor | — |
 | [A61](#a61) | The publication date reads "Posted" on every article | 🐞 | user-visible | — |
 | [A64](#a64) | "Cite this peer review" leads to "404 Not Found" | 🐞 | user-visible | — |
-| [A65](#a65) | On an "Author's Original" article the "Comments" tab never appears | 🐞 | user-visible · crash: script | — |
+| [A65](#a65) | With public comments on, an "Author's Original" article shows no comments, and under Eidos no abstract or tabs | 🐞 | medium · crash: script | issues (claude), 2026-12-14 — re-verified |
 | [A66](#a66) | An earlier version's "PDF" and "HTML" open the current version's article page | 🐞 | user-visible | — |
 | [A67](#a67) | A page's description for search engines shows formatting tags and `&#039;` | 🐞 | minor | — |
 | [A68](#a68) | Signed in, the "Submissions" box offers "Login" to make a submission | 🐞 | minor | — |
@@ -2416,11 +2416,22 @@ they do not administer reads
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a46</sup>
 
 <a id="a47"></a>
-**A47 — The site's home page and search fail while the site has no name** · 🐞 · user-visible · crash: server.
+**A47 — With Eidos as the site's theme and no site name yet, the site's home and search pages are blank errors** · 🐞 · medium · crash: server.
 With Eidos as the site's theme, the site's home page and its search page
-fail with a server error while "Site Name" is empty, the state a new
-install is in; Login and Register still open (Login reads "Sign in to
-your account at ."). Saving a site name ends it.
+fail with a server error while "Site Name" is empty: every visitor gets
+a blank page. A new install has no site name until the administrator
+saves one. Login still opens, but reads "Sign in to your account at ."
+with no name.
+
+Nobody is told; the administrator finds out only by opening the site's
+address. Saving a "Site Name" (Administration › "Site Settings" › "Site
+Setup" › "Settings") ends it for good: the field is required, so it
+cannot be emptied again.
+
+It needs an administrator to choose Eidos for the site (a new install's
+site theme is the Default Theme) before naming the site. The site's
+theme can only be chosen while the install hosts no journal or more than
+one. Each journal's own pages are not affected.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a47</sup>
 
 <a id="a48"></a>
@@ -2565,12 +2576,23 @@ page.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a64</sup>
 
 <a id="a65"></a>
-**A65 — On an "Author's Original" article the "Comments" tab never appears** · 🐞 · user-visible · crash: script.
-With public comments on, a reader opening an article whose version is an
-"Author's Original" ("Author's Original 1.0") gets a page whose script
-fails as it loads: the "Comments" tab, the comments and the form to add
-one do not show, so nobody can read or leave a comment there. The
-journal's other articles show the tab.
+**A65 — With public comments on, an "Author's Original" article shows no comments, and under Eidos no abstract or tabs** · 🐞 · medium · crash: script.
+With public comments on, a reader opening an article published with
+the stage "Author's Original" (shown as "Author's Original 1.0") gets a
+page whose script fails as it loads. The apostrophe in the stage's name
+is what sets it off; the other two stages, "Version of Record" and
+"Published Manuscript Under Review", hold none.
+
+Under the Eidos theme the whole tab area stays empty: no "Article" tab
+with the abstract, and no "Comments", "Metrics" or "Metadata". The
+title, authors, version, dates and the sidebar buttons still show.
+Under the Default Theme the abstract shows, but the comments section
+stays empty, so nobody can read or leave a comment there.
+
+"Author's Original" is a stage the editor picks when publishing a
+version; an article published without picking one is a "Version of
+Record". Eidos is new on `main`, in no release, and off until a journal
+chooses it.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a65</sup>
 
 <a id="a66"></a>
@@ -4109,6 +4131,7 @@ a list.
 name, the site's home page and search answered 500, Login and Register
 opened, Login reading "Sign in to your account at ."; a saved "Site
 Name" ended it.
+Issue report: [docs/issues/U76-A47-eidos-site-without-name-server-error.md](../issues/U76-A47-eidos-site-without-name-server-error.md).
 
 <a id="fn-f-a48"></a>
 **f-a48** — Note u. Live-probed 2026-12-03 (two runs): on the site's
@@ -4227,6 +4250,7 @@ public comments on, the page of an article whose version stage is
 "Author's Original" logged the page error "Invalid or unexpected token"
 as it loaded and showed no "Comments" tab; the journal's Version of
 Record articles showed it. The failing script was not traced.
+Issue report: [docs/issues/U76-A65-author-original-article-comments-never-show.md](../issues/U76-A65-author-original-article-comments-never-show.md).
 
 <a id="fn-f-a66"></a>
 **f-a66** — Note n. Live-probed 2026-12-03 (two runs): on the earlier
