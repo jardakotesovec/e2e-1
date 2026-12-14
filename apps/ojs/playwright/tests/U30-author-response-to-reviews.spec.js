@@ -3,15 +3,17 @@
  * @file playwright/tests/U30-author-response-to-reviews.spec.js
  *
  * Author response to reviews — OJS suite, one test per canonical scenario the
- * spec runs on OJS (scenarios 1–6, 8 and 9; scenario 7 is the {OMP OPS}
+ * spec runs on OJS (scenarios 1–6, 8, 9 and 10; scenario 7 is the {OMP OPS}
  * absence scenario, in those trees).
  * Spec: docs/specs/U30-author-response-to-reviews.md
  *
- * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A15, A16, A17, OMP1.
+ * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A15, A16, A17, A18, A19, A20, OMP1.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
- * are read-only; scenarios 1–4, 6 and 8 use scratch submissions on the seeded
- * journal with the ready roster (footnote s); scenario 4 records its Request
+ * are read-only; scenarios 1–4, 6, 8 and 10 use scratch submissions on the
+ * seeded journal with the ready roster (footnote s); scenario 10 also puts
+ * the co-author on the Contributors list through `contributors[]` under her
+ * own name and address; scenario 4 records its Request
  * Revisions decision through the wizard (a seeded decision sends no email);
  * scenario 5 seeds a scratch journal through the `review:
  * {numReviewsPerSubmission: 1, defaultReviewMode: 'open'}` passthrough with
@@ -99,7 +101,8 @@ const MARKED_COMPLETE = 'The author response has been marked as complete.';
  * Seed a submission standing in external review on the given journal with
  * one round of reviewers (`reviewers`), or several rounds (`reviewRounds`:
  * the decision seeds the first entry into round 1 and every entry left over
- * builds a further round, footnote s). Returns the submission id, round 1's
+ * builds a further round, footnote s); `contributors` adds entries to the
+ * Contributors list after the submitter's own. Returns the submission id, round 1's
  * id, every round id in order, and the title the test sent (the endpoint
  * does not echo the title).
  */
@@ -110,6 +113,7 @@ async function seedReviewedRound(ojsApi, tag, {
     reviewRounds = null,
     decisions = ['sendExternalReview'],
     participants = [],
+    contributors = null,
     title = `Submission ${tag}`,
 } = {}) {
     const result = await ojsApi.createSubmission({
@@ -120,6 +124,7 @@ async function seedReviewedRound(ojsApi, tag, {
         decisions,
         reviewRounds: reviewRounds || [{reviewers}],
         participants,
+        ...(contributors ? {contributors} : {}),
     });
     return {
         submissionId: result.submissionId,
@@ -1677,5 +1682,145 @@ test.describe('author response to reviews', () => {
         await expect(pageNotice(managerPage, 'Your changes have been saved.')).toBeVisible({timeout: 10_000});
         await expect(controlView.modal()).toContainText('Our public answer, revised.', {timeout: 30_000});
         await controlView.cancel();
+    });
+
+    test('S10: two assigned authors on the Contributors list', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s10', testInfo);
+        const startDay = installDay();
+        const JOINT_ANSWER = 'Our joint answer to the reviews.';
+        // The co-author is an assigned author and, under her own name and
+        // address, a contributor after the Author's own entry (footnote s).
+        const {submissionId} = await seedReviewedRound(ojsApi, tag, {
+            reviewers: [{username: 'reviewer.julia', status: 'completed', confirmed: true}],
+            participants: [{username: 'author.bea', role: 'author'}],
+            contributors: [{givenName: 'Bea', familyName: 'Author', email: 'author.bea@mail.test'}],
+        });
+        const submittedByYou = () =>
+            new RegExp(`${SUBMITTED_BY_YOU} (${daysSince(startDay).join('|')})\\.`);
+
+        // Given: the Journal Manager sends the request.
+        const managerPage = await (await asUser('manager.maya')).newPage();
+        const managerWorkflow = new WorkflowPage(managerPage, JOURNAL);
+        const table = new AuthorResponseTable(managerPage);
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        await table.expectVisible();
+        await sendRequestViaUi(managerPage, table, new RequestAuthorResponsePage(managerPage, JOURNAL));
+
+        // The Author's card before the response, and the status box's
+        // request line.
+        const alexPage = await (await asUser('author.alex')).newPage();
+        const alexWorkflow = new WorkflowPage(alexPage, JOURNAL);
+        const alexReview = new ReviewWorkflowPage(alexPage, JOURNAL);
+        const alexCard = new AuthorResponseCard(alexPage);
+        await gotoReady(alexPage, () => alexWorkflow.gotoAuthor(submissionId));
+        await alexCard.expectVisible();
+        await alexCard.expectStatus(/Respond to Reviews/i);
+        await expect(alexCard.submitButton()).toBeVisible();
+        await alexWorkflow.expectStatus(REQUESTED_FROM_YOU, ROUND_1_STATUS);
+
+        // "Authors" with two boxes: the Author's and the co-author's, neither
+        // ticked; "Submit Response" greyed until the text and the co-author's
+        // own box; the card then names the co-author.
+        const beaPage = await (await asUser('author.bea')).newPage();
+        const beaWorkflow = new WorkflowPage(beaPage, JOURNAL);
+        const beaCard = new AuthorResponseCard(beaPage);
+        await gotoReady(beaPage, () => beaWorkflow.gotoAuthor(submissionId));
+        await beaCard.expectVisible();
+        const window = await openCardWindow(beaPage, beaCard, 'submit');
+        await expect(window.authorCheckbox(ALEX)).toBeVisible();
+        await expect(window.authorCheckbox(BEA)).toBeVisible();
+        await expect(window.checkboxes()).toHaveCount(2);
+        await expect(window.authorCheckbox(ALEX)).not.toBeChecked();
+        await expect(window.authorCheckbox(BEA)).not.toBeChecked();
+        await expect(window.submitButton()).toBeDisabled();
+        await window.typeBody(JOINT_ANSWER);
+        await expect(window.submitButton()).toBeDisabled();
+        await window.authorCheckbox(BEA).check();
+        await expect(window.submitButton()).toBeEnabled();
+        await window.submitButton().click();
+        await window.expectClosed();
+        await beaCard.expectStatus(STATUS.submittedBy(BEA));
+
+        // The Author's card after the co-author's response: her name, "View
+        // Submitted Response" and no "Submit Response"; the status box's
+        // request line given way to the dated one; the view lists the
+        // co-author alone under "Authors".
+        await gotoReady(alexPage, () => alexWorkflow.gotoAuthor(submissionId));
+        await alexCard.expectStatus(STATUS.submittedBy(BEA));
+        await expect(alexCard.viewButton()).toBeVisible();
+        await expect(alexCard.submitButton()).toHaveCount(0);
+        const alexStatus = alexWorkflow.statusBox(ROUND_1_STATUS);
+        await expect(alexStatus).toContainText(submittedByYou(), {timeout: 30_000});
+        await expect(alexStatus).not.toContainText(REQUESTED_FROM_YOU);
+        const alexView = await openCardWindow(alexPage, alexCard, 'view');
+        await expect(alexView.modal().getByRole('heading', {name: 'Author Response', exact: true})).toBeVisible();
+        await expect(alexView.modal()).toContainText(JOINT_ANSWER);
+        await expect(alexView.listedAuthors()).toHaveText([BEA]);
+        await alexView.close();
+
+        // "Modify Response" changing the contributors: the form opens with
+        // the co-author's box ticked and the Author's not; the swap saves.
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        await table.expectStatus(BEA, STATUS.submittedOn(daysSince(startDay)));
+        const view = await openEditorViewByButton(managerPage, table, BEA);
+        const form = await view.openModify();
+        await expect(form.authorCheckbox(BEA)).toBeChecked();
+        await expect(form.authorCheckbox(ALEX)).not.toBeChecked();
+        await form.authorCheckbox(ALEX).check();
+        await form.authorCheckbox(BEA).uncheck();
+        await expect(form.authorCheckbox(ALEX)).toBeChecked();
+        await expect(form.submitButton()).toBeEnabled();
+        expect(await form.saveChanges()).toBe(200);
+        await expect(pageNotice(managerPage, 'Your changes have been saved.')).toBeVisible({timeout: 10_000});
+
+        // "Mark as Complete" in the view still open behind it, then its
+        // "Cancel": the co-author's row reads "Response completed by" the
+        // Journal Manager; her "…" offers "Revert Decision" enabled, the
+        // Author's holds "View", "Delete" and "Revert Decision", all greyed.
+        await expect(view.modal()).toBeVisible();
+        expect(await view.markAsComplete()).toBe(200);
+        await view.cancel();
+        await table.expectStatus(BEA, STATUS.completedBy(MAYA));
+        await table.openRowMenu(BEA);
+        await expect(table.menuItem('Revert Decision')).toBeEnabled();
+        await table.closeRowMenu();
+        await table.openRowMenu(ALEX);
+        await expect(managerPage.getByRole('menuitem')).toHaveCount(3);
+        await expect(table.menuItem('View')).toBeDisabled();
+        await expect(table.menuItem('Delete')).toBeDisabled();
+        await expect(table.menuItem('Revert Decision')).toBeDisabled();
+        await table.closeRowMenu();
+
+        // Both authors after "Mark as Complete": the Author's status box
+        // keeps the round's own sentence without the dated line, and both
+        // views list the Author alone under "Authors".
+        await gotoReady(alexPage, () => alexWorkflow.gotoAuthor(submissionId));
+        await alexCard.expectStatus(STATUS.submittedBy(BEA));
+        await expect(alexReview.statusLine(ROUND_1_STATUS, CONFIRMED_SENTENCE)).toHaveCount(1, {timeout: 30_000});
+        await expect(alexReview.statusLine(ROUND_1_STATUS, SUBMITTED_BY_YOU)).toHaveCount(0);
+        const alexCompleteView = await openCardWindow(alexPage, alexCard, 'view');
+        await expect(alexCompleteView.listedAuthors()).toHaveText([ALEX]);
+        await alexCompleteView.close();
+        await gotoReady(beaPage, () => beaWorkflow.gotoAuthor(submissionId));
+        const beaView = await openCardWindow(beaPage, beaCard, 'view');
+        await expect(beaView.listedAuthors()).toHaveText([ALEX]);
+        await beaView.close();
+
+        // "Revert Decision" on the co-author's row: her row reads "Response
+        // submitted on {date}" again.
+        expect(await table.revertDecision(BEA)).toBe(200);
+        await table.expectStatus(BEA, STATUS.submittedOn(daysSince(startDay)));
+
+        // The Author's line back in the status box.
+        await gotoReady(alexPage, () => alexWorkflow.gotoAuthor(submissionId));
+        await expect(alexWorkflow.statusBox(ROUND_1_STATUS)).toContainText(submittedByYou(), {timeout: 30_000});
+
+        // Control: changing whom the response speaks for did not change who
+        // submitted it: the card still names the co-author, with "View
+        // Submitted Response" and no "Submit Response".
+        await alexCard.expectStatus(STATUS.submittedBy(BEA));
+        await expect(alexCard.viewButton()).toBeVisible();
+        await expect(alexCard.submitButton()).toHaveCount(0);
     });
 });

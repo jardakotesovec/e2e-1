@@ -530,6 +530,20 @@ exports.AuthorResponseWindow = class AuthorResponseWindow extends BasePage {
     }
 
     /**
+     * The names a read-only view lists under its "Authors" heading (the
+     * author's view after the submit, the editor's "Author Response to
+     * Reviews"), one entry per name in screen order: the level-2 heading
+     * "Authors" and the column right after it, one block per contributor
+     * (probe .reports/U30/tojs/s10-*-view, 2026-12-14). Read the whole
+     * list with `toHaveText([...])` to assert a name "alone".
+     */
+    listedAuthors() {
+        return this.modal()
+            .getByRole('heading', {name: 'Authors', exact: true})
+            .locator('xpath=following-sibling::div[1]/div');
+    }
+
+    /**
      * The question "Save Changes" raises in the modify form on a public,
      * completed response (Rules 10b, 15): "Save changes to this author
      * response?" with "Save Changes" and "Cancel".
