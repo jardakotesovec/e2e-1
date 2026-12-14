@@ -13,6 +13,7 @@
 - **Upstream** none found (2026-12-14)
 - **Tracked in** spec U30 [A14](https://github.com/pkp/e2e/blob/main/docs/specs/U30-author-response-to-reviews.md#a14)
 - **Checked** 2026-12-14, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5
 
 ## Summary
 

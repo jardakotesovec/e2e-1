@@ -13,6 +13,7 @@
 - **Upstream** none found (2026-12-14)
 - **Tracked in** spec U76 [A22](https://github.com/pkp/e2e/blob/main/docs/specs/U76-the-eidos-theme.md#a22)
 - **Checked** 2026-12-14, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5
 
 ## Summary
 
