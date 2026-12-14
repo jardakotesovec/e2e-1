@@ -826,6 +826,14 @@ trips.
   (`SubmissionFilesPages.js:771`). **Watch condition**: a second
   sighting at a `selectTab` read; then read its trace for what the
   press met.
+  Second sighting in pkp-e2e push run
+  [49280813319](https://github.com/pkp/e2e/actions/runs/49280813319)
+  (`main` `e98b6f60`, 2026-12-14, omp 2/3, green on the retry): the
+  same "Notes" tab `aria-selected="false"` for 30 s
+  (`SubmissionFilesPages.js:839`, from `U36-submission-files.spec.js:644`):
+  **watch condition tripped** (upstream session, 2026-12-14), a
+  diagnosis owed to the housekeeping session; the failed try's trace is
+  in the run's artifact `playwright-artifacts-omp-2`.
 
 - **OMP U55 S3's settings-wizard first tab press not taking after a
   reload** (OMP, once, pkp-e2e push run 37639539599 on `main` 3fbc42be,
@@ -1711,6 +1719,17 @@ trips.
   second (16:49:36) and no further request from the page for three minutes, and the error context's page
   snapshot timed out (3 s): the page stopped answering, not the server. Not the U29 S4 class above. Not
   diagnosed. **Watch condition**: a second sighting.
+
+- **OJS U46 S1's remote galley menu without "Change File"** (OJS, once,
+  pkp-e2e push run
+  [49280813319](https://github.com/pkp/e2e/actions/runs/49280813319),
+  `main` `e98b6f60`, 2026-12-14, ojs 1/3; green on the retry). After the
+  wizard's "Cancel" with the "Remote" galley listed,
+  `galleys.menuOffers('Remote')` read `['Edit', 'Delete']` where
+  `['Edit', 'Change File', 'Delete']` was expected
+  (`U46-galleys.spec.js:273`, "S1: build a galley and its file"). Not
+  diagnosed; the run's change (U45 only) touches no galley code.
+  **Watch condition**: a second sighting.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 

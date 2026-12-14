@@ -16,6 +16,7 @@ intention gaps, PR-review verdicts, research notes).
 
 | Week | Regressions open at the week's end | Regressions closed | Regressions new | All reports (open / closed / new) | Closed regressions (deleting commit, date) |
 |------|------------------------------------|--------------------|-----------------|-----------------------------------|---------------------------------------------|
+| 2026-12-07 – 2026-12-13 | 25 | 4 | 0 | 33 / 4 / 0 | `2026-10-01-pkp-lib-13414` (c30e4f7d, 2026-12-07), `2026-12-01-pkp-lib-13910-ore` (1015729b, 2026-12-07), `2026-12-04-pkp-lib-13905` (de088108, 2026-12-08), `2026-09-04-omp-ops-discussion-save-missing-notification-class` (65a108ce, 2026-12-09) |
 | 2026-11-30 – 2026-12-06 | 27 | 2 | 5 | 37 / 2 / 5 | `2026-12-04-pkp-lib-8920-category-page` (cdb8ee03, 2026-12-04), `2026-09-26-ojs-sitemap-lists-no-article` (15113133, 2026-12-04) |
 | 2026-11-23 – 2026-11-29 | 20 | 0 | 1 | 29 / 0 / 1 | none |
 | 2026-11-09 – 2026-11-15 | 19 | 0 | 0 | 28 / 1 / 3 | none |
