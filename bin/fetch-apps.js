@@ -33,7 +33,8 @@
  * (lib/pkp + plugin vendors), npm ci + UI build, write .env.playwright,
  * create the <app>_test Postgres DB and generate config.test.inc.php.
  *
- * Idempotent: done steps are skipped (--rebuild forces composer/npm/build).
+ * Idempotent: done steps are skipped (--rebuild forces composer/npm/build;
+ * a vendor that differs from lib/pkp/composer.lock is installed again).
  * An existing checkout's tree is left alone; to move it to the current
  * upstream main, pass --update (fetch + checkout + submodules).
  * Afterwards point .env at checkouts/<app> and run `npm run mount`.
@@ -234,7 +235,20 @@ function fetchApp(name) {
 
     // PHP dependencies — same set CI installs (run-app.yml).
     const vendorAutoload = path.join(dir, 'lib', 'pkp', 'lib', 'vendor', 'autoload.php');
-    if (rebuild || !fs.existsSync(vendorAutoload)) {
+    // A composer.lock that moved under a present vendor (an upstream bump, a reviewed PR's head) leaves it stale.
+    const vendorStale = () => {
+        try {
+            const lock = JSON.parse(fs.readFileSync(path.join(dir, 'lib', 'pkp', 'composer.lock'), 'utf8'));
+            const installed = JSON.parse(fs.readFileSync(path.join(dir, 'lib', 'pkp', 'lib', 'vendor', 'composer', 'installed.json'), 'utf8'));
+            const have = new Map((installed.packages || installed).map((p) => [p.name, p.version]));
+            const moved = lock.packages.filter((p) => have.get(p.name) !== p.version).map((p) => p.name);
+            if (moved.length) console.log(`  composer lib/pkp: vendor differs from composer.lock (${moved.slice(0, 3).join(', ')}${moved.length > 3 ? ', …' : ''}): installing`);
+            return moved.length > 0;
+        } catch {
+            return false;
+        }
+    };
+    if (rebuild || !fs.existsSync(vendorAutoload) || vendorStale()) {
         run(dir, 'composer', [
             '--no-ansi', '--no-interaction', '--no-progress',
             '--working-dir=lib/pkp', 'install', '--no-dev', '--optimize-autoloader',

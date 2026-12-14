@@ -316,6 +316,15 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   alone posts the form without the file. Wait for dropzone's
   `.dz-preview.dz-complete` on the new preview, as
   `UploadBox.uploadHandled()` does.
+- **An editor's upload is inserted after its answer, and a ProseMirror
+  `img` is not always content.** The Body Text editor inserts a figure
+  only after reading the upload's answer, and the next press ("Save",
+  "Export") sends the document as it stands, so a page object that
+  uploads and inserts returns once the editor shows what the answer
+  names (the image's address), as `BodyTextPage.insertFigure()` does.
+  ProseMirror also puts an `img.ProseMirror-separator` (no `src`) after a
+  non-editable node that ends a paragraph, its blurred caret included:
+  count an editor's pictures as `img[src]`, never a bare `img`.
 
 ## Parallel-load lessons
 
@@ -886,9 +895,9 @@ defaults"), counted apart.
   `page.content()` as the HTML Chromium rendered from it: read the raw
   XML with `page.request.get(page.url())` in the same context.
 - **A request replayed in a role's session** goes through
-  `apiAs(page, method, path, body)`, called on an idle page of that
-  context the role may open: it reads the API address and the CSRF token
-  off the page. The authorization denied page carries no context.
+  `apiAs(page, method, path, body)`, which returns Playwright's
+  APIResponse (`status()`, `json()`), called on an idle page of that
+  context the role may open, never the authorization denied page.
 - **The validation variant on a scratch context.** A scratch context has
   no technical support contact, and the validation email's sender is that
   contact, so a registration on the +90 server 500s until a manager sets
@@ -903,6 +912,6 @@ defaults"), counted apart.
   `playwright/probe` appears under `apps/` or
   `shared/playwright/{tests,pages,support}`.
 - **A run longer than the Bash tool's 600 s cap** is started with the
-  tool's own `run_in_background`, never `nohup … &` from a foreground
-  call. Outside the agent tool it runs detached with its pid saved, and
-  the wait polls that pid, never `pgrep -f "<script>"`.
+  tool's own `run_in_background` and a 7200000 `timeout` (the default
+  is 30 minutes), never `nohup … &`. Outside the agent tool it runs
+  detached, its pid polled, never `pgrep -f "<script>"`.

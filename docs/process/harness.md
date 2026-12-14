@@ -432,7 +432,12 @@ machine what that run shows:
   a statement no index serves (OMP's chapter save,
   `DAO::updateChapterFiles`) runs through `SeedTransaction::outside()`:
   inside the build, its uncommitted rows meet a request's whole-table
-  scan and InnoDB rolls the request back, a 500 on the screen.
+  scan and InnoDB rolls the request back, a 500 on the screen. So does a
+  build step that starts with a delete on a table requests also write
+  (every author write, for its CRediT-role delete): MariaDB keeps the
+  lock its scan took on a row that did not match, even at READ
+  COMMITTED, and whether the scan reaches other rows depends on the
+  plan.
 
 ### Trying a fix
 
@@ -1202,12 +1207,12 @@ mid-run ("An unexpected error has occurred"): the test lock queues a
 slot's second run of an app until the first ends, so just start it. The app pass's database is gone after the run; its error contexts
 and traces stay in `<out>/app`.
 
-Start every run in the background with its output in a file, never under
-a shell `timeout` or a `tail` pipe: a run may first wait in the test lock
+Start every run with the Bash tool's `run_in_background` and a 7200000
+`timeout` (the default is 30 minutes), output in a file, never
+under a shell `timeout` or a `tail` pipe: a run may wait in a lock
 ("Slots"), and its four-minute budget (the waiting agent's prompt cache)
-starts at its first test. Wait on the background task's own completion
-notice or poll the file for the summary line, never `pgrep -f` on a string
-the waiting loop's own command line carries. Whole-suite runs are CI's (`node bin/ci.js`,
+starts at its first test. Wait for the task's notice or the file's
+summary line, never `pgrep -f` on a string the waiting loop carries. Whole-suite runs are CI's (`node bin/ci.js`,
 "CI"); `test:<app>` and `test:final` serve work on the local runtime
 itself (MAINTENANCE "Session hygiene").
 

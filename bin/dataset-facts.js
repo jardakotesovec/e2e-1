@@ -122,7 +122,7 @@ function readFacts(name, line) {
             roles,
         }));
         const reviewState = `CASE WHEN ra.cancelled = 1 THEN 'cancelled' WHEN ra.declined = 1 THEN 'declined'
-            WHEN ra.date_completed IS NOT NULL THEN 'completed' WHEN ra.date_confirmed IS NOT NULL THEN 'accepted' ELSE 'not responded' END`;
+            WHEN ra.date_completed IS NOT NULL THEN CASE WHEN ra.considered IN (2, 3) THEN 'confirmed' ELSE 'submitted' END WHEN ra.date_confirmed IS NOT NULL THEN 'accepted' ELSE 'not responded' END`;
         // An assistant is offered only on the stages of the role it was assigned in, so that column names the role.
         const groupName = `coalesce((SELECT setting_value FROM user_group_settings gs WHERE gs.user_group_id = ug.user_group_id AND gs.setting_name = 'name' ${preferEn}), 'role ' || ug.role_id)`;
         // An editor assigned "Only allowed to recommend" carries the mark: such assignments are rare and hard to find otherwise.
