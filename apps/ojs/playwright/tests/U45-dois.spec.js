@@ -1739,6 +1739,27 @@ test.describe('DOIs', () => {
         expect(await dois.doiTypes(issueRow)).toEqual(['Issue']);
         await expect(dois.doiBox(issueRow, 'Issue')).toHaveValue('');
 
+        // "Assign DOIs" with no issue ticked: the window asks about "0
+        // item(s)"; its button gives way to an "Error" window with the
+        // server's reason and "OK"; after "OK" no window is left and the
+        // issue's "Issue" row, read after a fresh fetch, still has no DOI
+        // (Rule 24; the positive control is the same read after "Publish
+        // Issue" below).
+        await expect(dois.rowCheckbox(issueRow)).not.toBeChecked();
+        const assign = await dois.chooseBulkAction('Assign DOIs');
+        await expect(assign).toContainText('0 item(s)');
+        const refused = await dois.confirmAction(assign, 'Assign DOIs', {list: 'issues'});
+        expect(refused.ok(), 'the assignment is refused').toBe(false);
+        await expect(dois.errorDialog()).toContainText(TEXT.issuesNotFound);
+        await expect(dois.errorDialog().getByRole('button')).toHaveText(['OK']);
+        await dois.closeErrorDialog();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await dois.goto();
+        await dois.openTab('Issues');
+        await dois.expand(issueRow, issueId);
+        expect(await dois.doiTypes(issueRow)).toEqual(['Issue']);
+        await expect(dois.doiBox(issueRow, 'Issue')).toHaveValue('');
+
         // Scheduled into the issue: the "Article" row holds a DOI (Rule 5).
         await dois.openTab('Articles');
         await dois.expand(axRow, axolotl.submissionId);

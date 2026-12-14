@@ -2281,6 +2281,12 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       "Issues"; "Issues", headed "Issues" with the list "Issue DOIs",
       lists "Vol. 1 No. 2 (2026)" with the badge "Unpublished"; expanded,
       it has one row, "Issue", without a DOI (Rules 14, 15, 16, 17).
+    - **"Assign DOIs" with no issue ticked**: with nothing ticked, open
+      "Bulk Actions" and choose "Assign DOIs": a window titled "Assign
+      DOIs" asks about "0 item(s)"; press its "Assign DOIs": an "Error"
+      window reads "The issues you requested were not found", with "OK".
+      Press "OK": "Vol. 1 No. 2 (2026)" still has no DOI in its "Issue"
+      row (Rule 24).
     - **Scheduled into the issue**: schedule "Axolotl limb memory" into
       Vol. 1 No. 2 (2026) without publishing it
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
@@ -2576,9 +2582,6 @@ Left out of the scenarios above, by reason:
   - a preprint server's unlisted "%b" in "Submissions" giving the
     version's own ID number (Rule 6c) {OPS}, which waits for the body to
     say where a tester reads a version's ID number [incidental 2026-12-04]
-  - "Assign DOIs" with nothing ticked on the "Issues" tab giving the
-    "Error" window "The issues you requested were not found" with "OK"
-    (Rule 24) {OJS} [incidental 2026-12-14]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)

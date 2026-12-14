@@ -105,6 +105,7 @@ const DOIS_TEXT = {
     failedTitle: 'DOI Updates Failed',
     errorTitle: 'Error',
     invalidObjects: 'One or more invalid publication objects were included with the request.',
+    issuesNotFound: 'The issues you requested were not found',
     assigned: 'Items successfully assigned new DOIs',
     markedRegistered: 'Items successfully marked registered',
     markedUnregistered: 'Items successfully marked unregistered',
@@ -634,6 +635,19 @@ class DoisPage extends BasePage {
             await this.bulkActionsButton().click();
         }
         await expect(this.bulkItems()).toHaveCount(0, {timeout: T});
+    }
+
+    /**
+     * Press one of the "Bulk Actions" items that open no window ("Select
+     * All", "Select None", "Expand all", "Collapse all"). They act on the
+     * page shown in place, with no request, and the menu stays open after
+     * them (U45 I1 check); the caller reads the effect (ticks, expanded
+     * rows) with web-first assertions and closes the menu with
+     * `closeBulkActions()` before pressing a row.
+     */
+    async pressBulkItem(label) {
+        await this.openBulkActions();
+        await this.bulkItem(label).click();
     }
 
     /** The open menu's items' words, top to bottom. */
