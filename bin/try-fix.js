@@ -18,7 +18,10 @@
  * `a/classes/…`. It is applied with GNU patch, since lib/pkp and
  * lib/ui-library are submodules a superproject `git apply` cannot reach.
  * A diff that touches lib/ui-library/ or js/ rebuilds the app's JavaScript
- * (`npm run build`, the line's Node) on apply and on revert.
+ * (`npm run build`, the line's Node) on apply and on revert. One that touches
+ * a `package.json` or `package-lock.json` (the app's or lib/ui-library's, as
+ * a dependency update's branch does, DEP-UPDATE.md step 5) first reinstalls
+ * the app's node_modules (`npm ci`), on apply and on revert alike.
  *
  * The checkouts stay read-only in every other sense: a fix is applied only
  * for the length of a walk, a marker (.pkp-e2e-fix.json in the app root)
@@ -57,7 +60,12 @@ function needsBuild(files) {
     return files.some((f) => f.startsWith('lib/ui-library/') || f.startsWith('js/') || f === 'vite.config.js');
 }
 
-function build(app) {
+/** A diff that moves the dependencies: the app's or ui-library's package files. */
+function needsInstall(files) {
+    return files.some((f) => /^(lib\/ui-library\/)?package(-lock)?\.json$/.test(f));
+}
+
+function build(app, install = false) {
     const line = resolveLine();
     const env = {...process.env};
     if (line && line.node) {
@@ -66,6 +74,10 @@ function build(app) {
         if (fs.existsSync(nodeBin)) {
             env.PATH = `${nodeBin}:${env.PATH}`;
         }
+    }
+    if (install) {
+        console.log(`try-fix: ${app.name}: npm ci …`);
+        execFileSync('npm', ['ci', '--no-audit', '--no-fund'], {cwd: app.root, stdio: ['ignore', 'ignore', 'inherit'], env});
     }
     console.log(`try-fix: ${app.name}: npm run build …`);
     execFileSync('npm', ['run', 'build'], {cwd: app.root, stdio: ['ignore', 'ignore', 'inherit'], env});
@@ -138,8 +150,8 @@ function apply(diffPath, apps) {
         fs.writeFileSync(marker, JSON.stringify({diff: diffAbs, files, before, after, line: app.line || 'main', appliedAt: new Date().toISOString()}, null, 2));
         clearEventCache(app.root);
         clearCssCache(app.root, files);
-        if (needsBuild(files)) {
-            build(app);
+        if (needsBuild(files) || needsInstall(files)) {
+            build(app, needsInstall(files));
         }
         console.log(`try-fix: ${name}${app.line ? ` (${app.line})` : ''}: applied ${path.basename(diffAbs)} to ${files.join(', ')}`);
     }
@@ -193,8 +205,8 @@ function revert(apps, diffPath = null) {
         fs.unlinkSync(marker);
         clearEventCache(app.root);
         clearCssCache(app.root, rec.files);
-        if (needsBuild(rec.files)) {
-            build(app);
+        if (needsBuild(rec.files) || needsInstall(rec.files)) {
+            build(app, needsInstall(rec.files));
         }
         reverted = true;
         console.log(`try-fix: ${name}${app.line ? ` (${app.line})` : ''}: reverted ${path.basename(rec.diff)}`);

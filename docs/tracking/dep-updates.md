@@ -16,10 +16,6 @@ The process cannot run until these are done. Delete a line when it is.
   on every pull request it opens.
 - A pkp-lib issue for dependency updates exists, and its number is
   written at the top of this file.
-- The walk of step 5 has a way to put a branch's lockfile and submodule
-  commits on a slot's apps: `bin/try-fix.js` builds on a change under
-  `lib/ui-library/` but does not run `npm ci` when `package-lock.json`
-  changes.
 
 ## Open set
 

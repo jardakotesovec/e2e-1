@@ -455,6 +455,11 @@ node bin/try-fix.js status [ojs] [omp] [ops]    # exits 1 while a named app (def
   (`a/lib/pkp/classes/…`), applied with GNU `patch` because `lib/pkp` and
   `lib/ui-library` are submodules. A diff touching `lib/ui-library/` or
   `js/` runs `npm run build` on apply and on revert (the line's Node).
+  One touching a `package.json` or `package-lock.json` (the app's or
+  `lib/ui-library/`'s) runs `npm ci` before that build, on apply and on
+  revert: the UI dependency update walks its branch this way, as one
+  diff of ui-library's two package files and the app's lockfile
+  (`DEP-UPDATE.md` step 5).
   `apply` applies the one diff whole to every app named, so a fix whose
   files differ per app (an app's own classes, a plugin one app does not
   ship) is one `fix-<app>.diff` per app root, each applied to its app
