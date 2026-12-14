@@ -36,32 +36,10 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
   `checks/sync/pkp-lib-13562/walk.js`. When an `ore` port lands, read
   it as `=main`; until then `ore` carries the bug (asked of the
   developer in the thread 2026-11-17).
-- **Shared submodule ahead (MAINTENANCE "The ore version" step 5):
-  `plugins/generic/crossref` `4557b97..2eacd68`** (crossref-ojs#107,
-  pkp/pkp-lib#13242, the Eidos theme's metadata block; ojs `main`
-  `1ecda99591`). `CrossrefPlugin implements HasMetadataBlocks`, which
-  pkp-lib `ore` (`92182b1c75`) lacks, so the next port that bumps
-  `ore`'s crossref pointer drops the plugin on `ore`. Walked 2026-12-02
-  (VM s1) on the ore line, U45 + U63: at `4557b97` 26/26 green; at
-  `2eacd68` 4 red (U45 S12–S14, U63 S1: "Instantiation of the plugin
-  generic/crossref has failed — Interface
-  "PKP\plugins\interfaces\HasMetadataBlocks" not found"; journal pages
-  200, Crossref gone from the plugin grid, the agency choice and Tools,
-  on a fresh install and on one with Crossref already enabled as the
-  agency); at `2eacd68` with `main`'s
-  `classes/plugins/interfaces/HasMetadataBlocks.php` alone added to
-  pkp-lib `ore`, 26/26 green (`MetadataBlock` and the Blade/Vue pieces
-  are reached only through `MetadataBlocksRegistry`, which `ore` does
-  not have). Raised by @jarda.kotesovec in the thread the same day; the
-  team leans to the interface on pkp-lib `ore` over a crossref `ore`
-  branch. Leaves when pkp-lib `ore` has the interface (then the bump
-  is safe) or `ore` takes a crossref branch. 2026-12-14: pkp/pkp-lib#14023
-  (`c2c2c19800`, the interface alone, `=` `main`'s file) and pkp/ojs#6243
-  (`lib/pkp` to it, crossref `4557b97` → `e4920c3`) are that fix, under
-  PR review (the read log, 2026-12-14); it leaves at their merge.
 
 ## Read log
 
+- **2026-12-14 — Merge of the PR review of pkp/pkp-lib#13021 into `ore` ("merged" in the thread, VM s2): pkp-lib#14023 as the merge `8a84410d61` of the reviewed head `c2c2c19800`, ojs#6243 as the merge `3daab9b477` of the reviewed head `64efbdd0cc` (trees equal to the heads); OJS `ore` points `lib/pkp` at `c2c2c19800`, crossref at `e4920c3`. Nothing was outstanding. Companion `13021-ore` rebased (`ba845b149`) and fast-forwarded into pkp-e2e `main`; CI at the `ore` tip with it [49253857370](https://github.com/pkp/e2e/actions/runs/49253857370) (`--line ore`) OJS 3/3 green. The shared-submodule case (crossref past `2eacd68` without `HasMetadataBlocks`) leaves "Open": `ore` has the interface. Review file deleted. Baselines not advanced: the tip carries ojs `e13fe60325` and pkp-lib `256131b1e8` (pkp/dev-team#366's port) unread, the daily sync's range.**
 - **2026-12-14 — PR review round 1 of pkp/pkp-lib#13021 into `ore` (VM s2; asked in the thread before the `ore` merge; the `main` PRs crossref-ojs#111, ojs#5876, crossref-ops#84, ops#1531 merged at 08:20 UTC unreviewed, the daily sync's range on `main`): pkp-lib#14023 `c2c2c19800` (on `256131b1e8`) and ojs#6243 `64efbdd0cc` (on `e13fe60325`: `lib/pkp` to `c2c2c19800`, crossref `4557b97..e4920c3`: `2eacd68` #107 metadata block, `f5bf67b` translations, `6422752` #111 schema 5.5.0). The ORE site's `surface.js`: 0 of 3 commits (plugin pointers outside its surface). Driven on the `ore` dataset fleet 2 at the heads (`checks/sync/ore/pkp-lib-13912/imports.php` and `walk.js`, `checks/sync/ore/pkp-lib-13021/drive.php` and `export.js`): the plugin loads (only `MetadataBlock` and `MetadataBlocksRegistry` unresolved, used only in `registerMetadataBlocks()`), every screen as at the tip; files identical with the filter groups at 5.5.0 and forced to 5.4.0 (validation off), valid under `crossref5.5.0.xsd` with an XSD 1.1 processor; "Export DOIs" 200 with a download at the head, 400 (schema fetch) at crossref `4557b97`. `ContributorRolesTest` 5/5 on `ore`. Nothing outstanding. Companion `13021-ore` (`384033957`): `lines/ore` U45 Rules 29, 33, q49 and the suite's header comment (no assertion changed). CI [49246446373](https://github.com/pkp/e2e/actions/runs/49246446373) (`--line ore`, the heads, on pkp/e2e: the runner fork answers "Actions has been disabled", friction 2026-12-14): OJS 3/3 green. For the daily session on `main`: the same U45 spans (Rules 29, 33) describe `main`'s merged #111 and want the same edit; and a person with no contributor role now goes into the Crossref file with no role, which the 5.5.0 schema refuses (the old code left them out), reachable only by a native import whose role ids match none of the journal's. Asked next in the thread whether ORE's `php tools/upgrade.php upgrade` after the deploy has problems: run at the heads on a tip-built database, `ore` fleet (PostgreSQL) and the ORE site (MySQL), diffed whole with `dbdump.php`: only the three Crossref groups 5.4.0 → 5.5.0, plus on the ORE site an unassigned `NMI_TYPE_SEARCH` item (its Search items' `path` `""` against the installer's NULL; any upgrade run does it, not the PR); a second run changes nothing. Then whether `installPluginVersion.php plugins/generic/crossref/version.xml` instead: it dies at once (`version.xml` without `<class>`, no `index.php`: an empty class name; incidentals U62), nothing changed; `upgrade.php` recommended. Not merged; baselines not advanced.**
 - **2026-12-11 (daily session, VM s1) — ojs `ore` `440f382736..93309f3617` (2: `f706df2923` and the "Submodule update"), pkp-lib `ore` and ui-library `ore` at the PR heads `25f1d5ad9b` / `5b01776b` (the trees of the squashes `be2a3fec07` / `d044b999`); jatsTemplate `d6ff313..8589499`. Read in full; ojs baseline advanced.**
   - The port of pkp/pkp-lib#13831 (pkp-lib#14010, ui-library#1085, ojs#6225): read by the PR review and logged at its merge yesterday (the entry below); `lines/ore/` already follows it (`284cc22c2`). The ORE site was set up and crawled at `93309f3617` at the merge (48 pages, 0 failing, the theme pin `4ad70a5`): no re-run.
