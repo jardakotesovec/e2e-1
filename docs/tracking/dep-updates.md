@@ -11,11 +11,6 @@ items; a merged set and a package that got through are deleted.
 
 The process cannot run until these are done. Delete a line when it is.
 
-- The `~/.config/gh-pkp-lib` token may open pull requests on
-  pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops and pkp/pkp-lib. The
-  permission is added and waits for pkp's approval. Checked with a
-  request to open a pull request from a branch that does not exist: 422
-  means the token may, 403 (the answer so far) that it may not.
 - The bot account has signed PKP's contributor agreement
   (`https://cla-assistant.io/pkp/ojs`), or the `license/cla` check fails
   on every pull request it opens.
