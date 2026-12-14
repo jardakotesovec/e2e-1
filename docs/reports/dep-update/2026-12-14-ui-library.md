@@ -44,5 +44,3 @@ Nothing of this batch. Next in line, not taken (the run was limited to five pack
 Chromatic cannot show visual differences until `main`'s duplicate `Frontend/PkpComments` stories are fixed (see Checks).
 
 @jardakotesovec
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)

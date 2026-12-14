@@ -164,7 +164,10 @@ review comments it points to, is done on the same branches.
    - what is left for the reviewer: the visual differences Chromatic
      shows on the ui-library pull request are his to accept.
 
-   The description ends by tagging the maintainer, `@jardakotesovec`.
+   The description ends by tagging the maintainer, `@jardakotesovec`,
+   with no "Generated with Claude Code" line: the bot's account already
+   says who wrote it (the maintainer's ruling, 2026-12-14). The same
+   holds for the apps' descriptions.
 
 8. **Read the pull requests' own checks.** The app repositories run
    their Cypress and PHPUnit jobs and this suite once more; ui-library
