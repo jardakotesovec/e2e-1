@@ -11,9 +11,6 @@ items; a merged set and a package that got through are deleted.
 
 The process cannot run until these are done. Delete a line when it is.
 
-- pkp/pkp-lib#13870 is merged: ui-library holds the one list of
-  dependencies and the apps have `npm run sync-lock` (pkp/ui-library#1063,
-  pkp/ojs#6117, pkp/omp#2593, pkp/ops#1525).
 - The `~/.config/gh-pkp-lib` token may open pull requests on
   pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops and pkp/pkp-lib. The
   permission is added and waits for pkp's approval. Checked with a
