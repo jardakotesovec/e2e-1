@@ -2370,8 +2370,34 @@ years with primary-file metrics. `templates/index.tpl` (report titles
 `ReportPlugin::getEnabled()` is always true, so the plugin is always on
 "Reports" (`lib/pkp/templates/stats/reports.tpl`), reached as
 `stats/reports/report?pluginName=CounterReportPlugin`. Its `version.xml`
-dates from 2015-01-11. OMP and OPS ship no such plugin. Live-probed
-2026-09-27 (Actors row 5; Rule 25): td11.
+dates from 2015-01-11 and has named the product `counter` since
+pkp/pkp-lib#12305 (2026-02-05); stable-3_5_0 and earlier name it
+`counterReport`, in the same `plugins/reports/counter` folder. An
+installation upgraded to `main` from 3.5 or older keeps the `versions`
+row `plugins.reports|counterReport` `current=1` beside the new
+`counter` row: no upgrade step removes it, as
+`I12948_RemoveRFC1807Plugin` does for rfc1807. Each run of the
+scheduled tasks (`PluginRegistry::loadAllPlugins(true)`: the built-in
+task runner at the end of the first request after
+`task_runner_interval`, 60 s, or `lib/pkp/tools/scheduler.php`) then
+logs `PHP Warning: require(…/plugins/reports/counterReport/index.php): Failed to open stream`
+and `Instantiation of the plugin reports/counterReport has failed` with
+its trace, the mechanism of
+[Plugins management A18](U62-plugins-management.md#a18);
+stable-3_5_0's `file_exists()` test skips the missing folder silently.
+OMP and OPS ship no such plugin (OMP's "Reports" holds
+`monographReport` and `reviewReport`, OPS has no report plugin).
+Live-probed 2026-09-27 (Actors row 5; Rule 25): td11. Live-probed
+2026-12-14 (Actors row 5; Rules 25, 25a; OJS1, OJS6), OJS `main`
+(`a3434179fb`, lib/pkp `8b5643375d`), PKP's 3.3 dataset upgraded to
+`main` (three runs) beside the campaign's fresh install, which holds
+only the `counter` row (four runs): "Reports" listed one "COUNTER
+Reports", and the page, its year links and its files were the same
+on both. The upgraded install logged one counterReport failure per
+scheduled-task run (on the first request after a 62 s idle, and per
+`scheduler.php` invocation) and none on the pages opened in between;
+the fresh install logged none. OMP and OPS upgraded the same way hold
+no counter row and logged no such line.
 
 <a id="fn-q"></a>
 **q** — `PKPSiteStatisticsForm` (groups `collection`, `storage`,
@@ -3110,6 +3136,8 @@ and `stable-3_5_0`, a JR1 and an AR1 download in each of ten runs at
 04:13–04:23 UTC: each `Created` matched the answer's `Date` header to
 the second (as `2026-10-13T04:13:15+00:00` beside `Tue, 13 Oct 2026
 04:13:15 GMT`), an hour where both clocks read the same. The installs' time zone is UTC.
+Live-probed 2026-12-14, OJS `main` fresh and upgraded, every download
+at 06:04–06:16 UTC: the same, each `Created` the clock's time.
 Settles it: one year-link download between 12:00 and 23:59 UTC, its
 `Created` hour beside the `Date` header. fn-p.
 
