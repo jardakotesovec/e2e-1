@@ -29,8 +29,8 @@ workflow rather than published content (see
 [Submissions dashboard](U23-submissions-dashboard.md#search)); browsing
 published content by category (*Categories*), by section or series
 (*Sections*) or through a press's catalog (*Catalog browse*); or the
-"Search engine indexing" settings that shape what outside search engines
-see (*Search-engine metadata & analytics*).
+"Search Indexing" settings (Settings › Distribution) that shape what
+outside search engines see (*Search-engine metadata & analytics*).
 
 ## Actors & permissions
 
@@ -153,10 +153,11 @@ shared. <sup>b</sup>
    server lists every published article in that date range. <sup>e</sup>
 6. **What a result shows.** Each result is the article's summary as the
    journal's listings show it, without galley links: the title (with
-   subtitle), the contributors, the published date, and where the journal
-   shows them, the cover image and the article's page numbers; on a server
-   the date line opens
-   with the download count. The title opens the article's landing page
+   subtitle), the contributors, the published date and, where the journal
+   shows it, the cover image. On a server the result also lists the
+   preprint's keywords under its contributors, and the date line opens
+   with the download count ("Downloads: {count} - Submitted {date} -
+   Posted {date}"). The title opens the article's landing page
    (*Article landing page & reading*; on a press the catalog's book page,
    *Monograph landing page*). On the site-wide page of a journal site the
    journal's name appears under each title; a press or server site shows
@@ -168,9 +169,10 @@ shared. <sup>b</sup>
    accessibility inspector) shows: "Found one item." when one
    article was found; with more than one, a journal reads out a raw code
    instead of the count ⚠ [OJS1](#ojs1) and a server still says "Found one
-   item." ⚠ [OPS1](#ops1). Under the results sits the visible line "{from}
-   - {to} of {total} items", whatever the count. When
-   nothing matches, a notice reads "No Results". A press instead shows a
+   item." ⚠ [OPS1](#ops1). Under the results sits the visible line
+   "{from} - {to} of {total} items", whatever the count, on a press too.
+   When nothing matches, a notice reads "No Results". A press has neither
+   the status line nor that notice. Above its books it shows a
    visible "{N} Titles" count and the line "{N} titles were found which
    matched your search for "{words}"." (or "One title was found which
    matched your search for "{words}"."), each followed by a "Search again"
@@ -312,9 +314,11 @@ shared. <sup>b</sup>
     whose contents are centred and stacked. First comes the label "Search
     Query", then the search box with the "Search" button beside it, and on
     a line below them the top-level category links (the category links
-    belong to *Sections*, which owns those two pages). The box is always
-    empty when the page opens. Submitting it opens the Search page with the
-    typed words in the box and their results below. The box is built to
+    belong to *Sections*, which owns those two pages). The box is empty
+    whenever the page is opened; going back to the page with the
+    browser's Back button shows the words typed there before. Submitting
+    it opens the Search page with the typed words in the box and their
+    results below. The box is built to
     hide while the server's posting mode says it will not post online, a
     state the settings screen cannot store (Rule 13, [OPS2](#ops2)).
     <sup>p</sup>
@@ -436,8 +440,9 @@ configuration file (config.inc.php), search section; no screen shows them.
   Setup › Lists (Rule 8).
 - [Funding](U43-funding.md) records the funders the address-only funder
   refinement matches (Rule 14).
-- *Search-engine metadata & analytics* owns the "Search engine indexing"
-  settings tab, which concerns outside search engines, not this index.
+- *Search-engine metadata & analytics* owns the "Search Indexing" tab of
+  Settings › Distribution, which concerns outside search engines, not
+  this index. <sup>q</sup>
 
 ## Canonical scenarios
 
@@ -465,9 +470,9 @@ jobs are run are in the footnote. <sup>s</sup>
    - **A title word**: type the made-up word from one article's title and
      press "Search": the list holds exactly that article: its title, its
      contributors and its published date, and no galley links.
-   - **Under the list**, on a journal or server: the line "1 - 1 of 1
-     items" and no page links, the list being a single page (Rules 7, 8);
-     a press shows its "1 Titles" count instead (scenario 11).
+   - **Under the list**: the line "1 - 1 of 1 items" and no page links,
+     the list being a single page (Rules 7, 8); a press also shows its
+     "1 Titles" count above the list (scenario 11).
    - **The status line**, on a journal or server: above the results, a
      line that only a screen reader or the browser's accessibility
      inspector shows reads "Found one item." (Rule 7).
@@ -698,8 +703,9 @@ Preprint-server-specific:
       Submitted {date} - Posted {date}".
     - **The Preprints page**: the same box and button sit at its top and
       behave the same way.
-    - **Control**: return to the home page: its archive box is empty again
-      (Rule 17). <sup>s10</sup>
+    - **Control**: open the server's home page again by its address (not
+      with the browser's Back button): its archive box is empty (Rule
+      17). <sup>s10</sup>
 
 Press-specific:
 
@@ -764,13 +770,20 @@ Left out of the scenarios above, by reason:
   - a Search address asking for the sort by published date, newest or oldest first, lists the results in date order (Rule 14; A12) [report 2026-10-03]
   - a Search address whose page number is not a number, on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
+  - on a press, the line "1 - 1 of 1 items" under the one book found, as scenario 1's "Under the list" reads it (Rule 7) [sweep 2026-12-14]
+  - on a server, a result listing the preprint's keywords under its contributors (Rule 6) [sweep 2026-12-14]
+  - on a server, back from the Search page with the browser's Back button, the archive box holding the words typed there (Rule 17) [sweep 2026-12-14]
+  - a keyword, a subject and the section name of a published article typed into the box finding nothing (Rule 3) [sweep 2026-12-14]
+  - on a journal that restricts content to subscribers, an article in a restricted issue listed with the same summary as an open one, with no lock or note (Actors row 5, Rule 16) [sweep 2026-12-14]
+  - on a journal, "Unpublish Issue" removing the issue's articles from the results at once, their landing pages answering a page-not-found error, and "Publish Issue" listing them again only once the background jobs have run (Rule 12, Side effects) [sweep 2026-12-14]
+  - scenario 1's mail catcher read whole: no email at all from the searches, on every application (Side effects) [sweep 2026-12-14]
+  - scenario 7 on a server: the preprint still posted after its "Date Posted" is moved without republishing (Rule 12) [sweep 2026-12-14]
+  - scenario 10's positions: the archive header above the latest preprints on the home page, and at the top of the Preprints page (Rule 17) [sweep 2026-12-14]
 - **Rarely met**:
   - "Items per page" changed on Settings › Website › Setup › Lists, the
     results per page following it (Rule 8, Settings): the Journal Manager
     sets it once when the journal is set up, not in an ordinary week
 - **Nothing new to test**:
-  - keywords, subjects, section names and funders not searched by the box
-    (Rule 3): no seeded article carries a keyword, subject or funder
   - a page number beyond the last page, "No Results" with the words kept
     (Rule 8): met only through a stale or edited address, never from the
     page's links
@@ -830,13 +843,8 @@ Left out of the scenarios above, by reason:
     for a visitor and it is gone from the catalog or preprint list; Rule 2)
   - A9 (two configuration settings nothing reads; Settings)
 - **No seed**:
-  - a subscription journal's restricted articles listed like any other,
-    with no lock (Actors row 5, Rule 16): no scenario key seeds a
-    subscription journal's access rules
-  - unpublishing an issue removing its articles at once, and publishing it
-    again listing them after the jobs (Rule 12, Side effects): no scenario
-    key creates an issue on a scratch journal, so no seeded article sits in
-    one
+  - a funder typed into the box finding nothing (Rule 3): no scenario key
+    gives a submission a funder
   - the system administrator's command-line rebuild, and the emptied index
     it starts from (Actors row 6, Side effects): the command-line tools are
     reference only, so the test tooling runs the site's background jobs and
@@ -1026,8 +1034,9 @@ they be documented as an integration surface?
 Lean: they are unfinished; until controls exist they should at least
 survive paging.
 Basis: probe for the title-only, abstract-only, contributor-only and
-galley-only words and the sort by title; judgment for the keyword,
-subject, section, category, funder and reviewer matches. <sup>f-a8</sup>
+galley-only words, the keyword and subject matches and the sort by
+title; judgment for the section, category, funder and reviewer matches.
+<sup>f-a8</sup>
 
 <a id="a9"></a>
 **A9 — Two search settings in the configuration file still promise an effect but change nothing** · 🐞 · low.
@@ -1196,12 +1205,11 @@ Administration › "View Failed Jobs" page
 ([System administration](U61-system-administration.md)). The index is
 not harmed: the deleted article's entries went with it, and nothing a
 visitor sees changes. 3.5 also failed such a job, with a message naming
-its data as invalid; `main` fails it with a raw program error. Seen
-once, on a journal, after another test had deleted the article.
+its data as invalid; `main` fails it with a raw program error.
 Question: should a job whose submission is gone finish quietly?
 Lean: yes; it has nothing left to do, and a failed job sends the
 administrator looking for a fault that does not exist.
-Since: 2025-08 (about a year). Basis: test run, 2026-11-12. <sup>f-a20</sup>
+Since: 2025-08 (about a year). Basis: probe, 2026-12-14. <sup>f-a20</sup>
 
 ### OJS
 
@@ -1299,7 +1307,9 @@ should stay public while that work goes on, as a journal's article does.
 
 Instead, readers lose it at once. Its page shows only "404 Not Found",
 and it disappears from the catalog (on a server, the preprint list). The
-workflow still reads "Published", and nobody is told. The Search page
+workflow's stage reads "Production", while its "Title & Abstract" panel
+still reads "Status: Published" (on a server "Status: Posted"), and
+nobody is told. The Search page
 keeps listing the item, so a reader who finds it there lands on the dead
 page. If the preprint is then declined, readers still get the dead page
 and the search result.
@@ -1308,6 +1318,7 @@ This lasts until the editor presses "Return to Done", which stops the
 work the return was for. The action is new in the coming 3.6, and no
 release has it.
 Basis: test run, 2026-10-03. <sup>f-omp3</sup>
+Report: refresh owed — the drift sweep of 2026-12-14 corrected the Summary's "The workflow still reads "Published"": after the return the workflow's stage reads "Production", and the "Title & Abstract" panel still reads "Status: Published", on a server "Status: Posted" (step 3 quotes "Status: Published" for OPS too); no class or method the report names is touched (2026-12-14)
 
 ### OPS
 
@@ -1352,10 +1363,11 @@ Basis: probe, 2026-10-03. <sup>f-ops3</sup>
 As [OMP3](#omp3), on a preprint server: after "Return to Workflow" on a
 posted preprint, a visitor gets "404 Not Found" on its page, and it
 leaves the preprint list, while Search keeps listing it
-and the workflow still reads "Published". Declining it afterwards
+and its "Title & Abstract" panel still reads "Status: Posted". Declining it afterwards
 changes nothing for the visitor. The server's OAI-PMH interface also
 reports the preprint as deleted to harvesters.
 Basis: probe, 2026-10-03. <sup>f-ops4</sup>
+Report: refresh owed — the drift sweep of 2026-12-14 corrected "the workflow still reads "Published"": on a server the preprint's "Title & Abstract" panel reads "Status: Posted" after the return, while the workflow's stage reads "Production"; no class or method the report names is touched (2026-12-14)
 
 ### Seen on the way, owned elsewhere
 
@@ -1463,7 +1475,10 @@ no template reads `issueAvailable` (grep 2026-09-02), hence Rule 16; OMP
 and OPS subclasses are empty. Index content:
 `PKP\jobs\submissions\UpdateSubmissionSearchJob::handle()` upserts one
 `submissions_fulltext` row per (submission, publication, locale) with
-`title` = `getFullTitles()`, `abstract`, `authors` = concatenated
+`title` = `getFullTitles()` (through `getLocalizedFullTitle()` and
+`getLocalizedTitle()`, which puts the prefix before the title; no app's
+`Publication` overrides them; read in the code 2026-12-14, the prefix
+of Rule 3 not yet searched on screen), `abstract`, `authors` = concatenated
 `getFullNames()`, and `body` meant to hold galley text (never filled,
 f-a11). No locale filter in the query, so every language row matches.
 Keywords/subjects/sections/categories/funders are filters (`whereIn`), not
@@ -1488,7 +1503,12 @@ Mode set to "The journal will require subscriptions to access some or all
 of its contents.") was listed with exactly the same markup as an open one
 (title, contributors, date; no icon, label or note) and its landing page
 opened for the visitor; the article carried no galley, so what the page
-does with a file was not observed.
+does with a file was not observed. Re-probed 2026-12-14, twice, on a
+scratch journal seeded with `publishingMode: subscription` and two issues
+(`issues[].accessStatus` `subscription` and `open`): the restricted
+article and the open one were listed with the same markup, and the
+restricted article's landing page opened for the visitor, its PDF galley
+link marked "Requires Subscription".
 
 <a id="fn-d"></a>
 **d — word matching.** `DatabaseEngine::buildQuery()` applies
@@ -1620,6 +1640,15 @@ the title landed on the article page, the catalog book page and the
 preprint page respectively, each headed "The vintrofal study"; the box
 still held the word afterwards. The press's series position was not
 observed (no seeded book had a series), so the body does not claim it.
+OPS's `preprint_summary.tpl` also prints the current publication's
+`keywords` after the contributors; OJS's `article_summary.tpl` and OMP's
+`monograph_summary.tpl` print none. Live-probed 2026-12-14, twice, an
+article and a preprint each seeded with a keyword: OPS "The {word} study
+with {word} remarks", the contributor line, the keyword, then
+"Downloads: 0 - Submitted 2026-12-14 - Posted 2026-12-14"; the OJS result
+showed no keyword. OJS's `article_summary.tpl` prints the article's `pages` when
+set; not seen on screen (no scenario key sets them), so the body does
+not claim it.
 
 <a id="fn-g"></a>
 **g — counts and paging.** `PKPHandler::getRangeInfo($request, 'search')`:
@@ -1648,6 +1677,10 @@ search for "upcpagetok"." and, with nothing found, no count and "No titles
 were found which matched your search for "nowhereqix"."; each sentence is
 followed by "Search again", which adds the anchor to the address and
 scrolls the page to the form (the box keeps the word; focus does not move).
+Re-probed 2026-12-14, twice (Rule 7): the press's page read, top to
+bottom, "1 Titles", "One title was found which matched your search for
+"{word}". Search again", the book, "1 - 1 of 1 items", then the "Search
+Query" box; two found read "1 - 2 of 2 items" under the books.
 OJS/OPS with nothing found: "No Results". Paging with 27 hits, all three
 apps: "1 - 25 of 27 items" with links "2", ">", ">>" and a plain-text "1";
 after "2": "26 - 27 of 27 items" with links "<<", "<", "1" and a plain-text
@@ -1867,6 +1900,15 @@ and OPS (not tried on OMP; the engine passes `datePublished` to an SQL
 `orderBy` that has no such column). `keywords[]`, `subjects[]`,
 `sectionIds[]`, `categoryIds[]`, `funders[]` and `reviewers[]` were not
 exercised (no article carried such metadata), so those remain judgment.
+Live-probed 2026-12-14, twice, on OJS and OPS, a published article
+seeded with a keyword and a subject: `keywords[]=` with its keyword and
+`subjects[]=` with its subject each listed it ("1 - 1 of 1 items"), and
+`keywords[]=` with another term gave "No Results"; the same keyword,
+subject or section name typed into the box gave "No Results" (Rule 3).
+`sectionIds[]=` with the journal's one section listed the article, so it
+did not tell a match from no filter; the category, funder and reviewer
+parameters were not exercised. On OMP an empty box with any of them
+showed the bare page.
 
 <a id="fn-n"></a>
 **n — configuration.** `config.TEMPLATE.inc.php` `[search]` (identical in
@@ -1911,7 +1953,7 @@ to `search/search`, a visible `<label for="query">` `common.searchQuery`
 ("Search Query", shown above the box since pkp/ops#1422, merged
 2026-10-14; before it the box was named by an `aria-label`) and
 `input#query name="query" value="{$searchQuery}"` (the variable is never
-assigned, so the box is always empty), button `common.search`; the
+assigned, so the page always opens with the box empty), button `common.search`; the
 theme's `archiveHeader.less` centres the panel's contents, and #1422 added
 only its `label` rule. Live-probed 2026-09-02: the server's home page and its
 Preprints page (heading "Archives") each carried a form read out as
@@ -1927,7 +1969,19 @@ below; the box empty on every fresh open, for a visitor, a Reader and the Prepri
 Server Manager; the same Search page and results on submitting. The
 hiding clause could not be observed (fn-l: the posting mode does not
 store; on 2026-10-15 "Posting Mode" again showed "Saved", stored nothing,
-and the visitor still got the archive header).
+and the visitor still got the archive header). Live-probed 2026-12-14
+(Rule 17), twice: on a scratch server's Preprints page, a word typed into
+the box and submitted opened the Search page; the browser's Back button
+returned to the Preprints page with the box (read out as "Search Query")
+holding the word, while the home page opened afresh showed it empty.
+
+<a id="fn-q"></a>
+**q — the settings tab's name.** Live-probed 2026-12-14 (Purpose;
+Cross-feature), twice on each app: the tabs of Settings › Distribution
+read, on OJS, "License", "DOIs", "Search Indexing", "Payments",
+"Statistics", "Access", "Archiving"; on OMP "License", "DOIs", "Search
+Indexing", "Payments", "Statistics"; on OPS "License", "DOIs", "Search
+Indexing", "Access", "Statistics". No tab reads "Search engine indexing".
 
 <a id="fn-s"></a>
 **s — seeding for the scenarios.** Scratch contexts and published
@@ -2149,7 +2203,11 @@ title and both in a third, listed only the third on PostgreSQL and all
 three on MySQL and MariaDB; words in quotation marks are a phrase on
 MySQL and MariaDB and change nothing on PostgreSQL; the word-form,
 "and", short-word and hyphen differences as fn-d. The PostgreSQL side was
-first probed 2026-09-02.
+first probed 2026-09-02, and re-probed 2026-12-14 (every PostgreSQL
+sentence of Rule 4, twice on each app). The MySQL and MariaDB side was
+not re-probed then; scenario 2's steps on it ("publication", "and",
+"AND", the hyphen and full-stop joins, "ox") passed on CI on 2026-12-13
+on PHP 8.2 with MariaDB, PHP 8.2 with MySQL and PHP 8.3 with MySQL.
 
 <a id="fn-f-a6"></a>
 **f-a6** — fn-e. Live-probed 2026-09-02 on all three apps.
@@ -2165,9 +2223,10 @@ the article.
 <a id="fn-f-a8"></a>
 **f-a8** — fn-m. Live-probed 2026-09-02 by address on all three apps
 (`author`, `title`, `abstract`, `body`, `orderBy=title` with
-`orderDir`); the sort survived "2", `abstract` did not. The keyword,
-subject, section, category, funder and reviewer parameters were not
-exercised (fn-m); `orderBy=datePublished` is f-a12.
+`orderDir`); the sort survived "2", `abstract` did not. `keywords[]`
+and `subjects[]` live-probed 2026-12-14 (fn-m); the section, category,
+funder and reviewer parameters not settled (fn-m);
+`orderBy=datePublished` is f-a12.
 
 <a id="fn-f-a9"></a>
 **f-a9** — fn-n. Judgment from a repository-wide grep; no screen to probe.
@@ -2355,9 +2414,16 @@ The job class is shared, so OMP and OPS read the same (code). Test run
 queue after S2 printed four such errors, and the slot's `failed_jobs`
 held four `UpdateSubmissionSearchJob` rows, all for one submission that
 no longer existed and that another suite's jobs had queued; no U15 screen
-showed a change, and the OMP and OPS runs printed no such error. Not yet
-driven on purpose: publishing or unpublishing a scratch article, deleting
-it before any queue run and running the queue once would settle it.
+showed a change, and the OMP and OPS runs printed no such error.
+Live-probed 2026-12-14 on OJS, twice: a scratch article found by its
+word was unpublished on screen (one `UpdateSubmissionSearchJob` queued),
+then declined and deleted before any queue run (the visitor's search
+read "No Results" at once); the queue run then failed that job with
+"Call to a member function getData() on null", and Administration ›
+"View Failed Jobs" (Administration / Failed Jobs, "There's a total of
+{n} failed job(s).") listed a new
+`PKP\jobs\submissions\UpdateSubmissionSearchJob` row with "Try Again",
+"Delete" and "Details".
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`
@@ -2449,7 +2515,11 @@ submission's status to `STATUS_QUEUED` while the publication stays
 `STATUS_PUBLISHED`, and `CatalogBookHandler::book()` and
 `PreprintHandler::initialize()`, like the catalog and preprint lists,
 read the submission's status, whereas the search reads the
-publication's.
+publication's. Re-walked 2026-12-14, twice, on OMP and OPS: after "Return
+to Workflow" → "Confirm" the workflow header's stage read "Production"
+with "Return to Done", while the panel "Publication: Title & Abstract"
+(OPS "Preprint: Title & Abstract") still read "Status: Published" (OPS
+"Status: Posted") with "Unpublish" (OPS "Unpost").
 Issue report: [docs/issues/U15-OMP3-OPS4-returned-item-gone-search-still-lists.md](../issues/U15-OMP3-OPS4-returned-item-gone-search-still-lists.md), filed as [pkp-e2e#709](https://github.com/pkp/e2e/issues/709).
 
 <a id="fn-f-ops1"></a>

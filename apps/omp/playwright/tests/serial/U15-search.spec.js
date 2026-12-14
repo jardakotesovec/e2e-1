@@ -162,8 +162,8 @@ test.describe('Search — the press Search page', () => {
         await expect(parts.date).toHaveText(LONG_DATE);
         await expect(parts.galleyLinks).toHaveCount(0);
 
-        // Under the list: a press shows its "1 Titles" count instead of the
-        // items line, and no page links, the list being a single page
+        // Under the list: a press shows its "1 Titles" count (and the items
+        // line, coverage owed: coverage-revision/U15.md), and no page links, the list being a single page
         // (Rules 7, 8). The status line is a journal's and a server's; a
         // press has none to read.
         await expect(search.countLine).toHaveText('1 Titles');
