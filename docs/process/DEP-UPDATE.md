@@ -30,10 +30,11 @@ It never pushes to a pkp repository, never merges or closes a pull
 request, and writes no comment, review or label there. Everything else
 in `MAINTENANCE.md` "Where direction comes from" holds.
 
-The two logins it uses for that are for this session alone (harness.md
-"The bot's GitHub logins"): `~/.config/gh-forks` pushes to the forks,
-`~/.config/gh-app-prs` opens the pull requests. A run that finds a
-fork or a login missing stops and says which.
+It uses two of the bot's logins for that (harness.md "The bot's GitHub
+logins"), because the default one can do neither: `~/.config/gh-ci`
+pushes to the forks, and `~/.config/gh-pkp-lib` opens the pull requests
+and edits their descriptions. A run that finds a fork missing or a
+login refused stops and says which.
 
 ## Starting a run
 
@@ -138,9 +139,11 @@ review comments it points to, is done on the same branches.
    The set that goes out is green, or its reds are known ones named in
    the pull request.
 
-7. **Open the pull requests.** Push the branches to the forks and open
-   the ui-library pull request first, then pkp-lib's when there is
-   one, then the three apps', each naming the others. A commit and a
+7. **Open the pull requests.** Push the branches to the forks
+   (`GH_CONFIG_DIR=~/.config/gh-ci git push <fork's URL> <branch>`) and
+   open the ui-library pull request first, then pkp-lib's when there is
+   one, then the three apps', each naming the others
+   (`GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<repo> --head pkp-e2e-bot:<branch>`). A commit and a
    title start with the pkp-lib issue `dep-updates.md` names for
    dependency updates. The ui-library pull request carries the report;
    the others link to it. The report, for a reviewer who has not

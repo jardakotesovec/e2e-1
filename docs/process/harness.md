@@ -908,20 +908,28 @@ has three tokens, each in its own `gh` folder:
 - `~/.config/gh`, the default. It writes to `pkp/e2e` and `pkp/e2e-sec`
   (pushes, issues, pull requests) and reads pkp's public repos. Every
   `gh` and `git` call uses it.
-- `~/.config/gh-pkp-lib`, for issues on `pkp/pkp-lib` and `pkp/e2e`.
-  It exists for one thing: the "Related to" link between a pkp-e2e
-  issue and the pkp-lib issue that is the same bug (REPORT.md "As a
-  GitHub issue"). GitHub writes that link on both issues, so the
-  default token, which covers one of them, is refused. Only
-  `bin/hk.mjs` uses it (`hk file --post` and `hk related --post`), and
-  nothing else is written on pkp/pkp-lib with it. It also reads the
+- `~/.config/gh-pkp-lib`, for the few things the campaign writes on
+  pkp's own repositories. It exists for two: the "Related to" link
+  between a pkp-e2e issue and the pkp-lib issue that is the same bug
+  (REPORT.md "As a GitHub issue"), and the pull requests of the UI
+  dependency update on pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops and
+  pkp/pkp-lib (`DEP-UPDATE.md`). GitHub writes the link on both
+  issues, so the default token, which covers one of them, is refused.
+  Only `bin/hk.mjs` uses it for the link (`hk file --post` and
+  `hk related --post`) and only the dependency update for its pull
+  requests; nothing else is written on pkp's repositories with it,
+  though the token would allow more (comments, and on pkp/pkp-lib
+  closing and labelling). It cannot merge. It also reads the
   private theme of the ORE site ("The ORE site"), which that line's
   `setup.js` clones with it and nothing else does.
 
-- `~/.config/gh-ci`, for the runner repo `pkp-e2e-bot/e2e` alone
-  (contents, workflows and actions there; "CI"). pkp's repos refuse it,
-  so only `bin/ci.js` uses it, for its calls to the runner, and reads
-  pkp/e2e with the default login.
+- `~/.config/gh-ci`, for the bot's own account: the runner repo
+  `pkp-e2e-bot/e2e` (contents, workflows and actions there; "CI") and
+  the bot's forks of ui-library, ojs, omp, ops and pkp-lib, which hold
+  the branches of the UI dependency update's pull requests
+  (`DEP-UPDATE.md`). pkp's repos refuse it, so `bin/ci.js` uses it only
+  for its calls to the runner, and reads pkp/e2e with the default
+  login; the dependency update uses it only to push to the forks.
 
 A machine without the second folder (the workstation) adds the link
 with the session's own login; one without the third runs its

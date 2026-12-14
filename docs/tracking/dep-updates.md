@@ -14,20 +14,11 @@ The process cannot run until these are done. Delete a line when it is.
 - pkp/pkp-lib#13870 is merged: ui-library holds the one list of
   dependencies and the apps have `npm run sync-lock` (pkp/ui-library#1063,
   pkp/ojs#6117, pkp/omp#2593, pkp/ops#1525).
-- The bot has its forks: `pkp-e2e-bot/ui-library`, `/ojs`, `/omp`,
-  `/ops`, `/pkp-lib`. None of the bot's tokens may create a fork, so
-  they are made by hand, signed in as the bot.
-- `~/.config/gh-forks` on the VM: a fine-grained token of pkp-e2e-bot
-  for its own account, on those five forks, with Contents and Workflows
-  both "Read and write". Workflows is needed because a branch cut from
-  pkp's `main` carries workflow files newer than the fork's.
-- `~/.config/gh-app-prs` on the VM: a fine-grained token of pkp-e2e-bot
-  for the pkp organization, on pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops
-  and pkp/pkp-lib, with Pull requests "Read and write", expiring within
-  366 days (pkp refuses a longer-lived token). Checked with a request to
-  open a pull request from a branch that does not exist: 422 means the
-  token may, 403 that it may not.
-- Both logins described in harness.md "The bot's GitHub logins".
+- The `~/.config/gh-pkp-lib` token may open pull requests on
+  pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops and pkp/pkp-lib. The
+  permission is added and waits for pkp's approval. Checked with a
+  request to open a pull request from a branch that does not exist: 422
+  means the token may, 403 (the answer so far) that it may not.
 - The bot account has signed PKP's contributor agreement
   (`https://cla-assistant.io/pkp/ojs`), or the `license/cla` check fails
   on every pull request it opens.
