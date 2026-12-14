@@ -1711,9 +1711,12 @@ from the full per-contributor blocks to a single flowed line of names
 joined by semicolons, with no ROR marks, no ORCID icons, no role names
 and no CRediT roles. This is a deliberate layout for long author lists.
 A contributor with an affiliation reads "{name}, {affiliations}" (several
-joined by commas), one without reads as the name alone. The same line
-serves a chapter page's authors and an edited volume's volume editors
-when they number five or more.
+joined by ", ", with no space before the comma), one without reads as
+the name alone. The same line serves a chapter page's authors and an
+edited volume's volume editors when they number five or more; a volume
+editor's entry carries the "(ed)" suffix only when it has an
+affiliation, "{name} (ed), {affiliations}", and is the bare name
+otherwise (code read).
 Basis: code reading + probe. <sup>f-omp1</sup>
 
 <a id="omp2"></a>
