@@ -77,11 +77,13 @@ is hidden again, and the box keeps the text typed in it. Then the list
 titled "Plugin Gallery", with "Search" at its right and the columns
 "Name" (each name a link to the plugin's details), "Description" and
 "Status". "Status" reads "Up to date", "Can be upgraded", "Newer than
-available version", "Not Available", or nothing for a plugin not
-installed. <sup>o</sup> <sup>td22</sup>
+available version", or nothing for a plugin not installed.
+<sup>o</sup> <sup>td22</sup>
 
 **A gallery plugin's details** (Rule 25), a window headed with the
-plugin's name, top to bottom: the status sentence or the "Install" /
+plugin's name as the list shows it, except that a name holding "&"
+reads `&amp;` there in its place ⚠ [A21](#a21); top to bottom: the
+status sentence or the "Install" /
 "Upgrade" button; the plugin's badges, each with its line ("Official":
 "This plugin is developed and maintained by the Public Knowledge
 Project team."; "Reviewed": "This plugin has been reviewed and approved
@@ -92,8 +94,7 @@ release's notes; the maintainer's name, as a mail link to their
 address, and their institution (a plugin whose maintainer has no
 address or no institution in the gallery's list opens no details,
 Rule 25a); the plugin's home page as a link opening a new tab; the
-description and, when given, the installation instructions. None of
-these is shown for a plugin with no compatible version.
+description and, when given, the installation instructions.
 <sup>p</sup> <sup>td22</sup>
 
 ## Rules & state
@@ -352,6 +353,14 @@ these is shown for a plugin with no compatible version.
     but don't forget to secure it again later." and the plugin stays.
     <sup>t</sup>
 
+    With the built-in task runner on (Settings bullet 5), the page load
+    that "OK" starts may be the one that runs the due routine tasks,
+    which run at most once a minute. When it is, and the theme deleted
+    ships its own translations, the deletion goes through as above, but
+    the server's log receives errors that the theme's translation file
+    cannot be read, and a routine task of that run fails
+    ⚠ [A22](#a22). <sup>f-a22</sup>
+
     An upgrade of the application to a version that no longer ships one
     of its plugins, such as 3.4's "Acron" after an upgrade from 3.4,
     takes away that plugin's files with no "Delete" pressed: no list
@@ -367,10 +376,10 @@ these is shown for a plugin with no compatible version.
     versions; "Status" is empty for a plugin not installed (Fields).
     <sup>td22</sup>
 
-    Installing from the gallery (Rule 26) and every status sentence of
-    Rule 25 except "The plugin has not yet been installed." are read
-    from the code, since the test installs cannot download a package
-    from PKP's site. <sup>o</sup> <sup>p</sup>
+    Installing from the gallery (Rule 26) and the two install-policy
+    sentences of Rule 25 are read from the code, since the test
+    installs cannot download a package from PKP's site and the install
+    policy is not changed on them. <sup>o</sup> <sup>p</sup>
 23. **Without a connection.** When the installation cannot reach PKP's
     site, the gallery's list fails: the tab shows "Loading" with a
     spinner that never ends, and no list or message ⚠ [A1](#a1). The
@@ -394,8 +403,7 @@ these is shown for a plugin with no compatible version.
     been installed.", "Plugin already installed, but can be updated to a
     newer version.", "Plugin already installed and up-to-date.", "Plugin
     already installed, and is newer than the version available in the
-    gallery.", "There is currently no compatible version of this plugin
-    available."; under an install policy that forbids the step, "Plugin
+    gallery."; under an install policy that forbids the step, "Plugin
     installs through the Plugin Gallery are disabled by the Site
     Administrator." or "Plugin upgrades through the Plugin Gallery are
     disabled by the Site Administrator." <sup>p</sup>
@@ -471,6 +479,13 @@ name in quotes, where "on" reads "1"; the second has no row there
    The Journal Manager's row has no "Edit", and a preprint server has no
    other manager-level role, so there the box cannot be reached.
    <sup>a</sup>
+5. **The built-in task runner** ("task_runner" under "schedule" in the
+   configuration file; on, and off on the test installs), which
+   [System administration & jobs](U61-system-administration.md)
+   describes (its Settings bullet 5). On: deleting a theme that ships
+   its own translations can write errors to the server's log (Rule 21,
+   [A22](#a22)). Off: the deletion writes nothing there.
+   <sup>f-a22</sup>
 
 ## Cross-feature interactions
 
@@ -816,11 +831,13 @@ Left out of the scenarios above, by reason:
   - the guard for A18: on an installation upgraded from 3.4, opening a public page writes no "Acron" error to the server's log (Rule 21); waits for the fix [incidental 2026-12-07]
   - the guard for A19: a gallery list in which one plugin's release has no release notes still lists every plugin (Rule 23); waits for the fix [incidental 2026-12-07]
   - the guard for A20: a gallery plugin whose maintainer has no email address opens its details, the maintainer's name as plain text (Rule 25a); waits for the fix [other 2026-12-08]
+  - the guard for A21: a gallery plugin named with "&" opens a details window headed with its name as the list shows it (Fields); waits for the fix [incidental 2026-12-14]
+  - the guard for A22: with the built-in task runner on, deleting a theme that ships its own translations writes no error to the server's log (Rule 21; Settings bullet 5); waits for the fix [incidental 2026-12-14]
 - **Rarely met**:
   - the Plugin Gallery's statuses for an installed plugin: "Up to
-    date", "Can be upgraded", "Newer than available version" and "Not
-    Available" in "Status", and the details' matching status sentences
-    (Rule 25; Fields)
+    date", "Can be upgraded" and "Newer than available version" in
+    "Status", and the details' matching status sentences (Rule 25;
+    Fields)
   - "Delete" when the server cannot remove the plugin's files: an
     installation whose plugins folder the web server cannot write
     (Rule 21)
@@ -875,6 +892,11 @@ Left out of the scenarios above, by reason:
     gallery on "Loading"; Rule 23)
   - A20 (a gallery plugin whose maintainer has no email address
     opening an "Error" window instead of its details; Rule 25a)
+  - A21 (a gallery plugin named with "&" heading its details window
+    with `&amp;`; Fields)
+  - A22 (a theme with its own translations deleted while the routine
+    tasks run, failing a task with errors in the server's log; Rule 21;
+    Settings bullet 5)
 - **No seed**:
   - installing or upgrading from the Plugin Gallery, since the test
     installs cannot download a package from PKP's site (Actors row 10;
@@ -930,6 +952,8 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A18](#a18) | After an upgrade from 3.4, every page writes an error to the server's log for a plugin the application no longer ships | 🐞 | low | — |
 | [A19](#a19) | One gallery entry with no release notes leaves the whole "Plugin Gallery" on "Loading" | 🐞 | low · crash: server | — |
 | [A20](#a20) | A gallery plugin whose maintainer has no email address opens an "Error" window instead of its details | 🐞 | low · crash: server | — |
+| [A21](#a21) | A gallery plugin named with "&" heads its details window with `&amp;` | 🐞 | low | — |
+| [A22](#a22) | Deleting a theme with its own translations, as the routine tasks run, fails a task with errors in the server's log | 🐞 | low | — |
 | [A4](#a4) | "Delete" is offered on plugins nobody can switch off, and on the theme in use | ❓ | minor | — |
 | [A6](#a6) | A Site Administrator with no manager role in a journal cannot switch its plugins | ❓ | minor | — |
 | [A8](#a8) | The theme a journal uses can be switched off | ❓ | user-visible · crash: server | — |
@@ -1255,10 +1279,8 @@ on screen names "Acron" (no "Plugins" list, no "View System
 Information" row), so only a server administrator reading the log
 meets it, where the repeated lines can bury real errors. On a journal
 two more 3.4 plugins this version no longer ships are logged the same
-way. Seen on a journal and a press; a preprint server's 3.4 shipped
-"Acron" too and loads plugins with the same code (read from its
-files, not driven).
-Since: 2026-01-06 (pkp/pkp-lib#11583) · Basis: probe, 2026-12-07. <sup>f-a18</sup>
+way. Seen on a journal, a press and a preprint server.
+Since: 2026-01-06 (pkp/pkp-lib#11583) · Basis: probe, 2026-12-14. <sup>f-a18</sup>
 
 <a id="a19"></a>
 **A19 — One gallery entry with no release notes leaves the whole "Plugin Gallery" on "Loading"** · 🐞 · low · crash: server.
@@ -1293,6 +1315,35 @@ not a choice. Seen
 on a journal; a press and a preprint server open the details with the
 same code (read from their files, not driven).
 Since: 2024-06-27 (3.5.0 and later) · Basis: test run, 2026-12-08. <sup>f-a20</sup>
+
+<a id="a21"></a>
+**A21 — A gallery plugin named with "&" heads its details window with `&amp;`** · 🐞 · low.
+When a plugin's name in the gallery's list holds "&", such as "Tools
+& Tricks Plugin", the "Plugin Gallery" tab lists the name as written,
+but the details window that pressing it opens is headed "Tools
+`&amp;` Tricks Plugin", on Settings › Website and on Site Settings,
+for every role that opens the gallery. A screen reader announces the
+window by that heading too. Expected: the heading reads the name as
+the list does. The rest of the window (the maintainer, the release
+notes, the installation instructions) shows "&" as written, so only
+the heading is wrong.
+Basis: probe, 2026-12-14. <sup>f-a21</sup>
+
+<a id="a22"></a>
+**A22 — Deleting a theme with its own translations, as the routine tasks run, fails a task with errors in the server's log** · 🐞 · low.
+With the built-in task runner on (the install default), the Site
+Administrator deletes a theme that ships its own translations, and
+that "OK" happens to be the page load that runs the due routine
+tasks, which comes at most once a minute. The screen shows the usual
+notice and the theme is gone, but the server's log receives warnings
+that the deleted theme's translation file cannot be read, an error
+that "Default Theme" failed while the themes loaded, and an error
+from a routine task of that run, which fails. Expected: the deletion
+leaves the routine tasks to run as usual and the log clean. The next
+page load logs nothing; a deletion that does not run the tasks, and
+one of a theme without its own translations, log nothing. Only a
+server administrator reading the log meets it.
+Basis: probe, 2026-12-14. <sup>f-a22</sup>
 
 ### OMP
 
@@ -1675,12 +1726,19 @@ does not store null); `_getDocument()` then calls
 `config.test.inc.php` routes outbound HTTP to a dead proxy
 (`http://127.0.0.1:9`), so PKP's list never loads there (A1), and a
 list put into the application's own cache does (td22): Settings
-bullet 2, and Rule 24's match on the parts of an entry other than the
-name, are read from the code. Test run 2026-12-08 (Rule 24; Fields;
+bullet 2 is read from the code. Test run 2026-12-08 (Rule 24; Fields;
 scenario 6 on OJS, OMP and OPS `main`): the gallery's filter was hidden
 at first, with "Search" alone at the list's top right; "Search" showed
 it above the list; after the search for LANTERN it was hidden again,
 and "Search" pressed again showed the box still reading "LANTERN".
+Live-probed 2026-12-14 (Rule 24; OJS, OMP, OPS `main`, two runs each, as
+`admin`): the text "harbour", found only in one entry's maintainer
+institution "Harbour Institute", left that plugin alone, and
+"TRICKS" the same, so the match on parts other than the name is seen;
+"Block Plugins" left the block plugin alone; an empty search listed
+all five; text typed and not searched was still in the box after
+"Installed Plugins" and back (the list fn-p describes; kept script
+`shared/playwright/checks/U62/I1/i1.js`, part `gallery`).
 The tab itself was live-probed 2026-09-27 as the second inner tab of
 all three screens, three apps. The cache key is the same default address on OJS,
 OMP and OPS (seen 2026-12-07). Filter `pluginGalleryGridFilter.tpl`
@@ -1710,11 +1768,36 @@ client, compares `md5_file()` with `getReleaseMD5()`, then
 `PluginHelper::installPlugin()`/`upgradePlugin()` with
 `$gallerySource = true`, notifies success or the exception's message,
 and redirects to `management/settings/website#plugins` when the request
-has a context, else `admin/settings#plugins`. Read from the code (Rule
-25's status sentences, Rule 26, Actors row 10, and the details' badges
-and "Installed version" in Fields): the test installs cannot download a
-package (fn-o). The details window of a plugin not installed, with
-"Install" for `admin`, was live-probed 2026-12-07 (td22). Live-probed
+has a context, else `admin/settings#plugins`. No compatible version:
+`PluginGalleryDAO::_compatibleFromElement()` returns null for an entry
+with no release for this version, so `getNewestCompatible()` never
+lists it (Rule 22), and `GalleryPlugin::getCurrentStatus()` returns
+`PLUGIN_GALLERY_STATE_INCOMPATIBLE` only for a plugin with no version,
+which a listed one always has; `manager.plugins.noCompatibleVersion`
+"There is currently no compatible version of this plugin available."
+and its short form "Not Available" (fn-o) therefore never show (read
+on lib/pkp `8b5643375d`). Read from the code (Rule 26, Actors row 10,
+and Rule 25's two install-policy sentences): the test installs cannot
+download a package (fn-o), and no drive changes the policy (fn-q). The
+details window of a plugin not installed, with "Install" for `admin`,
+was live-probed 2026-12-07 (td22). Live-probed 2026-12-14 (Rules 22, 24,
+25; Fields; OJS, OMP, OPS `main`, two runs each; a list put into the
+application's cache as td22 says, whose entries name installed plugins
+at the same, a lower and a higher version, and carry
+`<certification type="official|reviewed|partner"/>`): "Up to date" /
+"Plugin already installed and up-to-date.", "Can be upgraded" /
+"Plugin already installed, but can be updated to a newer version."
+("Upgrade" in its place for `admin`), "Newer than available version" /
+"Plugin already installed, and is newer than the version available in
+the gallery.", each window with "Installed version: {version}"
+("1.0.0.0", "1.2.0.0"); a plugin not installed showed none; the three
+badges with the lines Fields quotes; the maintainer as a `mailto:`
+link with the institution, the home page with `target="_blank"`, and
+the installation instructions, absent where the entry has none; the
+same for the scratch journal's Journal Manager and Editor (OJS, OMP),
+and on the site's list; an entry with releases for 3.1.0.0 only was not
+listed for any role. Kept script `shared/playwright/checks/U62/I1/i1.js`
+(part `gallery`). Live-probed
 2026-09-27: the address
 `…/management/settings/website#plugins` typed opens "Plugins" ›
 "Installed Plugins", where Rule 26's reload lands.
@@ -2335,8 +2418,15 @@ and `Instantiation of the plugin generic/acron has failed` with an
 no "Acron" row and "View System Information" named none. On OJS the
 scheduled-task pass at the end of a request logged the same for
 `gateways/resolver` and `reports/counterReport`. The control had no
-acron row and logged none of it. OPS was not driven: its 3.4 checkout
-ships `plugins/generic/acron` and `main` does not (read). The
+acron row and logged none of it. Live-probed 2026-12-14 (Rule 21;
+OJS, OMP, OPS `main`, lib/pkp `8b5643375d`, two runs each, PKP's
+`stable-3_4_0` dataset upgraded the same way, the same script
+unchanged): the same on OPS as on OJS and OMP, the `acron` `versions`
+row `current=1` and the site's `enabled=1` kept, every page answering
+200 with 4–10 `require(…/plugins/generic/acron/index.php)` failures
+per page in the server log, no "Acron" row on Settings › Website ›
+"Plugins" and none in "View System Information"; the same fleet on
+PKP's `main` dataset, before the reload, logged none of it. The
 incidental sighting's 3.5 upgrade logged nothing like it.
 
 <a id="fn-f-a19"></a>
@@ -2383,6 +2473,63 @@ unexpected error has occurred. Please reload the page and try again.",
 "OK"; the server log held the `TypeError` above, from the compiled
 `viewPlugin.tpl`. The same list with `<email>` added opened the
 details (scenario 6, as it now runs, on OJS, OMP and OPS).
+
+<a id="fn-f-a21"></a>
+**f-a21** — `PluginGalleryGridCellProvider::getCellActions()` passes
+the plugin's localized name through `htmlspecialchars()` both as the
+link text and as the `AjaxModal` title; the modal escapes its title
+again, so the window's `h1` (and the text its `aria-labelledby` names)
+holds `&amp;amp;`, shown as `&amp;`, while the link text, escaped
+once, reads right. The same double escape is the Sidebar arrows'
+[A17 of Appearance & theming](U10-appearance-and-theming.md#a17).
+Live-probed 2026-12-14 (Fields; Rule 25; OJS, OMP, OPS `main`, lib/pkp
+`8b5643375d`, two runs each), with a list put into the application's
+cache as td22 says, one entry named "U62 I1 Tools & Tricks Plugin":
+the list's link read the name as written; the details window's heading
+read "U62 I1 Tools `&amp;` Tricks Plugin", and no dialog answered to
+the accessible name "U62 I1 Tools & Tricks Plugin", as `admin` on the
+journal's and the site's list and as the scratch journal's Journal
+Manager and Editor (OJS, OMP); a name without "&" headed its window as
+given; the maintainer "Ana & Bo" and the instructions "Unpack &
+enable." read "&". Kept script `shared/playwright/checks/U62/I1/i1.js`
+(part `gallery`).
+
+<a id="fn-f-a22"></a>
+**f-a22** — The delete request registers every theme's `locale`
+folder (`LazyLoadPlugin::register()` › `addLocaleData()`) before
+`PluginGridHandler::deletePlugin()`'s `rmtree()` (fn-n). With
+`[schedule] task_runner = On` (as `config.TEMPLATE.inc.php` ships it;
+the test installs run `Off`), the web task runner then runs at the
+request's end (`ScheduleServiceProvider::runWebBasedScheduleTaskRunnerOnShutdown()`)
+when the interval (`task_runner_interval`, 60 s) is due, loads every
+plugin again (`PKPScheduler::registerPluginSchedules()` ›
+`loadAllPlugins()`), which empties the locale bundles, and the next
+`__()` rebuilds them from the registered paths, the deleted
+`locale.po` included: `PHP Warning: filemtime(): stat failed`
+(LocaleBundle.php, LocaleFile.php), then
+`Plugin APP\plugins\themes\default\DefaultThemePlugin failed to handle the hook PluginRegistry::categoryLoaded::themes`
+with `Exception: Cannot read the file '…/locale/en/locale.po', probably permissions`
+(from `DefaultThemePlugin`'s `__()`), then
+`production.ERROR: Cannot read the file …` from
+`ScheduledTask::execute()`'s `__()`, a task of that pass failing. The
+incidental sighting's "once only" is the runner's interval, not the
+plugin. Live-probed 2026-12-14 (Rule 21; Settings bullet 5; OJS, OMP,
+OPS `main`, lib/pkp `8b5643375d`, two runs each), as `admin` with an
+uploaded scratch theme shipping `locale/en/locale.po`: on PKP's `main`
+dataset with the runner on and due (65 s with the "Delete" window open
+and no request before "OK"), the theme's delete and, reinstalled, its
+second delete each logged the lines above; a third delete right after
+(the runner not due) logged nothing; the same theme without a `locale`
+folder, the runner due, logged nothing; on the campaign's installs
+(runner off) no delete logged anything. Every time the notice read
+"Plugin "{name}" successfuly deleted", the request answered 200, the
+row, the folder and the `versions` row went, and the next requests
+(the list reloaded, then the home page) logged nothing. The mail
+catcher was not read, so whether the task's error report
+([System administration & jobs](U61-system-administration.md), Rule 22)
+was sent is not known. Kept scripts
+`shared/playwright/checks/U62/I1/i1.js` (part `delete`) and `theme.js`
+beside it.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with
