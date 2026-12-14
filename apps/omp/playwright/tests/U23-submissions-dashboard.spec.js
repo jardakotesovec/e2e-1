@@ -13,7 +13,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
  * Coverage section is the record of everything else left out):
- * - A1 🐞, A10 🐞, A15 🐞, A16 🐞, A17 🐞, A19 🐞; A2 ❓, A3 ❓, A7 ❓, A8 ❓,
+ * - A1 🐞, A10 🐞, A15 🐞, A16 🐞, A17 🐞, A19 🐞; A2 ❓, A3 ❓, A8 ❓,
  *   A9 ❓, A18 ❓, A20 ❓, A21 ❓, OMP1 ❓.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster

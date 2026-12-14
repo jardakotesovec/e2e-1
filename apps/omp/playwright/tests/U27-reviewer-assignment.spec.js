@@ -24,7 +24,7 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record of
  * everything else left out; 🐞 findings are never asserted as contract):
- * A1, A2, A4, A6, A7, A12, A13, A15, A16, A17, A18, A19, A21, A22, A23,
+ * A1, A2, A4, A7, A12, A13, A15, A16, A17, A18, A19, A21, A22, A23,
  * A26, A28, A29, A30, A31, A32, A36, A37, A38, A39, A42, A43, A44,
  * A45, A46, A47, A48, A49, A50, A51, A52, A53, A54, A55, A56, A57, OMP2,
  * OMP6.

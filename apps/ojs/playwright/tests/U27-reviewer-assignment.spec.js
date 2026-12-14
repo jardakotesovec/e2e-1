@@ -13,7 +13,7 @@
  * - 🐞 A1, A2, A7, A12, A13, A15, A16, A18, A19, A21, A22, A26, A30, A31,
  *   A32, A36, A37, A39, A43, A44, A45, A46, A47, A49, A50, A51, A54, A55,
  *   A57.
- * - ❓ A4, A6, A17, A23, A28, A29, A38, A42, A48, A52, A53, A56.
+ * - ❓ A4, A17, A23, A28, A29, A38, A42, A48, A52, A53, A56.
  *
  * Seeding: scenario endpoints only; publicknowledge and the 18 seeded users
  * are read-only. Tests that mutate roles/accounts (S2–S4), need a private

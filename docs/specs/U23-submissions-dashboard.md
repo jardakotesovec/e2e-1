@@ -340,9 +340,9 @@ the account's roles, never on which dashboard page it opens from:
     On a journal the completed-review popover also names the reviewer's
     recommendation. A press shows the completed sentence without one.
     An assigned Section Editor gets the same indicators, popovers and
-    working buttons as a Journal Manager. An assigned assistant gets the
-    same popovers and buttons, but declined and cancelled reviewers show
-    no indicator at all for them ⚠ [A7](#a7).
+    working buttons as a Journal Manager, and so does an assigned
+    assistant whose role has the review stage, declined and cancelled
+    reviewers included.
     Every button opens the same window it would open from the workflow's
     Reviewers panel, and the list refreshes afterwards. The flows
     themselves are owned by *[Reviewer assignment & management](U27-reviewer-assignment-and-management.md)*
@@ -1004,6 +1004,7 @@ Left out of the scenarios above, by reason:
     (`docs/issues/U23-A15-dashboard-sorted-header-not-announced.md`)
     proposes, once fixed [report 2026-10-21]
   - the guard for A10 (issue report `docs/issues/U23-A10-pager-next-lacks-spoken-label.md`): on a list with two pages, every pager button carries a "Go to …" name, "Go to Next" included [report 2026-10-04]
+  - an assigned assistant's row (a Funding Coordinator) carrying "Review Request declined on {date}" and "Review request cancelled by editor" for a round's declined and cancelled reviewers, as the Journal Manager's does (Rule 10) [upstream 2026-12-14]
 - **Nothing new to test**:
   - the "Showing {first} to {last} of {total}" line under the list, and "Previous" and "Next" that cannot be pressed at the ends of the pager (Rule 5)
   - Site Administrator holding Journal Manager in the journal, journal-wide like the Journal Manager (Actors row 2; the Journal Manager's views, scenario 2)
@@ -1014,7 +1015,6 @@ Left out of the scenarios above, by reason:
 - **Register carries it**:
   - A2 ("Complete submission" landing the editor in the author's wizard)
   - A3 (the conflict notice saying "Journal Manager" whoever is looking)
-  - A7 (an assigned assistant seeing no indicator for declined and cancelled reviewers)
   - A8 (the opt-out labelled "Weekly email of outstanding tasks", and offered on a preprint server)
   - A9 (a Site Administrator without Journal Manager in the journal, left with Reader, Reviewer, Author or Section Editor)
   - A10 (the pager's "Next" announced as plain "Next")
@@ -1056,7 +1056,6 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A16](#a16) | Paging a view whose submissions share a submission date and time shows some on several pages and others on none | 🐞 | medium | — |
 | [A17](#a17) | With strict mode on, every search from the sidebar's "Search submissions" box fails and shows "Search Results (0)" | 🐞 | low · crash: server | — |
 | [A1](#a1) | Section editors and assistants have no "Declined" view, so their declined submissions vanish from the dashboard | 🐞 | high | issues (claude), 2026-12-07 — re-verified |
-| [A7](#a7) | Declined and cancelled reviewers show no activity indicator at all to assigned assistants | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A19](#a19) | On the submissions dashboard a screen reader hears "Loaded" before the list arrives, and nothing on a reload | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A2](#a2) | Editors are offered "Complete submission" on other people's incomplete submissions, landing them in the author's wizard | ❓ | minor | — |
 | [A3](#a3) | The author/reviewer conflict notice always says "as a Journal Manager", whoever is looking, on presses and preprint servers too | ❓ | minor | — |
@@ -1111,24 +1110,6 @@ Question: should the notice name the viewer's actual role, or drop the role
 mention? Lean: a wording oversight. It is a single shared sentence with no
 app-level rewording; harmless, but it reads wrong outside OJS.
 Basis: probe + code. <sup>a3</sup>
-
-<a id="a7"></a>
-**A7 — Declined and cancelled reviewers vanish for assistants** · 🐞 · medium.
-On the same submission at the same moment, a Journal Manager's row and an
-assigned Section Editor's show an indicator for every reviewer on the
-round, declined and cancelled ones included. A person assigned in an
-assistant-level role sees indicators only for the others, even when
-they hold Section Editor in the journal too, and nothing marks the
-omission. On a
-round whose only reviewer declined or was cancelled, the assistant's cell
-reads "All reviews are confirmed and a decision is needed." with nothing
-beneath it ([A20](#a20)). The popovers they do
-get carry the editor's full working buttons. Until 3.4 the assistant's
-reviewers grid listed every reviewer, and `pkp/pkp-lib#10076` gave the
-declined and cancelled ones back to editors only: regression, not choice
-(it was a ❓ leaning "omission" until 2026-11-25). One cause with
-the reviewer management feature's A6, the workflow's "Reviewers" table; the fix is one role list.
-Basis: probe + code, 2026-12-09. <sup>a7</sup>
 
 <a id="a8"></a>
 **A8 — The outstanding-tasks opt-out says "Weekly"** · ❓ · minor.
@@ -1307,6 +1288,9 @@ Basis: probe + code. <sup>omp1</sup>
 
 <a id="a5"></a>
 **A5 — Submissions dashboard: a sort switched off stays in the address and comes back on reload** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12736).
+
+<a id="a7"></a>
+**A7 — Declined and cancelled reviewers vanish for assistants** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14027, for pkp/pkp-lib#14025).
 
 <a id="a12"></a>
 **A12 — In French the dashboard shows raw codes** · ✅ · retired. Overturned: a missing translation is no finding.
@@ -1879,7 +1863,18 @@ stroke in that color (no `stroke-attention`); the run went green once it
 accepted `fill-attention` as well, the `fill` variant above. The mapping
 file is identical in OJS's and OMP's lib/ui-library. The assigned Section Editor's row carried an indicator
 for every reviewer, declined and cancelled ones included; the assigned
-Funding Coordinator's did not (fn-a7).
+Funding Coordinator's then did not: `Schema::canSeeAllReviewAssignments()`
+sends an assigned user the declined and cancelled assignments only when
+their role on the submission at that stage is manager, sub-editor, site
+admin or, since pkp/pkp-lib#14025's fix (pkp/pkp-lib#14027), assistant
+(`pkp/pkp-lib#10076` had left assistants out; 3.4's reviewers grid
+listed every reviewer to them). Driven at the PR head `92f9a63283`,
+before its merge (2026-12-14, PKP's dataset, OJS and OMP; kept walks
+`walk.js` and `vendor.js` in `shared/playwright/checks/sync/pkp-lib-10076/`):
+a Funding Coordinator, and a Section Editor assigned to the submission
+only in an all-stage assistant role, both read "Review request cancelled
+by editor" and "Review Request declined on {date}" on the row, as
+`dbarnes` did.
 
 <a id="fn-l"></a>
 **l — open in place.** `dashboardPageStore.js::openWorkflowModal()`: side
@@ -2412,36 +2407,6 @@ third click on "ID" and after a reload the address held
 (OJS 20 first, OMP 18 first; OPS one preprint). The fix is in every
 app's own build from that day.
 
-<a id="fn-a7"></a>
-**a7 — A7 evidence.** Live-probed 2026-08-26 (OJS + OMP, manager vs
-assigned Funding Coordinator within the same minute, eight-reviewer
-round): the manager's row carried 8 indicators, the assistant's 6 — none
-for the declined or the cancelled reviewer. The browser's own traffic
-shows why: the manager's list rides the journal-wide submissions op
-(`_submissions`), whose item carries all 8 review assignments; the
-assigned-user op (`_submissions/assigned`) returns the same item with the
-declined and cancelled assignments omitted server-side. The assistant's
-popovers offered exactly the editor's button sets, and "Edit Due Date"
-opened the full "Edit Review" window live (open only; no assistant-side
-save probed). Live-probed 2026-11-18 (OJS and OMP `main`, two runs, a
-scratch journal and press, the same submissions read by the Journal
-Manager, an assigned Section Editor and an assigned Funding Coordinator):
-the Section Editor's row carried every indicator the manager's did
-("Pending study" 3, a round whose single reviewer declined 1, a round
-whose single reviewer was cancelled 1); the Funding Coordinator's carried
-2, 0 and 0, the last two reading "All reviews are confirmed and a
-decision is needed." alone (A20). Both got the editor's popover buttons.
-The Section Editor's list comes from the same assigned-user request
-(fn-c), so the omission follows the assistant's role (code not re-read).
-Re-walked 2026-11-25 on PKP's default dataset, `main` and `stable-3_5_0`,
-OJS and OMP, with a Funding coordinator: `dbarnes`'s row carried
-"Review request cancelled by editor" and "Review Request declined on
-…", the Funding coordinator's none. Cause: the role list of
-`Schema::canSeeAllReviewAssignments()` (`pkp/pkp-lib#10076`); 3.4's grid
-listed every assignment to assistants. Kept check
-`shared/playwright/checks/sync/pkp-lib-10076/walk.js`, fix `fix.diff` in
-the same folder. Tracked in ci-triage "Open regressions". Issue report: [pkp-e2e#1150](https://github.com/pkp/e2e/issues/1150) ([docs/issues/2026-11-25-pkp-lib-10076.md](../issues/2026-11-25-pkp-lib-10076.md)).
-
 <a id="fn-a8"></a>
 **a8 — A8 evidence.** Live-probed 2026-08-26 (OJS seeded, an editor's
 Profile > Notifications, read-only): the "Editors" group lists "Weekly
@@ -2648,9 +2613,9 @@ decision is needed." above "Review request cancelled by editor" on both.
 Live-probed 2026-11-18 (OJS and OMP `main`, scratch journal and press,
 two runs): a round whose single reviewer declined read the sentence above
 "Review Request declined on {date}" for the Journal Manager and the
-assigned Section Editor; the assigned Funding Coordinator read the
-sentence alone, with no indicator (A7), on that round and on the
-cancelled one. The suites do not assert the sentence either way.
+assigned Section Editor; the assigned Funding Coordinator then read the
+sentence alone, with no indicator (until pkp/pkp-lib#14025's fix,
+note k), on that round and on the cancelled one. The suites do not assert the sentence either way.
 
 <a id="fn-a21"></a>
 **a21 — A21 evidence.** The rule rests on pkp/ui-library#1012, driven at

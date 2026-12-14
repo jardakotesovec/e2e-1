@@ -67,7 +67,7 @@ list of completed reviews appears is owned by
 | Action | Who may — and when |
 |--------|--------------------|
 | **See the Reviewers panel and its rows** | • Review managers and assistant-level participants: every round of the stage<br>• Author: no panel while reviews are underway. Any reduced list of completed reviews belongs to the neighboring feature (see the preamble) <sup>a</sup> |
-| **See declined and cancelled rows** | • Review managers only. An assistant-level participant's table silently omits those rows ⚠ [A6](#a6) <sup>a</sup> |
+| **See declined and cancelled rows** | • Review managers, and assistant-level participants whose role has the stage, with the rows' entries (Rule 3). An assistant-level participant whose role lacks the stage gets none <sup>a</sup> |
 | **Add a reviewer** (search & select, "Add Reviewer") | • Review managers: on any round, including past rounds, using the search, the filters, the list's further pages and the selection<br>• Assistant-level participants: on any round, including past rounds, but only by selecting from the list as the window opens. The search, the filters and the list's further pages answer "Error" / "The current role does not have access to this operation." / "OK" ⚠ [A51](#a51)<br>• The past-round oddity is recorded with the [→ round machinery](U26-review-stage-and-rounds.md#rounds) <sup>a</sup> |
 | **"Create New Reviewer" / "Enroll Existing User"** | • Journal Manager, Editor, assigned Section Editor and Guest Editor: the two links inside the Add Reviewer window. A Site Administrator's access runs through such a journal role (see the preamble)<br>• Assistant-level participants: the two links never appear <sup>a</sup> |
 | **Manage an assignment** (row actions: "Read Review", "Send Reminder", "Thank Reviewer", "Revert Decision", and the menu's "Review Details", "Edit", "Unassign Reviewer"/"Cancel Reviewer", "Email Reviewer", "History", "Resend Review Request", "Log Response", "Reinstate Reviewer") | • Review managers and assistant-level participants, depending on the assignment's state. Rule 3 says when each action appears and in which order the menu lists them; the operations are Rules 12–21; the Email Reviewer window is described under Fields<br>• Inside the Review Details window (Rules 14a–14d): the rating stars and "Mark as Complete" work for both groups. Saving in "Modify Review" is a review manager's. An assistant-level participant is offered the button, its dialog and the edit window all the same, but "Save Changes" answers "Error" / "The current role does not have access to this operation." / "OK" and nothing is saved ⚠ [A31](#a31) <sup>a</sup> |
@@ -702,8 +702,8 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     the reviewer's accept or decline or by an editor submitting the review
     for them (Rule 14d), the entry reads "Cancel Reviewer". Cancelling
     shows the notice "Reviewer cancelled.". The row then stays, as
-    "Request Cancelled", and only review managers keep seeing it
-    ⚠ [A6](#a6). Both windows offer the notice email, each with its own
+    "Request Cancelled", for review managers and assistant-level
+    participants alike. Both windows offer the notice email, each with its own
     template chooser and a skip box (Fields). <sup>k</sup>
 18. **Reinstate.** "Reinstate Reviewer" on a cancelled row restores the
     assignment to the state its dates imply (accepted, overdue, submitted…),
@@ -1685,6 +1685,7 @@ Left out of the scenarios above, by reason:
     Form Shows All Review Sections (XML)" and "Author-Only Sections
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
+  - the declined and cancelled rows for an assistant-level participant (Actors row 2, Rule 17): a Funding Coordinator assigned to the submission reads the round's "Request Cancelled" and "Request Declined" rows with "More Actions", as the editor does, and a participant whose role lacks the review stage is sent none [upstream 2026-12-14]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1710,7 +1711,6 @@ Left out of the scenarios above, by reason:
   - "Resend Review Request" accepting a review due date equal to the response due date (Rule 9): the same date rule scenario 5 presses in "Add Reviewer"
   - the press's Internal Review stage running scenarios 1–12 as External Review does (Purpose; scenario 13 covers what differs)
 - **Register carries it**:
-  - A6 (an assistant-level participant's table omitting declined and cancelled rows; Actors row 2, Rule 17)
   - A4 (one shared note per reviewer, rewritten from any submission; Rule 22)
   - A19 (the template chooser as a one-option select on every add; Fields)
   - A18 (an emptied request letter: the row created with no feedback and no email; Fields)
@@ -1819,7 +1819,6 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A57](#a57) | A drop-down question the reviewer left blank reads as its first option in Review Details and the XML exports | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A58](#a58) | On a review form with a drop-down or radio question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
-| [A6](#a6) | Declined and cancelled rows are silently hidden from assistant-level participants, so the same table shows different reviewers per role | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
 | [A23](#a23) | {OJS} The Review Details window shows the recommendation twice, under two different labels | ❓ | minor | — |
@@ -1881,24 +1880,6 @@ overwrite deserves a word in the window.
 Basis: live probe (a note written on one submission read back verbatim from
 another) + code reading (the note is stored on the user account, not the
 assignment). <sup>[f-a4](#fn-a4)</sup>
-
-<a id="a6"></a>
-**A6 — Assistant-level participants see a shorter reviewers table** · 🐞 · medium.
-For a review manager the table keeps declined and cancelled rows visible,
-with their tooltips and the resend and reinstate entries. An assistant-level
-participant assigned to the stage gets the same table with those rows
-silently omitted ("No Items" when every reviewer declined or was
-cancelled), while "Add Reviewer" stays. Holding Section Editor in the
-journal as well does not help: only the role the person is assigned to
-the submission in counts. Nothing indicates rows are
-missing, so two people looking at "the same" round see different
-reviewer counts. Until 3.4 the reviewers grid listed every assignment to
-assistants and gave them every row action but creating and enrolling
-reviewers; `pkp/pkp-lib#10076` gave the rows back to editors only:
-regression, not choice (it was a ❓ leaning "intended" until
-2026-11-25). One cause with the submissions dashboard's A7; the fix is one role list.
-Basis: probe + code, 2026-12-09.
-<sup>[f-a6](#fn-a6)</sup>
 
 <a id="a7"></a>
 **A7 — Editors see no "Response due" date on a reviewer's "Request Sent" row in the Reviewers table** · 🐞 · low.
@@ -2641,6 +2622,9 @@ manager types one. Basis: probe, 2026-10-03.
 <a id="a5"></a>
 **A5 — Alternate templates listed under the wrong access check** · ✅ · retired. Gone: the feature was reverted upstream (pkp/pkp-lib#10403).
 
+<a id="a6"></a>
+**A6 — Assistant-level participants see a shorter reviewers table** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14027, for pkp/pkp-lib#14025).
+
 <a id="a9"></a>
 **A9 — The Resend window presets dates correctly** · ✅ · retired. Not reproduced.
 
@@ -2735,7 +2719,20 @@ the unconditional entries (Email Reviewer, History, and the gated ones)
 still append. Declined/cancelled row visibility:
 `PKP\submission\maps\Schema::getPropertyReviewAssignments()` skips
 declined/cancelled rows unless `canSeeAllReviewAssignments()` — manager,
-sub-editor or site admin among the user's roles at that stage (finding A6).
+sub-editor, site admin or assistant among the roles the user is assigned
+to the submission in at that stage (the assistant since
+pkp/pkp-lib#14025's fix, pkp/pkp-lib#14027; `pkp/pkp-lib#10076` had
+left assistants out, where 3.4's reviewers grid listed every assignment
+to them). Driven at the PR head `92f9a63283`, before its merge
+(2026-12-14, PKP's dataset, OJS and OMP; kept walks `walk.js`,
+`vendor.js` and `neighbour.js` in
+`shared/playwright/checks/sync/pkp-lib-10076/`): a Funding Coordinator
+and a Section Editor assigned to the submission only in an all-stage
+assistant role both saw the "Request Cancelled" and "Request Declined"
+rows with "More Actions" and the dashboard row's two indicators, as the
+editor did; the author saw no reviewer names; a Copyeditor (no review
+stage) on a submission whose reviewer declined was still sent no
+declined assignment.
 Assignment data shape: `reviewAssignment.json` schema (SET-020), serialized
 per row incl. `canLoginAs`, `canGossip`, `reviewerHasOrcid`,
 `competingInterests`. Live-probed 2026-08-02 (OJS + OMP, all round types):
@@ -2744,8 +2741,7 @@ the table's five column headers read "Reviewer" · "Reviewer status" ·
 submitting author's workflow view of a round with an active assignment
 rendered no Reviewers panel at all — no table, no "Add Reviewer", no
 reviewer identities (the reduced completed-reviews list is asserted with
-review-stage-and-rounds); and the assistant-level participant's shortened
-table is finding A6's live half (note f-a6). Claim check 2026-08-02, acting
+review-stage-and-rounds). Claim check 2026-08-02, acting
 as a Section Editor (Series Editor on the press): panel and rows, per-state
 row menus, a completed add, both create/enroll links offered and the
 Editorial Notes guidance verbatim — all as written; no "Login As" entry
@@ -2760,8 +2756,8 @@ an assigned Section Editor (Series Editor on the press) and an assigned
 Funding Coordinator, in the states request sent, accepted, declined,
 submitted, viewed, complete and cancelled — the order as in Rule 3, "Login
 As" for the manager only, "Editorial Notes" for the manager and the
-Section Editor, the Funding Coordinator's table without the declined row
-(finding A6). The unassign entry and "Log Response" key on the assignment's
+Section Editor, the Funding Coordinator's table then without the declined
+row (given back by pkp/pkp-lib#14025's fix, above). The unassign entry and "Log Response" key on the assignment's
 `dateConfirmed` (`getItemActions`), which `editReview` stamps since
 pkp/pkp-lib#13338 (note f-a24): after an editor's "Save Changes" on an
 unanswered request both apps' rows offered "Cancel Reviewer" and no "Log
@@ -3890,34 +3886,6 @@ finding A19 (note f-a19). Update 2026-08-25 (rebase check): the pkp/pkp-lib
 filtering entirely — the alternates are now appended unconditionally in
 `ReviewerForm::getEmailTemplates()` and `AdvancedSearchReviewerForm`; A5
 retired as moot.
-
-<a id="fn-a6"></a>
-**f-a6** — `Schema::getPropertyReviewAssignments()` skips rows with
-declined/cancelled set unless `canSeeAllReviewAssignments()` grants
-manager/sub-editor/site-admin at the assignment's stage (note a). The
-legacy grid ops still authorize assistants for `reinstateReviewer` etc., but
-the Vue table is the only current surface and it never receives the rows.
-Live-probed 2026-08-02 (OJS + OMP): the manager control saw active,
-declined and cancelled rows; the assistant-level participant's table showed
-only the active row, and its row menu lacked "Login As" and "Editorial
-Notes".
-Re-walked 2026-11-25 on PKP's default dataset, `main` and `stable-3_5_0`,
-OJS and OMP, with a Funding coordinator: `dbarnes` saw "Request
-Cancelled" and "Request Declined" rows, the Funding coordinator "No
-Items"; with the role added to `canSeeAllReviewAssignments()` she saw
-both rows with "More Actions" and the author's view stayed the same.
-3.4 and 3.3 (code): `PKPReviewerGridHandler::loadData()` lists every
-assignment, and the constructor authorizes `ROLE_ID_ASSISTANT`. Kept
-check `shared/playwright/checks/sync/pkp-lib-10076/walk.js`, fix
-`fix.diff` in the same folder. Tracked in ci-triage "Open regressions".
-Re-walked 2026-12-09 for pkp/dev-team#374 (the team's copy), `main` and
-`stable-3_5_0`, OJS and OMP: a Section Editor given an all-stage
-assistant role and assigned to the submission only in it saw "No
-Items"; assigned as Section Editor too, both rows
-(`getPropertyStages()` fills `currentUserAssignedRoles` from the
-submission's assignments only). Kept check `vendor.js` in the same
-folder; the fix covers it.
-Issue report: [pkp-e2e#1150](https://github.com/pkp/e2e/issues/1150) ([docs/issues/2026-11-25-pkp-lib-10076.md](../issues/2026-11-25-pkp-lib-10076.md)).
 
 <a id="fn-a7"></a>
 **f-a7** — Live-probed 2026-08-02 (OJS + OMP): every fresh invitation's
