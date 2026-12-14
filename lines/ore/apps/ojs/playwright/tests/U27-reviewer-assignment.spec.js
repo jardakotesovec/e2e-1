@@ -16,10 +16,11 @@
  *   name are walked where a scenario passes through them — S5's inverted
  *   dates, S6's refused edit, the settle-then-rate in S9, S11's unassign
  *   notice read by recipient and title — and asserted neither way).
- * - A3 ❓, A4 ❓, A6 ❓, A17 ❓, A23 ❓, A29 ❓ (parked; S14
+ * - A3 ❓, A4 ❓, A17 ❓, A23 ❓, A29 ❓ (parked; S14
  *   and S16 anchor the recommendation on the "Recommendation:" line only).
- * - Retired: A5, A10 (opening the window marks the row "Review Viewed" by
- *   design; S9 asserts it as contract), A11, A24 (an editor's "Modify
+ * - Retired: A5, A6 (fixed upstream; a Planned item of the spec), A10
+ *   (opening the window marks the row "Review Viewed" by design; S9
+ *   asserts it as contract), A11, A24 (an editor's "Modify
  *   Review" save submitting the review for the reviewer is the designed
  *   behavior, spec Rule 14d, under Budget: no test drives it yet), A25,
  *   A27, A33, A35 (the thank stands after a revert, intended), A34 (not a

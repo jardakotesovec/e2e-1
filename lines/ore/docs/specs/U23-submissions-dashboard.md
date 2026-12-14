@@ -306,9 +306,10 @@ the account's roles, never on which dashboard page it opens from:
 
     On a journal the completed-review popover also names the reviewer's
     recommendation. A press shows the completed sentence without one.
-    An assigned Section Editor or assistant gets the same popovers with the
-    same working buttons, but declined and cancelled reviewers show no
-    indicator at all for them ⚠ [A7](#a7).
+    An assigned Section Editor gets the same indicators, popovers and
+    working buttons as a Journal Manager, and so does an assigned
+    assistant whose role has the review stage, declined and cancelled
+    reviewers included.
     Every button opens the same window it would open from the workflow's
     Reviewers panel, and the list refreshes afterwards. The flows
     themselves are owned by *[Reviewer assignment & management](U27-reviewer-assignment-and-management.md)*
@@ -810,16 +811,17 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - an assigned assistant's row (a Funding Coordinator) carrying "Review Request declined on {date}" and "Review request cancelled by editor" for a round's declined and cancelled reviewers, as the Journal Manager's does (Rule 10) [upstream 2026-12-14]
 - **Nothing new to test**:
   - the "Showing {first} to {last} of {total}" line under the list, and "Previous" and "Next" that cannot be pressed at the ends of the pager (Rule 5)
   - Site Administrator holding Journal Manager in the journal, journal-wide like the Journal Manager (Actors row 2; the Journal Manager's views, scenario 2)
   - a Site Administrator whose editorial roles in the journal are only Section Editor ones, assigned-only like the Section Editor (Rule 3; the Section Editor's views, scenario 2)
   - assistants, assigned-only like the Section Editor (Actors row 2; the Section Editor's views, scenario 2)
-  - an assigned Section Editor getting the same popovers and buttons (Rule 10; the Journal Manager's, scenario 9)
+  - an assigned Section Editor getting the same indicators, popovers and buttons (Rule 10; the Journal Manager's, scenario 9)
 - **Register carries it**:
   - A2 ("Complete submission" landing the editor in the author's wizard)
   - A3 (the conflict notice saying "Journal Manager" whoever is looking)
-  - A7 (no indicator for declined and cancelled reviewers)
   - A8 (the opt-out labelled "Weekly email of outstanding tasks")
   - A9 (a Site Administrator without Journal Manager in the journal)
   - A10 (the pager's "Next" announced as plain "Next")
@@ -861,7 +863,6 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A1](#a1) | Section Editors and assistants have no view listing declined (or published-and-gone) submissions; global search is their only way back | ❓ | user-visible | — |
 | [A2](#a2) | Editors are offered "Complete submission" on other people's incomplete submissions, landing them in the author's wizard | ❓ | minor | — |
 | [A3](#a3) | The author/reviewer conflict notice always says "as a Journal Manager", whoever is looking, on presses and preprint servers too | ❓ | minor | — |
-| [A7](#a7) | Declined and cancelled reviewers show no activity indicator at all to assigned Section Editors and assistants | ❓ | minor | — |
 | [A8](#a8) | The profile's opt-out for the monthly outstanding-tasks email is labelled "Weekly email of outstanding tasks" | ❓ | minor | — |
 | [A9](#a9) | A Site Administrator without Journal Manager in the journal is let in but listed by their journal role: with Reader only, an "Error" dialog over an empty list | ❓ | minor | — |
 | [A11](#a11) | Two values chosen in one filter field: one chip or two? | ❓ | minor | — |
@@ -908,19 +909,6 @@ Question: should the notice name the viewer's actual role, or drop the role
 mention? Lean: a wording oversight. It is a single shared sentence with no
 app-level rewording; harmless, but it reads wrong outside OJS.
 Basis: probe + code. <sup>a3</sup>
-
-<a id="a7"></a>
-**A7 — Declined and cancelled reviewers vanish for assistants** · ❓ · minor.
-On the same submission at the same moment, a Journal Manager's row shows an
-indicator for every reviewer on the round, declined and cancelled ones
-included. An assigned Section Editor or assistant sees indicators only for
-the others, and nothing marks the omission. The popovers they do get carry
-the editor's full working buttons.
-Question: is the reduced indicator set for assigned (non-manager) users
-intended? Lean: an omission. The list assigned users receive simply leaves
-declined and cancelled reviewers out, while every other part of the cell
-matches the manager's.
-Basis: probe. <sup>a7</sup>
 
 <a id="a8"></a>
 **A8 — The outstanding-tasks opt-out says "Weekly"** {OJS OMP} · ❓ · minor.
@@ -1060,6 +1048,9 @@ Basis: probe + code. <sup>omp1</sup>
 
 <a id="a6"></a>
 **A6 — The overdue-review popover talks about a response** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13473, for pkp/pkp-lib#13472).
+
+<a id="a7"></a>
+**A7 — Declined and cancelled reviewers vanish for assistants** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14028, for pkp/pkp-lib#14025).
 
 <a id="a5"></a>
 **A5 — Submissions dashboard: a sort switched off stays in the address and comes back on reload** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12736).
@@ -1520,6 +1511,16 @@ tomorrow read 1 at the heads and 0 at the bases, one due on the site's
 today 0 at both, one due on the site's yesterday "overdue by 1 days" at
 both. The dashboard's "Days" column calls the function without the
 option and is unchanged.
+Declined and cancelled reviewers: an assigned user's list
+(`_submissions/assigned`) carries them only when
+`Schema::canSeeAllReviewAssignments()` finds manager, sub-editor, site
+admin or, since pkp/pkp-lib#14025's fix (pkp/pkp-lib#14028 on `ore`),
+assistant among the user's roles on the submission at that stage (read
+in the code at the PR head `fd720eeecd`, before its merge, 2026-12-14);
+a Journal Manager's journal-wide list (`_submissions`) always carried
+them. Live-probed 2026-08-26 (OJS and OMP), before the fix: the assigned
+Funding Coordinator's row lacked the declined and the cancelled
+reviewer's indicators.
 
 <a id="fn-l"></a>
 **l — open in place.** `dashboardPageStore.js::openWorkflowModal()`: side
@@ -1906,19 +1907,6 @@ third click on "ID" and after a reload the address held
 `currentViewId=active` alone and the rows stood in the default order
 (OJS 20 first, OMP 18 first; OPS one preprint). The fix is in every
 app's own build from that day.
-
-<a id="fn-a7"></a>
-**a7 — A7 evidence.** Live-probed 2026-08-26 (OJS + OMP, manager vs
-assigned Funding Coordinator within the same minute, eight-reviewer
-round): the manager's row carried 8 indicators, the assistant's 6 — none
-for the declined or the cancelled reviewer. The browser's own traffic
-shows why: the manager's list rides the journal-wide submissions op
-(`_submissions`), whose item carries all 8 review assignments; the
-assigned-user op (`_submissions/assigned`) returns the same item with the
-declined and cancelled assignments omitted server-side. The assistant's
-popovers offered exactly the editor's button sets, and "Edit Due Date"
-opened the full "Edit Review" window live (open only; no assistant-side
-save probed).
 
 <a id="fn-a8"></a>
 **a8 — A8 evidence.** Live-probed 2026-08-26 (OJS seeded, an editor's
