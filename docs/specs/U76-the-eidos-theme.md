@@ -1258,7 +1258,8 @@ account. The footnote holds the accounts, passwords and tooling recipe.
    meeting.", a full-issue "PDF" galley and the article "Tidal Patterns"
    (section "Articles") by Ana Ruiz, whose ORCID iD is verified, and Ben
    Okafor, with the keywords "tides" and "estuaries", two references, a
-   "PDF" galley and downloads over the last months.
+   "PDF" galley and, within the last twelve months, 3 downloads in one
+   month and 2 in a later one.
 
    - **A signed-out visitor on the home page**: "Current Issue (Table of
      Contents)" lists "Tidal Patterns", labelled "Articles" (Rule 17).
@@ -1326,6 +1327,20 @@ account. The footnote holds the accounts, passwords and tooling recipe.
      "?section=metadata"; that address, reloaded, opens on "Metadata"
      (Rules 33, 35). "Metrics" shows a line chart of the article's
      downloads by month over the last twelve months (Rule 35).
+   - **The "Metrics" chart, drawn in**: the chart's numbers at its left
+     and its month names under it show at once, while the line's points
+     come out of the chart's top left corner and slide right and down to
+     their places over about a second. That movement is how the chart
+     draws and is not judged; only the line once it stops moving is. It
+     then stands at 3 over the month that had 3 downloads and at 2 over
+     the month that had 2, read against the numbers at the chart's left
+     (Rule 35).
+   - **The chart's months**: with "Default Theme" ticked on the
+     journal's Plugins list, its default, the twelve labels under the
+     chart are the last twelve months up to and including the current
+     one, the oldest at the left and the current month at the right,
+     each the month's bare short name with no year: in December they
+     read "Jan" to "Dec" (Rule 35; Settings bullet 29).
    - **A narrow window**: at 390 px wide the header shows "Coastal
      Studies" and a menu button, which opens a panel with a "Search" box,
      the primary menu, the two languages with "Login or Register", and
@@ -1771,13 +1786,6 @@ account. The footnote holds the accounts, passwords and tooling recipe.
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the "Metrics" chart's line, once drawn in, at the scale of its axes
-    (Rule 35; scenario 4 opens the chart without reading the line)
-    [report 2026-12-14]
-  - the "Metrics" chart's months under their short names (Rule 35;
-    scenario 4 opens the chart without reading them)
-    [incidental 2026-12-14]
 - **Rarely met**:
   - menus placed in the "homepage" and "policy" areas, shown in the
     "About the Journal with Homepage Menu" block and the footer
@@ -3548,8 +3556,14 @@ scratch journal, seed facts); "Vol. 1 No. 2 (2025)" with `coverImage`,
 "Tidal Patterns" submitted by an `author` "Ana" "Ruiz" with
 `author: {orcid: …, orcidIsVerified: true}`,
 `contributors: [{givenName: 'Ben', familyName: 'Okafor', email: …}]`,
-`keywords: ['tides', 'estuaries']`, `citationsRaw` of two lines and
-`usage: [{daysAgo: 40, fileViews: [3]}, {daysAgo: 10, fileViews: [2]}]`;
+`keywords: ['tides', 'estuaries']`, `citationsRaw` of two lines,
+`datePublished` the 1st of the month three months back and
+`usage: [{date: <the 15th of the month before last>, fileViews: [3]}, {date: <the 15th of last month>, fileViews: [2]}]`,
+two months on any day the test runs; the chart counts downloads only
+from the article's publication date (`ThemePlugin::downloadStatsCacheMiss()`
+`dateStart`), so an article published on the seed's day draws twelve
+zeros. The chart is read once the line has settled, about a second
+after the tab opens;
 "Storm Surges" with no `galleys` and `jats: {file: 'article.xml', makePublic: true}`
 (scenarios.md `jats`). Scenario 5: both issues with `coverImage` and no `description`,
 `themeOptions.homepageBlocks` the four defaults and "Current Issue

@@ -22,7 +22,10 @@
  *   (Login, Reset Password, registration, messages), and, since the
  *   revision of 2026-12-10 (scenario 13), the "Reviewer Recommendations"
  *   block with its peer review status line and the "Peer Review" tab's
- *   rounds and reviews (`reviewStatus`, `openReview`, …);
+ *   rounds and reviews (`reviewStatus`, `openReview`, …), and, since the
+ *   revision of 2026-12-14 (scenario 4), the "Metrics" tab's chart as
+ *   Chart.js draws it once its line has settled (`watchCharts`,
+ *   `settledChart`);
  * - `ReviewSetupSettings`: Settings › Workflow › "Review" › "Setup", only
  *   "Minimum Confirmed Reviews Required" typed and saved (scenario 13).
  *
@@ -464,11 +467,18 @@ class EidosSite extends BasePage {
         const list = this.page.locator('ul.article-download-downloads');
         // Like "Cite", a press before the page's script has mounted the
         // drop-down is lost without a sound: press again until it shows.
+        // A list caught showing between a late first press and a second
+        // one closes again (rev1214's first S4 run: shown, then no
+        // entries): the list is returned once the button holds it open
+        // with its entries in it.
+        const entries = list.locator(':scope > li > a');
         await expect(async () => {
             if (!(await list.isVisible())) await button.click();
             await expect(list).toBeVisible({timeout: 3_000});
+            await expect(button).toHaveAttribute('aria-expanded', 'true', {timeout: 1_000});
+            await expect(entries.first()).toBeVisible({timeout: 1_000});
         }).toPass({timeout: T});
-        return list.locator(':scope > li > a');
+        return entries;
     }
 
     get citeButton() {
@@ -521,6 +531,76 @@ class EidosSite extends BasePage {
             if ((await tab.getAttribute('data-state')) !== 'active') await tab.click();
             await expect(tab).toHaveAttribute('data-state', 'active', {timeout: 3_000});
         }).toPass({timeout: T});
+    }
+
+    // -- the "Metrics" tab's chart (Rule 35) ----------------------------------
+
+    /**
+     * Keep hold of every Chart.js chart this page's later loads build, for
+     * `settledChart()`. Eidos bundles Chart.js into its own script, with no
+     * global `Chart` (so no `Chart.getChart(canvas)`, which the Default
+     * Theme's chart offers) and no fallback content in the canvas; the
+     * chart instance lives only in the component's closure. So an init
+     * script notes each chart as Chart.js's constructor builds it: its
+     * first write of `_metasets`, made just after it sets `canvas`. Called
+     * before the article page is opened (a navigation after the call).
+     */
+    async watchCharts() {
+        await this.page.addInitScript(() => {
+            const charts = (window.__pkpE2eCharts = window.__pkpE2eCharts || []);
+            Object.defineProperty(Object.prototype, '_metasets', {
+                configurable: true,
+                set(value) {
+                    Object.defineProperty(this, '_metasets', {value, writable: true, configurable: true, enumerable: true});
+                    if (this.canvas instanceof HTMLCanvasElement) charts.push(this);
+                },
+            });
+        });
+    }
+
+    /** The shown "Metrics" tab's chart canvas. */
+    get metricsCanvas() {
+        return this.activePanel.locator('.article-tab-metrics canvas');
+    }
+
+    /**
+     * The "Metrics" chart as Chart.js draws it, once its line has stopped
+     * moving: the chart draws itself in, its points sliding from the top
+     * left corner to their places for about a second (Rule 35; Chart.js
+     * animates whatever the context's reduced motion), so this polls until
+     * every point stands where the scales put its value. Returns
+     * `{months, values, readings, yTicks}`: the month names drawn under the
+     * chart, left to right; the line's values, one a month; each point's
+     * height read back against the scale at the chart's left (two
+     * decimals); and that scale's numbers, bottom to top. Needs
+     * `watchCharts()` before the page was opened.
+     */
+    async settledChart() {
+        const canvas = this.metricsCanvas;
+        await expect(canvas).toBeVisible({timeout: T});
+        const read = () => canvas.evaluate((c) => {
+            const chart = (window.__pkpE2eCharts || []).find((x) => x.canvas === c && x.attached);
+            if (!chart) return null;
+            const {x, y} = chart.scales;
+            const values = chart.data.datasets[0].data.map(Number);
+            const points = chart.getDatasetMeta(0).data;
+            const settled = points.length === values.length && points.every((p, i) =>
+                Math.abs(p.x - x.getPixelForValue(i)) < 0.5 && Math.abs(p.y - y.getPixelForValue(values[i])) < 0.5);
+            return {
+                settled,
+                months: x.ticks.map((t) => String(t.label)),
+                values,
+                readings: points.map((p) => Math.round(y.getValueForPixel(p.y) * 100) / 100),
+                yTicks: y.ticks.map((t) => String(t.label)),
+            };
+        });
+        let reading = null;
+        await expect.poll(async () => {
+            reading = await read();
+            return reading ? reading.settled : 'no chart';
+        }, {timeout: T, message: 'the "Metrics" chart\'s line settled'}).toBe(true);
+        const {settled, ...chart} = /** @type {any} */ (reading);
+        return chart;
     }
 
     // -- "Reviewer Recommendations" and the "Peer Review" tab (Rules 36, 36a) --

@@ -36,6 +36,12 @@
  * screen as "Published Manuscript Under Review", as footnote s1 says, and
  * both journals also carry Reviewer Guidance's "Competing Interests"
  * (`review.competingInterests`), without which no review shows that part.
+ * S4's downloads are seeded on the 15th of the month before last and of
+ * last month (`usage[].date`), so they always fall in two months, and the
+ * article is published before them, as the chart counts from that date;
+ * its "Metrics" chart is read through Chart.js's own instance once the
+ * line has settled (`EidosSite.watchCharts`, `settledChart`), never from
+ * a screenshot.
  */
 const {test: base, expect} = require('../support/fixtures.js');
 const {PluginsTab} = require('../../../../shared/playwright/pages/CustomContentPages.js');
@@ -138,6 +144,26 @@ async function actorPage(asUser, username) {
 /** Today's date as the journal prints it ("December 3, 2026"), the servers' clock (UTC). */
 function todayLong() {
     return new Date().toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'});
+}
+
+/** The months' short names, as the "Metrics" chart writes them under its line (Rule 35). */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * A day `back` months before the current month (UTC, the servers' and the
+ * browser's clock), as `YYYY-MM-DD`: the `day`th of that month.
+ */
+function monthsAgo(back, day) {
+    const d = new Date();
+    d.setUTCDate(day);
+    d.setUTCMonth(d.getUTCMonth() - back);
+    return d.toISOString().slice(0, 10);
+}
+
+/** The last twelve months up to and including the current one, oldest first, by short name. */
+function lastTwelveMonths() {
+    const current = new Date().getUTCMonth();
+    return Array.from({length: 12}, (_, i) => MONTHS[(current + 1 + i) % 12]);
 }
 
 /**
@@ -527,7 +553,16 @@ test.describe('the Eidos theme', () => {
                 keywords: ['tides', 'estuaries'],
                 citationsRaw: 'Ruiz, A. (2020). Tides of the north. Coastal Letters, 3, 1-9.\nOkafor, B. (2021). Estuaries in change. Marine Notes, 7, 10-20.',
                 galleys: [PDF],
-                usage: [{daysAgo: 40, fileViews: [3]}, {daysAgo: 10, fileViews: [2]}],
+                // 3 downloads in one month and 2 in the next, on the 15th of
+                // the month before last and of last month: two months on
+                // every day the test runs (footnote s1's `daysAgo` 40 and 10
+                // share a month on the 10th after a 31-day month). The
+                // chart counts from the article's publication date
+                // (`ThemePlugin::downloadStatsCacheMiss()` `dateStart`), so
+                // the article is published before both: a version published
+                // on the seed's day shows twelve zeros.
+                datePublished: monthsAgo(3, 1),
+                usage: [{date: monthsAgo(2, 15), fileViews: [3]}, {date: monthsAgo(1, 15), fileViews: [2]}],
             }),
             // No galley, and the "JATS XML" file made available with
             // publication (footnote s1; scenarios.md `jats`).
@@ -543,6 +578,9 @@ test.describe('the Eidos theme', () => {
             }),
         ]);
         const site = new EidosSite(visitor, tag);
+        // The "Metrics" chart is read through Chart.js's own instance, which
+        // Eidos keeps out of the page's reach: noted as it is built.
+        await site.watchCharts();
 
         // The home page: the current issue's table of contents, "DOIs" at the
         // right of the primary menu (Rules 6, 17).
@@ -730,6 +768,21 @@ test.describe('the Eidos theme', () => {
         await expect(site.tab('Metadata')).toHaveAttribute('data-state', 'active');
         await site.tab('Metrics').click();
         await expect(site.activePanel.locator('canvas')).toBeVisible();
+
+        // The "Metrics" chart, drawn in: once its line stops moving (the
+        // slide out of the top left corner is not judged), it stands at 3
+        // over the month that had 3 downloads and at 2 over the month that
+        // had 2, read against the numbers at the chart's left (Rule 35).
+        const chart = await site.settledChart();
+        const used = [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 0];
+        expect(chart.values, 'the line, a value a month').toEqual(used);
+        expect(chart.readings, 'each point read against the scale').toEqual(used);
+        expect(chart.yTicks.map(Number), 'the scale at the left reaches 3').toContain(3);
+        // The chart's months: with "Default Theme" ticked (a scratch
+        // journal's default), the last twelve months up to the current one,
+        // oldest at the left, each its bare short name (Rule 35; Settings
+        // bullet 29).
+        expect(chart.months).toEqual(lastTwelveMonths());
 
         // A narrow window (Rules 9, 32, 33).
         await visitor.setViewportSize({width: 390, height: 844});
