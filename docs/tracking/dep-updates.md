@@ -15,7 +15,13 @@ http-proxy-middleware 3.0.11, brace-expansion and follow-redirects
 `/ops` (`ac30e8ff76`), each `Submodule update`: the same trees CI
 ran, under other commit messages then. CI [49312551876](https://github.com/pkp-e2e-bot/e2e/actions/runs/49312551876)
 9/9 green (OPS U01 S7 green on retry, not the update's: ci-triage
-"Flake watch"). The ui-library pull request's description is
+"Flake watch"). The pull requests' own checks: green but ui-library's Chromatic (red on
+`main` too, duplicate `Frontend/PkpComments` stories) and OJS's PHP 8.2 /
+MariaDB job (`ReviewerRecommendation.cy.js:107`, a row's "More Actions"
+menu unopened right after a save; green in OJS's other four jobs, and
+`shared/playwright/checks/sync/dep-update-2026-12-14/recommendation-menu.js`
+opened it 15/15 on `main`, 45/45 with the update: not the update's,
+named in both descriptions). The ui-library pull request's description is
 `docs/reports/dep-update/2026-12-14-ui-library.md`. No companion branch.
 
 ## Held packages
