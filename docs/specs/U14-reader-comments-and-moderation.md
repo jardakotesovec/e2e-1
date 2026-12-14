@@ -1650,7 +1650,7 @@ stayed "(1)" until a reload showed "(0)"; the moderator's rows about the
 comment left the panel. Driven 2026-12-14 on PKP's test dataset at the
 PR head of pkp/ojs#6246 (`9d8f657266`, ui-library `bb10ceeb1a`), before
 its merge
-(`shared/playwright/checks/issues/comment-count-after-delete/walk.js`):
+(the walk of the issue report pkp-e2e#1179):
 one's own pending comment deleted, the heading "(1)" to "(0)" at once;
 an approved one, the heading "(1)" to "(0)" and "All Comments (1)" to
 "(0)" at once; the older of two pending comments, "(2)" to "(1)", the
