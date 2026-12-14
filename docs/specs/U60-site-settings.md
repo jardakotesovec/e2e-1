@@ -1964,15 +1964,23 @@ First seen 2026-12-03 in a plugin-review sandbox's PHP log (OJS
 `stable-3_5_0` `e8084ea26d`). Live-probed 2026-12-07 (Side effects
 bullet 5; OJS, OMP, OPS on `main` and `stable-3_5_0`, PKP's dataset,
 two runs each; kept script `shared/playwright/checks/U60/I07C/i07c.js`):
-"Delete Template Cache" ("Clear Template Cache" on 3.5) asked "Are you
-sure you want to clear the cache of compiled templates?" and, answered
-"OK", emptied the compiled Site Settings template. The next opening of
+"Delete Template Cache" asked "Are you sure you want to clear the cache
+of compiled templates?" and, answered "OK", emptied the compiled Site
+Settings template. The next opening of
 Site Settings logged 10 `PHP Deprecated:` lines on `main` (9 on 3.5,
 which has no `FORM_SITE_SECURITY`) before its
 `GET /index.php/index/en/admin/settings` 200, on the one-journal page
 and the two-journal page alike; the next opening and every save logged
 none. The page drew every tab, and nothing else failed besides the
 known Plugin Gallery 500 behind the test configuration's dead proxy.
+Driven again 2026-12-14 (the same apps and lines, PKP's dataset, two
+runs each; kept script `shared/playwright/checks/U60/I1/i1.js`): the
+button reads "Delete Template Cache" on `stable-3_5_0` as on `main`;
+"Cancel" on its question sent nothing and left the compiled templates in
+place; the 10 and 9 lines came back on the first opening after "OK" and
+not on the next one, nor after "Delete Data Caches"; and `rvaca`, the
+journal manager, typing the Administration address got "The current
+role does not have access to this operation.".
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP's `TemplateManager::initialize()` has no

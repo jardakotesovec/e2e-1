@@ -8,7 +8,7 @@
 //                 request starts and the PHP lines they log; the last-run store (3.5) before and after.
 //                 BACKDATE=1 first moves today's entries of the store back a day, so the daily tasks are due again
 //                 (a second run on a fleet that already ran them today). Run it FIRST after a fleet reset.
-//   PART=site     as `admin`: Administration › "Delete Template Cache" ("Clear Template Cache" on 3.5) answered OK,
+//   PART=site     as `admin`: Administration › "Delete Template Cache" (the same text on 3.5) answered OK,
 //                 Site Settings opened (the compile) and reloaded (no compile), the server log read per request;
 //                 "Save" on every tab the one-journal dataset shows; then a scratch journal (`_test` API), the cache
 //                 cleared again and every tab saved (Settings with a Site Name typed, which the dataset lacks); an
@@ -126,7 +126,7 @@ forEachApp(async (app) => {
     const clearCache = async (name) => {
         await go('/index.php/index/en/admin');
         const btn = page.getByRole('button', {name: /^(Delete|Clear) Template Cache$/});
-        await loc(page, 'Administration: "Delete Template Cache" (main) / "Clear Template Cache" (3.5)', btn);
+        await loc(page, 'Administration: "Delete Template Cache" (main and 3.5)', btn);
         const o = {label: flat(await btn.first().innerText().catch(() => null), 60), compiledBefore: compiled().length, settingsCompiledBefore: settingsCompiled()};
         const d0 = DIALOGS.length;
         const from = slog.mark();
