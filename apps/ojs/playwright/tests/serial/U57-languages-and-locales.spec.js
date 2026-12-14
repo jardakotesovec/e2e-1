@@ -14,25 +14,26 @@
  * (harness.md "Project chain"). Each test puts back what it changed in a
  * `finally`, even when it fails midway: English the site's primary
  * language again first (scenario 3), then German removed through its row's
- * "Remove", and in scenario 2 whichever of Uzbek, Uzbek (Latin) and the two
- * Chinese languages are still installed, each removal tried on its own so
- * one failing leaves none of the others behind (footnote s). Each also
+ * "Remove", and in scenario 2 Montenegrin and whichever of Uzbek, Uzbek
+ * (Latin) and the two Chinese languages are still installed, each removal
+ * tried on its own so one failing leaves none of the others behind
+ * (footnote s). Each also
  * starts from the site as installed, taking off what a failed earlier run
  * left behind.
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
- * A6 🐞, A7 🐞, A10 ❓, A12 ❓, A13 ❓, A14 🐞, A15 ❓; A2, A3, A5, A8, A11
- * (the parallel file's scenarios). The spec's Coverage section records
- * everything else left out.
+ * A6 🐞, A7 🐞, A10 ❓, A12 ❓, A13 ❓, A14 🐞, A18 🐞; A2, A3, A5, A8, A11,
+ * A16, A17 (the parallel file's scenarios).
  *
  * Seeding (footnote s): no harness key installs a language, so scenarios 2
  * and 3 install German through "Install Locale" before their steps
- * (scenario 2 ticking Uzbek, Uzbek (Latin) and Chinese in simplified and
- * traditional characters in the same "Save") and seed their journals after
- * it (scratch journals from
+ * (scenario 2 ticking Uzbek, Uzbek (Latin), Chinese in simplified and
+ * traditional characters and Montenegrin in the same "Save") and seed their
+ * journals after it (scratch journals from
  * `POST scenarios/context`, their languages through `context.*Locales`
- * and `context.primaryLocale`); throwaway accounts come from the same
+ * and `context.primaryLocale`, scenario 2's block through
+ * `sidebar: ['languagetoggleblockplugin']`); throwaway accounts come from the same
  * request (the username twice as password). The Site Administrator is
  * `admin`. Every signed-in actor is opened through `asUser`; a visitor is
  * a browser context with an empty storage state and a language of its own
@@ -50,6 +51,7 @@ const {WorkflowEmailsSettingsPage} = require('../../../../../shared/playwright/p
 const {
     SiteLanguagesList,
     JournalLanguagesTab,
+    LanguageBlock,
     LanguageMenu,
     openWizardLanguages,
     noticeDuring,
@@ -92,8 +94,14 @@ const TWO_SCRIPTS = {
 const TWO_SCRIPTS_MENU = ['o‘zbek', 'o‘zbek (lotin)', '中文（简体）', '中文（繁體）'];
 /** Uzbek (Latin)'s box in "Install Locale" once neither Uzbek is installed. */
 const UZ_LATN_OFFER = 'Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)';
+/** S2's language with no names of its own: named in English on both sides (Fields, "Locale"). */
+const MONTENEGRIN = 'Montenegrin/Montenegrin';
+/** The same in "Change Language" and the sidebar "Language" block. */
+const MONTENEGRIN_LINK = 'Montenegrin';
+/** The sidebar block's heading (Fields, the paragraph after "Change Language"). */
+const BLOCK_HEADING = 'Language';
 /** Every language S2 installs, German first: its cleanup takes off whichever is still there. */
-const S2_LANGUAGES = ['de', ...Object.keys(TWO_SCRIPTS)];
+const S2_LANGUAGES = ['de', ...Object.keys(TWO_SCRIPTS), 'cnr'];
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -147,6 +155,9 @@ const siteName = (site, code) => site.localeCell(code, 1);
  */
 const websiteName = (grid, code) => grid.row(code).locator('td').first();
 const endsWith = (name) => new RegExp(`${escapeRe(name)}\\s*$`);
+
+/** A journal's home page (the bare address; a multilingual journal forwards it to its language). */
+const journalHome = (path) => `/index.php/${path}`;
 
 /** The site's home page's address, optionally after a language. */
 const siteHome = (locale) => new RegExp(`/index\\.php/index/${locale}(/index)?/?$`);
@@ -361,8 +372,8 @@ test.describe('languages and locales: the site', () => {
 
     test('S2: disabling and enabling a site language @solo', async ({asUser, ojsApi}, testInfo) => {
         // The install (two ceilings), a disable, an enable, two removals and
-        // the `finally`'s three, with room for the opening clean-up.
-        test.setTimeout(12 * SITE_CHANGE);
+        // the `finally`'s four, with room for the opening clean-up.
+        test.setTimeout(14 * SITE_CHANGE);
         const tagA = makeTag(2, testInfo);
         const tagB = `${tagA}de`;
         const ap = await signedIn(asUser, 'admin');
@@ -370,10 +381,11 @@ test.describe('languages and locales: the site', () => {
         const wizardLabels = {hostedLabel: HOSTED, setupTab: WIZARD_TAB};
         await restoreSite(ap, S2_LANGUAGES);
         try {
-            // Given: German, the two Uzbek and the two Chinese languages
-            // installed and enabled in one "Save"; the first journal with
-            // English and German everywhere and the four under "UI" alone,
-            // the second German-primary (footnote s). Five languages in one
+            // Given: German, the two Uzbek and the two Chinese languages and
+            // Montenegrin installed and enabled in one "Save"; the first
+            // journal with English and German everywhere, the five under
+            // "UI" alone and "Language Toggle Block" in its "Sidebar", the
+            // second German-primary (footnote s). Six languages in one
             // "Save" can outlast one SITE_CHANGE on a full fleet (four took
             // 313 s on OJS with 414 journals), so the wait allows two.
             await site.goto();
@@ -390,6 +402,7 @@ test.describe('languages and locales: the site', () => {
                     supportedFormLocales: ['en', 'de'],
                     supportedSubmissionLocales: ['en', 'de'],
                 },
+                sidebar: ['languagetoggleblockplugin'],
             });
             await ojsApi.createContext({tag: tagB, context: {primaryLocale: 'de', supportedLocales: ['de', 'en']}});
 
@@ -450,6 +463,18 @@ test.describe('languages and locales: the site', () => {
             await expect(wizard.website.cell('de', 'uiLocale')).not.toBeChecked();
             await expect(wizard.website.cell('de', 'formLocale')).not.toBeChecked();
 
+            // The sidebar "Language" block with two scripts: each Uzbek named
+            // with its script in itself (Fields, the paragraph after "Change
+            // Language"; Rule 19).
+            const block = new LanguageBlock(ap);
+            await ap.goto(journalHome(tagA));
+            await expect(block.heading).toHaveText(BLOCK_HEADING);
+            let blockLinks = await block.linkNames();
+            expect(blockLinks, 'the block names the interface language being read').toContain('English');
+            for (const name of TWO_SCRIPTS_MENU.slice(0, 2)) {
+                expect(blockLinks, `"${name}" in the "Language" block`).toContain(name);
+            }
+
             // Two scripts of one language: each named with its script on the
             // site's list (with the asterisk) and on "Website Languages"
             // (without), the four in "Change Language"; Uzbek (Latin) alone
@@ -501,6 +526,28 @@ test.describe('languages and locales: the site', () => {
             await expect(offer.boxByLabel(UZ_LATN_OFFER)).toBeVisible();
             await expect(offer.box('uz_Latn')).toHaveCount(1);
             await offer.cancel();
+
+            // A language with no names of its own: Montenegrin named in
+            // English on both sides of the slash on the site's list (with the
+            // asterisk) and on "Website Languages" (without), "Montenegrin"
+            // in "Change Language" and in the sidebar block (Fields,
+            // "Locale"; Rule 6). The English interface only: A18 is
+            // Montenegrin's own.
+            await expect(siteName(site, 'cnr'), "cnr on the site's list").toHaveText(`${MONTENEGRIN} *`);
+            await expect(site.asterisk('cnr')).toHaveText('*');
+            wizard = await openWizardLanguages(ap, tagA, wizardLabels);
+            await expect(websiteName(wizard.website, 'cnr'), 'cnr on "Website Languages"').toHaveText(endsWith(MONTENEGRIN));
+            await expect(wizard.website.asterisk('cnr')).toHaveCount(0);
+            await new JournalLanguagesTab(ap, tagA).settings.goto('website');
+            const menuNow = menuLines(await new LanguageMenu(ap).read());
+            expect(menuNow[0]).toEqual(['Change Language', 'heading']);
+            expect(menuNow).toContainEqual(['English', true]);
+            expect(menuNow, '"Montenegrin" in "Change Language"').toContainEqual([MONTENEGRIN_LINK, false]);
+            await ap.goto(journalHome(tagA));
+            await expect(block.heading).toHaveText(BLOCK_HEADING);
+            blockLinks = await block.linkNames();
+            expect(blockLinks).toContain('English');
+            expect(blockLinks, '"Montenegrin" in the "Language" block').toContain(MONTENEGRIN_LINK);
 
             // Control: the site's primary language cannot be disabled (Rule 3b).
             await site.goto();

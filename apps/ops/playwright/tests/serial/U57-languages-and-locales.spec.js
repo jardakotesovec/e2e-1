@@ -20,15 +20,15 @@
  * fails midway, through the site's own list as the Site Administrator
  * (footnote s): English made the site's primary language again first, then
  * every language a scenario installs removed (German, and scenario 2's
- * Uzbek, Uzbek (Latin) and both Chinese scripts), each removal tried even
- * when an earlier one fails. No harness key installs a site language, so
- * scenarios 2 and 3 install theirs through "Install Locale" (scenario 2 the
- * five in one "Save") before they seed their servers.
+ * Uzbek, Uzbek (Latin), both Chinese scripts and Montenegrin), each removal
+ * tried even when an earlier one fails. No harness key installs a site
+ * language, so scenarios 2 and 3 install theirs through "Install Locale"
+ * (scenario 2 the six in one "Save") before they seed their servers.
  *
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
  * contract, a ❓ is parked, not a gap): A1 🐞, A2 ❓, A3 🐞, A5 🐞, A6 🐞,
- * A7 🐞, A8 🐞, A10 ❓, A11 ❓, A12 ❓, A13 ❓, A14 🐞, A15 ❓, OMP1 (a
- * press's). The spec's Coverage section records everything else left out.
+ * A7 🐞, A8 🐞, A10 ❓, A11 ❓, A12 ❓, A13 ❓, A14 🐞, A18 🐞, OMP1.
+ * The spec's Coverage section records everything else left out.
  *
  * Seeding (footnote s): the Site Administrator is `admin`; every other
  * account is a throwaway `users[]` entry of `POST scenarios/context`
@@ -45,6 +45,7 @@ const {WorkflowEmailsSettingsPage} = require('../../../../../shared/playwright/p
 const {
     SiteLanguagesList,
     JournalLanguagesTab,
+    LanguageBlock,
     LanguageMenu,
     openWizardLanguages,
     noticeDuring,
@@ -167,8 +168,8 @@ const TWO_SCRIPTS = {
 /** The same four in "Change Language", each in its own language. */
 const OWN_NAMES = ['o‘zbek', 'o‘zbek (lotin)', '中文（简体）', '中文（繁體）'];
 
-/** Every language a scenario installs (footnote s): German, and scenario 2's two Uzbek and two Chinese. */
-const INSTALLED_BY_TESTS = ['de', 'uz', 'uz_Latn', 'zh_Hans', 'zh_Hant'];
+/** Every language a scenario installs (footnote s): German, and scenario 2's two Uzbek, two Chinese and Montenegrin. */
+const INSTALLED_BY_TESTS = ['de', 'uz', 'uz_Latn', 'zh_Hans', 'zh_Hant', 'cnr'];
 
 /**
  * Put the site back as installed (a test's `finally`): English the primary
@@ -393,16 +394,18 @@ test.describe('languages and locales: the site', () => {
         const list = new SiteLanguagesList(ap);
         await restoreSite(ap);
         try {
-            // The given: German, the two Uzbek and the two Chinese installed
-            // in one "Save", then the two servers (footnote s).
+            // The given: German, the two Uzbek, the two Chinese and
+            // Montenegrin installed in one "Save", then the two servers, the
+            // first with "Language Toggle Block" in its sidebar (footnote s).
             await install(list, INSTALLED_BY_TESTS);
             await opsApi.createContext({
                 tag: tag1,
                 context: {
-                    supportedLocales: ['en', 'de', 'uz', 'uz_Latn', 'zh_Hans', 'zh_Hant'],
+                    supportedLocales: ['en', 'de', 'uz', 'uz_Latn', 'zh_Hans', 'zh_Hant', 'cnr'],
                     supportedFormLocales: ['en', 'de'],
                     supportedSubmissionLocales: ['en', 'de'],
                 },
+                sidebar: ['languagetoggleblockplugin'],
             });
             await opsApi.createContext({tag: tag2, context: {primaryLocale: 'de', supportedLocales: ['de', 'en']}});
 
@@ -470,6 +473,14 @@ test.describe('languages and locales: the site', () => {
             await expect(wizard.website.cell('de', 'uiLocale')).not.toBeChecked();
             await expect(wizard.website.cell('de', 'formLocale')).not.toBeChecked();
 
+            // The sidebar "Language" block with two scripts: each Uzbek named
+            // with its script, as "Change Language" names them (Fields, the
+            // paragraph after "Change Language"; Rule 19).
+            const block = new LanguageBlock(ap);
+            await ap.goto(`/index.php/${tag1}`);
+            await expect(block.heading).toHaveText('Language');
+            expect(await block.linkNames(), "the block's links").toEqual(expect.arrayContaining(['English', 'o‘zbek', 'o‘zbek (lotin)']));
+
             // Two scripts of one language: each named with its script while
             // both are installed, the plain name once one is alone (Fields,
             // the paragraph after "Change Language"; Rule 5).
@@ -510,6 +521,27 @@ test.describe('languages and locales: the site', () => {
             const offer = await list.openInstall();
             await expect(offer.boxByLabel('Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)')).toBeVisible();
             await offer.cancel();
+
+            // A language with no names of its own: Montenegrin, named in
+            // English on both sides of the list and in its own place
+            // elsewhere (Fields, "Locale", the sidebar "Language" block and
+            // "Change Language"; Rule 6). The Montenegrin interface is A18's,
+            // not read.
+            await list.goto();
+            expect(await list.localeAndCode('cnr'), "the site's Montenegrin row").toEqual({locale: 'Montenegrin/Montenegrin *', code: 'cnr'});
+            wizard = await openWizardLanguages(ap, tag1, WIZARD);
+            await expect(wizard.website.row('en')).toBeVisible();
+            expect(await rowName(wizard.website, 'cnr'), "the server's Montenegrin row").toBe('Montenegrin/Montenegrin');
+            await ap.goto(`/index.php/${tag1}/management/settings/website`);
+            const cnrLines = await new LanguageMenu(ap).read();
+            expect(cnrLines[0], 'the menu opens with "Change Language"').toEqual({text: 'Change Language', ticked: null, heading: true});
+            expect(
+                cnrLines.filter((line) => !line.heading).map((line) => line.text),
+                '"Change Language" names Montenegrin'
+            ).toEqual(expect.arrayContaining(['English', 'Montenegrin']));
+            await ap.goto(`/index.php/${tag1}`);
+            await expect(block.heading).toHaveText('Language');
+            expect(await block.linkNames(), "the block's links").toEqual(expect.arrayContaining(['English', 'Montenegrin']));
 
             // Control: the site's primary language cannot be disabled (Rule 3b).
             await list.goto();

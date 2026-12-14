@@ -9,8 +9,8 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A2 ❓,
- * A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞 (OMP OPS), A11 ❓, A14 🐞, A15 ❓, A16 🐞,
- * A17 ❓; A1, A10, A12, A13 (the serial file's scenarios).
+ * A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞 (OMP OPS), A11 ❓, A14 🐞, A16 🐞, A17 ❓;
+ * A1, A10, A12, A13, A18 (the serial file's scenarios).
  *
  * Seeding (footnote s): every scenario runs on its own scratch journal from
  * `POST scenarios/context` (`context.supportedLocales` for "UI", the

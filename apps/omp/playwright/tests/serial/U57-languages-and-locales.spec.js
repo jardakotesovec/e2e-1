@@ -16,24 +16,25 @@
  * puts back what it changed in a `finally`, even when it fails midway:
  * English the site's primary language again first (scenario 3), then each
  * language a scenario installs taken off through its row's "Remove"
- * (German; in scenario 2 also whichever Uzbek and Chinese languages are
- * still there), each tried even when an earlier one fails (footnote s).
+ * (German; in scenario 2 also Montenegrin and whichever Uzbek and Chinese
+ * languages are still there), each tried even when an earlier one fails
+ * (footnote s).
  * Each also starts from the site as installed, taking off what a failed
  * earlier run left behind (`putBack()`).
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
  * A2 ❓, A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞, A10 ❓, A11 ❓, A12 ❓, A13 ❓,
- * A14 🐞, A15 ❓. OMP1 ✅ is read as the press's line under the site's
- * list. The spec's Coverage section records everything else left out.
+ * A14 🐞, A16 🐞, A17 ❓, A18 🐞. OMP1 ✅ is read (the site's list).
  *
  * Seeding (footnote s): no harness key installs a language, so scenarios 2
  * and 3 install German through "Install Locale" before their steps and
  * seed their German presses after it, scenario 2 ticking Uzbek, Uzbek
- * (Latin) and Chinese in simplified and traditional characters in the
- * same "Save" (scratch presses from
+ * (Latin), Chinese in simplified and traditional characters and
+ * Montenegrin in the same "Save" (scratch presses from
  * `POST scenarios/context`, their languages through `context.*Locales`
- * and `context.primaryLocale`); throwaway accounts come from the same
+ * and `context.primaryLocale`, the block through
+ * `sidebar: ['languagetoggleblockplugin']`); throwaway accounts come from the same
  * request (the username twice as password). The Site Administrator is
  * `admin`. Every signed-in actor is opened through `asUser`; a visitor is
  * a browser context with an empty storage state and a language of its own
@@ -50,6 +51,7 @@ const {WorkflowEmailsSettingsPage} = require('../../../../../shared/playwright/p
 const {
     SiteLanguagesList,
     JournalLanguagesTab,
+    LanguageBlock,
     LanguageMenu,
     openWizardLanguages,
     noticeDuring,
@@ -83,7 +85,9 @@ const OUR_TEXT = 'Unser Text.';
 
 /** The languages the scenarios install, taken off again (footnote s). */
 const SCRIPTS = ['uz', 'uz_Latn', 'zh_Hans', 'zh_Hant'];
-const ADDED = ['de', ...SCRIPTS];
+/** Montenegrin: a language the application has no names for (Fields, "Locale"). */
+const NAMELESS = 'cnr';
+const ADDED = ['de', ...SCRIPTS, NAMELESS];
 
 /**
  * Put the site back as installed, as each test does before it starts and
@@ -363,9 +367,9 @@ test.describe('languages and locales: the site', () => {
     });
 
     test('S2: disabling and enabling a site language @solo', async ({asUser, ompApi}, testInfo) => {
-        // Eight site changes (an install, a disable, an enable, two removals
-        // and the `finally`'s three), and the refused one.
-        test.setTimeout(10 * SITE_CHANGE);
+        // Nine site changes (an install, a disable, an enable, two removals
+        // and the `finally`'s four), and the refused one.
+        test.setTimeout(11 * SITE_CHANGE);
         const tagA = makeTag(2, testInfo);
         const tagB = `${tagA}de`;
         const ap = await signedIn(asUser, 'admin');
@@ -373,12 +377,13 @@ test.describe('languages and locales: the site', () => {
         const wizardLabels = {hostedLabel: HOSTED, setupTab: WIZARD_TAB};
         await putBack(ap);
         try {
-            // Given: German, Uzbek, Uzbek (Latin) and the two Chinese
-            // installed and enabled in one "Save"; the first press with
-            // English and German everywhere and the other four under "UI"
-            // alone, the second German-primary.
-            // (Five languages in one "Save" took over six minutes for four
-            // on a full fleet: twice the ceiling of one change.)
+            // Given: German, Uzbek, Uzbek (Latin), the two Chinese and
+            // Montenegrin installed and enabled in one "Save"; the first
+            // press with English and German everywhere, the other five
+            // under "UI" alone and the "Language" block in its sidebar, the
+            // second German-primary.
+            // (Four languages in one "Save" took over six minutes on a full
+            // fleet: twice the ceiling of one change.)
             await site.goto();
             const install = await site.openInstall();
             for (const code of ADDED) {
@@ -393,6 +398,7 @@ test.describe('languages and locales: the site', () => {
                     supportedFormLocales: ['en', 'de'],
                     supportedSubmissionLocales: ['en', 'de'],
                 },
+                sidebar: ['languagetoggleblockplugin'],
             });
             await ompApi.createContext({tag: tagB, context: {primaryLocale: 'de', supportedLocales: ['de', 'en']}});
 
@@ -453,6 +459,16 @@ test.describe('languages and locales: the site', () => {
             await expect(wizard.website.cell('de', 'uiLocale')).not.toBeChecked();
             await expect(wizard.website.cell('de', 'formLocale')).not.toBeChecked();
 
+            // The sidebar "Language" block with two scripts: each Uzbek
+            // named in itself with its script (Fields, the paragraph after
+            // "Change Language"; Rule 19).
+            const block = new LanguageBlock(ap);
+            await ap.goto(`/index.php/${tagA}`);
+            await expect(block.heading).toHaveText('Language');
+            const blockLinks = await block.linkNames();
+            expect(blockLinks).toContain('English');
+            expect(blockLinks).toEqual(expect.arrayContaining(['o‘zbek', 'o‘zbek (lotin)']));
+
             // Two scripts of one language: each named with its script on
             // the site's list (with the asterisk) and on "Website Languages"
             // (without), and in "Change Language"; Uzbek (Latin) installed
@@ -502,6 +518,31 @@ test.describe('languages and locales: the site', () => {
             await expect(offered.boxByLabel('Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)')).toBeVisible();
             await expect(offered.box('uz_Latn')).toHaveCount(1);
             await offered.cancel();
+
+            // A language with no names of its own: Montenegrin named in
+            // English on both sides of the site's list (with the asterisk)
+            // and of "Website Languages" (without), and in English in
+            // "Change Language" and the "Language" block (Fields, "Locale",
+            // the sidebar "Language" block and "Change Language"; Rule 6).
+            // English read beside it as the control of the plain shape.
+            await site.goto();
+            await expect(nameCell(site, NAMELESS)).toHaveText('Montenegrin/Montenegrin');
+            await expect(site.asterisk(NAMELESS)).toHaveText('*');
+            await expect(nameCell(site, 'en')).toHaveText('English/English');
+            wizard = await openWizardLanguages(ap, tagA, wizardLabels);
+            await expect(nameCell(wizard.website, NAMELESS)).toHaveText('Montenegrin/Montenegrin');
+            await expect(wizard.website.asterisk(NAMELESS)).toHaveCount(0);
+            await expect(nameCell(wizard.website, 'en')).toHaveText('English/English');
+            await new JournalLanguagesTab(ap, tagA).settings.goto('website');
+            const nameless = menuLines(await new LanguageMenu(ap).read());
+            expect(nameless[0]).toEqual(['Change Language', 'heading']);
+            expect(nameless).toContainEqual(['English', true]);
+            expect(nameless).toContainEqual(['Montenegrin', false]);
+            await ap.goto(`/index.php/${tagA}`);
+            await expect(block.heading).toHaveText('Language');
+            const namelessBlock = await block.linkNames();
+            expect(namelessBlock).toContain('English');
+            expect(namelessBlock).toContain('Montenegrin');
 
             // Control: the site's primary language cannot be disabled (Rule 3b).
             await site.goto();
