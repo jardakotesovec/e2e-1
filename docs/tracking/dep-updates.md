@@ -19,10 +19,10 @@ The process cannot run until these are done. Delete a line when it is.
 above). Five packages `npm audit` reports: vue 3.5.47, dompurify 3.5.1,
 http-proxy-middleware 3.0.11, brace-expansion and follow-redirects
 (behind others); no change to our code. Branches
-`dep-update-2026-12-14` on `pkp-e2e-bot/ui-library` (`c5bedded`),
-`/ojs` (`4d93862e4c`), `/omp` (`db8c3fde3`), `/ops` (`3c9c140f6c`),
-their commits starting with `[dep update]` (the same trees CI ran,
-then under a placeholder issue in the messages). CI [49312551876](https://github.com/pkp-e2e-bot/e2e/actions/runs/49312551876)
+`dep-update-2026-12-14` on `pkp-e2e-bot/ui-library` (`051f9a8b`, one
+`[dep update] …` commit), `/ojs` (`c67a053574`), `/omp` (`f5511611b`),
+`/ops` (`05e408ea02`), each `Submodule update ##…##`: the same trees CI
+ran, under other commit messages then. CI [49312551876](https://github.com/pkp-e2e-bot/e2e/actions/runs/49312551876)
 9/9 green (OPS U01 S7 green on retry, not the update's: ci-triage
 "Flake watch"). The ui-library pull request's description is
 `docs/reports/dep-update/2026-12-14-ui-library.md` (the app pull
