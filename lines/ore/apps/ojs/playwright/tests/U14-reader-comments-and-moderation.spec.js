@@ -1054,11 +1054,12 @@ test.describe('reader comments & moderation', () => {
         await expect(tasks.row(otherText)).toHaveCount(1);
         await tasks.close();
 
-        // "Delete Comment": the dialog, "Delete", the comment gone at once, the count on reload.
+        // "Delete Comment": the dialog, "Delete", the comment and its counts gone at once, a reload agreeing.
         const reader = await pageAs(asUser, ra);
         const landing = new ArticleCommentsPage(reader, tag);
         await landing.goto(article.submissionId);
         await landing.expectPartCount(VERSION_1, 2);
+        await landing.expectAllComments(2);
         const dialog = await landing.openDeleteDialog(landing.comment(ownText));
         await expect(dialog.getByRole('heading', {name: 'Delete Comment'})).toBeVisible();
         await expect(dialog.getByText(OWN_DELETE_QUESTION)).toBeVisible();
@@ -1068,9 +1069,11 @@ test.describe('reader comments & moderation', () => {
         await landing.confirmDelete(dialog);
         await expect(landing.comment(ownText)).toHaveCount(0);
         await expect(landing.comment(otherText)).toHaveCount(1);
-        await landing.expectPartCount(VERSION_1, 2);
+        await landing.expectPartCount(VERSION_1, 1);
+        await landing.expectAllComments(1);
         await landing.goto(article.submissionId);
         await landing.expectPartCount(VERSION_1, 1);
+        await landing.expectAllComments(1);
 
         // The Comments page: on no tab, "Reported" reads "No Items".
         const comments = new CommentsPage(manager, tag);

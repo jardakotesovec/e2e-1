@@ -131,8 +131,8 @@ Comments page is refused (Rule 2b).
      scrolls the page to the main block, and, for a visitor who is not
      signed in, the button "Log in to comment" (Rule 4b). The count is the
      number of approved comments over every version; it does not count the
-     viewer's own unapproved ones and does not change while the page is
-     open.
+     viewer's own unapproved ones; while the page is open it changes only
+     when the viewer deletes an approved comment of their own (Rule 9).
    - 3c. **The side-menu entry.** With the setting on, the editorial side
      menu shows a "Content" group with "Comments" in it: on a journal the
      group also holds "Issues", on a press "Catalog", and on a preprint
@@ -221,7 +221,9 @@ Comments page is refused (Rule 2b).
    "Delete Comment": "Are you sure you want to delete the following
    comment?" with the comment's text in bold under it, and the buttons
    "Delete" and "Cancel". "Delete" removes the comment from the list at
-   once; the count in the version heading changes on the next page load.
+   once, and the count in the version heading drops by one with it; so
+   does the sidebar's "All Comments ({count})" when the comment was
+   approved.
    The comment is gone from the Comments page too, with every report made
    against it and the moderators' tasks about it (Side effects). <sup>h</sup>
 10. **The Comments page.** Content › Comments in the editorial side menu,
@@ -746,8 +748,9 @@ and a preprint server. <sup>s0</sup>
       "…" press "Delete Comment": the dialog "Delete Comment" reads "Are you
       sure you want to delete the following comment?" with the comment's
       text in bold under it, and the buttons "Delete" and "Cancel"; press
-      "Delete": the comment leaves the list at once while the heading still
-      reads "{version} (2)"; reload the page: "{version} (1)".
+      "Delete": the comment leaves the list, and at once the heading reads
+      "{version} (1)" and the sidebar "All Comments (1)"; reload the page:
+      the same.
     - **The Comments page**: the Journal Manager: the comment is on no tab,
       and "Reported" reads "No Items".
     - **The Tasks panel**: the Journal Manager's panel no longer holds the
@@ -1463,7 +1466,11 @@ site admin), deletes the row (reports cascade by foreign key) and the
 `26ae6431b5`, #12401: OJS since 2026-09-27, OMP and OPS since their
 lib/pkp `fab29cfeca`, 2026-09-29; before it, every type was paired with
 every id in any context, A11); the store filters the
-comment out of the list without touching `commentsCountPerPublication`.
+comment out of the list and lowers `commentsCountPerPublication` for the
+version by one, and `allCommentsCount` by one when the comment
+`isApproved` (pkp/ui-library#1091 `e8f54db851`, the `ore` port of #1067
+for pkp/pkp-lib#13902; before it neither count moved until the next page
+load).
 Live-probed 2026-09-16 (Rule 9): the dialog's title, text (the comment in
 bold) and buttons as stated; "Cancel" kept the comment; "Delete" removed
 it at once with the heading unchanged until the next load ("(6)" then
@@ -1474,7 +1481,15 @@ report tasks left the manager's panel. Re-driven 2026-09-27 on OJS after
 approved comment offered "Delete Comment" alone; the dialog read as
 stated; "Delete" removed the comment at once, the version heading's count
 stayed "(1)" until a reload showed "(0)"; the moderator's rows about the
-comment left the panel.
+comment left the panel. Driven 2026-12-14 on PKP's test dataset at the
+PR head of pkp/ojs#6247 (`4702a02034`, ui-library `e8f54db851`), before
+its merge
+(`shared/playwright/checks/issues/comment-count-after-delete/walk.js`,
+`PKP_E2E_LINE=ore`): one's own pending comment deleted, the heading
+"(1)" to "(0)" at once; an approved one, the heading "(1)" to "(0)" and
+"All Comments (1)" to "(0)" at once; the older of two pending comments,
+"(2)" to "(1)", the other listed, "All Comments (0)" unmoved; each
+reload agreed.
 
 <a id="fn-i"></a>
 **i — the Comments page.** `UserCommentsPage.vue`: heading
