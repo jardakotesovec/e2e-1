@@ -511,7 +511,9 @@ test.describe('Highlights (U11)', () => {
         await expect(home.next()).toHaveAccessibleName('Next slide');
         await expect(home.dots()).toHaveCount(3);
         await expect(home.prev()).toHaveAttribute('aria-disabled', 'true');
-        await expect(home.next()).toHaveAttribute('aria-disabled', 'false');
+        // An enabled button carries aria-disabled="false" or no such
+        // attribute at all, by the swiper version (12.2.0 removes it).
+        await expect(home.next()).not.toHaveAttribute('aria-disabled', 'true');
         await expect(home.dots().nth(0)).toHaveClass(/swiper-pagination-bullet-active/);
 
         // The button: its link is the address exactly as typed, and
@@ -539,7 +541,7 @@ test.describe('Highlights (U11)', () => {
         await expect(home.button(slide)).toHaveAttribute('href', CONFERENCE.url);
         await expect(home.dots().nth(1)).toHaveClass(/swiper-pagination-bullet-active/);
         await expect(home.dots().nth(0)).not.toHaveClass(/swiper-pagination-bullet-active/);
-        await expect(home.prev()).toHaveAttribute('aria-disabled', 'false');
+        await expect(home.prev()).not.toHaveAttribute('aria-disabled', 'true');
 
         // The last slide: headline and "Browse" only, no description (the
         // theme prints an empty description block; the earlier slides'
@@ -552,7 +554,7 @@ test.describe('Highlights (U11)', () => {
         await expect(home.description(slide)).toHaveText('');
         await expect(home.image(slide)).toHaveCount(0);
         await expect(home.next()).toHaveAttribute('aria-disabled', 'true');
-        await expect(home.prev()).toHaveAttribute('aria-disabled', 'false');
+        await expect(home.prev()).not.toHaveAttribute('aria-disabled', 'true');
         await expect(home.dots().nth(2)).toHaveClass(/swiper-pagination-bullet-active/);
 
         // Control: the seeded press's home page shows none of the three
