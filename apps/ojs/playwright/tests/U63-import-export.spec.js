@@ -4,7 +4,7 @@
  *
  * Import & export — OJS suite, one test per canonical scenario the spec
  * runs on OJS in the parallel `ojs` project: S1–S4 (common), S5–S6 and
- * S11–S12 {OJS OMP}, S7–S9 {OJS}. S10 puts a journal on "DOI Versioning"
+ * S11–S12 {OJS OMP}, S7–S9 and S13 {OJS}. S10 puts a journal on "DOI Versioning"
  * "Yes", which on an OJS head older than the U19 A22 fix (pkp/ojs#5947,
  * which most open app PRs predate) makes every OJS OAI list request of the
  * install answer 500 while it lasts, so it runs in the `ojs-serial`
@@ -25,15 +25,19 @@
  * - OJS8: S9 unticks "Validate XML…" before "Register".
  * - OJS9: S9 does not await DOAJ's answer.
  * - OJS12: S8 reads only the "Articles" list after an unpublish.
+ * - OJS14: S13 reads the "Validation errors:" page and the absent
+ *   download, never the server's status behind the page.
  * - A1, A4, A6, A7, A9, A11–A14, A19–A21, A23–A26, OJS1, OJS2, OJS5–OJS7,
- *   OJS10, OJS11: not on these scenarios' paths. OMP1–OMP6: the press's.
+ *   OJS10, OJS11, OJS13: not on these scenarios' paths. OMP1–OMP6: the press's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the roster; every
  * other scenario seeds its own scratch journals with `POST
  * scenarios/context` (a principal contact, a throwaway Journal Manager
  * named in both journals of S1, S4 and S6; S4's `metadata`, S6's
- * `masthead`, S7's `onlineIssn`) and `POST scenarios/submission` (`files[]`, `reviewRounds[]`,
- * `decisions[]`, `published`, `issue`, `author`). Three test-side workarounds the
+ * `masthead`, S7's and S13's `onlineIssn`) and `POST scenarios/submission` (`files[]`, `reviewRounds[]`,
+ * `decisions[]`, `published`, `issue`, `author`; S13's "Caracal den survey"
+ * `published` into the unpublished issue with no `datePublished`, a
+ * scheduled article with an empty "Publication Date"). Three test-side workarounds the
  * footnote names: S4's three statements put through the publications API
  * (`putPublication`), S4's "Organization or group" and "Anonymous"
  * contributors of "Puffin colony notes" added through the contributors API
@@ -67,6 +71,8 @@ const {
     recordToolNotices,
     expectToolNotice,
     downloadFrom,
+    recordDownloads,
+    downloadText,
     sideMenuEntry,
     expectSideMenu,
     deniedSentence,
@@ -140,6 +146,7 @@ const VALIDATE = 'Validate XML before the export and registration.';
 const OKAPI = 'Okapi field notes';
 const QUOKKA = 'Quokka survey';
 const AXOLOTL = 'Axolotl limb memory';
+const CARACAL = 'Caracal den survey';
 const WOMBAT = 'Wombat notes';
 const PUFFIN = 'Puffin colony notes';
 const KEA = 'Kea notes';
@@ -149,6 +156,7 @@ const OKAPI_CENSUS = 'Okapi forest census';
 const ISSUE_1 = 'Vol. 1 No. 1 (2025)';
 const ISSUE_2 = 'Vol. 1 No. 2 (2026)';
 const PUBLISHED_ISSUE = {volume: 1, number: 1, year: 2025};
+const UNPUBLISHED_ISSUE = {volume: 1, number: 2, year: 2026};
 
 /** The three statements of S4, each as A holds it (Rule 20a). */
 const STATEMENT = '<p>Okapi <strong>notes</strong> <em>in the field</em>, see <a href="https://pkp.sfu.ca">PKP</a> &amp; more</p>';
@@ -181,6 +189,25 @@ const PUBMED_ISSN = '1234-5679';
 async function exportPubMedArticle(page, pubmed) {
     await pubmed.list.box(AXOLOTL).check();
     return downloadFrom(page, () => pubmed.list.exportButton().click());
+}
+
+/** The PubMed check's refusal of a file with no `PubDate` (Rule 32). */
+const NO_PUBDATE =
+    'Element Journal content does not follow the DTD, expecting (PublisherName , JournalTitle , Issn , Volume? , Issue? , PubDate), got (PublisherName JournalTitle Issn Volume Issue)';
+
+/**
+ * The "Validation errors:" page a refused PubMed export left for (Rules 31,
+ * 32): off the tool (its address the export's, no tab strip), the refusal
+ * line, and under "Invalid XML:" the file's text naming `title`.
+ */
+async function expectNoPubDatePage(page, pubmed, op, title) {
+    await expect(page).toHaveURL(new RegExp(`/PubMedExportPlugin/${op}$`));
+    await expect(pubmed.tabs()).toHaveCount(0);
+    await expect(pubmed.heading()).toHaveCount(0);
+    await expect(pubmed.validationErrorLines().filter({hasText: whole(NO_PUBDATE)})).toHaveCount(1);
+    await expect(pubmed.invalidXmlHeading()).toBeVisible();
+    await expect(pubmed.invalidXmlText()).toContainText('<!DOCTYPE ArticleSet');
+    await expect(pubmed.invalidXmlText()).toContainText(`<ArticleTitle>${title}</ArticleTitle>`);
 }
 
 /** The text of every `<field>` element of a PubMed file, in order. */
@@ -1171,7 +1198,7 @@ test.describe('Import & export', () => {
         expect(issues.name).toMatch(/^pubmed-\d{8}-\d{6}-issues-\d+\.xml$/);
         expect(pubMedField(issues.text, 'ArticleTitle')).toEqual([AXOLOTL]);
 
-        // Control: reloaded, the page opens on "Settings" with the saved
+        // Reloaded: the page opens on "Settings" with the saved
         // abbreviation (Rule 30).
         await page.reload();
         await pubmed.expectLoaded();
@@ -1179,8 +1206,8 @@ test.describe('Import & export', () => {
         await pubmed.expectSettingsLoaded();
         await expect(pubmed.nlmBox()).toHaveValue('J Pub Knowl');
 
-        // The abbreviation saved empty: the file names the journal by its
-        // name (Settings bullet 6).
+        // Control: the abbreviation saved empty, the file names the journal
+        // by its name (Settings bullet 6).
         await pubmed.nlmBox().fill('');
         await pubmed.save();
         await expectToolNotice(page, SAVED);
@@ -1674,5 +1701,71 @@ test.describe('Import & export', () => {
         // Control: no email to quill, sage, tern, wake or rook from the
         // imports (Side effects bullet 2).
         await expectNoMailBesidesControl(browser, baseURL, pkpMail, tag, manager, [quill, sage, tern, wake, rook]);
+    });
+
+    test('S13: PubMed: an article with no publication date', async ({asUser, ojsApi}, testInfo) => {
+        test.setTimeout(180_000);
+        const tag = makeTag('s13', testInfo);
+        const manager = `${tag}mg`;
+        const ada = `${tag}al`;
+        await ojsApi.createContext({
+            tag,
+            context: contact(tag),
+            // PubMed's format requires an ISSN; seeded before the publish, which stamps it.
+            onlineIssn: PUBMED_ISSN,
+            users: [user(manager, 'Mona', 'Manager', ['manager']), user(ada, 'Ada', 'Lovelace', ['author'])],
+            issues: [{...PUBLISHED_ISSUE, published: true}, UNPUBLISHED_ISSUE],
+        });
+        await ojsApi.createSubmission({tag: `${tag}ax`, context: tag, submitter: ada, title: AXOLOTL, published: true, issue: PUBLISHED_ISSUE});
+        // Scheduled in the unpublished issue, its "Publication Date" empty (no `datePublished`; footnote sc).
+        await ojsApi.createSubmission({tag: `${tag}ca`, context: tag, submitter: ada, title: CARACAL, published: true, issue: UNPUBLISHED_ISSUE});
+        const page = await pageAs(asUser, manager);
+        const pubmed = new PubMedPage(page, tag);
+        // Every download of the page, from here on: the refusals' "no file"
+        // and the Control's one file are read from the same list (M4).
+        const downloads = recordDownloads(page);
+
+        // "Export Issues": both issues listed (Rule 18); the unpublished one
+        // exported leaves the tool for "Validation errors:" with the
+        // no-PubDate line and the file's text under "Invalid XML:"; no file
+        // downloads (Rules 31, 32). The server's answer is not judged (OJS14).
+        await pubmed.goto();
+        await pubmed.expectTabs(['Settings', 'Export Articles', 'Export Issues']);
+        await pubmed.openIssuesTab();
+        await expect(pubmed.issues.rows()).toHaveCount(2);
+        for (const issue of [ISSUE_1, ISSUE_2]) await expect(pubmed.issues.row(issue), issue).toHaveCount(1);
+        await pubmed.issues.box(ISSUE_2).check();
+        await pubmed.pressRefusedExport(pubmed.issues.exportButton());
+        await expectNoPubDatePage(page, pubmed, 'exportIssues', CARACAL);
+        expect(downloads.map((d) => d.suggestedFilename()), 'no file downloads from "Export Issues"').toEqual([]);
+
+        // "Export Articles": the list holds "Caracal den survey" (Rule 14);
+        // ticked alone and exported, the same page and line, no file (Rule 32).
+        await pubmed.goto();
+        await pubmed.openExportTab();
+        await pubmed.list.expectTitles([AXOLOTL, CARACAL]);
+        await pubmed.list.box(CARACAL).check();
+        await expect(pubmed.list.box(AXOLOTL)).not.toBeChecked();
+        await pubmed.pressRefusedExport(pubmed.list.exportButton());
+        await expectNoPubDatePage(page, pubmed, 'exportSubmissions', CARACAL);
+        expect(downloads.map((d) => d.suggestedFilename()), 'no file downloads from "Export Articles"').toEqual([]);
+
+        // Control: "Axolotl limb memory" ticked alone and exported downloads
+        // at once a file of that one article; the page stays on the tool's
+        // "Export Articles" tab, its three tabs, no "Validation errors:"
+        // page (Rules 29, 31).
+        await pubmed.goto();
+        await pubmed.openExportTab();
+        await pubmed.list.box(AXOLOTL).check();
+        await expect(pubmed.list.box(CARACAL)).not.toBeChecked();
+        await pubmed.list.exportButton().click();
+        await expect.poll(() => downloads.length, {timeout: T, message: 'the control downloads one file'}).toBe(1);
+        const control = await downloadText(downloads[0]);
+        expect(control.name).toMatch(/^pubmed-\d{8}-\d{6}-articles-\d+\.xml$/);
+        expect(pubMedField(control.text, 'ArticleTitle')).toEqual([AXOLOTL]);
+        await expect(page).toHaveURL(new RegExp(`/${tag}/management/importexport/plugin/PubMedExportPlugin$`));
+        await pubmed.expectTabs(['Settings', 'Export Articles', 'Export Issues']);
+        await pubmed.expectSelected('Export Articles');
+        await expect(pubmed.validationErrorsHeading()).toHaveCount(0);
     });
 });

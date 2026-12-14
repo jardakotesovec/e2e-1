@@ -1245,12 +1245,11 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      Tick the published issue and press "Export Issues":
      `pubmed-{date}-issues-{journal id}.xml` downloads, holding
      "Axolotl limb memory" (Rules 18, 32).
-   - **Control**: reload the page: it opens on "Settings" again, and
+   - **Reloaded**: reload the page: it opens on "Settings" again, and
      "NLM Title Abbreviation" reads "J Pub Knowl" (Rule 30).
-   - **The abbreviation saved empty**: empty the box and press "Save",
-     then export "Axolotl limb memory" again from "Export Articles": the
-     file's journal title is the journal's name (Settings bullet 6).
-     <sup>sc</sup>
+   - **Control**: empty the box and press "Save", then export "Axolotl
+     limb memory" again from "Export Articles": the file's journal title
+     is the journal's name (Settings bullet 6). <sup>sc</sup>
 
    A press and a preprint server have no PubMed tool (scenario 1).
 
@@ -1514,6 +1513,38 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
     A preprint server has no "Users XML Plugin" (scenario 1).
 
+13. **PubMed: an article with no publication date** {OJS}
+
+    Given: Journal Manager of a scratch journal whose "Online ISSN" is
+    1234-5679, holding "Axolotl limb memory", published in its published
+    issue, and "Caracal den survey", scheduled in an unpublished issue,
+    its "Publication Date" left empty.
+
+    - **"Export Issues"**: open Tools › "PubMed XML Export Plugin" and
+      press "Export Issues": the tab lists both issues (Rule 18). Tick
+      the unpublished issue and press "Export Issues": the tool leaves
+      for a page listing "Validation errors:" with the line "Element
+      Journal content does not follow the DTD, expecting (PublisherName
+      , JournalTitle , Issn , Volume? , Issue? , PubDate), got
+      (PublisherName JournalTitle Issn Volume Issue)" and, under
+      "Invalid XML:", the file's text; no file downloads (Rules 31, 32).
+      Whether the server answers that page normally is not judged here
+      ⚠ [OJS14](#ojs14).
+    - **"Export Articles"**: open Tools › "PubMed XML Export Plugin"
+      again and press "Export Articles": the list holds "Caracal den
+      survey" (Rule 14). Tick it alone and press "Export Articles": the
+      same "Validation errors:" page with the same line, and no file
+      downloads (Rule 32).
+    - **Control**: open Tools › "PubMed XML Export Plugin" again, press
+      "Export Articles", tick "Axolotl limb memory" alone and press
+      "Export Articles": a file downloads at once, holding one article,
+      "Axolotl limb memory", and the page stays on the tool's "Export
+      Articles" tab, its tabs still "Settings", "Export Articles" and
+      "Export Issues", with no "Validation errors:" page (Rules 29, 31).
+      <sup>sc</sup>
+
+    A press and a preprint server have no PubMed tool (scenario 1).
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1599,13 +1630,6 @@ Left out of the scenarios above, by reason:
     {organization name} does not have an email." and keeps the file's
     ORCID iD (Rules 10a, 12b, 20c): waits for OMP and OPS `main` to
     take pkp-lib#11972 [upstream 2026-11-24]
-  - the PubMed "Export Issues" with an unpublished issue ticked that
-    holds a scheduled article with no publication date, and "Export
-    Articles" with that article ticked: each the "Validation errors:"
-    page reading "Element Journal content does not follow the DTD,
-    expecting (PublisherName , JournalTitle , Issn , Volume? , Issue? ,
-    PubDate), got (PublisherName JournalTitle Issn Volume Issue)", and
-    nothing downloaded {OJS} (Rule 32) [incidental 2026-12-14]
 - **Nothing new to test**:
   - the PubMed file of a journal whose "NLM Title Abbreviation" was
     never saved: the journal's name, the same fallback as the box saved
@@ -3407,8 +3431,8 @@ Kept scripts: `shared/playwright/checks/U63/S11972/s11972.js` and
 
 <a id="fn-sc"></a>
 **sc** — Scenarios. Scenarios 1 to 4 run on OJS, OMP and OPS, 5, 6,
-11 and 12 on OJS and OMP, 7 to 10 on OJS; scenario 4's "Contributors
-of three types", "A Person with no email" and "The copies exported"
+11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS; scenario 4's
+"Contributors of three types", "A Person with no email" and "The copies exported"
 run on OJS alone until OMP's and OPS's `lib/pkp` take
 pkp/pkp-lib#11972 (note z). Scenario 2 reads `publicknowledge`
 with the roster: `sectioneditor.ana`, `copyeditor.carla` (OPS
@@ -3490,8 +3514,15 @@ scenarios/submission` with
 `author` named Ada Lovelace; 10 adds `enableDois: true`, `doiPrefix:
 '10.1234'` and `doiVersioning: true`. The new versions of scenarios 8
 and 10 are made on screen ("Create New Version"), since no key makes
-one. Scenario 10 ends with "DOI Versioning" back on "No", a step of
-its own, which a test also restores when it fails part-way. Since
+one. Scenario 13 seeds as scenario 7, with `onlineIssn` and one
+`published` issue and one not, "Axolotl limb memory" `published` with `issue` the
+published one and "Caracal den survey" `published` with `issue` the
+unpublished one and no `datePublished`, which makes it a scheduled
+article with an empty "Publication Date" (`scenarios.md`, "OJS:
+`section`, `issue`"), the state the kept check
+`shared/playwright/checks/U63/I1/i1.js` seeds. Scenario 10 ends with
+"DOI Versioning" back on "No", a step of its own, which a test also
+restores when it fails part-way. Since
 pkp/ojs#5947 (merged 2026-10-16 as ojs `2815f33e65`;
 [OAI-PMH](U19-oai-pmh.md#a22) A22, retired) a journal left on "Yes" no
 longer makes the install's OJS OAI requests fail on `main`; the

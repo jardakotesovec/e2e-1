@@ -34,7 +34,8 @@
  *   the spec's named workaround for the "Organization or group" and
  *   "Anonymous" contributors no scenario key adds (U63 S4 {OJS}).
  * - PubMedPage (a ToolPage) — "PubMed XML Export Plugin" {OJS}: the
- *   "NLM Title Abbreviation" form and the two export lists.
+ *   "NLM Title Abbreviation" form, the two export lists and the
+ *   "Validation errors:" page a refused export leaves for.
  * - DoajPage (a ToolPage) — "DOAJ Export Plugin" {OJS}: the Settings form,
  *   the Articles / Publications grid, its filter, the validation box and
  *   the action buttons ("Register", "Export", "Mark registered").
@@ -42,7 +43,9 @@
  *   ("Your changes have been saved.", "No objects selected.", "Articles
  *   submitted successfully"), recorded as they show, since a notice
  *   expires after a few seconds.
- * - downloadFrom() — a download a press starts, read as text.
+ * - downloadFrom() — a download a press starts, read as text;
+ *   recordDownloads() / downloadText() — every download of a page, the
+ *   list that reads "no file downloads" beside its control.
  * - sideMenuEntry() / expectSideMenu() — the editorial side menu's entries.
  *
  * DOM facts the locators rely on (U63 claim check K1–K4, 2026-09-27;
@@ -164,6 +167,29 @@ async function downloadFrom(page, press) {
     return {name: file.suggestedFilename(), text: fs.readFileSync(path, 'utf8')};
 }
 exports.downloadFrom = downloadFrom;
+
+/**
+ * Record every download the page starts from now on, for the page's life:
+ * returns the live list. A press whose answer is a page (no attachment)
+ * leaves it as it was once that page shows; a press that downloads adds
+ * one, so the same list reads both the absence and its positive control.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @returns {import('@playwright/test').Download[]}
+ */
+function recordDownloads(page) {
+    /** @type {import('@playwright/test').Download[]} */
+    const seen = [];
+    page.on('download', (d) => seen.push(d));
+    return seen;
+}
+exports.recordDownloads = recordDownloads;
+
+/** A recorded download read as text: `{name, text}`. */
+async function downloadText(download) {
+    return {name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8')};
+}
+exports.downloadText = downloadText;
 
 /** The editorial side menu's entry header by its label ("Tools", "Settings", …). */
 function sideMenuEntry(page, label) {
@@ -1119,6 +1145,40 @@ class PubMedPage extends ToolPage {
     async openIssuesTab() {
         await this.openTab('Export Issues');
         await this.issues.expectLoaded();
+    }
+
+    // ---- the "Validation errors:" page a refused export leaves for (Rules 31, 32) ----
+    // A bare page outside the tool: `<h2>Validation errors:</h2>`, one `<p>`
+    // per error, `<h3>Invalid XML:</h3>` and the file's text in a `<pre>`.
+
+    validationErrorsHeading() {
+        return this.page.getByRole('heading', {name: 'Validation errors:', exact: true, level: 2});
+    }
+
+    /** The error lines under "Validation errors:" (the empty paragraphs around the file's text left out). */
+    validationErrorLines() {
+        return this.page.locator('body > p').filter({hasText: /\S/});
+    }
+
+    invalidXmlHeading() {
+        return this.page.getByRole('heading', {name: 'Invalid XML:', exact: true, level: 3});
+    }
+
+    /** The file's text under "Invalid XML:". */
+    invalidXmlText() {
+        return this.page.locator('body > pre');
+    }
+
+    /**
+     * Press an export button whose file the check refuses; resolves once
+     * the "Validation errors:" page shows (the press's answer has landed).
+     * The server's status behind the page is not read (OJS14).
+     *
+     * @param {import('@playwright/test').Locator} button
+     */
+    async pressRefusedExport(button) {
+        await button.click();
+        await expect(this.validationErrorsHeading()).toBeVisible({timeout: 90_000});
     }
 }
 exports.PubMedPage = PubMedPage;
