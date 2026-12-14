@@ -540,11 +540,14 @@ links under the list. <sup>g</sup>
     its own name, holding its question ("You are about to …{count} item(s)… Are you
     sure…?"), a button of the same name and "Cancel". The action applies
     to the ticked items; afterwards the list reloads and nothing stays
-    ticked. With nothing ticked, the window still opens ("…for 0
-    item(s)…"); its button gives way to an "Error" window with the
-    server's reason ("No valid publication objects were included with the
-    request."; for "Assign DOIs" "The requested resource was not found.")
-    and "OK", and nothing else happens. <sup>f-a13</sup> The
+    ticked, except after an issue's export that the server accepts
+    (Rule 29 [OJS15](#ojs15)). With nothing ticked, the window still
+    opens ("…for 0 item(s)…"); its button gives way to an "Error" window
+    with the server's reason ("No valid publication objects were
+    included with the request."; for "Assign DOIs" "The requested
+    resource was not found.", on the "Issues" tab "The issues you
+    requested were not found") and "OK", and nothing else happens.
+    <sup>f-a13</sup> <sup>q55</sup> The
     menu closes when its item opens the
     window. It stays open over the list when the mouse button is held
     on the item (such as "Assign DOIs") for more than a tenth of a
@@ -600,8 +603,10 @@ links under the list. <sup>g</sup>
       ticked items' metadata in the agency's format (one file; a journal
       whose "Peer Review" kind the agency accepts gets a second file for
       the reviews Rule 7 lets go) and show "Items successfully
-      exported". The install
-      checks that file against the agency's published format, which it
+      exported". On the "Issues" tab an export the server accepts leaves
+      the window open instead, with no message and no download, and the
+      issue stays ticked ⚠ [OJS15](#ojs15). The install
+      checks the file against the agency's published format, which it
       fetches from the agency's site. A file that fails the check
       downloads nothing: an "Error" window reads "An XML validation error
       occurred and the XML could not be exported." over a list of what the
@@ -611,8 +616,10 @@ links under the list. <sup>g</sup>
       allowed minimum length of '1'." and the same element's pattern. An
       install that cannot reach the agency's site gets the same window,
       listing "Failed to locate the main schema resource at
-      'https://www.crossref.org/schemas/crossref5.4.0.xsd'." for Crossref,
-      as on the test installs. Any ticked item without a published DOI (an
+      'https://www.crossref.org/schemas/crossref5.4.0.xsd'." for Crossref
+      and "Failed to locate the main schema resource at
+      'http://schema.datacite.org/meta/kernel-4/metadata.xsd'." for
+      DataCite, as on the test installs. Any ticked item without a published DOI (an
       unpublished work, a published work whose DOI was cleared and whose
       galleys carry none, an unpublished issue) makes the whole action
       fail, nothing exported, with an "Error" window: "One or more
@@ -623,8 +630,14 @@ links under the list. <sup>g</sup>
       and the file it builds holds the article's record with an empty
       DOI beside the galley's [OJS5](#ojs5). <sup>q51</sup> With DataCite,
       a published issue's record is built as a work's is, with no
-      funding references, and goes on to the same format check.
-      <sup>f-ojs2</sup> On a DataCite journal a work is not exported
+      funding references, names the DOIs of the issue's articles as its
+      parts, and goes on to the same format check.
+      <sup>f-ojs2</sup> <sup>q55</sup> On a DataCite journal whose
+      install names no tar program (Settings bullet 16), no export
+      reaches the format check: a work's export, of one work or several,
+      closes the window and shows "Items successfully exported", but
+      nothing downloads ⚠ [OJS16](#ojs16); an issue's leaves the window
+      open, as above. On a DataCite journal a work is not exported
       when one of its galleys is a file of a supplementary component
       (such as "Data Set") with a "Subject" typed for it in the upload
       wizard: the action fails on the server, nothing downloads, and the
@@ -732,6 +745,10 @@ links under the list. <sup>g</sup>
       as text are written `&lt;` and `&gt;` (`a <b> c` as
       `a &lt;b&gt; c`); a work without a subtitle gets no `<subtitle>`.
       <sup>q54</sup>
+
+    An issue's file, exported from the "Issues" tab, holds the issue's
+    own record alone (its volume, number, online publication date, DOI
+    and address) and none of its articles' records. <sup>q55</sup>
 30. **The agency panel.** With an agency configured, an item's expanded
     view ends with a box naming the agency, a sentence and buttons:
     <sup>m</sup> <sup>q20</sup>
@@ -1262,6 +1279,14 @@ differs. <sup>z1</sup>
     next run, and a deposit that fails keeps its message as on a page
     load (Rule 33a); and on a preprint server a Crossref deposit gives each preprint the site's
     address (Rule 33b [OPS8](#ops8)). <sup>q53</sup> <sup>f-ops8</sup>
+
+16. **The tar program** {OJS} (the install's configuration file, no
+    screen; the shipped file names one). A DataCite journal's exports
+    use it: with a program the server can run, they go on to the format
+    check (Rule 29); with none named, or one the server cannot run, no
+    export reaches the check and none downloads, though a work's reports
+    success (Rule 29 [OJS16](#ojs16)).
+    Crossref's exports do not use it. <sup>q55</sup>
 
 ## Cross-feature interactions
 
@@ -2551,6 +2576,9 @@ Left out of the scenarios above, by reason:
   - a preprint server's unlisted "%b" in "Submissions" giving the
     version's own ID number (Rule 6c) {OPS}, which waits for the body to
     say where a tester reads a version's ID number [incidental 2026-12-04]
+  - "Assign DOIs" with nothing ticked on the "Issues" tab giving the
+    "Error" window "The issues you requested were not found" with "OK"
+    (Rule 24) {OJS} [incidental 2026-12-14]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -2609,6 +2637,8 @@ Left out of the scenarios above, by reason:
   - OJS11 (two published major versions sharing a DOI both written to a journal's Crossref file, the older first; Rule 29b)
   - OJS12 ("DOI Versioning" "Yes" saved while Crossref's "Update Policy DOI" is empty; Rule 38)
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
+  - OJS15 (an issue's "Export DOIs" the server accepts leaving its window open with the issue ticked; Rules 24, 29)
+  - OJS16 (a DataCite journal's export with no tar program configured reporting success and downloading nothing; Rule 29; Settings bullet 16)
   - A4 (a deposited item's agency panel; Rule 30; scenario 13 passes it)
   - OPS8 (a preprint server's Crossref deposit run by the job tool giving each preprint the site's address; Rule 33b)
   - A16 (a "Needs Sync" item's agency panel; Rule 30)
@@ -2662,6 +2692,8 @@ an entry notes otherwise; the team settles them on spec review.
 | [OJS11](#ojs11) | A journal's Crossref deposit names a DOI twice, older version first, after "DOI Versioning" is switched on | 🐞 | medium | issues (claude), 2026-10-20 — re-verified |
 | [OJS13](#ojs13) | On a DataCite journal, a work whose supplementary galley file has a "Subject" can be neither exported nor deposited | 🐞 | high · crash: server | issues (claude), 2026-11-23 — re-verified |
 | [OJS14](#ojs14) | A journal whose settings still hold the removed author-response DOI kind cannot save the DOIs "Setup" tab | 🐞 | medium | upstream sync (claude), 2026-12-01 — regression report |
+| [OJS15](#ojs15) | On the "Issues" tab, an "Export DOIs" the server accepts leaves its window open with no message and downloads nothing | 🐞 | user-visible · crash: script | — |
+| [OJS16](#ojs16) | A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured | 🐞 | medium · crash: server | — |
 | [OMP1](#omp1) | A press's DOIs page lists no books when only "Files" is ticked, and "Needs DOI" skips missing file DOIs | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
 | [OMP2](#omp2) | A DOI typed into a book's file row on a press's DOIs page is saved, but "Save" reports a failure | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OPS1](#ops1) | A preprint server's "DOIs" settings box is labelled "Allow … (DOIs) to assigned to works …" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -3301,6 +3333,39 @@ points there.
 Since: 2026-11-30 (pkp/pkp-lib#13530, pkp/ojs#6013) · Basis: probe, 2026-12-01. <sup>f-ojs14</sup>
 Report: refresh owed — filed 2026-12-04 as pkp-e2e#1151 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; its assignee has not been asked for a ruling yet, so its link is posted with the tags once it is re-verified (sync loop step 5) (2026-12-04)
 
+<a id="ojs15"></a>
+**OJS15 — On the "Issues" tab, an "Export DOIs" the server accepts leaves its window open with no message and downloads nothing** · 🐞 · user-visible · crash: script.
+On a journal's DOIs page, "Issues" tab, a Journal Manager ticks a
+published issue and confirms "Export DOIs". When the server accepts the
+export, the page's script fails: the "Export DOIs" window stays open
+with its question and both buttons, no message shows, nothing
+downloads, and the issue stays ticked. Pressing "Export DOIs" again
+sends the export again, with the same result. "Cancel" closes the
+window, but the issue stays ticked until the page is reloaded. The
+manager expects the issue's file and "Items successfully exported", as
+the "Articles" tab gives.
+
+On the test installs it shows only on a DataCite journal whose install
+names no tar program ([OJS16](#ojs16)); with one named, both agencies
+stop earlier, at the format check's "Error" window. An install that can
+fetch the agency's format meets it on every issue export that passes
+the check (read in the code).
+Since: 2026-07-01 (pkp/pkp-lib#12509) · Basis: probe, 2026-12-14. <sup>f-ojs15</sup>
+
+<a id="ojs16"></a>
+**OJS16 — A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured** · 🐞 · medium · crash: server.
+On a journal that registers DOIs with DataCite, "Export DOIs" downloads
+nothing when the install's configuration file names no tar program, or
+one the server cannot run. The DOIs page still reports "Items
+successfully exported", while the file request behind it fails on the
+server. A Journal Manager expects the DataCite file of the ticked
+articles, for one article as for several. Nobody is told why, so the
+manager may believe the file was saved, and the server's log names only
+the failed address, not the missing program. On the "Issues" tab the
+same export leaves its window open instead ([OJS15](#ojs15)). The
+shipped configuration file names a tar program.
+Since: 2022-02-15 (pkp/pkp-lib#7014) · Basis: probe, 2026-12-14; issue report walk, 2026-12-09. <sup>f-ojs16</sup>
+
 
 ### OMP
 
@@ -3923,6 +3988,56 @@ marked nothing and listed the unpublished one in "DOI Updates Failed";
 "Export DOIs" and "Deposit DOIs" answered 400 "One or more invalid
 publication objects were included with the request." and closed with
 no message, both items keeping their badges.
+
+<a id="fn-q55"></a>
+**q55** — Live-probed 2026-12-14 (Rules 24, 29, 29b; Settings bullet
+16; A22, OJS15, OJS16), OJS `main` (ojs `a3434179fb`, lib/pkp
+`8b5643375d`, ui-library `964319d1`), three runs and two more with
+nothing ticked, each on a scratch journal as its Journal Manager,
+holding a published issue with a published article, both with DOIs,
+and an unpublished issue; Crossref, then DataCite, saved on screen;
+`[cli] tar` in `config.inc.php` at the shipped `/bin/tar`, then empty
+(`tar =`). "Bulk Actions" read as Rule 24 states on both tabs, both
+agencies, with and without ticks; on the "Issues" tab "Select All",
+"Select None", "Expand all" and "Collapse all" acted on both issues
+and left the menu open. Nothing ticked on the "Issues" tab: "Export
+DOIs" ("…for 0 item(s) for Crossref…", "…for DataCite…"), "Mark DOIs
+Registered", "Mark DOIs Unregistered", "Mark DOIs Needs Sync" and
+"Deposit DOIs" answered 404 "No valid publication objects were
+included with the request.", and "Assign DOIs" (`POST
+api/v1/dois/issues/assignDois`) 404 `{"error":"The issues you requested were not found"}`;
+each showed the "Error" window with "OK", and after "OK" nothing had
+changed. With `tar` set, both agencies, both tabs: the published
+issue's and the published work's export answered 400, the "Error"
+window reading "An XML validation error occurred and the XML could not
+be exported." over "Failed to locate the main schema resource at
+'https://www.crossref.org/schemas/crossref5.4.0.xsd'." (Crossref) or
+"…'http://schema.datacite.org/meta/kernel-4/metadata.xsd'." (DataCite),
+nothing downloaded and the row unticked behind it; Crossref the same
+with `tar` empty. The unpublished issue, alone or beside the published
+one, answered 400 "One or more invalid publication objects were
+included with the request." and built no file. The files the refused
+exports built stay in the files directory's `temp/`
+(`crossrefplugin-<date>-<time>-issues-<n>.xml`,
+`dataciteplugin-<date>-<time>-issues-<id>-<n>.xml`): the issue's
+Crossref file held one `journal_issue` (online `publication_date`,
+`journal_volume`, `issue`, `doi_data` with the issue's DOI and
+`/issue/view/<id>`) and no `journal_article`; the DataCite one a
+`resource` with `resourceType` "Journal Issue", the title "{journal},
+Vol. 1 No. 1 (2025)", a `relatedIdentifier relationType="HasPart"`
+naming the article's DOI and no `fundingReference`. The work's
+Crossref file held `<title>hkrb forest trees &amp; <i>shrubs</i></title>`
+and `<subtitle>rocks &amp; sand</subtitle>`. A22 on "Export DOIs": the
+mouse button held 250 ms on the item and the window's "Cancel" pressed
+325–354 ms after the press left the menu's eight items on screen 2.5 s
+later; a plain click, the window answered 2.6 s later, left it closed.
+Control, OMP and OPS read-only (PKP's default test dataset, as
+`dbarnes`): one tab ("Monographs", "Preprints") and no "Issues" tab;
+with no agency and no prefix "Bulk Actions" held "Select All", "Expand
+all", "Mark DOIs Registered", "Mark DOIs Unregistered" and "Mark DOIs
+Needs Sync". DataCite with `tar` empty: notes f-ojs15 and f-ojs16.
+Kept script: `shared/playwright/checks/U45/I1/i1.js` (`PART=extra` for
+the runs with nothing ticked).
 
 <a id="fn-q44"></a>
 **q44** — At the round-3 PR heads of `pkp/pkp-lib#13447`
@@ -6603,6 +6718,56 @@ The journal settings API answering 400 to `authorResponse` was walked
 on the same fleet by the retired OJS9's walk (step 2: "The selected
 enabledDoiTypes.2 is invalid.", nothing stored; the response got no
 DOI through two "Assign DOIs"). Issue report: [pkp-e2e#1151](https://github.com/pkp/e2e/issues/1151) ([docs/issues/2026-12-01-pkp-lib-13672.md](../issues/2026-12-01-pkp-lib-13672.md)).
+
+<a id="fn-f-ojs15"></a>
+**f-ojs15** — Live-probed 2026-12-14, OJS `main` as note q55, DataCite
+with `[cli] tar` empty, three runs: the published issue ticked on the
+"Issues" tab, "Export DOIs" confirmed. `POST api/v1/dois/issues/export`
+(sent with `X-Http-Method-Override: PUT`) answered 200
+`{"temporaryFileId":null}`; the page threw "e.temporaryFileIds is not
+iterable" (once per press, in every run); the "Export DOIs" window
+stayed with its question and both buttons, with no notice, no other
+window, no download, and the issue ticked (one request still counted
+open by jQuery). Pressed again: the same request, answer and error.
+"Cancel" closed the window with the issue still ticked; a reload
+unticked it. The "Articles" tab's export under the same settings closed
+its window with the notice (OJS16). Cause: ojs
+`api/v1/dois/DoiController.php::exportIssues()` answers
+`temporaryFileId`, while ui-library `DoiListPanel.vue::openBulkExport()`
+loops over `data.temporaryFileIds` since `cce6f71d` (pkp/pkp-lib#12509,
+2026-07-01), which changed lib/pkp `PKPDoiController::exportSubmissions()`
+to answer `temporaryFileIds` and left the issues' twin as it was. With
+`tar` set the test installs stop at the schema 400 first (note q55);
+an install that fetches the agency's format gets a 200 with a file id
+from every issue export that passes the check, and the same loop fails
+(code). `stable-3_5_0` is not affected: its `DoiListPanel.vue` reads
+the single `temporaryFileId` its `DoiController` answers (code). First
+seen 2026-12-09 on the walks of pkp/pkp-lib#13170's report (note
+f-ojs16).
+
+<a id="fn-f-ojs16"></a>
+**f-ojs16** — Live-probed 2026-12-14, OJS `main` as note q55, DataCite
+with `[cli] tar` empty (`tar =`), two runs: one published work ticked
+on the "Articles" tab, "Export DOIs" confirmed. `POST
+api/v1/dois/submissions/export` answered 200
+`{"temporaryFileIds":[null]}`; the window closed, "Items successfully
+exported" showed, and the browser's download of
+`api/v1/dois/exports/null` was cancelled. The server logged
+`production.ERROR: The route …/api/v1/dois/exports/null could not be found.`
+(`NotFoundHttpException`) and answered that request 500; no file was
+built in the files directory's `temp/`. With `tar = /bin/tar` the same
+export built the file and answered the schema 400 (note q55). Walked
+2026-12-09 on PKP's default test dataset, `main` and `stable-3_5_0`,
+one article and two (3.5 leaves the DOIs page for the error's text).
+Cause: `DataciteExportPlugin::exportAsDownload()` returns `null` when
+`_checkForTar()` finds no runnable `[cli] tar`, though only an export
+of several files packs them, and drops the refusal it built; lib/pkp
+`PKPDoiController::exportSubmissions()` answers the `null` as a file id
+and ui-library `DoiListPanel.vue::openBulkExport()` announces success.
+Since ojs `81664e1421` (pkp/pkp-lib#7014, 2022-02-15); 3.3's
+export plugin refused with an error notification. Upstream:
+pkp/pkp-lib#13170 (open).
+Issue report: [pkp-e2e#1221](https://github.com/pkp/e2e/issues/1221) ([docs/issues/pkp-lib-13170-datacite-export-without-tar-downloads-nothing.md](../issues/pkp-lib-13170-datacite-export-without-tar-downloads-nothing.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `omp/classes/submission/Collector.php`

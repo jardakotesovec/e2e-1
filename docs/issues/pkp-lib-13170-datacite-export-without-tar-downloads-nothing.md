@@ -12,7 +12,7 @@
     available")
 - **Introduced** `pkp/ojs#3196` for `pkp/pkp-lib#7014` · [81664e1421](https://github.com/pkp/ojs/commit/81664e142122e18afc5333eb9602d3e1ea48b2a3) · 2022-02-15 · Erik Hanson (ewhanson)
 - **Upstream** pkp/pkp-lib#13170 (open), this report's origin; no pull request names it; pkp/pkp-lib#7083 (open), wider: fewer calls to outside programs, this tar among them (2026-12-09)
-- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13170`
+- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13170`; spec U45 [OJS16](https://github.com/pkp/e2e/blob/main/docs/specs/U45-dois.md#ojs16)
 - **Checked** 2026-12-09, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
 
