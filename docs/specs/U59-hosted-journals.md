@@ -2020,7 +2020,15 @@ answered 200 (the control). Without `name` the add answered 200 with
 `name.en` "", the list row read "Untitled", its "Remove" asked the
 question with no name, and `index/en/admin/wizard/{id}` opened; without
 `contactName` and `contactEmail` it answered 200 with both `null`.
-Every scratch journal was removed afterwards. `acronym` is not in the
+Every scratch journal was removed afterwards. Live-probed 2026-12-14
+on `main` (lib/pkp `8b5643375d`) and `stable-3_5_0` (ojs
+`de74352074`, lib/pkp `ce61febf00`), OJS, OMP and OPS, two runs each,
+the same way: `urlPath` left out answered 500 (twice per run) and
+stored nothing, and so did a body sending `path` in its place (the add
+knows no such prop; nothing was stored under that path); `urlPath`
+`""` answered 400 with the three messages; a fresh path answered 200;
+without `name` 200 and "Untitled"; without `contactName` and
+`contactEmail` 200 with both `null`. `acronym` is not in the
 schema's `required` list (note d); live-probed 2026-10-30, the three
 apps: an add with `acronym` `{"en": ""}` and the other required fields
 empty was refused with errors on those fields and none on `acronym`.
