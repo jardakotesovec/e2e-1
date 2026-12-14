@@ -880,7 +880,11 @@ abstract class PKPSubmissionScenarioBuilder
                             ->all()
                     );
                 }
-                $authorId = Repo::author()->add($author);
+                // Every author write of a build runs outside its
+                // transaction (authorWrite()): the CRediT delete it starts
+                // with would otherwise hold another contributor's CRediT
+                // row to the build's commit.
+                $authorId = self::authorWrite(fn () => Repo::author()->add($author));
                 Repo::publication()->edit($publication, ['primaryContactId' => $authorId]);
 
                 if ($authorPlan !== null) {
@@ -888,10 +892,10 @@ abstract class PKPSubmissionScenarioBuilder
                     // stores (orcid, orcidIsVerified, and for a verified iD
                     // the access token, scope, refresh token and expiry),
                     // written through the real author repository.
-                    Repo::author()->edit(
+                    self::authorWrite(fn () => Repo::author()->edit(
                         Repo::author()->get($authorId),
                         UserSeeder::orcidOAuthData($context, $authorPlan['orcid'], $authorPlan['orcidIsVerified'], $tag)
-                    );
+                    ));
                     $authorPlan = null;
                 }
             }
@@ -1305,6 +1309,35 @@ abstract class PKPSubmissionScenarioBuilder
     }
 
     /**
+     * Runs one author write of the build (Repo::author()->add or ->edit,
+     * directly or through the contributors API) outside the build's
+     * transaction, each statement committing on its own as a request under
+     * test does (SeedTransaction::outside()). An author write starts with
+     * addCreditRoles()'s delete of the author's CRediT rows, which MariaDB
+     * serves from `credit_role_id_foreign` while the install holds at most
+     * one CRediT row (a plan tie): that scan X-locks the first CRediT row of
+     * the install, someone else's, and inside the build's transaction keeps
+     * the lock to the commit, read-committed or not. A request under test
+     * running the same delete (a contributor save, "Save Order", a new
+     * version's copy of its authors) then waits on that row with a next-key
+     * lock, the build's next statement inserts the author's contributor-role
+     * row (no CRediT role, so it sorts just before that row) into the gap the
+     * waiting request covers, and InnoDB rolls the request back: a 500 on the
+     * screen (ci-triage "Flake watch", the U41 deadlock;
+     * .reports/flake-1214/u41-deadlock/diagnosis.md).
+     *
+     * @template T
+     *
+     * @param callable(): T $write
+     *
+     * @return T
+     */
+    protected static function authorWrite(callable $write): mixed
+    {
+        return SeedTransaction::outside($write);
+    }
+
+    /**
      * The wizard's "Contributors" step, "Add Contributor", a person with
      * "Given Name", "Family Name", "Email", "Country" and the "Author" box
      * of "Contributor Roles" ticked, "Save", as the submitter, before the
@@ -1366,7 +1399,7 @@ abstract class PKPSubmissionScenarioBuilder
                 $plan['path'],
                 'The contributor window\'s "Save" would be refused'
             );
-            $answer = ApiCall::answer($controller->addContributor($request), $plan['path'], 'The contributor window\'s "Save" was refused');
+            $answer = ApiCall::answer(self::authorWrite(fn () => $controller->addContributor($request)), $plan['path'], 'The contributor window\'s "Save" was refused');
             $seeded[] = ['id' => (int) $answer['id'], 'email' => $plan['email']];
         }
         return $seeded;

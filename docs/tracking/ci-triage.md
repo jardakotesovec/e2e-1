@@ -1333,6 +1333,32 @@ trips.
   the housekeeping session reads it, confirms the app's fault on the `mariadb` line, and looks at the OJS
   U48 S6, OMP U69 S6 and OMP U49 S3 version-create timeouts below (the same ok-only wait). The "Database
   log" step runs only `if: failure()`, so a flaky job keeps none.
+  **Diagnosed 2026-12-14** (housekeeping, slot s1;
+  `.reports/flake-1214/u41-deadlock/diagnosis.md` there): the harness, not
+  the app. A submission build adds its submitter-author inside its one
+  transaction, and the author save's CRediT-role delete, served from
+  `credit_role_id_foreign` while the install holds at most one CRediT row,
+  locks that row (someone else's) until the build commits, as MariaDB does
+  at READ COMMITTED; the test's own contributor write (a save, "Save
+  Order", a new version copying its authors) waits on it, the build's next
+  insert closes the cycle, and InnoDB rolls the request back (500, 1213).
+  It falls between a shard's first CRediT save and its second, where every
+  sighting sits; run 48572695842's dump matches both sides. Two editors
+  saving at once do not deadlock (0 in 90 simultaneous saves). Lever (a
+  build parked at its contributor-role insert): OMP U41 S6 3/3 red and OJS
+  U49 S7 3/3 red before, 3/3 green each after. Fixed in
+  `shared/php/classes/testing/PKPSubmissionScenarioBuilder.php`: every
+  author write of a build (the submitter-author's `add()` and ORCID
+  `edit()`, each `contributors[]` entry) runs through
+  `SeedTransaction::outside()`; on the `mariadb` line U41 at eight workers
+  `--repeat-each 5` green (OMP 65/65, OJS 60/60) and the other callers
+  green once. The three version-create timeouts below (OJS U48 S6, OMP
+  U69 S6, OMP U49 S3) are this deadlock: each a 500 on the version POST
+  with builds in flight, read as a timeout by the ok-only waits. Whether a
+  Native XML import (one transaction) beside a person's contributor save
+  meets the same cycle is undetermined (SQL only; incidentals row U41).
+  **Watch condition**: a 1213 on a contributor or version write after the
+  fix.
 
 - **OMP U53 S6's Site Administrator row reads "Production editor"** (OMP,
   once, pkp-e2e branch `rev-2026-11-19` run
@@ -1483,7 +1509,25 @@ trips.
   (2026-12-10, `rev-2026-12-10`, U30 and U76 only, ojs 2/3; green on the
   retry), the same badge still visible at 10 s: **watch condition
   tripped** (upstream session, 2026-12-10), a diagnosis owed to the
-  housekeeping session.
+  housekeeping session. Third sighting, found in the artifacts: push run
+  [48554696519](https://github.com/pkp/e2e/actions/runs/48554696519)
+  (2026-12-10, `main`, ojs 2/3, green on the retry). **Diagnosed
+  2026-12-14** (housekeeping, slot s1;
+  `.reports/flake-1214/u48s10/diagnosis.md` there): a race in the shared
+  page object, not an app fault. `BodyTextPage.figures()` counted every
+  `img`, and the blurred editor's `img.ProseMirror-separator` (no `src`)
+  satisfied the count before the figure was in, so "Save" sometimes went
+  out first and the figure landed after it (the worker logs of 14
+  artifact sets: "Save" before the figure's image in all 3 reds, after it
+  in all 41 greens). Lever (the upload's answer handed to the page late):
+  4/4 red before, 0/4 after, S2 the same. Fixed in
+  `shared/playwright/pages/JatsBodyTextPages.js` (`figures()` counts
+  `figure img[src]`; `insertFigure()` returns once the editor shows the
+  answer's image); the U48 file 50/50 green at eight workers; patterns.md
+  "An editor's upload is inserted after its answer". The `ore` line's
+  copy (`lines/ore/shared/playwright/pages/JatsBodyTextPages.js`) has the
+  same two methods, left for the ore carry-over. **Watch condition**: a
+  sighting after the fix.
 
 - **OJS U48 S11's second citation not inserted** (OJS, once). After
   `body.focusEnd()`, "Cite" on the first reference
@@ -1531,6 +1575,8 @@ trips.
   (2026-12-01, ojs 3/3). Not diagnosed. **Watch condition**: a second
   sighting on CI; then a diagnostician (whether the "Confirm" press
   landed, or the version POST was slow or never sent).
+  **Diagnosed 2026-12-14**: the scenario build's deadlock of "OMP U41 S6's
+  contributor list 'Order' button not found" above, fixed there.
 
 - **OMP U32 S6's upload wizard "3. Confirm" tab still shown after
   "Complete"** (OMP, PHP 8.3 MySQL, the configurations run).
@@ -1612,6 +1658,8 @@ trips.
   "An older version beside the current one"): the "Create New Version" dialog and its "Publication Stage"
   showed, and no successful `POST …/publications/{id}/version` came within 30 s. Not diagnosed. **Watch
   condition**: a second sighting.
+  **Diagnosed 2026-12-14**: the scenario build's deadlock of "OMP U41 S6's
+  contributor list 'Order' button not found" above, fixed there.
 
 - **OMP U49 S3's "Create New Version" answer not seen in 30 s** (OMP,
   PHP 8.2 MariaDB, configurations run
@@ -1622,6 +1670,8 @@ trips.
   "S3: unpublish takes the book down, clears the author notice, and an
   earlier version unpublishes alone"). Not diagnosed. **Watch
   condition**: a second sighting.
+  **Diagnosed 2026-12-14**: the scenario build's deadlock of "OMP U41 S6's
+  contributor list 'Order' button not found" above, fixed there.
 
 - **OJS U76 S6 and S4: an Eidos page answering 500 while another worker saves a theme** (OJS; S6 seven
   first-attempt reds 2026-12-03, S4 three to 2026-12-04, all green on the retry; the CI tally of 2026-12-04).

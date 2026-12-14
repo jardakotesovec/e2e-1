@@ -447,9 +447,16 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
         return this.editor().locator('cite');
     }
 
-    /** The figures' images in the editor. */
+    /**
+     * The figures' images in the editor. Not every `img` there: while the
+     * editor is blurred (the toolbar's "Insert" menu, the file chooser,
+     * "Save" pressed) its ghost caret is a non-editable widget, and
+     * ProseMirror puts an `img.ProseMirror-separator` (no `src`) after one
+     * that ends a paragraph, which a bare `img` counts as a figure before
+     * any is there (U48 S10, `.reports/flake-1214/u48s10/diagnosis.md`).
+     */
     figures() {
-        return this.editor().locator('img');
+        return this.editor().locator('figure img[src]');
     }
 
     /** The editor's paragraphs. */
@@ -671,11 +678,36 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
 
     /**
      * "Insert" › "Insert figure", then choose `file`: waits for the image's
-     * upload. Returns the upload's response.
+     * upload and, when it is taken, for the figure in the editor. Returns
+     * the upload's response.
+     *
+     * The answer is not the figure: the page reads the answer's body and
+     * runs the upload chain's awaits before it inserts the figure, and the
+     * figure's insertion is what puts it in the document "Save" sends. A
+     * "Save" pressed on the answer alone, on a loaded runner, saved the text
+     * without the figure and left "Unsaved Changes" showing (U48 S10,
+     * `.reports/flake-1214/u48s10/diagnosis.md`). So a taken upload returns
+     * once the editor shows a figure whose image is the uploaded file's
+     * address.
      *
      * @param {string} file an absolute path
      */
     async insertFigure(file) {
+        const response = await this.pressInsertFigure(file);
+        if (response.ok()) {
+            const url = String((await response.json().catch(() => ({})))?.url || '').trim();
+            await expect
+                .poll(() => this.figures().evaluateAll((imgs, u) => imgs.some((i) => i.getAttribute('src') === u), url), {
+                    message: `a figure showing the uploaded ${url || '(no url in the answer)'}`,
+                    timeout: 30_000,
+                })
+                .toBe(true);
+        }
+        return response;
+    }
+
+    /** "Insert" › "Insert figure", then choose `file`: returns the upload's response, as it arrives. */
+    async pressInsertFigure(file) {
         await this.focusEnd();
         await this.toolbarButton('Insert').click();
         // Named "Insert figure"; sciflow 0.1.1 shows only "Figure" on it.
