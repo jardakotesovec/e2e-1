@@ -1,6 +1,6 @@
 Dependency update of 2026-12-14: five packages that `npm audit` reports, the smallest steps first, in one commit; no change to our code was needed.
 
-Pull requests of this set: pkp/ui-library (this one), pkp/ojs#OJSPR, pkp/omp#OMPPR, pkp/ops#OPSPR (each moves `lib/ui-library` to this branch and runs `npm run sync-lock`; the three lockfiles move exactly the same packages as ui-library's).
+Pull requests of this set: pkp/ui-library (this one), pkp/ojs#6245, pkp/omp#2660, pkp/ops#1586 (each moves `lib/ui-library` to this branch and runs `npm run sync-lock`; the three lockfiles move exactly the same packages as ui-library's).
 
 ## The batch
 
