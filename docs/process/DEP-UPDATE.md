@@ -1,0 +1,180 @@
+# The UI dependency update
+
+The apps' frontend is built from npm packages: Vue, PrimeVue, TinyMCE,
+Vite and some eighty more that are named directly, and several hundred
+behind those. They are one list, in pkp/ui-library's `package.json`,
+which OJS, OMP and OPS install as an npm workspace (ui-library's README,
+"Dependencies").
+
+This session moves that list forward. It updates the packages, puts the
+update through the checks a code change gets, makes the changes our own
+code needs to keep working, and opens pull requests for the maintainer
+to review and merge. The question it answers for him is: **does this
+update break anything, and what did we have to change for it?**
+
+It works on `main` only. The stable versions and `ore` keep the
+dependencies they have.
+
+## What a run may write on GitHub
+
+This is the one session that writes to pkp's app repositories, and it
+writes only this:
+
+- branches on the bot's own forks: `pkp-e2e-bot/ui-library`, `/ojs`,
+  `/omp`, `/ops` and `/pkp-lib`;
+- pull requests from those branches to `main` of pkp/ui-library,
+  pkp/ojs, pkp/omp, pkp/ops and, when `lib/pkp` had to change,
+  pkp/pkp-lib.
+
+It never pushes to a pkp repository, never merges or closes a pull
+request, and writes no comment, review or label there. Everything else
+in `MAINTENANCE.md` "Where direction comes from" holds.
+
+The two logins it uses for that are for this session alone (harness.md
+"The bot's GitHub logins"): `~/.config/gh-forks` pushes to the forks,
+`~/.config/gh-app-prs` opens the pull requests. A run that finds a
+fork or a login missing stops and says which.
+
+## Starting a run
+
+A run starts from a message to the bot on Mattermost or from a
+schedule; the prompt only points here. It runs on the VM, in a slot of
+its own.
+
+"Run the ui dependency update" takes every package that is behind. The
+message can narrow it, and at the beginning it should, because a large
+update is hard to check and hard to review:
+
+- **which**: "… for primevue and reka-ui";
+- **how many**: "… for at most five packages". The run then takes, in
+  this order, packages `npm audit` reports, production dependencies,
+  development dependencies; within each the smallest step first (patch,
+  minor, major);
+- **how far**: "… inside the ranges" takes only the versions
+  `package.json` already allows, so no major version and no change to
+  `package.json`; "… without majors" also takes minor versions a range
+  excludes.
+
+A package named in `docs/tracking/dep-updates.md` as held is left out
+unless the message names it.
+
+One run makes one set of pull requests. While an earlier set is still
+open, a new run stops and says so: two sets would both rewrite the
+lockfiles. "Update the dependency PRs" is the message for a change to
+the open set: what the maintainer asks for in that message, or in the
+review comments it points to, is done on the same branches.
+
+## The steps
+
+1. **Read the state.** Pull this repo. Fetch `main` of the five
+   repositories. Check that no app's `package.json` has dependencies of
+   its own (the layout this process relies on), that the forks and both
+   logins are there, and that `dep-updates.md` names no open set.
+
+2. **Choose the batch.** In a clean ui-library at `main`, `npm outdated`
+   lists every package that is behind and `npm audit` those with a known
+   vulnerability. Apply what the message asked for. Write the batch down:
+   package, current version, new version, patch, minor or major,
+   production or development.
+
+3. **Read what changed in each package.** For every package of the
+   batch read its release notes or changelog between the two versions;
+   for a major version also its migration guide. Then find where we use
+   it: ui-library's `src`, `lib/pkp/js`, the apps' `js` and templates,
+   the plugins that are built with the app. Give each package one of
+   three answers:
+   - nothing we use changed;
+   - something we use changed, and our code has to follow: which files;
+   - something a user sees may behave differently: which screens.
+
+   A package behind others counts too. When the lockfile moves a
+   package nobody named (a new Vue compiler behind `vue`), read its
+   notes when the step is a minor or major version.
+
+4. **Make the update.** Create the branch `dep-update-<yyyy-mm-dd>` from
+   `main` in each repository, with `--no-track`. Update the packages in
+   ui-library with the commands its README gives, one commit per
+   package or per family that moves together (the `@storybook/*`
+   packages). A change our code needs is its own commit after the
+   package's, in the repository the code lives in. In each app, point
+   `lib/ui-library` (and `lib/pkp`, when it changed) at the new commit,
+   run `npm run sync-lock` and commit the pointer and `package-lock.json`.
+   The submodule commit's message ends with the fork and branch, as
+   PKP's convention has it: `Submodule update ##pkp-e2e-bot/dep-update-<date>##`.
+
+5. **Check it**, in this order, cheapest first. A failure is traced to
+   its package before going on.
+   1. ui-library alone: `npm ci`, the linter, `npx vitest run`,
+      `npm run build-storybook`.
+   2. Each app: `npm ci`, `npm run build`. Compare the size of
+      `js/build.js`, `js/build_frontend.js` and `styles/build.css` with
+      a build of `main`, and read the build's warnings: a new warning
+      is a finding.
+   3. The three whole suites on CI, against the branches:
+      `node bin/ci.js dispatch --ojs-repo pkp-e2e-bot/ojs --ojs-ref dep-update-<date>`
+      with the same two options for `omp` and `ops`. Set the reds
+      against the latest nightly and `ci-triage.md`: a test that is red
+      there too is not this update's.
+   4. Walk, on this slot's apps with the update applied, every screen
+      step 3 named under "a user may see a difference" that no test of
+      the suite covers. Walk it on `main` first, so that what differs
+      is the update's doing.
+
+6. **Settle every failure.** A red test or a difference on a screen
+   has one of three ends:
+   - our code needed to follow the package: change it, as step 4 says,
+     and run the check again;
+   - the test relied on something the package never promised (the exact
+     markup of a third-party widget): fix the test on a companion
+     branch of this repo, named like the app branches, so the pull
+     requests run green against it (`MAINTENANCE.md` "A developer's PR
+     fails the suite");
+   - the new version is at fault, or the change it needs is more than
+     this run can make and verify: take the package out of the batch,
+     run the checks again, and add it to `dep-updates.md` as held, with
+     the version it stays at, the version it could not reach, what
+     failed and what would unblock it.
+
+   The set that goes out is green, or its reds are known ones named in
+   the pull request.
+
+7. **Open the pull requests.** Push the branches to the forks and open
+   the ui-library pull request first, then pkp-lib's when there is
+   one, then the three apps', each naming the others. A commit and a
+   title start with the pkp-lib issue `dep-updates.md` names for
+   dependency updates. The ui-library pull request carries the report;
+   the others link to it. The report, for a reviewer who has not
+   followed the run:
+   - the table of the batch from step 2, each package with its answer
+     from step 3 in a sentence;
+   - what was changed in our code, and why, per commit;
+   - the checks that ran and their result, with the CI run's link, and
+     the bundle sizes before and after;
+   - what was walked by hand, and what was seen;
+   - what was held, and why;
+   - what is left for the reviewer: the visual differences Chromatic
+     shows on the ui-library pull request are his to accept.
+
+   The description ends by tagging the maintainer, `@jardakotesovec`.
+
+8. **Read the pull requests' own checks.** The app repositories run
+   their Cypress and PHPUnit jobs and this suite once more; ui-library
+   runs its tests and Chromatic. Wait for them. A red one that the
+   update caused goes back to step 6, and its fix is pushed to the
+   same branch.
+
+9. **Record and report.** Write the open set into `dep-updates.md`:
+   the date, the pull requests, the companion branch if any. Commit and
+   push this repo. Post on Mattermost, tagging @jarda.kotesovec: what
+   was updated in one line, the ui-library pull request's link, what
+   was changed in our code, what was held, and anything the reviewer
+   has to decide.
+
+## After the review
+
+Merging is the maintainer's. The next run, whatever it was started
+for, first looks at the open set in `dep-updates.md`: once its pull
+requests are merged or closed it deletes the row and the forks'
+branches, merges the companion branch's test changes the usual way,
+and goes on. A held package stays in the file until a run gets it
+through or the maintainer says it stays where it is.

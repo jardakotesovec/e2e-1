@@ -113,6 +113,13 @@ Read in this order:
 pkp/pkp-lib's issues, deciding which are bugs, and giving each bug
 that still matters an issue on pkp-e2e.
 
+`docs/process/DEP-UPDATE.md` is the UI dependency update: updating the
+npm packages the apps' frontend is built from, checking the update like
+a code change, and opening the pull requests for the maintainer to
+review. `docs/tracking/dep-updates.md` holds its open set of pull
+requests, the packages held back, and what the first run still waits
+for.
+
 `docs/process/MAINTENANCE.md` is for the resident QA agent: keeping the
 suite in step with the moving apps, helping a developer whose PR fails the
 suite, answering coverage requests, and talking to the team on Mattermost.
