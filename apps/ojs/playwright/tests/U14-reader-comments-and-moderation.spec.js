@@ -9,8 +9,7 @@
  * Spec: docs/specs/U14-reader-comments-and-moderation.md
  *
  * Deliberately NOT covered (register IDs): A1, A2, A3, A5, A7, A8, A9,
- * A10, A13, A14, A15, A16 (OMP1 and OPS1 are a press's and a preprint
- * server's).
+ * A13, A14, A15 (OMP1 and OPS1 are a press's and a preprint server's).
  *
  * Isolation: every test seeds its own scratch journal (or two) with
  * throwaway accounts through the scenario endpoint: the context
@@ -1478,14 +1477,13 @@ test.describe('reader comments & moderation', () => {
         await comments.openTab('Reported');
         await expect(comments.noItems()).toBeVisible();
 
-        // The Tasks panel: the rows about both comments and the report stay, blank (A10's sentence).
+        // The Tasks panel: the rows about both comments and the report are gone; the other article's stays.
         const tasks = new TasksPanel(manager);
         await gotoEditorial(manager, tag);
         await tasks.open();
-        const blank = (rows) => rows.filter({hasNot: manager.locator('.task .details .submission', {hasText: /\S/})});
-        await expect(blank(tasks.rowsOpening(COMMENT_TASK))).toHaveCount(2);
-        await expect(blank(tasks.rowsOpening(REPORT_TASK))).toHaveCount(1);
         await expect(tasks.row(otherText)).toHaveCount(1);
+        await expect(tasks.rowsOpening(COMMENT_TASK)).toHaveCount(1);
+        await expect(tasks.rowsOpening(REPORT_TASK)).toHaveCount(0);
         await expect(tasks.row(approvedText)).toHaveCount(0);
         await expect(tasks.row(pendingText)).toHaveCount(0);
         await expect(tasks.row(reason)).toHaveCount(0);
@@ -1526,25 +1524,30 @@ test.describe('reader comments & moderation', () => {
         await expect(tasks.row(reason)).toHaveCount(1);
         await tasks.close();
 
-        // "Merge user": B into A; B's comment and B's report gone.
+        // "Merge user": B into A; B's comment and B's report pass to A.
         const users = new UsersPage(manager, tag);
         await users.goto(rb);
         await users.mergeUser(rb, ra);
+        const nameA = ROSTER.ra.slice(0, 2).join(' ');
         const comments = new CommentsPage(manager, tag);
         await comments.goto();
-        await expectOnNoTab(comments, textB);
+        await expect(comments.row(textB)).toHaveCount(1);
+        await expect(comments.userCell(comments.row(textB))).toHaveText(nameA);
+        await comments.openTab('Approved');
+        await expect(comments.row(textB)).toHaveCount(1);
         await comments.openTab('Reported');
-        await expect(comments.noItems()).toBeVisible();
-        await comments.openTab('All');
         await expect(comments.row(textA)).toHaveCount(1);
         await comments.viewComment(comments.row(textA));
-        await expect(comments.noReports()).toBeVisible();
+        await expect(comments.reportRows()).toHaveCount(1);
+        const reportCells = await comments.cells(comments.reportRow(reason));
+        expect(reportCells[0]).toBe(nameA);
         await comments.closeCommentPanel();
         const visitor = new ArticleCommentsPage(page, tag);
         await visitor.goto(article.submissionId);
-        await expect(visitor.comment(textB)).toHaveCount(0);
         await expect(visitor.comment(textA)).toHaveCount(1);
-        await visitor.expectPartCount(VERSION_1, 1);
+        await expect(visitor.comment(textB)).toHaveCount(1);
+        await expect(visitor.author(visitor.comment(textB))).toContainText(nameA);
+        await visitor.expectPartCount(VERSION_1, 2);
 
         // "Remove User" on A: A's comment stays listed.
         await users.goto(ra);
@@ -1554,14 +1557,11 @@ test.describe('reader comments & moderation', () => {
         await comments.openTab('Approved');
         await expect(comments.row(textA)).toHaveCount(1);
 
-        // The Tasks panel: the rows about B's comment and B's report stay, blank (A10's sentence).
+        // The Tasks panel: the rows about B's comment and B's report keep their text.
         await gotoEditorial(manager, tag);
         await tasks.open();
-        const blank = (rows) => rows.filter({hasNot: manager.locator('.task .details .submission', {hasText: /\S/})});
-        await expect(blank(tasks.rowsOpening(COMMENT_TASK))).toHaveCount(1);
-        await expect(blank(tasks.rowsOpening(REPORT_TASK))).toHaveCount(1);
-        await expect(tasks.row(textB)).toHaveCount(0);
-        await expect(tasks.row(reason)).toHaveCount(0);
+        await expect(tasks.row(textB)).toHaveCount(1);
+        await expect(tasks.row(reason)).toHaveCount(1);
 
         // Control: the row about A's comment still opens the Comments page with its panel.
         await expect(tasks.row(textA)).toHaveCount(1);
