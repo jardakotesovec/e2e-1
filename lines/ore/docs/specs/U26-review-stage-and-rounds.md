@@ -136,9 +136,12 @@ and the reviewer forms to *Reviewer assignment & management*.
    of ⚠ [A4](#a4): with a recommendation still pending, such a round reads
    "Awaiting recommendations from editors." <sup>c</sup> <sup>e</sup>
 7. The two "requested" sentences flip to their "submitted" partner as soon as
-   a revised file newer than the decision exists. They flip back if that file
-   is deleted. The author's revisions task, however, does not come back
-   ⚠ [A9](#a9) (see *Side effects*). <sup>c</sup> <sup>m</sup>
+   a revised file newer than the decision exists, a new file or a new
+   version of one already listed (Rule 9). They flip back if that file
+   is deleted, or when the upload window's "Cancel" takes back a new
+   version (*Side effects*). After a deletion, however, the author's
+   revisions task does not come back ⚠ [A9](#a9) (see *Side effects*).
+   <sup>c</sup> <sup>m</sup> <sup>t</sup>
 8. <a id="review-files"></a> **Files for Review.** Each round carries its own
    set of files under review, the files the reviewers of that round are
    given, in the panel headed "Files for Review". The panel's selection
@@ -167,6 +170,23 @@ and the reviewer forms to *Reviewer assignment & management*.
    variant, the round leaves this list after the author's first upload and
    that button disappears. The Revisions Uploaded panel's own "Upload"
    control still opens the same wizard. <sup>i</sup>
+   **A new version of a file already listed.** Once the panel holds a
+   revised file, as when the editor records "Request Revisions" again
+   after the author's first upload, the author's "Upload revisions" can
+   replace that file instead of adding one: they pick it in the upload
+   window's list "If you are uploading a revision of an existing file,
+   please indicate which file."
+   ([→ revising a file](U36-submission-files.md#revise)). On a round
+   reading "Revisions have been requested." this counts as delivered
+   revisions exactly as a new file does: the box reads "Revisions have
+   been submitted and a decision is needed.", the author's revisions
+   task clears, the submission lists under the editors' "Author
+   revisions submitted"
+   (*[Submissions dashboard](U23-submissions-dashboard.md)*) and the
+   author's "Revisions submitted"
+   (*[My Submissions](U22-my-submissions.md)*), and the assigned editors
+   get "Revised Version Uploaded" within its daily limit (*Side
+   effects*). <sup>t</sup>
 10. **Past rounds lose the decision buttons.** The decision buttons appear
     only when the current round is selected. A past round shows the panels
     of that round (its reviewers, its files), and the panels keep their own
@@ -280,7 +300,8 @@ and the reviewer forms to *Reviewer assignment & management*.
 
 ## Side effects
 
-- **Author uploads a revised file.** The round status flips per Rule 7, and
+- **Author uploads a revised file**, a new file or a new version of one
+  already listed (Rule 9). The round status flips per Rule 7, and
   an automatic email with the subject "Revised Version Uploaded" goes to the
   Journal Managers, Editors and Section Editors assigned to the stage. It is
   sent under the author's own name and address. All of this takes effect the
@@ -289,9 +310,18 @@ and the reviewer forms to *Reviewer assignment & management*.
   email, and the "Revisions Uploaded" panel behind the window lists the file
   as it closes. Pressing the window's own "Cancel" link after the file was attached,
   though, removes the file again while the email already sent stands
-  ⚠ [A11](#a11). To avoid a flood, the same editor is not emailed again
+  ⚠ [A11](#a11). After a new version of a file already listed (Rule 9),
+  "Cancel" puts the earlier file back instead, and the round returns to its
+  requested state: the box reads "Revisions have been requested." again, the
+  submission moves back from the author's "Revisions submitted" to
+  "Revisions requested" and leaves the editors' "Author revisions
+  submitted", and the author's revisions task comes back. On a journal the
+  returned task reads "Revisions to consider in Review.", not the decision's
+  "Revision required."; on a press it reads "Revisions to consider in
+  External Review." as before. The email already sent stands here too. To
+  avoid a flood, the same editor is not emailed again
   for further uploads within a day unless they have signed in since the
-  last notice. <sup>l</sup>
+  last notice. <sup>l</sup> <sup>t</sup>
 - **Request Revisions decision.** Each author assigned to the stage gets a
   task naming the submission in the header's Tasks panel. On a journal the
   task reads "Revision required." for every author. On a press it reads
@@ -464,6 +494,38 @@ are in the footnote. <sup>s</sup>
    - **After the Editor signs in**: Editor: sign in again. Author: upload a
      third file: a fresh "Revised Version Uploaded" email arrives in the
      Editor's mailbox.
+   - **A second request, its new version cancelled**: Editor: record
+     "Request Revisions" again, keeping "Revisions will not be subject to
+     a new round of peer reviews.": the box reads "Revisions have been
+     requested." Author: press "Upload revisions", pick the file uploaded
+     first in this scenario in the upload window's list "If you are
+     uploading a revision of an existing file, please indicate which
+     file.", attach a file named unlike it in the first step, then press
+     the window's own "Cancel" link: the picked file's row under
+     "Revisions Uploaded" shows its own name again
+     ([→ cancelling a revision](U36-submission-files.md#cancel-restore));
+     the header's Tasks panel holds the revisions task again, reading
+     "Revisions to consider in Review." (on a press "Revisions to consider
+     in External Review." [OMP3](#omp3)); and My Submissions lists the
+     submission under "Revisions requested", not under "Revisions
+     submitted". Editor: sign in again (a new sign-in, which lets the next
+     upload's notice past the daily limit): the box reads "Revisions have
+     been requested." again, and the Dashboard's "Author revisions
+     submitted" does not list the submission. The "Revised Version
+     Uploaded" email the attach sent is outside this scenario's pass or
+     fail [A11](#a11).
+   - **A new version of a listed file**: Author: press "Upload revisions"
+     again, pick the same file in that list, attach a file named unlike
+     it and complete the upload: the "Revisions Uploaded" panel still
+     lists three files, the picked file's row keeping its number but
+     showing the attached file's name
+     ([→ revising a file](U36-submission-files.md#revise)); the revisions
+     task is gone from the header's Tasks panel; and My Submissions lists
+     the submission under "Revisions submitted".
+     Editor: reload the workflow: the box reads "Revisions have been
+     submitted and a decision is needed.", the Dashboard's "Author
+     revisions submitted" lists the submission, and a further "Revised
+     Version Uploaded" email reaches the Editor.
    - **Control**: the Editor not assigned to the stage has no "Revised
      Version Uploaded" email in their mailbox. <sup>s</sup>
 
@@ -1634,7 +1696,11 @@ and 5 seed an `accepted` reviewer and record the decision on screen. 4
 runs on a scratch journal with a throwaway `editor`, a second `editor` for
 the control and an `author`, seeded `decisions: ['sendExternalReview',
 'requestRevisions']`; the first editor is assigned to the stage through the
-Participants panel (the "Journal editor" group), the second never. 6
+Participants panel (the "Journal editor" group), the second never.
+The second "Request Revisions" is recorded on screen by the first editor;
+the author's two later uploads pick the file of the first upload in the
+revision list, and the views are read on the author's My Submissions and
+the first editor's Dashboard. 6
 continues 5's state, or seeds `decisions: ['sendExternalReview',
 'resubmit']` and uploads the revised file as the author. 7: a scratch
 journal with throwaway `manager`, `author` and `externalReviewer`; two
@@ -1672,6 +1738,53 @@ contrast): on scratch journals, submitting assigns no editor even with a
 matching section editor seeded, so every scratch-journal recipe assigns
 its participants before the workflow steps; the auto-assignment behavior
 itself belongs to the *Submission stage* feature, not this register.
+
+<a id="fn-t"></a>
+**t** — `PKP\submissionFile\Repository::edit()` runs
+`handleRevisionUploaded()`, the step `add()` runs, when a new file replaces
+a file in a review round's revisions (`fileId` changed, the edit logged):
+the round status, the authors' pending-revisions notifications (note m)
+and, for an assigned author's upload, `notifyEditorsRevisionsUploaded()`
+(note l, its daily limit included). `PKPManageFileApiHandler::cancelFileUpload()`
+restores the previous file with its own `updatedAt` (kept in the wizard's
+session stash by `FileUploadWizardHandler::uploadFile()`), so the file is
+no longer newer than the decision, then calls
+`Repository::refreshReviewRoundRevisionState()`, which refiles the task as
+the pending-revisions type, worded "Revisions to consider in {$stage}."
+in both apps (note m), where the decision's own OJS row had read
+"Revision required.". The views' `revisionsSubmitted` filter takes the
+stored statuses `REVIEW_ROUND_STATUS_REVISIONS_SUBMITTED` (11) and
+`REVIEW_ROUND_STATUS_RESUBMIT_FOR_REVIEW_SUBMITTED` (15).
+Driven 2026-12-09 at the PR head `f93ea3d640` of pkp/pkp-lib#14005, before
+its merge (Rules 7, 9; Side effects; OJS and OMP, scratch journals and
+presses with a throwaway Editor assigned to the stage and an Author; kept
+scripts `shared/playwright/checks/sync/pkp-lib-14005/ac.js` and
+`cancel.js`): after "Request Revisions", the author's first upload, and
+"Request Revisions" recorded again on screen (the box back to "Revisions
+have been requested."), the author's revision list offered "This is not a
+revision of an existing file" and the listed file; a new version of that
+file turned the box to "Revisions have been submitted and a decision is
+needed.", listed the submission under the author's "Revisions submitted"
+("Review update 1/1") and the Editor's "Author revisions submitted"
+("Revisions submitted"), and sent the Editor one "Revised Version
+Uploaded"; the "Revisions Uploaded" row kept its number and showed the
+attached file's name (`…-first.txt` replaced by "4 …-second.txt
+2026-12-09 Article Text", OMP "… Book Manuscript"; U36 Rule 8, note r,
+for the same edit elsewhere). The task's clearing at the new version was not read on screen:
+the step is the one that clears it for a new file (note m), and the
+wording that came back after "Cancel" is the one only that step files.
+In `cancel.js` (the panel's "Upload", the same window), "Cancel" pressed
+after a new version's attach put the
+stored round status back to revisions requested and the earlier file back
+with its own change date; the request each view sends returned the
+submission for revisions requested and not for revisions submitted, for
+the author and the Editor; the author's Tasks panel held "Revisions to
+consider in Review." (OJS) or "Revisions to consider in External Review."
+(OMP); the one email stood. At the base `fdc4d352a9` the box read the
+same after the new version (the new file dated after the decision), but
+both views read "No Items", no email went out, the stored status stayed
+revisions requested, and after "Cancel" the task read "Revision required."
+(OJS) or "Revisions to consider in External Review." (OMP).
 
 <a id="fn-a1"></a>
 **f-a1** — Guard list in note i: the four-entry status list contains

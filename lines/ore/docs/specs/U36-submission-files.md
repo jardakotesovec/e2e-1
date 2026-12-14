@@ -448,7 +448,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
   What a deleted copyedited file does to the Copyediting notice box is
   [→ the Copyediting notices](U32-copyediting-stage.md#notices)'.
   <sup>g</sup> <sup>y</sup>
-- **An author's revision.** An Author's upload to "Revisions Uploaded"
+- **An author's revision.** An Author's upload to "Revisions Uploaded",
+  a new file or a new version of a file already listed there (Rule 8),
   sends the assigned editors the "Revised Version Uploaded" email, moves
   the round's status and clears the author's "Revision required." task
   ("Revisions to consider in External Review." on a press), all as
@@ -1010,7 +1011,7 @@ Left out of the scenarios above, by reason:
 - **Owned by another feature**:
   - a Production editor's lists: every stage's while not assigned, Copyediting and Production only once assigned (Actors preamble; *Workflow screen & stage access*, and *Stage participants*, whose A8 records the assigned case)
   - the Author's revision upload through "Upload revisions" (Actors row 2; *Review stage & rounds*, scenario 4)
-  - the "Revised Version Uploaded" email and the cleared "Revision required." task after the Author's revision (Side effects; *Review stage & rounds*, scenario 4)
+  - the "Revised Version Uploaded" email and the cleared "Revision required." task after the Author's revision, a new file or a new version of a file already listed (Side effects; *Review stage & rounds*, scenario 4)
   - the reviewer's own "Upload File", with the upload box at once and no component (Rule 5; *Reviewer's review*, scenario 7)
   - the "Send File to Text Editor" window (Actors row 8; *Publish, schedule & versions*, scenario 18) and what the send does (*JATS & Body Text*)
   - "Upload/Select Files": what the tick boxes mean on each stage and the window's title (Rule 15; *Copyediting stage*, scenario 5, and *Review stage & rounds*)
@@ -2335,11 +2336,30 @@ rows each time (A20).
 file {$submissionFileId}.", event type revision upload) even for a new
 file (d20); `edit()` logs `submission.event.revisionUploaded` or
 `submission.event.fileEdited` on both; `delete()` logs
-`submission.event.fileDeleted` on both. `add()` on a review revision
-updates the round status and the authors' pending-revisions notifications
-and, when the uploader is an assigned author, calls
+`submission.event.fileDeleted` on both. `add()` on a review revision, and
+`edit()` when it replaces the file of one (`fileId` changed, the edit
+logged), run the same step, `handleRevisionUploaded()`: it updates the
+round status and the authors' pending-revisions notifications and, when
+the uploader is an assigned author, calls
 `notifyEditorsRevisionsUploaded()` (the review-stage spec's email). No other
-mailable is sent from these paths.
+mailable is sent from these paths. The wizard's "Cancel" after such a
+replacement (`PKPManageFileApiHandler::cancelFileUpload()`) restores the
+previous file with its own earlier `updatedAt` (kept in the wizard's
+session stash by `FileUploadWizardHandler::uploadFile()`), then recomputes
+the round status and the authors' notifications
+(`Repository::refreshReviewRoundRevisionState()`); it sends nothing and
+withdraws nothing already sent.
+Driven 2026-12-09 at the PR head `f93ea3d640` of pkp/pkp-lib#14005, before
+its merge (Side effects, "An author's revision"; OJS and OMP, scratch
+journals and presses; kept scripts
+`shared/playwright/checks/sync/pkp-lib-14005/ac.js` and `cancel.js`): after
+a second "Request Revisions" on the round, the Author's new version of the
+file already under "Revisions Uploaded" sent the assigned Editor one
+"Revised Version Uploaded" email and turned the stored round status to
+revisions submitted. In a second run, "Cancel" pressed after such a new
+version was attached put the earlier file back with its earlier change
+date and the round back to revisions requested, the one email standing. At the base `fdc4d352a9` the same new
+version sent no email and left the stored round status unchanged.
 Live-probed 2026-09-23 (Side effects; all three apps): note d20 for the log
 lines. The Author's upload to "Revisions Uploaded" sent the assigned Section
 Editor one "Revised Version Uploaded" email, none to the unassigned Journal

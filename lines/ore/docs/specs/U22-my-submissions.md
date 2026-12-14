@@ -374,10 +374,12 @@ App-specific:
    revisions requested and one assigned reviewer who has not yet completed
    a review (on a press, either of its review stages qualifies, and a
    further submission sits in its Internal Review round with revisions
-   requested), and a second submission under review with two reviewers,
-   one of whom has completed; and, on a second scratch journal whose
-   default review type is Open, an author's submission under review whose
-   single reviewer has completed. <sup>s4</sup>
+   requested), a second submission under review with two reviewers, one
+   of whom has completed, and a submission whose review round an editor
+   answered with "Resubmit for Review" (revisions toward a new round),
+   its one reviewer having completed; and, on a second scratch journal
+   whose default review type is Open, an author's submission under
+   review whose single reviewer has completed. <sup>s4</sup>
 
    - **"Revisions requested"**: the submission is listed here; its row's
      Editorial Activity cell reads "Revision requested" with "Submit
@@ -395,6 +397,11 @@ App-specific:
      listed under "Revisions requested" with the same "Revision requested"
      cell and "Submit revisions"; uploading a file the same way moves it
      under "Revisions submitted" with the counter (Rule 7a).
+   - **A request toward a new round**: the submission answered "Resubmit
+     for Review" is listed under "Revisions requested" with the same
+     "Revision requested" cell and "Submit revisions"; uploading a file
+     the same way moves it from "Revisions requested" to "Revisions
+     submitted", its cell reading "Review update 1/1" (Rules 7a, 7b).
    - **Under review, nothing asked**: under "Active submissions" the second
      submission's cell reads "Review update 1/2" and shows no "Reviewers
      assigned:" row: a review that is not open never shows its reviewer
@@ -453,9 +460,6 @@ Left out of the scenarios above, by reason:
   - a Journal Manager who also authors seeing their authored submissions
     like any author (Actors preamble; scenario 1's Author sees the same
     list)
-  - revisions requested for a new round rather than the current one
-    (Rule 7a): the cell reads "Revision requested" with "Submit revisions"
-    as in scenario 4
   - reopening the open panel's recorded address from a bookmark (Rule 8):
     scenario 1's old author-dashboard link opens the panel from an address
 - **Register carries it**:
@@ -844,6 +848,22 @@ Uploaded" grid on the editor's workflow panel (an internal-round upload
 landed in the internal round); the row's cell flipped to "Review update
 0/1" and the sidebar badges moved without a reload (Rule 10). OMP offers
 no internal-stage resubmit decision, so that combination cannot arise.
+"Revisions submitted" takes both kinds of request: its filter
+(`revisionsSubmitted`, the collector filter and the schema prop) takes
+rounds whose stored status is `REVIEW_ROUND_STATUS_REVISIONS_SUBMITTED`
+(11), the round box's "Revisions have been submitted and a decision is
+needed.", or `REVIEW_ROUND_STATUS_RESUBMIT_FOR_REVIEW_SUBMITTED` (15), its
+"Revisions submitted. A new review round needs to be created.". Driven
+2026-12-09 at the PR head `f93ea3d640` of pkp/pkp-lib#14005, before its
+merge (Rule 7a; OJS and OMP, scratch journals and presses; kept script
+`shared/playwright/checks/sync/pkp-lib-14005/ac.js`): the author's
+"Revisions submitted" listed the submission, its cell "Review update
+1/1", after the upload answering "Request Revisions", after the upload
+answering "Resubmit for Review", and after a new version of a file
+already under "Revisions Uploaded" answering a second "Request
+Revisions"; "Revisions requested" read "No Items" each time. At the base
+`fdc4d352a9`, before that change, "Revisions submitted" read "No Items"
+after the resubmit upload and after the new version.
 
 <a id="fn-h"></a>
 **h — review progress cells.**
@@ -1022,8 +1042,17 @@ reviewers, one `accepted` and one `completed` (OMP takes no
 `recommendation` key); on OMP the internal-round one with `decisions:
 ['sendInternalReview', 'requestRevisionsInternal']` and a `reviewRounds[]`
 entry with `stage: 'internal'` and the internal reviewer `accepted` (fn-g:
-the upload lands in the internal round). The second journal is a further
-scratch context created with `review: {defaultReviewMode: 'open'}`, its own
+the upload lands in the internal round); the "Resubmit for Review" one
+with `decisions: ['sendExternalReview', 'resubmit']` (OMP:
+`['skipInternalReview', 'resubmit']`, its `reviewRounds[]` entry
+`stage: 'external'`: a press offers no internal-stage resubmit, fn-g)
+and one `reviewRounds[]` reviewer at `status: 'completed'` (expected cell
+after the upload "Review update 1/1", fn-g; the recipe is the kept
+script `shared/playwright/checks/sync/pkp-lib-14005/ac.js`'s, which
+uploads through the workflow panel where the scenario presses the
+list's "Submit revisions", the same upload by Rule 7a). The second
+journal is a further scratch context created with
+`review: {defaultReviewMode: 'open'}`, its own
 throwaway author and reviewer, and one submission with `decisions:
 ['sendExternalReview']` and its reviewer `completed`: the review method is
 stamped from the context's default at assignment time (scenarios.md), which

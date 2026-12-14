@@ -327,6 +327,24 @@ exports.MySubmissionsPage = class MySubmissionsPage extends BasePage {
         return row;
     }
 
+    /**
+     * Search the current view for a single-token phrase (a seed tag) and
+     * assert no row carries it: the absence is read after the list's own
+     * filtered answer (`…/_submissions?…searchPhrase={phrase}`), never on
+     * silence (PRINCIPLES M4). Pair it with a `findRowByTag` of a row that
+     * is there, taken the same way.
+     */
+    async expectNoRowFor(phrase) {
+        const filtered = this.page.waitForResponse(
+            (r) => r.url().includes('_submissions') && r.url().includes(encodeURIComponent(phrase)),
+            {timeout: 30_000}
+        );
+        await this.searchFor(phrase);
+        const response = await filtered;
+        expect(response.ok()).toBeTruthy();
+        await expect(this.row(phrase)).toHaveCount(0);
+    }
+
     /** A row's "View" action (absent on drafts). */
     viewButton(row) {
         return row.getByRole('button', {name: 'View', exact: true});

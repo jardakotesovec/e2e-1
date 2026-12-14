@@ -360,6 +360,25 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         return row.getByRole('cell').nth(3);
     }
 
+    /**
+     * Open a view by its address, search it for a single-token phrase (a
+     * seed tag) and return the row whose text holds `rowText`, read after
+     * the list's own filtered answer (`…/_submissions[/assigned]?…
+     * searchPhrase={phrase}`), so an absence read in its cells is settled.
+     */
+    async rowInView(viewId, phrase, rowText = phrase) {
+        await this.gotoView(viewId);
+        const filtered = this.page.waitForResponse(
+            (r) => r.url().includes('_submissions') && r.url().includes(encodeURIComponent(phrase)),
+            {timeout: 30_000}
+        );
+        await this.searchFor(phrase);
+        expect((await filtered).ok()).toBeTruthy();
+        const row = this.row(rowText);
+        await expect(row).toBeVisible({timeout: 30_000});
+        return row;
+    }
+
     /** The "Review Details: {title}" window a popover's "View details"
      * opens — the same window the workflow's Reviewers panel opens (U23
      * Rule 10). Close it with its own "Close" button. */

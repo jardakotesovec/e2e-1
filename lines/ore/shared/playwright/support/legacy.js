@@ -55,4 +55,36 @@ async function waitForLegacyFormSettled(page, scope) {
     );
 }
 
-module.exports = {waitForJQueryIdle, waitForLegacyFormSettled};
+/**
+ * Wait until a legacy jQuery UI tab (a remote panel's tab: the file-upload
+ * wizard's "2. Review Details" and "3. Confirm") is current AND its panel
+ * holds its answer. The tab reads `aria-selected="true"` as soon as its
+ * fetch starts; until the answer is in the panel is empty (or holds the
+ * step's earlier load), `aria-busy`, the tab `ui-tabs-loading`
+ * (patterns.md "UI realities": a legacy jQuery UI tab is selected before
+ * its panel is on screen). The wizard's footer button ("Continue", on the
+ * last step "Complete") sits under the panels, so the answer landing
+ * pushes it down (by about 100 px on step 3): a press made just before
+ * has its button-down on the button and its button-up below it, and no
+ * click reaches the button, without a sound. The wizard then stays on the
+ * step with the button offered, and a test waiting for it to close or
+ * move on times out (OMP U32 S6, OPS U21 S2,
+ * `.reports/flake-1209/upload-wizard/diagnosis.md`). Settled: the tab and
+ * panel marks cleared, the panel not empty, and any form in it live (its
+ * validator attached, which marks it `novalidate`).
+ *
+ * @param {import('@playwright/test').Locator} scope the wizard's window
+ * @param {string | RegExp} name the tab's name ("3. Confirm"); a string
+ *   matches exactly
+ */
+async function legacyTabLoaded(scope, name, {timeout = 30_000} = {}) {
+    const tab = scope.getByRole('tab', typeof name === 'string' ? {name, exact: true} : {name});
+    await expect(tab).toHaveAttribute('aria-selected', 'true', {timeout});
+    await expect(tab).not.toHaveClass(/\bui-tabs-loading\b/, {timeout});
+    const panel = scope.locator(`[id="${await tab.getAttribute('aria-controls')}"]`);
+    await expect(panel).not.toHaveAttribute('aria-busy', 'true', {timeout});
+    await expect(panel, `the "${name}" panel holds its answer`).not.toBeEmpty({timeout});
+    await expect(panel.locator('form.pkp_form:not([novalidate])')).toHaveCount(0, {timeout});
+}
+
+module.exports = {waitForJQueryIdle, waitForLegacyFormSettled, legacyTabLoaded};

@@ -1111,7 +1111,7 @@ Left out of the scenarios above, by reason:
 - **Owned by another feature**:
   - a Production editor's lists: every stage's while not assigned, Copyediting and Production only once assigned (Actors preamble; *Workflow screen & stage access*, and *Stage participants*, whose A8 records the assigned case)
   - the Author's revision upload through "Upload revisions" (Actors row 2; *Review stage & rounds*, scenario 4)
-  - the "Revised Version Uploaded" email and the cleared "Revision required." task after the Author's revision, a new file or a new version of a file already listed (Side effects; *Review stage & rounds*: scenario 4 for a new file, a Planned item for a new version)
+  - the "Revised Version Uploaded" email and the cleared "Revision required." task after the Author's revision, a new file or a new version of a file already listed (Side effects; *Review stage & rounds*, scenario 4)
   - the reviewer's own "Upload File", with the upload box at once and no component (Rule 5; *Reviewer's review*, scenario 7)
   - the "Send File to Text Editor" window (Actors row 8; *Publish, schedule & versions*, scenario 18) and what the send does (*JATS & Body Text*)
   - "Upload/Select Files": what the tick boxes mean on each stage and the window's title (Rule 15; *Copyediting stage*, scenario 5, and *Review stage & rounds*)

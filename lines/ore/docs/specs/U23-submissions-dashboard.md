@@ -97,7 +97,7 @@ the account's roles, never on which dashboard page it opens from:
    | Awaiting reviews | submissions in review with reviews still outstanding | ✓ | ✓ | — |
    | Reviews submitted | submissions in review with at least one review submitted | ✓ | ✓ | — |
    | Reviews overdue | submissions in review with an overdue review request or review | ✓ | ✓ | — |
-   | Author revisions submitted | submissions whose authors have delivered requested revisions | ✓ | ✓ | — |
+   | Author revisions submitted | submissions whose authors have delivered requested revisions <sup>p</sup> | ✓ | ✓ | — |
    | All in review stage | active submissions on the Review stage; on a press, both of its review stages under the one entry | ✓ | ✓ | — |
    | All in copyediting stage | active submissions on the Copyediting stage | ✓ | ✓ | — |
    | All in production stage | active submissions on the Production stage | ✓ | ✓ | ✓ |
@@ -1590,6 +1590,28 @@ code path — the listing ops are read-only queries on the backend
 submissions API (fn-a, fn-m) with no logging step. One before/after look
 at a listed submission's activity log (or the journal's event log) around
 a listing/search/filter pass would settle it; lean: holds.
+
+<a id="fn-p"></a>
+**p — "Author revisions submitted" and the two kinds of request.** The
+view's filter (`revisionsSubmitted`, note b; the collector filter and the
+schema prop of the same name) takes rounds whose stored status is
+`REVIEW_ROUND_STATUS_REVISIONS_SUBMITTED` (11), the round box's
+"Revisions have been submitted and a decision is needed.", or
+`REVIEW_ROUND_STATUS_RESUBMIT_FOR_REVIEW_SUBMITTED` (15), its "Revisions
+submitted. A new review round needs to be created.". Driven 2026-12-09
+at the PR head `f93ea3d640` of pkp/pkp-lib#14005, before its merge (Rule
+2; OJS and OMP, scratch journals and presses with a throwaway Editor
+assigned to the stage; kept script
+`shared/playwright/checks/sync/pkp-lib-14005/ac.js`): the view listed the
+submission after the author's upload answering "Request Revisions" (its
+row "Revisions submitted"), after the upload answering "Resubmit for
+Review" (its row "Revisions submitted" and "New review round to be
+created"), and after the author's new version of a file already under
+"Revisions Uploaded" answering a second "Request Revisions"
+([→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)). At
+the base `fdc4d352a9`, before that change, the view read "No Items"
+after the resubmit upload and after the new version, the request case
+alone listed.
 
 <a id="fn-s1"></a>
 **s1 — scenario 1 seeding.** A scratch journal (the suites' choice, so every

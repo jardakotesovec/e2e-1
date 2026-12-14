@@ -27,7 +27,10 @@
  * event-based (auto-wait, aria states, jQuery idle) — no hard-coded sleeps.
  */
 const {test, expect} = require('../support/fixtures.js');
+const {legacyTabLoaded} = require('../support/legacy.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
+const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {
     WorkflowPage,
     DecisionPage,
@@ -55,6 +58,8 @@ const {
 const JOURNAL = 'publicknowledge';
 const REVISED_SUBJECT = 'Revised Version Uploaded';
 const REVISION_TASK = 'Revision required.';
+/** The revisions task as the file-revision step refiles it (footnote t). */
+const PENDING_REVISIONS_TASK = 'Revisions to consider in Review.';
 const SOLE_RECOMMENDER_TEXT =
     'You can not make a recommendation until an editor is assigned with permission to record a decision.';
 const AWAITING_RESPONSES = 'Awaiting responses from reviewers.';
@@ -128,6 +133,80 @@ async function openTaskRows(page, sentence, title) {
     const tasks = new TasksPanel(page);
     await tasks.open();
     return {tasks, rows: tasks.row(sentence).filter({hasText: title})};
+}
+
+/**
+ * The author's upload window, open from "Upload revisions": pick the listed
+ * file `name` in the list "If you are uploading a revision of an existing
+ * file, please indicate which file." (`select[id^="revisedFileId"]`, which
+ * carries no accessible label; the prompt is plain text beside it). The
+ * caller attaches next. Proposed for ReviewStagePages as
+ * `pickRevisedFile(page, name)`.
+ */
+async function pickRevisedFile(page, name) {
+    const dialog = uploadWizardDialog(page);
+    await expect(dialog.locator('input[type="file"]')).toBeAttached({timeout: 30_000});
+    await expect(
+        dialog.getByText('If you are uploading a revision of an existing file, please indicate which file.')
+    ).toBeVisible();
+    const list = dialog.locator('select[id^="revisedFileId"]');
+    await expect(list.locator('option').filter({hasText: name})).toHaveCount(1);
+    await list.selectOption({label: name});
+    await expect(list.locator('option:checked')).toHaveText(name);
+}
+
+/**
+ * In the open upload window, attach `file` in the first step and then press
+ * the window's own "Cancel" link (not the header "Close"): bounded by the
+ * attach's transfer (the step's "Continue" enables), the cancel request's
+ * answer and the window going. Proposed for ReviewStagePages as
+ * `attachThenCancel(page, {file})`.
+ */
+async function attachThenCancel(page, file) {
+    const dialog = uploadWizardDialog(page);
+    await dialog.locator('input[type="file"]').setInputFiles(file);
+    await expect(dialog.getByRole('button', {name: 'Continue', exact: true})).toBeEnabled({timeout: 30_000});
+    await waitForJQueryIdle(page);
+    const cancelled = page.waitForResponse((r) => r.url().includes('cancel-file-upload'), {timeout: 30_000});
+    await dialog.getByRole('link', {name: 'Cancel', exact: true}).click();
+    expect((await cancelled).ok()).toBeTruthy();
+    await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    await waitForJQueryIdle(page);
+}
+
+/**
+ * In the open upload window with a listed file picked (pickRevisedFile),
+ * attach `file` and complete the three steps. The component list is
+ * disabled once a revised file is picked (the new version keeps the
+ * file's component), so `uploadViaWizard`, which picks one, is not used.
+ * Proposed for ReviewStagePages as `uploadRevisionOfListed(page, {file})`.
+ */
+async function completeRevisedUpload(page, file) {
+    const dialog = uploadWizardDialog(page);
+    await expect(dialog.locator('select[id^="genreId"]')).toBeDisabled();
+    await dialog.locator('input[type="file"]').setInputFiles(file);
+    const next = dialog.getByRole('button', {name: 'Continue', exact: true});
+    await expect(next).toBeEnabled({timeout: 30_000});
+    await next.click();
+    await legacyTabLoaded(dialog, '2. Review Details');
+    await next.click();
+    await legacyTabLoaded(dialog, '3. Confirm');
+    await dialog.getByRole('button', {name: 'Complete', exact: true}).click();
+    await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    await waitForJQueryIdle(page);
+}
+
+/**
+ * A panel's file rows (the header row holds column headers, no cells).
+ * Proposed for ReviewStagePages as `WorkflowPage.panelFileRows(title)`.
+ */
+function panelFileRows(workflow, title) {
+    return workflow.panel(title).getByRole('row').filter({has: workflow.page.getByRole('cell')});
+}
+
+/** A file row's number, its first cell ("NO" column). */
+function rowNumberCell(row) {
+    return row.getByRole('cell').first();
 }
 
 /** The workflow's "Recommendation" box (the bordered div holding the heading). */
@@ -412,8 +491,9 @@ test.describe('review stage & rounds', () => {
         await expect(authorWorkflow.panelRow('Revisions Uploaded', fileTwo.name)).toBeVisible();
 
         // After the Editor signs in, a further upload sends a fresh notice.
+        // The fresh sign-in ends the session opened before it (that page
+        // lands on the login form), so the Editor's later steps use it.
         const fresh = await signInAgain(browser, baseURL, editor);
-        await fresh.close();
         expect(await pkpMail.count({to: `${editor}@mail.test`, subject: REVISED_SUBJECT})).toBe(1);
         await authorPage.getByRole('button', {name: 'Upload revisions', exact: true}).click();
         await uploadViaWizard(authorPage, {file: fileThree});
@@ -421,6 +501,121 @@ test.describe('review stage & rounds', () => {
         await expect
             .poll(() => pkpMail.count({to: `${editor}@mail.test`, subject: REVISED_SUBJECT}), {timeout: 30_000})
             .toBe(2);
+
+        // A second request, its new version cancelled. The Editor records
+        // "Request Revisions" again, keeping the in-round choice.
+        try {
+            const freshPage = fresh.pages()[0] ?? (await fresh.newPage());
+            const freshWorkflow = new WorkflowPage(freshPage, tag);
+            await freshWorkflow.gotoEditorial(submissionId);
+            await freshWorkflow.clickRequestRevisions({newRound: false});
+            const secondRequest = new DecisionPage(freshPage);
+            await secondRequest.expectOpen('Request Revisions');
+            await secondRequest.completeAll();
+            await freshWorkflow.gotoEditorial(submissionId);
+            await freshWorkflow.expectStatus('Round 1 Status', 'Revisions have been requested.');
+        } finally {
+            await fresh.close();
+        }
+
+        // Author: pick the first file in the revision list, attach a file
+        // named unlike it, then the window's own "Cancel": the picked file's
+        // row shows its own name again (read without a reload; the attached
+        // name is gone from the panel beside it).
+        const fileFour = inMemoryFile(`${tag}-other4.txt`);
+        const fileFive = inMemoryFile(`${tag}-other5.txt`);
+        await authorWorkflow.gotoAuthor(submissionId);
+        const pickedRow = authorWorkflow.panelRow('Revisions Uploaded', fileOne.name);
+        await expect(pickedRow).toBeVisible({timeout: 30_000});
+        const pickedNumber = (await rowNumberCell(pickedRow).innerText()).trim();
+        expect(pickedNumber).toMatch(/^\d+$/);
+        await expect(panelFileRows(authorWorkflow, 'Revisions Uploaded')).toHaveCount(3);
+        await authorPage.getByRole('button', {name: 'Upload revisions', exact: true}).click();
+        await pickRevisedFile(authorPage, fileOne.name);
+        await attachThenCancel(authorPage, fileFour);
+        await expect(pickedRow).toBeVisible({timeout: 30_000});
+        await expect(rowNumberCell(pickedRow)).toHaveText(pickedNumber);
+        await expect(authorWorkflow.panelRow('Revisions Uploaded', fileFour.name)).toHaveCount(0);
+
+        // The revisions task is back in the Tasks panel, in the wording the
+        // file-revision step files (footnote t).
+        const cancelledTasks = await openTaskRows(authorPage, PENDING_REVISIONS_TASK, title);
+        await expect(cancelledTasks.rows).toHaveCount(1);
+        await cancelledTasks.tasks.close();
+
+        // My Submissions: under "Revisions requested", not under "Revisions
+        // submitted" (each read after the view's own filtered answer).
+        const mySubmissions = new MySubmissionsPage(authorPage, tag);
+        await mySubmissions.goto();
+        await mySubmissions.openView('Revisions requested');
+        await mySubmissions.findRowByTag(tag);
+        await mySubmissions.goto();
+        await mySubmissions.openView('Revisions submitted');
+        await mySubmissions.expectNoRowFor(tag);
+
+        // Editor: a new sign-in (re-arming the daily notice). The box reads
+        // "Revisions have been requested." again, and "Author revisions
+        // submitted" does not list the submission ("Assigned to me" does,
+        // read the same way).
+        const editorAgain = await signInAgain(browser, baseURL, editor);
+        try {
+            const editorAgainPage = editorAgain.pages()[0] ?? (await editorAgain.newPage());
+            const workflowAgain = new WorkflowPage(editorAgainPage, tag);
+            await workflowAgain.gotoEditorial(submissionId);
+            await workflowAgain.expectStatus('Round 1 Status', 'Revisions have been requested.');
+            const editorDashboard = new EditorialDashboardPage(editorAgainPage, tag);
+            await editorDashboard.rowInView('assigned-to-me', tag, title);
+            await editorDashboard.gotoView('revisions-submitted');
+            await editorDashboard.expectViewHeading('Author revisions submitted');
+            await editorDashboard.expectNoRowFor(tag);
+            // The attach's own notice is outside this scenario (A11): the
+            // count is taken after the sign-in and before the next upload.
+            const noticesBefore = await pkpMail.count({to: `${editor}@mail.test`, subject: REVISED_SUBJECT});
+
+            // A new version of a listed file: pick the same file, attach a
+            // file named unlike it and complete the upload. Still three
+            // files; the picked row keeps its number and shows the attached
+            // name.
+            await authorWorkflow.gotoAuthor(submissionId);
+            await expect(pickedRow).toBeVisible({timeout: 30_000});
+            await authorPage.getByRole('button', {name: 'Upload revisions', exact: true}).click();
+            await pickRevisedFile(authorPage, fileOne.name);
+            await completeRevisedUpload(authorPage, fileFive);
+            const revisedRow = authorWorkflow.panelRow('Revisions Uploaded', fileFive.name);
+            await expect(revisedRow).toBeVisible({timeout: 30_000});
+            await expect(rowNumberCell(revisedRow)).toHaveText(pickedNumber);
+            await expect(authorWorkflow.panelRow('Revisions Uploaded', fileOne.name)).toHaveCount(0);
+            await expect(panelFileRows(authorWorkflow, 'Revisions Uploaded')).toHaveCount(3);
+
+            // The revisions task is gone (bounded by the window's grid, the
+            // same read that found it above).
+            const revisedTasks = await openTaskRows(authorPage, PENDING_REVISIONS_TASK, title);
+            await expect(revisedTasks.rows).toHaveCount(0);
+            await revisedTasks.tasks.close();
+
+            // My Submissions: under "Revisions submitted" now, and no longer
+            // under "Revisions requested".
+            await mySubmissions.goto();
+            await mySubmissions.openView('Revisions submitted');
+            await mySubmissions.findRowByTag(tag);
+            await mySubmissions.goto();
+            await mySubmissions.openView('Revisions requested');
+            await mySubmissions.expectNoRowFor(tag);
+
+            // Editor: reload the workflow; the Dashboard's "Author revisions
+            // submitted" lists the submission; a further notice arrives.
+            await workflowAgain.gotoEditorial(submissionId);
+            await workflowAgain.expectStatus(
+                'Round 1 Status',
+                'Revisions have been submitted and a decision is needed.'
+            );
+            await editorDashboard.rowInView('revisions-submitted', tag, title);
+            await expect
+                .poll(() => pkpMail.count({to: `${editor}@mail.test`, subject: REVISED_SUBJECT}), {timeout: 30_000})
+                .toBe(noticesBefore + 1);
+        } finally {
+            await editorAgain.close();
+        }
 
         // Control: the Editor not assigned to the stage has no notice, bounded
         // by the assigned editor's notice taken the same way.

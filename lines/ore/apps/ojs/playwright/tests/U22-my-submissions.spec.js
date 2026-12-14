@@ -449,8 +449,10 @@ test.describe('my submissions', () => {
         // The first scratch journal, at the default review type
         // (double-anonymous), with a throwaway author and two reviewers:
         // the revision-request submission (round 1 revisions requested, one
-        // reviewer accepted) and the under-review one (two reviewers, one
-        // accepted, one completed). The second scratch journal has its
+        // reviewer accepted), the under-review one (two reviewers, one
+        // accepted, one completed) and the one whose round was answered
+        // "Resubmit for Review" (its one reviewer completed). The second
+        // scratch journal has its
         // default review type set to Open and one submission whose single
         // reviewer has completed (fn-s4).
         const author = `${tag}au`;
@@ -482,6 +484,14 @@ test.describe('my submissions', () => {
                 {username: reviewerOne, status: 'accepted'},
                 {username: reviewerTwo, status: 'completed'},
             ]}],
+        });
+        await ojsApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: author,
+            title: `Resubmit ${tag}`,
+            decisions: ['sendExternalReview', 'resubmit'],
+            reviewRounds: [{reviewers: [{username: reviewerTwo, status: 'completed'}]}],
         });
         const openTag = `${tag}o`;
         const openAuthor = `${openTag}au`;
@@ -523,7 +533,7 @@ test.describe('my submissions', () => {
         // The submission lists under "Revisions requested"; its activity
         // cell reads "Revision requested" with "Submit revisions" (Rules 2,
         // 7a).
-        await mySub.expectViewCount('Revisions requested', 1);
+        await mySub.expectViewCount('Revisions requested', 2);
         await mySub.expectViewCount('Revisions submitted', 0);
         await mySub.openView('Revisions requested');
         const row = mySub.row(`Revise ${tag}`);
@@ -553,7 +563,7 @@ test.describe('my submissions', () => {
         // 10; the counter is register ❓ A1, asserted as the spec's current
         // text). Control: the delivered row no longer offers "Submit
         // revisions" (Rule 7a).
-        await mySub.expectViewCount('Revisions requested', 0);
+        await mySub.expectViewCount('Revisions requested', 1);
         await mySub.expectViewCount('Revisions submitted', 1);
         await mySub.openView('Revisions submitted');
         const rowAfter = mySub.row(`Revise ${tag}`);
@@ -562,6 +572,37 @@ test.describe('my submissions', () => {
         await expect(mySub.activityCell(rowAfter)).not.toContainText(/revisions? submitted/i);
         await expect(mySub.submitRevisionsButton(rowAfter)).toHaveCount(0);
         await expect(rowAfter.getByText('Revision requested')).toHaveCount(0);
+
+        // A request toward a new round: the submission answered "Resubmit
+        // for Review" is listed under "Revisions requested" with the same
+        // "Revision requested" cell and "Submit revisions"; uploading a file
+        // the same way moves it from "Revisions requested" to "Revisions
+        // submitted", its cell reading "Review update 1/1" (Rules 7a, 7b;
+        // pkp/pkp-lib#14005). The absence under "Revisions requested" is
+        // read on the settled view ("No Items", its badge at 0), the row
+        // under "Revisions submitted" its positive control. Control: the
+        // delivered row no longer offers "Submit revisions" (Rule 7a).
+        await mySub.openView('Revisions requested');
+        await mySub.expectViewHeading('Revisions requested', 1);
+        const resubmit = mySub.row(`Resubmit ${tag}`);
+        await expect(resubmit).toBeVisible();
+        await expect(mySub.activityCell(resubmit)).toContainText('Revision requested');
+        await expect(mySub.submitRevisionsButton(resubmit)).toBeVisible();
+        await mySub.submitRevisionsButton(resubmit).click();
+        await uploadViaWizard(page, {file: inMemoryFile(`resubmit${tag}.txt`)});
+        await mySub.expectViewCount('Revisions requested', 0);
+        await mySub.expectViewCount('Revisions submitted', 2);
+        await mySub.openView('Revisions submitted');
+        await mySub.expectViewHeading('Revisions submitted', 2);
+        const resubmitAfter = mySub.row(`Resubmit ${tag}`);
+        await expect(resubmitAfter).toBeVisible();
+        await expect(mySub.reviewCounter(resubmitAfter)).toHaveText(/Review update 1\/1/);
+        await expect(mySub.submitRevisionsButton(resubmitAfter)).toHaveCount(0);
+        await expect(resubmitAfter.getByText('Revision requested')).toHaveCount(0);
+        await mySub.openView('Revisions requested');
+        await mySub.expectViewHeading('Revisions requested', 0);
+        await expect(mySub.emptyState()).toBeVisible({timeout: 30_000});
+        await expect(mySub.row(`Resubmit ${tag}`)).toHaveCount(0);
 
         // Under review, nothing asked: under "Active submissions" the second
         // submission's cell reads "Review update 1/2" and shows no
