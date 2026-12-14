@@ -1,0 +1,19 @@
+diff --git a/src/components/Form/fields/FieldRichTextarea.vue b/src/components/Form/fields/FieldRichTextarea.vue
+index ed209cf7..c2835988 100644
+--- a/src/components/Form/fields/FieldRichTextarea.vue
++++ b/src/components/Form/fields/FieldRichTextarea.vue
+@@ -190,6 +190,14 @@ function applyToolbarKeyboardPattern(editor) {
+ 				event.stopImmediatePropagation();
+ 				return;
+ 			}
++			if (event.key === 'Escape') {
++				// Back to the text. TinyMCE does the same but lets the key go on to
++				// the page, where a side modal or dialog around the form closes.
++				editor.focus();
++				event.preventDefault();
++				event.stopImmediatePropagation();
++				return;
++			}
+ 			const items = getItems();
+ 			const index = items.indexOf(item);
+ 			// The buttons are in the reverse visual order in a right-to-left toolbar

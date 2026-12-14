@@ -321,6 +321,83 @@ forEachApp(async (app) => {
             L.toolbars = await toolbars(page);
         }
 
+        // round 2: the execCommand wrapper (skip_focus while a button has the focus). The mouse: a click on
+        // "Bold" in the Abstract's bar, then typing; the keyboard: Enter on "Bold", Escape, typing; Enter on
+        // "Insert/edit link", the URL typed, Enter: where the focus lands and what the text holds.
+        if (want('commands')) {
+            await page.setViewportSize({width: 1280, height: 900});
+            await openTA();
+            const L = (facts.legs.commands = {});
+            const abs = (await ids()).find((i) => /abstract-control/.test(i));
+            const body = page.frameLocator(`#${abs}_ifr`).locator('body');
+            const bar = page.locator('.tox-tinymce').filter({has: page.locator(`#${abs}_ifr`)});
+            await body.click();
+            await page.keyboard.press('ControlOrMeta+End');
+            await page.keyboard.type(' plain');
+            await bar.getByRole('button', {name: 'Bold'}).click();
+            await pause(page, 300);
+            L.mouseBoldFocus = await focusAt(page);
+            await page.keyboard.type(' clicked');
+            L.mouseBoldContent = await content(page, abs);
+            // the keyboard
+            await page.keyboard.press('ControlOrMeta+End');
+            L.toBar = await press(page, 'Shift+Tab');
+            L.home = await press(page, 'Home');
+            L.enterBold = await press(page, 'Enter');
+            // back to the text by Tab (Escape closes the side panel: escape.js)
+            L.tabBack = await press(page, 'Tab');
+            await page.keyboard.type(' keyed');
+            L.keyBoldContent = await content(page, abs);
+            // the link dialog by keyboard
+            await page.keyboard.press('ControlOrMeta+a');
+            await press(page, 'Shift+Tab');
+            await press(page, 'Home');
+            const toLink = [];
+            for (let i = 0; i < 6; i++) {
+                const f = (await press(page, 'ArrowRight'))[0];
+                toLink.push(f);
+                if (/Insert\/edit link/.test(f)) break;
+            }
+            L.toLink = toLink;
+            L.enterLink = await press(page, 'Enter');
+            L.dialog = await page.locator('.tox-dialog').count();
+            await page.keyboard.type('https://example.org/');
+            L.enterInDialog = await press(page, 'Enter');
+            L.linkContent = await content(page, abs);
+            L.typedAfterLink = await (async () => { await page.keyboard.type('Z'); return content(page, abs); })();
+            await shot(page, `commands-${app.name}`);
+        }
+
+        if (want('legacymouse')) {
+            await page.setViewportSize({width: 1280, height: 900});
+            const L = (facts.legs.legacymouse = {});
+            const {NavigationTab} = require('../../../pages/NavigationChromePages');
+            const nav = new NavigationTab(page, T);
+            await nav.goto();
+            const win = await nav.addItem();
+            await win.typeSelect.selectOption({label: 'Custom Page'});
+            await pause(page, 800);
+            const id = await page.locator('textarea[name="content[en]"]').getAttribute('id');
+            await page.waitForFunction((i) => !!(window.tinymce && window.tinymce.get(i) && window.tinymce.get(i).initialized), id, {timeout: 30_000});
+            L.hasPattern = await page.evaluate(() => typeof $.pkp.controllers.SiteHandler.prototype.applyToolbarKeyboardPattern);
+            const bar = page.locator('.tox-tinymce').filter({has: page.locator(`#${id}_ifr`)});
+            await page.frameLocator(`#${id}_ifr`).locator('body').click();
+            await page.keyboard.type('Legacy plain');
+            await bar.getByRole('button', {name: 'Bold'}).click();
+            await pause(page, 300);
+            L.mouseBoldFocus = await focusAt(page);
+            await page.keyboard.type(' clicked');
+            L.mouseBoldContent = await content(page, id);
+            await page.keyboard.press('ControlOrMeta+End');
+            await press(page, 'Shift+Tab');
+            await press(page, 'Home');
+            L.enterBold = await press(page, 'Enter');
+            L.escape = await press(page, 'Escape');
+            await page.keyboard.type(' keyed');
+            L.keyBoldContent = await content(page, id);
+            await shot(page, `legacymouse-${app.name}`);
+        }
+
         if (want('legacy')) {
             await page.setViewportSize({width: 1280, height: 900});
             const L = (facts.legs.legacy = {sources: !!process.env.SOURCES});

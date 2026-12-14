@@ -1,0 +1,39 @@
+diff --git a/js/controllers/SiteHandler.js b/js/controllers/SiteHandler.js
+index 22f3b5391d..3867c48f49 100644
+--- a/js/controllers/SiteHandler.js
++++ b/js/controllers/SiteHandler.js
+@@ -362,15 +362,33 @@
+ 		}, true);
+ 
+ 		// TinyMCE moves focus to the content when a command runs, unless the
+-		// command is called with skip_focus. Mouse clicks do not focus a button.
++		// command is called with skip_focus. Keep focus on a button that was
++		// activated with the keyboard. A click does not move focus off a
++		// button that had it, so a click is told apart by the last input.
+ 		tinyMCEObject.execCommand = function(command, ui, value, args) {
+ 			return execCommand(command, ui, value,
++					$.pkp.controllers.SiteHandler.isUsingKeyboard_ &&
+ 					toolbar.contains(document.activeElement) ?
+ 					$.extend({}, args, {skip_focus: true}) : args);
+ 		};
+ 	};
+ 
+ 
++	/**
++	 * Whether the last interaction was with the keyboard and not with a
++	 * pointer.
++	 * @private
++	 * @type {boolean}
++	 */
++	$.pkp.controllers.SiteHandler.isUsingKeyboard_ = false;
++	document.addEventListener('keydown', function() {
++		$.pkp.controllers.SiteHandler.isUsingKeyboard_ = true;
++	}, true);
++	document.addEventListener('pointerdown', function() {
++		$.pkp.controllers.SiteHandler.isUsingKeyboard_ = false;
++	}, true);
++
++
+ 	/**
+ 	 * Callback used by the tinyMCE plugin upon setup.
+ 	 * @param {Object} tinyMCEObject The tinyMCE object instance being
