@@ -10,7 +10,7 @@
   - 3.4: none (code; no public comments)
   - 3.3: none (code; no public comments)
 - **Introduced** `pkp/ui-library#702` for `pkp/pkp-lib#11327` · [9e613aad0b](https://github.com/pkp/ui-library/commit/9e613aad0bde8e64947de81706a0c38c86609eba) · 2025-09-16 · Jarda Kotěšovec (jardakotesovec)
-- **Upstream** pkp/pkp-lib#13902 (open), this report's origin; PR pkp/ui-library#1067 (open, not merged), which fixes the version heading but not "All Comments"
+- **Upstream** pkp/pkp-lib#13902 (open), this report's origin; PR pkp/ui-library#1067, which took this report's fix whole and merged on 2026-12-14 as `bb10ceeb1a`; the app's pointer to it is pkp/ojs#6246 (open), and `ore`'s port pkp/ui-library#1091 with pkp/ojs#6247 (open)
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13902`
 - **Checked** 2026-12-07, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
