@@ -15,7 +15,7 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * A1, A3, A4, A9, A10, A18, A22, A23, A25, A30, A34, A38, A39, A60, A61,
- * A63, A66, A68, A69, A70, A72, A73, A75, A77, A79, A81, A85 (each
+ * A66, A68, A69, A70, A72, A73, A75, A77, A79, A81, A85 (each
  * scenario's own "not read" words).
  *
  * Seeding: scenario endpoints only (footnote s1). Every scenario runs on its

@@ -505,11 +505,23 @@ Name" carries "* Required"; what each accepts and refuses is
     article's funders, which the Default Theme lists, show nowhere on the
     page ⚠ [A28](#a28). <sup>m</sup>
 35. **"Metadata" and "Metrics".** "Metadata" shows every block
-    Rule 31 offers that the article has a value for, ticked or not.
-    "Metrics"
+    Rule 31 offers that the article has a value for, ticked or not; its
+    "Metrics" block shows only as Rule 32 says [A26](#a26). "Metrics"
     shows a line chart of the article's downloads by month over the last
-    twelve months, its line squeezed into the chart's top left corner
-    ⚠ [A63](#a63). <sup>m</sup>
+    twelve months, each month under its short name ("Oct", "Nov",
+    "Dec"). The line draws itself in over about a second, starting in
+    the chart's top left corner. An article never downloaded shows the
+    line flat at 0, never "Download data is not yet available."; whether
+    it should is a question
+    [Article landing page & reading](U13-article-landing-page-and-reading.md#a3)
+    records. <sup>m</sup>
+    - 35a. **With "Default Theme" unticked.** While "Default Theme" is
+      unticked on the journal's Plugins list, the chart's first month
+      reads "##plugins.themes.default.displayStats.monthInitials##",
+      slanted under the chart's bottom left, and the other eleven have
+      no name; the plotted area shrinks into the chart's upper right to
+      make room ⚠ [A86](#a86). Ticked again, the months read "Jan" …
+      "Dec". <sup>m</sup>
 36. **"Peer Review".** Lists the reviews, open or anonymous, requested
     with "Publicly Show Reviewer Comments" ticked ("Add Reviewer"; Rule
     33's setting preselects it) and confirmed with "Mark as Complete",
@@ -975,6 +987,10 @@ of other screens that change its pages.
     competing interests, and an open review on the "Peer Review" tab
     shows "Competing Interests", Rule 36. *Review setup & review forms*
     owns it. <sup>m</sup>
+29. **"Default Theme"** (Settings › Website › "Plugins", under "Theme
+    Plugins"; ticked). Unticked on a journal using Eidos: the "Metrics"
+    chart's months, Rule 35a [A86](#a86). *Plugins management* owns the
+    list. <sup>m</sup>
 
 ## Cross-feature interactions
 
@@ -1309,8 +1325,7 @@ account. The footnote holds the accounts, passwords and tooling recipe.
      ticks "Keywords", and the page's address now ends in
      "?section=metadata"; that address, reloaded, opens on "Metadata"
      (Rules 33, 35). "Metrics" shows a line chart of the article's
-     downloads by month over the last twelve months (Rule 35); where its
-     line sits is not judged [A63](#a63).
+     downloads by month over the last twelve months (Rule 35).
    - **A narrow window**: at 390 px wide the header shows "Coastal
      Studies" and a menu button, which opens a panel with a "Search" box,
      the primary menu, the two languages with "Login or Register", and
@@ -1756,6 +1771,13 @@ account. The footnote holds the accounts, passwords and tooling recipe.
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the "Metrics" chart's line, once drawn in, at the scale of its axes
+    (Rule 35; scenario 4 opens the chart without reading the line)
+    [report 2026-12-14]
+  - the "Metrics" chart's months under their short names (Rule 35;
+    scenario 4 opens the chart without reading them)
+    [incidental 2026-12-14]
 - **Rarely met**:
   - menus placed in the "homepage" and "policy" areas, shown in the
     "About the Journal with Homepage Menu" block and the footer
@@ -1796,6 +1818,8 @@ Left out of the scenarios above, by reason:
   - A24 (a locked galley on a journal that requires subscriptions;
     Settings bullet 22; Rule 29)
   - A25 ("Peer Review" on an article never reviewed; Rule 33)
+  - A26 (the "Metrics" block of an article with views and downloads,
+    in the sidebar or on "Metadata"; Rules 32, 35)
   - A30 (a review row's recommendation in the journal's words beside
     the block's general labels; Rule 36; scenario 13 passes it)
   - A31 (a review's own DOI address opened; Rule 36)
@@ -1848,6 +1872,8 @@ Left out of the scenarios above, by reason:
   - A84 (a long address in "How to Cite"; Rule 29a)
   - A85 (a published "Version of Record" whose reviewers accepted and
     none submitted; Rule 36e)
+  - A86 ("Default Theme" unticked on a journal using Eidos; Settings
+    bullet 29; Rule 35a)
 - **No seed**:
   - a review's "Cite this peer review: {DOI}" line and a round's
     "Author Response" row on the "Peer Review" tab: no key seeds a
@@ -1869,6 +1895,10 @@ Left out of the scenarios above, by reason:
     "Theme" (Actors rows 1–2;
     *[Journal identity & about pages](U07-journal-identity-and-about-pages.md)*,
     scenario 2)
+  - an article never downloaded, its "Metrics" line flat at 0 with no
+    "Download data is not yet available." (Rule 35;
+    *[Article landing page & reading](U13-article-landing-page-and-reading.md)*,
+    its A3)
 
 ## Findings register
 
@@ -1920,7 +1950,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A59](#a59) | "View author roles and details" shows on an article with no authors | 🐞 | minor | — |
 | [A60](#a60) | A new version's preview also calls itself outdated | 🐞 | minor | — |
 | [A61](#a61) | The publication date reads "Posted" on every article | 🐞 | user-visible | — |
-| [A63](#a63) | The "Metrics" chart's line is squeezed into its top left corner | 🐞 | user-visible | — |
 | [A64](#a64) | "Cite this peer review" leads to "404 Not Found" | 🐞 | user-visible | — |
 | [A65](#a65) | On an "Author's Original" article the "Comments" tab never appears | 🐞 | user-visible · crash: script | — |
 | [A66](#a66) | An earlier version's "PDF" and "HTML" open the current version's article page | 🐞 | user-visible | — |
@@ -1939,6 +1968,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A82](#a82) | "How to Cite" offers no RIS or BibTeX download | 🐞 | user-visible | — |
 | [A83](#a83) | Escape does not close "How to Cite" | 🐞 | minor | — |
 | [A84](#a84) | A long article address runs past the "How to Cite" window's edge | 🐞 | minor | — |
+| [A86](#a86) | The "Metrics" chart's months are unreadable while "Default Theme" is unticked | 🐞 | user-visible | — |
 | [A2](#a2) | The homepage image shows in the header of every page | ❓ | minor | — |
 | [A6](#a6) | Crossref's "Cited by" and other plugin additions to the Default Theme's pages do not show | ❓ | user-visible | — |
 | [A7](#a7) | The "Sidebar" blocks stand in the footer of every page | ❓ | minor | — |
@@ -2204,7 +2234,8 @@ Since: 2026-12-01 (new) · Basis: probe. <sup>f-a25</sup>
 **A26 — The "Metrics" block shows only when a count is zero** · 🐞 · user-visible.
 With "Metrics" ticked for the sidebar, an article with 103 views and 54
 downloads shows no metrics block, while an article never read shows "0
-views and 0 downloads since {date}."
+views and 0 downloads since {date}." The "Metadata" tab, which lists
+the block ticked or not, shows it the same way.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a26</sup>
 
 <a id="a27"></a>
@@ -2525,14 +2556,6 @@ Question: should Crossmark show as a metadata block? Lean: yes, as the
 plugin declares.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a62</sup>
 
-<a id="a63"></a>
-**A63 — The "Metrics" chart's line is squeezed into its top left corner** · 🐞 · user-visible.
-The "Metrics" tab's chart of the article's downloads draws its line in
-its top left corner, out of scale with the axes that span the whole
-chart, whether the tab is pressed or opened by its address; the monthly
-figures cannot be read from it.
-Since: 2026-12-01 (new) · Basis: probe. <sup>f-a63</sup>
-
 <a id="a64"></a>
 **A64 — "Cite this peer review" leads to "404 Not Found"** · 🐞 · user-visible.
 A public review's "Cite this peer review: {DOI}" link opens a new tab on
@@ -2741,6 +2764,21 @@ Question: what should an article whose peer review ended with no
 confirmed review read? Lean: 🐞; either "Peer review has not been
 completed yet.", or a "Peer Review" tab that says why it is empty.
 Since: 2026-12-09 (new) · Basis: probe. <sup>f-a85</sup>
+
+<a id="a86"></a>
+**A86 — The "Metrics" chart's months are unreadable while "Default Theme" is unticked** · 🐞 · user-visible.
+On a journal using Eidos whose Plugins list has "Default Theme"
+unticked, the "Metrics" chart names its first month
+"##plugins.themes.default.displayStats.monthInitials##" and leaves the
+other eleven unnamed, so a reader cannot tell which month a figure
+belongs to; with "Default Theme" ticked each month shows its short name
+("Jan" … "Dec").
+Since: 2026-12-01 (new) · Basis: probe. <sup>f-a86</sup>
+
+### Retired
+
+<a id="a63"></a>
+**A63 — The "Metrics" chart's line is squeezed into its top left corner** · ✅ · retired. Overturned: not a bug.
 
 ---
 
@@ -3271,6 +3309,27 @@ journal with "Publicly Show Reviewer Comments" off, no block (a review
 requested while it was off counts as none, `notStarted`); the Default
 Theme on the same states, no status anywhere (Cross-feature
 interactions). No crash, no response of 400 or more, no console error.
+
+The "Metrics" chart (Rules 35, 35a; Settings bullet 29):
+`tab-metrics.blade` hands `pkp-usage-chart` the data of
+`ThemePlugin::getUsageStatsChartData()` (the page's `monthLabels` and
+`noStatsMessage`), drawn as a Chart.js line chart with its drawing
+animation on. The chart counts any data as data, and a published
+article's months always hold a zero each, so `noStatsMessage` never
+shows. Live-probed 2026-12-14 (OJS `a3434179fb`, two runs, a visitor
+and a Reader, the tab pressed and opened by `?section=metrics`): an
+article with file downloads seeded 40 and 10 days before, "Jan" …
+"Dec", 3 in November and 2 in December, its abstract views not
+counted; 150 ms after the tab opened the line spanned only the plot's
+top left, and from 1.5 s on (pressed at once, after 5 s, or by address)
+it sat at scale, October to December between 0 and 3.0, still so after
+the window was narrowed to 1000 px and widened again. A full-page
+screenshot replays the drawing: a read just after one caught the top
+left frame in four of six trials, every read 2.5 s later the line at
+scale; the screenshot of 2026-12-03 behind the retired A63 shows that
+frame. An article never downloaded: twelve zeros, a flat line and no
+text in the tab, though the page carries `noStatsMessage` "Download data
+is not yet available.".
 
 <a id="fn-n"></a>
 **n — the viewers.** Eidos `templates/plugins/generic/pdfJsViewer/templates/display.blade`
@@ -3903,13 +3962,20 @@ available."
 **f-a26** — Note l: the condition is inverted. Live-probed 2026-12-03
 (two runs): 12 views and 5 downloads, no block; 4 and 0, "4 views and 0
 downloads since …"; 0 and 0, "0 views and 0 downloads since …".
+Live-probed 2026-12-14 (two runs, a visitor): on "Metadata", 6 views
+and 5 downloads, no block; 0 and 0, "0 views and 0 downloads since June
+3, 2025."; the same with "Default Theme" unticked.
 
 <a id="fn-f-a27"></a>
 **f-a27** — Note m (`metrics` always added); the Default Theme's
 `displayStats` option (U10 Rule 9). Live-probed 2026-12-03 (two runs):
 the Default Theme's tab ticks "Do not display submission usage
 statistics chart for reader." on a new journal; Eidos's tab has no such
-field and every article shows "Metrics".
+field and every article shows "Metrics". Live-probed again 2026-12-14
+(two runs): on a journal left on the Default Theme with that choice,
+its article with downloads shows no chart; on Eidos, articles with and
+without downloads show "Metrics" to a visitor and a Reader, "Default
+Theme" ticked or not.
 
 <a id="fn-f-a28"></a>
 **f-a28** — Note m: no Eidos template or core metadata block reads the
@@ -4149,14 +4215,6 @@ runs): with that setting stored on, no "Crossmark" box in either list
 and no block on the article, whose page does load Crossref's widget
 script; why the block is missing was not traced.
 
-<a id="fn-f-a63"></a>
-**f-a63** — Note m (`tab-metrics.blade`, `pkp-usage-chart`,
-`ThemePlugin::getUsageStatsChartData()`). Live-probed 2026-12-03 (two
-runs): the chart's data held "All Downloads" by month over the last
-twelve months (3 in October, 2 in November); the line drawn in the top
-left corner at about 3 over January, the axes across the whole box,
-both with the tab pressed and opened by its address.
-
 <a id="fn-f-a64"></a>
 **f-a64** — Note m (`peer-review-content.blade`). Live-probed 2026-12-03
 (two runs): the link's address is the DOI alone (`10.1234/…`), opened
@@ -4360,6 +4418,22 @@ two reviewers accepted and one with one, nothing submitted: "Completed
 on March 20, 2026. View the full peer review record." and, on "Peer
 Review", "Peer review data is not yet available."; the summary's
 `reviewStatus` `complete` with `dateCompleted` "2026-03-20".
+
+<a id="fn-f-a86"></a>
+**f-a86** — Note m: `ThemePlugin::getUsageStatsChartData()` takes the
+month names from `plugins.themes.default.displayStats.monthInitials` and
+the no-data text from `…displayStats.noStats`, keys of the Default
+Theme's locale file, which is not loaded while that plugin is disabled;
+the page then carries `monthLabels` as the one raw key, and the chart
+draws it under January and nothing under the other eleven months (the
+unshown `noStatsMessage` is its raw key too). Live-probed 2026-12-14
+(OJS `a3434179fb`, two runs, a visitor and a Reader, the tab pressed
+and opened by `?section=metrics`): "Default Theme" unticked on the
+journal's Plugins list ("Are you sure you want to disable this
+plugin?", then "The plugin "Default Theme" has been disabled."), the
+key slanted under the chart and the plot in its upper right, the
+figures unchanged (3 in November, 2 in December); ticked again, "Jan"
+… "Dec".
 
 ## Reference — entry points & surfaces
 
