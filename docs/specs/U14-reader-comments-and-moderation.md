@@ -881,17 +881,24 @@ scenario's footnote. <sup>s0</sup>
 
 13. **The writer's account is merged away or removed from the journal** {OJS}
 
-    Given: two Readers, A and B, and the Journal Manager of a scratch
-    journal with public comments on and a published article carrying an
-    approved comment by A, reported by B, and an approved comment by B; the
-    Journal Manager's Tasks panel holds the rows about both comments and the
-    report; the Journal Manager on Settings › Users & Roles › Users.
+    Given: two Readers, A and B, the Journal Manager, a Journal editor and a
+    Section editor of a scratch journal with public comments on and a
+    published article carrying an approved comment by A, reported by B, an
+    approved comment by B, and a second comment by A that the Journal editor
+    approved on the Comments page; the Journal Manager's Tasks panel holds
+    the rows about the first two comments and the report; the Journal
+    Manager on Settings › Users & Roles › Users.
 
     - **"Merge user"**: on B's row press "Merge user" and merge the account
       into A's: B's comment is still listed under "All" and "Approved", with
       A's name under "User", and shown on the landing page under A's name;
       "Reported" still lists A's comment, whose "Reports" table holds B's
       reason in A's name.
+    - **A moderator's "Merge user"**: merge the Journal editor's account
+      into the Section editor's: the comment the Journal editor approved is
+      still listed under "All" and "Approved", its panel's note reading
+      "approved on {today} by" the Section editor's name, and shown on the
+      landing page.
     - **"Remove User"**: on A's row press "Remove User" and confirm: A's
       comment is still listed under "All" and "Approved".
     - **The Tasks panel**: the Journal Manager's rows about B's comment and
@@ -981,7 +988,6 @@ Left out of the scenarios above, by reason:
 - **Planned**:
   - the guard for A14 (issue report `docs/issues/U14-A14-refused-comment-report-loses-reason.md`): once fixed, a reader whose report is refused because the session ended keeps "Report Comment" open with the typed reason under the "Error" window, and a report on a comment hidden meanwhile drops the comment from the list. [report 2026-10-26]
   - the Comments page's browser tab reading "Comments | {journal}" on each of its lists and after a reload (Rule 10; A13) [report 2026-10-04]
-  - a merged moderator's approvals: after a moderator's account is merged, the comments that moderator approved stay listed under "All" and "Approved" and shown on the landing page, the panel's note naming the account merged into (Rule 18b; needs a second moderator in scenario 13's given) [upstream 2026-12-14]
 - **Rarely met**:
   - an Editor whose role does not permit settings changes, refused the "Comments" tab and still opening the Comments page {OJS OMP} (Actors rows 5 and 6; a preprint server has no second manager-level role to untick): unticking "Permit changes to Settings" on a role is a setup few journals make, not a state an editor meets in an ordinary week
   - a Site Administrator holding no manager role in the journal, with no task row in their Tasks panel (Actors row 7): the state needs the Site Administrator's manager role ended on their own edit page, a setup no journal makes in an ordinary week
@@ -2193,7 +2199,12 @@ the confirm names both usernames (footnote o). "Remove User" asks "Remove
 this user from this journal? This action will unenroll the user from all
 roles within this journal." (footnote o). The merge moves B's comment and
 report to A before B's account goes (footnote o), so their rows keep
-their text.
+their text. The Journal editor (`editor`) approves the pending comment
+on the Comments page, so the approval's `approvedByUserId` is theirs
+(a seeded `approved: true` names no approver); the Section editor
+(`sectionEditor`) is the account merged into because it is no moderator
+(Actors & permissions), so the merged account's task rows go to it and
+the Journal Manager's Tasks panel gains none of them.
 
 <a id="fn-s14"></a>
 **s14 — scenario 14.** A scratch press or preprint server seeded

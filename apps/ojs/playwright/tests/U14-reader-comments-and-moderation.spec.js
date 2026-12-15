@@ -1499,9 +1499,10 @@ test.describe('reader comments & moderation', () => {
     test("S13: the writer's account is merged away or removed from the journal", async ({page, asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s13', testInfo);
-        const {mg, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'au', 'ra', 'rb']);
+        const {mg, ed, se, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'ed', 'se', 'au', 'ra', 'rb']);
         const textA = `S13 comment by A ${tag}.`;
         const textB = `S13 comment by B ${tag}.`;
+        const textE = `S13 approved by the editor ${tag}.`;
         const reason = `S13 report by B ${tag}.`;
         const article = await seedArticle(ojsApi, {
             tag,
@@ -1510,9 +1511,21 @@ test.describe('reader comments & moderation', () => {
             userComments: [
                 {user: ra, text: textA, approved: true, reports: [{user: rb, note: reason}]},
                 {user: rb, text: textB, approved: true},
+                {user: ra, text: textE, approved: false},
             ],
         });
         const commentA = article.userComments[0].id;
+
+        // The Journal editor approves A's pending comment on the Comments page (the given).
+        const editor = new CommentsPage(await pageAs(asUser, ed), tag);
+        await editor.goto();
+        await editor.openTab('Hidden/Needs Approval');
+        await editor.viewComment(editor.row(textE));
+        await editor.setApproval('Approve Comment');
+        await editor.openTab('Approved');
+        await editor.viewComment(editor.row(textE));
+        await expect(editor.note()).toContainText(`approved on ${today()} by Eddie Editor.`);
+        await editor.closeCommentPanel();
 
         // The manager's panel holds the rows about both comments and the report (the given).
         const manager = await pageAs(asUser, mg);
@@ -1547,7 +1560,24 @@ test.describe('reader comments & moderation', () => {
         await expect(visitor.comment(textA)).toHaveCount(1);
         await expect(visitor.comment(textB)).toHaveCount(1);
         await expect(visitor.author(visitor.comment(textB))).toContainText(nameA);
-        await visitor.expectPartCount(VERSION_1, 2);
+        await visitor.expectPartCount(VERSION_1, 3);
+
+        // A moderator's "Merge user": the Journal editor into the Section editor;
+        // the comment the Journal editor approved keeps showing, the note naming
+        // the account merged into (footnote s13).
+        await users.goto(ed);
+        await users.mergeUser(ed, se);
+        await comments.goto();
+        await expect(comments.row(textE)).toHaveCount(1);
+        await comments.openTab('Approved');
+        await expect(comments.row(textE)).toHaveCount(1);
+        await comments.viewComment(comments.row(textE));
+        await expect(comments.note()).toHaveText(APPROVED_NOTE);
+        await expect(comments.note()).toContainText(`approved on ${today()} by Sonia Sectioneditor.`);
+        await comments.closeCommentPanel();
+        await visitor.goto(article.submissionId);
+        await expect(visitor.comment(textE)).toHaveCount(1);
+        await visitor.expectPartCount(VERSION_1, 3);
 
         // "Remove User" on A: A's comment stays listed.
         await users.goto(ra);
