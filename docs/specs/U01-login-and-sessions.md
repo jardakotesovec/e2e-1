@@ -321,11 +321,11 @@ Login, the site's name stands in for the journal's), but after a refused
     sentence varies with the screen; most commonly it is "The current role
     does not have access to this operation." Nothing of the refused screen
     renders. The page around the sentence belongs to
-    [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
-    which records that its heading and the last step of its breadcrumb are
-    empty and its browser tab carries no page name
-    (its finding [A3](U08-navigation-menus-and-site-chrome.md#a3)). Signed out, the
-    same address shows the Login page instead (Rule 4). <sup>l</sup>
+    [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)
+    (its Rule 26a): it is headed "Error", its breadcrumb reads
+    "Home / Error" and its browser tab "Error" and the context's name.
+    Signed out, the same address shows the Login page instead (Rule 4).
+    <sup>l</sup>
 18. **Sessions end from the outside too.** The installation can be
     configured to end a session whose network address changes mid-visit (on
     by default). The Site Administrator can also expire every session at
@@ -1727,9 +1727,14 @@ none touches `authorizationDenied` or the ops in this spec. Live-probed
 2026-07-31 (all three apps): the signed-in denial reads "The current role
 does not have access to this operation."; signed out, the same address
 shows the plain Login page and continues to the requested screen after
-sign-in. The page's frame (`frontend/pages/message.tpl` with no
-`pageTitle` assigned) is [Navigation menus & site chrome A3](U08-navigation-menus-and-site-chrome.md#a3):
-live-probed 2026-10-03 on OJS, OMP and OPS `main` and `stable-3_5_0` (kept
+sign-in. Since pkp/pkp-lib#13242 the method renders the page through
+`PKPTemplateManager::displaySystemMessage()` titled `common.error`
+(`frontend/pages/system-message.tpl`), the frame of
+[Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md) Rule 26a, walked
+2026-12-15 on OJS, OMP and OPS `main` (two runs, U08 note td14). Before it
+the frame was `frontend/pages/message.tpl` with no `pageTitle` assigned,
+[U08 A3](U08-navigation-menus-and-site-chrome.md#a3), retired on `main` and
+still shown on 3.5: live-probed 2026-10-03 on OJS, OMP and OPS `main` and `stable-3_5_0` (kept
 script `shared/playwright/checks/issues/access-denied-page-no-heading/walk.js`),
 and live-probed again 2026-10-02 on OJS `main` by an Author, a Reviewer and a
 section editor typing the role-invitation address
