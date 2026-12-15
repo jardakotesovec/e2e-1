@@ -31,9 +31,10 @@
  * anonymous `page`; the Manager comes from `asUser`. Waits are event-based
  * (the form's own navigation response, the publish/unpublish API responses,
  * web-first assertions) — no hard-coded sleeps. Mailpit is one shared
- * instance, so S1's mail read is scoped to this scratch server's throwaway
- * addresses. The suite runs with TZ=UTC, the PHP servers' clock (S6's
- * "current year").
+ * instance, so S1's mail read is bounded by a control mail sent after the
+ * searches and scoped by this scratch server's throwaway addresses, its
+ * path and the searched words, all unique to the run. The suite runs with
+ * TZ=UTC, the PHP servers' clock (S6's "current year").
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {SearchPage, ArchiveHeaderSearch} = require('../../pages/SearchPages.js');
@@ -41,6 +42,7 @@ const {
     PublicationScreen,
     openWorkflow,
     postPreprint,
+    statusReadout,
     unpostPreprint,
 } = require('../../pages/PublicationPages.js');
 const {DecisionPage} = require('../../pages/DecisionPage.js');
@@ -116,6 +118,30 @@ async function openPreprintEntry(page, contextPath, submissionId, publicationId)
     });
 }
 
+/**
+ * A visitor asks for a password reset on the server's "Forgot your
+ * password?" page: the positive control of S1's mail read (A8).
+ */
+async function requestPasswordReset(page, contextPath, email) {
+    await page.goto(`/index.php/${contextPath}/login/lostPassword`);
+    const form = page.locator('form#lostPasswordForm');
+    await form.locator('input#email').fill(email);
+    await Promise.all([
+        page.waitForResponse((r) => r.request().isNavigationRequest() && r.url().includes('/login/'), {timeout: 30_000}),
+        form.getByRole('button', {name: 'Reset Password'}).click(),
+    ]);
+}
+
+/**
+ * Messages anywhere in the mail catcher carrying `marker`, a token unique
+ * to this run (the scratch server's path, a searched word). Mailpit's `to:`
+ * matches part of an address and every address holds "@", so this read
+ * spans every recipient; the run-unique marker is its scope.
+ */
+function catcherCount(pkpMail, marker) {
+    return pkpMail.count({to: '@', contains: marker});
+}
+
 test.describe('Search (U15)', () => {
     test('S1: find a preprint by a word in its title', async ({page, opsApi, pkpMail}, testInfo) => {
         test.slow();
@@ -124,7 +150,10 @@ test.describe('Search (U15)', () => {
         const titleA = `Notes on ${wordA}`;
         const titleB = `Notes on ${wordB}`;
         const users = contextUsers(tag);
-        await opsApi.createContext({tag, users});
+        // The server's contact is a throwaway address too, so every address
+        // the server could mail is this test's own (the mail read below).
+        const contactEmail = `${tag}ct@mail.test`;
+        await opsApi.createContext({tag, context: {contactEmail}, users});
         const {submissionId} = await opsApi.createSubmission({
             tag: `${tag}a`,
             context: tag,
@@ -190,29 +219,40 @@ test.describe('Search (U15)', () => {
         await search.expectOpen();
         await expect(search.queryBox()).toHaveValue(wordA);
 
-        // The mail catcher holds no email from the searches (Side effects):
-        // read scoped to this scratch server's throwaway addresses once the
-        // searches' page loads have answered. Seeding sends no mail
-        // (Mail::fake), so nothing else could have written to them.
-        for (const {email} of users) {
-            expect(await pkpMail.count({to: email})).toBe(0);
-        }
+        // The mail catcher holds no email from the searches (Side effects),
+        // read whole and bounded by a positive control sent after them: a
+        // password reset for the server's Manager, asked on its "Forgot
+        // your password?" page (A8). Seeding sends no mail (Mail::fake).
+        // Every address the server knows holds the control alone, and across
+        // the whole catcher (every recipient) the control is the one message
+        // naming this server, and none carries a searched word.
+        await requestPasswordReset(page, tag, users[0].email);
+        await pkpMail.find({to: users[0].email, subject: 'Password Reset Confirmation'});
+        expect(await pkpMail.count({to: users[0].email}), 'the Manager holds the control alone').toBe(1);
+        expect(await pkpMail.count({to: users[1].email}), 'no mail to the Author').toBe(0);
+        expect(await pkpMail.count({to: contactEmail}), 'no mail to the contact').toBe(0);
+        expect(await catcherCount(pkpMail, tag), 'one message in the catcher names the server').toBe(1);
+        expect(await catcherCount(pkpMail, wordA), 'no message carries the searched word').toBe(0);
+        expect(await catcherCount(pkpMail, wordB), "no message carries the other preprint's word").toBe(0);
     });
 
     test('S2: abstract and contributor names are searched too', async ({page, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s2', testInfo);
-        const [wordTitle, wordAbstract, wordFamily, wordFrench, wordOther, wordHarbour] = makeWords(6);
+        const [wordTitle, wordAbstract, wordFamily, wordFrench, wordOther, wordHarbour, wordKeyword, wordSubject, wordSection] =
+            makeWords(9);
         const familyName = wordFamily[0].toUpperCase() + wordFamily.slice(1);
         const titleA = `The publications of children about ${wordTitle}`;
         const titleAFrench = `Les publications des enfants sur ${wordFrench}`;
         const titleB = `The ${wordOther} study`;
         const titleC = `The ${wordHarbour}-harbour survey`;
         // French beside English as UI and submission language, so the first
-        // preprint's title can carry a French version (fn-s2).
+        // preprint's title can carry a French version; the default section
+        // renamed to a made-up word, so every preprint sits in it (fn-s2).
         await opsApi.createContext({
             tag,
             context: {supportedLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']},
+            sections: [{title: wordSection, abbrev: 'SEC'}],
             users: [
                 ...contextUsers(tag, {authorFamilyName: familyName}),
                 {
@@ -232,6 +272,8 @@ test.describe('Search (U15)', () => {
             submitter: `${tag}au`,
             title: {en: titleA, fr_CA: titleAFrench},
             abstract: `An abstract about ${wordAbstract} and its measurement by ox cart.`,
+            keywords: [wordKeyword],
+            subjects: [wordSubject],
             published: true,
         });
         await opsApi.createSubmission({
@@ -280,6 +322,14 @@ test.describe('Search (U15)', () => {
         await search.search(wordAbstract);
         await expectFirstOnly();
 
+        // The keyword in the result (Rule 6): the first preprint's result
+        // lists its keyword, under its contributors (and above its date line).
+        await expect(search.resultKeywords(titleA)).toHaveText([wordKeyword]);
+        const layout = await search.resultLayout(titleA);
+        if (!layout.authors || !layout.keywords || !layout.details) throw new Error('result part missing');
+        expect(layout.keywords.top).toBeGreaterThanOrEqual(layout.authors.bottom);
+        expect(layout.keywords.bottom).toBeLessThanOrEqual(layout.details.top);
+
         // The made-up family name of one preprint's contributor (Rule 3).
         await search.search(familyName);
         await expectFirstOnly();
@@ -292,6 +342,15 @@ test.describe('Search (U15)', () => {
         // The French title's word, the site read in English (Rule 3).
         await search.search(wordFrench);
         await expectFirstOnly();
+
+        // Keyword, subject and section name (Rule 3): none is searched by
+        // the box, so each typed alone reads "No Results" (the abstract word
+        // above, listing the same preprint the same way, is the control; the
+        // keyword's seed shows in that result).
+        for (const word of [wordKeyword, wordSubject, wordSection]) {
+            await search.search(word);
+            await search.expectNoResults();
+        }
 
         // Whole words (Rule 4): a fragment finds nothing; "publication"
         // finds "publications" on PostgreSQL and nothing on MySQL or
@@ -658,6 +717,16 @@ test.describe('Search (U15)', () => {
         await movedInput.fill('2024-06-08');
         await screen.save();
 
+        // Still posted, not posted again (Rule 12): the page opened afresh
+        // shows the saved 8th under the published-version banner, the
+        // header still reads "Posted" and offers "Unpost", and no "Post".
+        await openPreprintEntry(managerPage, tag, first.submissionId, first.publicationId);
+        await expect(screen.input('issueEntry', 'datePublished')).toHaveValue('2024-06-08', {timeout: 30_000});
+        await expect(screen.publishedWarning()).toBeVisible();
+        await expect(statusReadout(managerPage)).toContainText('Posted');
+        await expect(managerPage.getByRole('button', {name: 'Unpost', exact: true})).toBeVisible();
+        await expect(managerPage.getByRole('button', {name: 'Post', exact: true})).toHaveCount(0);
+
         // The visitor, at once (Rules 9, 12): no runJobs() between the save
         // and these reads (the result line and the filters read the
         // publication's own date, and an edit queues no index job, A3, so
@@ -758,6 +827,14 @@ test.describe('Search (U15)', () => {
         expect(Math.abs((input.left + button.right) / 2 - panel.centre)).toBeLessThanOrEqual(tolerance);
         expect(Math.abs(category.centre - panel.centre)).toBeLessThanOrEqual(tolerance);
 
+        // Its place: above the latest preprints (the section "Latest
+        // preprints" listing the one preprint starts below the panel).
+        await expect(archive.latestPreprints().getByRole('heading', {name: 'Latest preprints', exact: true})).toBeVisible();
+        await expect(archive.latestPreprints().getByRole('link', {name: title, exact: true})).toBeVisible();
+        const home = await archive.placement();
+        if (!home.panel || !home.latest) throw new Error('home page part missing');
+        expect(home.panel.bottom).toBeLessThanOrEqual(home.latest.top);
+
         // A search from the header: submitting opens the Search page with
         // the word in its box and the one preprint, its date line reading
         // "Downloads: 0 - Submitted {date} - Posted {date}" (Rule 17).
@@ -767,9 +844,23 @@ test.describe('Search (U15)', () => {
         await search.expectOnlyResult(title);
         await expect(search.resultDetails(title)).toHaveText(DATE_LINE);
 
-        // The same box and button at the top of the Preprints page behave
-        // the same way.
+        // Back to the home page with the browser's Back button: its archive
+        // box holds the typed word (Rule 17).
+        await archive.goBack();
+        expect(new URL(page.url()).pathname).toBe(`/index.php/${tag}`);
+        await expect(archive.latestPreprints()).toBeVisible();
+        await expect(archive.queryBox()).toHaveValue(word);
+
+        // The same box and button at the top of the Preprints page (right
+        // under its heading "Archives", above its list) behave the same way.
         await archive.gotoPreprints();
+        await expect(archive.preprintsHeading()).toBeVisible();
+        await expect(archive.preprintsList().getByRole('link', {name: title, exact: true})).toBeVisible();
+        const preprints = await archive.placement();
+        if (!preprints.panel || !preprints.heading || !preprints.list) throw new Error('Preprints page part missing');
+        expect(preprints.before).toMatch(/^h1\b/);
+        expect(preprints.panel.top).toBeGreaterThanOrEqual(preprints.heading.bottom);
+        expect(preprints.panel.bottom).toBeLessThanOrEqual(preprints.list.top);
         await expect(archive.queryBox()).toHaveValue('');
         await expect(archive.searchButton()).toBeVisible();
         await archive.search(word);
@@ -777,10 +868,15 @@ test.describe('Search (U15)', () => {
         await expect(search.queryBox()).toHaveValue(word);
         await search.expectOnlyResult(title);
         await expect(search.resultDetails(title)).toHaveText(DATE_LINE);
+        await archive.goBack();
+        expect(new URL(page.url()).pathname).toBe(`/index.php/${tag}/preprints`);
+        await expect(archive.preprintsHeading()).toBeVisible();
+        await expect(archive.queryBox()).toHaveValue(word);
 
-        // Control: back on the home page, its archive box is empty again
-        // (Rule 17), the Search page's box holding the word being the read
-        // it is set against.
+        // Control: the home page opened again by its address (not with the
+        // browser's Back button): its archive box is empty (Rule 17), the
+        // Back reads above holding the word being the reads it is set
+        // against.
         await archive.gotoHome();
         await expect(archive.searchButton()).toBeVisible();
         await expect(archive.queryBox()).toHaveValue('');

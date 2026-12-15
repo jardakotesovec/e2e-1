@@ -26,6 +26,9 @@
  * - one or more hits: a screen-reader-only `div.pkp_screen_reader[role=status]`
  *   above the list ("Found one item." with one hit; the plural is OJS1's
  *   raw code, never asserted), read from the element's text, not on screen;
+ * - on a journal that requires subscriptions, a restricted issue's article
+ *   is the same summary markup as an open one's (title, authors, date; the
+ *   U15 sweep of 2026-12-14, `resultMarkup` reads it);
  * - nothing found: a `span[role=status]` wrapping `.cmp_notification`
  *   "No Results" and no `.cmp_pagination`;
  * - paging: `.cmp_pagination` with the "{from} - {to} of {total} items"
@@ -261,6 +264,31 @@ exports.SearchPage = class SearchPage extends BasePage {
     /** A result's title link (opens the landing page). */
     titleLink(result) {
         return result.locator('.title a');
+    }
+
+    /**
+     * A result's markup with what names the one article taken out: white
+     * space collapsed, every `href` and `id` value blanked and the given
+     * title replaced by `{title}`, so two results of the same shape read
+     * equal (Rule 16: a restricted issue's article reads like an open one's,
+     * with no lock or note). Waits for the result first (patterns.md
+     * parallel lesson 14b).
+     *
+     * @param {import('@playwright/test').Locator} result
+     * @param {string} title
+     */
+    async resultMarkup(result, title) {
+        await expect(result).toHaveCount(1);
+        await expect(this.titleLink(result)).toContainText(title);
+        return result.evaluate(
+            (li, t) =>
+                li.innerHTML
+                    .replace(/\s+/g, ' ')
+                    .replace(/(href|id)="[^"]*"/g, '$1=""')
+                    .split(t)
+                    .join('{title}'),
+            title
+        );
     }
 
     /**

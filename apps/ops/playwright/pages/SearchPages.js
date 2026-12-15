@@ -20,7 +20,8 @@
  *   `#dateFromMonth`, `#dateFromDay`, `#dateTo…`, each with a leading blank
  *   option), the "Search" button, the results `ul.search_results > li`
  *   (each a `frontend/objects/preprint_summary.tpl` block: `.title a`,
- *   `.authors`, `.details`, no `.galleys_links` when hidden), the
+ *   `.authors`, `.keywords` below them, `.details`, no `.galleys_links`
+ *   when hidden), the
  *   "No Results" notice (`.cmp_notification.notice`), the pagination
  *   (`.cmp_pagination`: `{page_info}` "{from} - {to} of {total} items" and
  *   `smartyPageLinks()` links "<<", "<", numbers, ">", ">>", the current
@@ -37,7 +38,9 @@
  *   to the Search page), inside the grey panel `section.archiveHeader`
  *   whose second part lists the server's top-level categories as links
  *   (`frontend/components/archiveHeader.tpl`, the default theme's
- *   `archiveHeader.less`: background `@bg-shade`, contents centred).
+ *   `archiveHeader.less`: background `@bg-shade`, contents centred),
+ *   above the home page's "Latest preprints" section and right under the
+ *   Preprints page's heading "Archives".
  *
  * Labels are the live locale strings (ops + lib/pkp locale/en at the pinned
  * commits), confirmed against the running OPS fleet while this suite was
@@ -197,6 +200,30 @@ exports.SearchPage = class SearchPage extends BasePage {
     /** The result's galley links (none on the Search page). */
     resultGalleyLinks(title) {
         return this.result(title).locator('.galleys_links li');
+    }
+
+    /** The result's keywords, one entry per term (`.keywords ul.keyword_links > li`, Rule 6). */
+    resultKeywords(title) {
+        return this.result(title).locator('.keywords ul.keyword_links > li');
+    }
+
+    /**
+     * The vertical boxes ({top, bottom}) of one result's contributors line,
+     * keywords and date line, read once the theme's stylesheet is in
+     * (patterns.md parallel lesson 16); a part the result lacks is null.
+     */
+    async resultLayout(title) {
+        await this.stylesApplied();
+        await expect(this.result(title)).toHaveCount(1);
+        return this.result(title).evaluate((li) => {
+            const rect = (selector) => {
+                const el = li.querySelector(selector);
+                if (!el) return null;
+                const b = el.getBoundingClientRect();
+                return {top: b.top, bottom: b.bottom};
+            };
+            return {authors: rect('.authors'), keywords: rect('.keywords'), details: rect('.details')};
+        });
     }
 
     /** The "No Results" notice shown when nothing matches. */
@@ -454,5 +481,60 @@ exports.ArchiveHeaderSearch = class ArchiveHeaderSearch extends BasePage {
     async search(words) {
         await this.queryBox().fill(words);
         await submitAndArrive(this.page, this.searchButton());
+    }
+
+    /**
+     * The browser's Back button, back onto a page carrying the archive
+     * header (the home page or the Preprints page); returns once the
+     * header's form is shown again.
+     */
+    async goBack() {
+        await this.page.goBack();
+        await expect(this.form()).toBeVisible({timeout: 30_000});
+    }
+
+    /** The home page's "Latest preprints" section, below the archive header. */
+    latestPreprints() {
+        return this.page.locator('section.homepage_latest_preprints');
+    }
+
+    /** The Preprints page's heading ("Archives"). */
+    preprintsHeading() {
+        return this.page.locator('.page_issue_archive').getByRole('heading', {level: 1, name: 'Archives', exact: true});
+    }
+
+    /** The Preprints page's list of preprints. */
+    preprintsList() {
+        return this.page.locator('.page_issue_archive ul.cmp_preprint_list');
+    }
+
+    /**
+     * Where the archive header sits on the open page (Rule 17), read once
+     * the theme's stylesheet is in (patterns.md parallel lesson 16): the
+     * vertical boxes ({top, bottom}) of the panel, of the home page's
+     * "Latest preprints" section, of the Preprints page's h1 and of its
+     * list (null for a part the page lacks), and the tag and class of the
+     * element right before the panel.
+     */
+    async placement() {
+        await this.stylesApplied();
+        await expect(this.panel()).toBeVisible();
+        return this.page.evaluate(() => {
+            const rect = (selector) => {
+                const el = document.querySelector(selector);
+                if (!el) return null;
+                const b = el.getBoundingClientRect();
+                return {top: b.top, bottom: b.bottom};
+            };
+            const panel = document.querySelector('section.archiveHeader');
+            const before = panel ? panel.previousElementSibling : null;
+            return {
+                panel: rect('section.archiveHeader'),
+                latest: rect('section.homepage_latest_preprints'),
+                heading: rect('.page_issue_archive h1'),
+                list: rect('.page_issue_archive ul.cmp_preprint_list'),
+                before: before ? `${before.tagName.toLowerCase()}.${before.className}` : null,
+            };
+        });
     }
 };

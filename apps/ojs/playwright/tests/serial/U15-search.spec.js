@@ -30,8 +30,16 @@
  * absence claim is paired with a positive control taken the same way
  * (PRINCIPLES M4). The default `page` carries no storage
  * state, so it is the visitor of every scenario; signed-in actors come
- * from `asUser`. Mailpit is one shared instance, so S1's mail read is
- * scoped to this scratch journal's throwaway addresses. The suite runs
+ * from `asUser`. Mailpit is one shared instance, so S1's mail read covers
+ * this scratch journal's throwaway addresses (its manager, its author and
+ * a principal contact of its own) and the whole catcher by the journal's
+ * path and the searched words, bounded by a password reset asked for the
+ * manager after the searches. S2's first article carries a keyword
+ * and a subject and sits in the default section renamed to a made-up
+ * word (`sections[]`); S5's article sits in a seeded published issue
+ * (`issues[]`), which the Journal Manager unpublishes and publishes again
+ * on Issues; S9's journal starts in subscription mode (`publishingMode`)
+ * with a restricted and an open issue. The suite runs
  * with TZ=UTC, the PHP servers' clock (S6's "current year"). S2's steps
  * whose answer Rule 4 gives per database read `onPostgres` for the answer
  * to expect, and its "ox" step runs on MySQL and MariaDB only (fn-s2,
@@ -45,6 +53,12 @@ const {
     DOES_NOT_PUBLISH_TEXT,
 } = require('../../pages/SearchPages.js');
 const {PublicationScreen} = require('../../pages/PublicationMetadataPages.js');
+const {LostPasswordPage} = require('../../pages/LoginSessionsPages.js');
+const {
+    IssuesAdmin,
+    ISSUES_TEXT,
+    ISSUES_REQUEST,
+} = require('../../../../../shared/playwright/pages/IssuesPages.js');
 const {DecisionPage} = require('../../pages/ReviewStagePages.js');
 const {WorkflowPage} = require('../../../../../shared/playwright/pages/WorkflowPage.js');
 const {runJobs} = require('../../../../../shared/playwright/support/jobs.js');
@@ -88,18 +102,36 @@ const emailOf = (username) => `${username}@mail.test`;
 const PUBLISHED_WARNING =
     'Warning: This version has been published. Editing it may impact the published content.';
 
+/**
+ * Messages anywhere in the mail catcher carrying `marker`, a token unique
+ * to this run (the scratch journal's path, a searched word). Mailpit's
+ * `to:` matches part of an address, so `'@'` spans every recipient; read
+ * only after a control mail has arrived (A8).
+ */
+function catcherCount(pkpMail, marker) {
+    return pkpMail.count({to: '@', contains: marker});
+}
+
+/** The subject of the password-reset mail S1 takes as its positive control. */
+const RESET_SUBJECT = 'Password Reset Confirmation';
+
 /** Editorial decisions that carry a seeded submission to Production without publishing it. */
 const TO_PRODUCTION = ['skipExternalReview', 'sendToProduction'];
+
+/** A scratch journal's own principal contact (S1's mail read covers it). */
+const contactOf = (tag) => `${tag}pc@mail.test`;
 
 /**
  * Seed a scratch journal with a manager and the given author users, each
  * `{username, givenName, familyName}`; `context` adds keys to the context
- * spec (a name, the locales).
+ * spec (a name, the locales); `keys` adds top-level context scenario keys
+ * (`sections`, `issues`, `publishingMode`).
  */
-async function seedJournal(ojsApi, tag, {name, context = {}, authors, extraUsers = []}) {
+async function seedJournal(ojsApi, tag, {name, context = {}, authors, extraUsers = [], keys = {}}) {
     const contextSpec = {...(name ? {name} : {}), ...context};
     return ojsApi.createContext({
         tag,
+        ...keys,
         context: Object.keys(contextSpec).length ? contextSpec : undefined,
         users: [
             {username: `mgr${tag}`, roles: ['manager'], givenName: 'Mona', familyName: 'Managerson'},
@@ -122,6 +154,9 @@ test.describe('Search (queue-drained index)', () => {
         const author = `aut${tag}`;
         const manager = `mgr${tag}`;
         await seedJournal(ojsApi, tag, {
+            // Its own principal contact, so every address the journal could
+            // mail is a throwaway one this test reads (Mailpit is shared).
+            context: {contactName: 'Paula Contact', contactEmail: contactOf(tag)},
             authors: [{username: author, givenName: 'Ada', familyName: 'Authorson'}],
         });
         const titleA = `The ${wordA} study`;
@@ -183,25 +218,44 @@ test.describe('Search (queue-drained index)', () => {
         await search.expectOpen();
         await expect(search.queryBox()).toHaveValue(wordA);
 
-        // The mail catcher holds no email from the searches (Side effects):
-        // read scoped to this scratch journal's throwaway addresses after
-        // the searches' page loads have answered. Seeding sends no mail
-        // (Mail::fake), so nothing else could have written to them.
-        expect(await pkpMail.count({to: emailOf(manager)})).toBe(0);
-        expect(await pkpMail.count({to: emailOf(author)})).toBe(0);
+        // The mail catcher holds no email from the searches (Side effects),
+        // read whole: every address of this scratch journal (its Journal
+        // Manager, its author, its principal contact), bounded by a positive
+        // control sent after the searches, a password reset the visitor asks
+        // for the Journal Manager, whose inbox then holds that one message.
+        // Seeding sends no mail (Mail::fake), so only the test's own actions
+        // could have written to these addresses.
+        const reset = new LostPasswordPage(page);
+        await reset.gotoContext(tag);
+        await reset.request(emailOf(manager));
+        await pkpMail.find({to: emailOf(manager), subject: RESET_SUBJECT});
+        expect(await pkpMail.count({to: emailOf(manager)}), 'the manager received the control alone').toBe(1);
+        for (const address of [emailOf(author), contactOf(tag)]) {
+            expect(await pkpMail.count({to: address}), `no mail to ${address}`).toBe(0);
+        }
+        // The whole catcher, any recipient (`admin`, enrolled as a manager of
+        // every scratch journal, included): the one message naming this
+        // journal's path is the control, and none carries a searched word.
+        expect(await catcherCount(pkpMail, tag), 'one message in the catcher names the journal').toBe(1);
+        expect(await catcherCount(pkpMail, wordA), 'no message carries the searched word').toBe(0);
+        expect(await catcherCount(pkpMail, wordB), "no message carries the other article's word").toBe(0);
     });
 
     test('S2: Abstract and contributor names are searched too', async ({page, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s2', testInfo);
-        const [titleWord, abstractWord, nameWord, frenchWord, controlWord, hyphenWord] = makeWords(6);
+        const [titleWord, abstractWord, nameWord, frenchWord, controlWord, hyphenWord, keyword, subject, sectionName] =
+            makeWords(9);
         const familyName = capitalize(nameWord);
         const authorA = `auta${tag}`;
         const authorB = `autb${tag}`;
         // French beside English as UI and submission language, so the first
-        // article's title can carry a French version (fn-s2).
+        // article's title can carry a French version; the journal's default
+        // section, which every article sits in, renamed to a made-up word
+        // (fn-s2: the first `sections[]` entry renames it).
         await seedJournal(ojsApi, tag, {
             context: {supportedLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']},
+            keys: {sections: [{title: {en: sectionName}, abbrev: 'ART'}]},
             authors: [
                 {username: authorA, givenName: 'Zelda', familyName},
                 {username: authorB, givenName: 'Sam', familyName: 'Smith'},
@@ -214,11 +268,13 @@ test.describe('Search (queue-drained index)', () => {
         const titleAFrench = `Les publications des enfants sur ${frenchWord}`;
         const titleB = `The ${controlWord} study`;
         const titleC = `The ${hyphenWord}-harbour survey`;
-        await ojsApi.createSubmission({
+        const {submissionId: idA} = await ojsApi.createSubmission({
             tag, context: tag, submitter: authorA,
             title: {en: titleA, fr_CA: titleAFrench},
             published: true,
             abstract: `An abstract about ${abstractWord} and its measurement by ox cart.`,
+            keywords: [keyword],
+            subjects: [subject],
         });
         await ojsApi.createSubmission({
             tag, context: tag, submitter: authorB, title: titleB, published: true,
@@ -271,6 +327,22 @@ test.describe('Search (queue-drained index)', () => {
         // The French title's word, the site read in English (Rule 3).
         await search.search(frenchWord);
         await expectFirstOnly();
+
+        // Keyword, subject and section name (Rule 3): each typed into the
+        // box gives "No Results". Positive control: the first article is in
+        // the index (found by its other words above), and its landing page
+        // carries the keyword ("Keywords:"), the section's name ("Section")
+        // and the subject (its DC.Subject meta), so the seed holds all three.
+        for (const word of [keyword, subject, sectionName]) {
+            await search.search(word);
+            await search.expectNoResults();
+        }
+        await page.goto(`/index.php/${tag}/en/article/view/${idA}`);
+        const details = page.locator('.obj_article_details');
+        await expect(details.locator('.item.keywords')).toHaveText(new RegExp(`^\\s*Keywords:\\s*${keyword}\\s*$`));
+        await expect(details).toContainText(sectionName);
+        await expect(page.locator(`meta[name="DC.Subject"][content="${subject}"]`)).toHaveCount(1);
+        await search.goto();
 
         // Whole words (Rule 4): a fragment finds nothing; "publication"
         // finds "publications" on PostgreSQL only (MySQL and MariaDB: a
@@ -404,17 +476,21 @@ test.describe('Search (queue-drained index)', () => {
     });
 
     test('S5: Unpublishing removes, republishing restores @solo', async ({page, asUser, ojsApi}, testInfo) => {
-        test.slow();
+        test.setTimeout(300_000); // two publish cycles, each with its queue drain
         const tag = makeTag('s5', testInfo);
         const [word] = makeWords(1);
         const author = `aut${tag}`;
         const manager = `mgr${tag}`;
+        // One published issue holding the article (fn-s5).
+        const issue = {volume: 1, number: 1, year: 2026};
+        const issueName = 'Vol. 1 No. 1 (2026)';
         await seedJournal(ojsApi, tag, {
             authors: [{username: author, givenName: 'Ada', familyName: 'Authorson'}],
+            keys: {issues: [{...issue, published: true}]},
         });
         const title = `Notes on ${word}`;
         const {submissionId} = await ojsApi.createSubmission({
-            tag, context: tag, submitter: author, title, published: true,
+            tag, context: tag, submitter: author, title, published: true, issue,
         });
         runJobs();
 
@@ -438,14 +514,51 @@ test.describe('Search (queue-drained index)', () => {
         await search.search(word);
         await search.expectNoResults();
 
-        // Published again: Control, still "No Results" until the background
-        // jobs run; then listed again.
-        await publication.publish();
+        // Published again, back into its issue: Control, still "No
+        // Results" until the background jobs run; then listed again.
+        await publication.publish({backIssueLabel: /Vol\. 1 No\. 1 \(2026\)/});
         await search.search(word);
         await search.expectNoResults();
         runJobs();
         await search.search(word);
-        await search.expectOnlyResult(title);
+        const listed = await search.expectOnlyResult(title);
+        const landingUrl = await search.titleLink(listed).getAttribute('href');
+        expect(landingUrl).toMatch(new RegExp(`/${tag}/article/view/${submissionId}$`));
+
+        // The issue unpublished: the Journal Manager's "Unpublish Issue" on
+        // Issues › "Back Issues", confirmed. The visitor's search reads "No
+        // Results" at once, and the article's landing page, opened by its
+        // address, answers a page-not-found error (Rule 12, Side effects).
+        const issues = new IssuesAdmin(managerPage, tag);
+        await issues.goto('Back Issues');
+        const unpublish = await issues.openQuestion(
+            'Back Issues', issueName, 'Unpublish Issue', ISSUES_TEXT.unpublishQuestion
+        );
+        await issues.answer(unpublish, 'OK', ISSUES_REQUEST.unpublish);
+        await expect(issues.names('Back Issues')).toHaveCount(0);
+        await search.search(word);
+        await search.expectNoResults();
+        const gone = await page.goto(landingUrl || '');
+        expect(gone?.status()).toBe(404);
+        await expect(page.getByRole('heading', {name: '404 Not Found'})).toBeVisible();
+
+        // The issue published again with "Publish Issue" from "Future
+        // Issues" (its "Send an email about this to all registered users."
+        // box unticked: the mail is not this scenario's). Control: the
+        // visitor's search still reads "No Results" until the jobs run; once
+        // they have, the article is listed and its landing page opens again.
+        await issues.goto('Future Issues');
+        const publishIssue = await issues.openPublish(issueName);
+        await publishIssue.mailBox().uncheck();
+        await publishIssue.ok();
+        await search.goto();
+        await search.search(word);
+        await search.expectNoResults();
+        runJobs();
+        await search.search(word);
+        const back = await search.expectOnlyResult(title);
+        await search.openResult(back, title);
+        await expect(page).toHaveURL(new RegExp(`/${tag}/article/view/${submissionId}\\b`));
     });
 
     test('S6: Paging through a long list', async ({page, ojsApi}, testInfo) => {
@@ -700,8 +813,8 @@ test.describe('Search (queue-drained index)', () => {
 
         // Control: "By Journal" set to the first journal, its own word is
         // still found (the limit's positive control); the second journal's
-        // word gives "No Results", while the select shows blank again
-        // (OJS2, as the scenario states).
+        // word gives "No Results". What the select shows after a search is
+        // OJS2's and is not judged (M3).
         await search.goto();
         await search.byJournalSelect().selectOption({label: nameA});
         await search.search(wordA);
@@ -709,24 +822,73 @@ test.describe('Search (queue-drained index)', () => {
         await search.byJournalSelect().selectOption({label: nameA});
         await search.search(wordB);
         await search.expectNoResults();
-        await expect(search.byJournalSelect()).toHaveValue('');
     });
 
     test('S9: A journal that does not publish online', async ({page, asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s9', testInfo);
+        const [word] = makeWords(1);
+        const author = `aut${tag}`;
         const manager = `mgr${tag}`;
         const reader = `rdr${tag}`;
+        // A journal that restricts content to subscribers, with one
+        // restricted and one open issue, one article in each sharing the
+        // made-up word, each with a PDF galley (fn-s9).
+        const restrictedIssue = {volume: 1, number: 1, year: 2026};
+        const openIssue = {volume: 1, number: 2, year: 2026};
         await seedJournal(ojsApi, tag, {
-            authors: [],
+            authors: [{username: author, givenName: 'Ada', familyName: 'Authorson'}],
             extraUsers: [{username: reader, roles: ['reader'], givenName: 'Rosa', familyName: 'Reader'}],
+            keys: {
+                publishingMode: 'subscription',
+                issues: [
+                    {...restrictedIssue, published: true, accessStatus: 'subscription'},
+                    {...openIssue, published: true, accessStatus: 'open'},
+                ],
+            },
         });
+        const restrictedTitle = `Restricted ${word} essay`;
+        const openTitle = `Open ${word} essay`;
+        const galleys = [{label: 'PDF', file: 'article.pdf'}];
+        const {submissionId: restrictedId} = await ojsApi.createSubmission({
+            tag, context: tag, submitter: author, title: restrictedTitle, published: true,
+            issue: restrictedIssue, galleys,
+        });
+        const {submissionId: openId} = await ojsApi.createSubmission({
+            tag, context: tag, submitter: author, title: openTitle, published: true,
+            issue: openIssue, galleys,
+        });
+        runJobs();
 
-        // Control: while the journal publishes online, a visitor gets the
-        // page from the header link.
+        // A restricted issue's article (Rule 16): the visitor, from the
+        // header's "Search" link, types the word: both articles listed,
+        // each with its title, contributors and published date, and the
+        // restricted one's result reads like the open one's: the same
+        // markup but for the title and its address, no lock or note.
         const visitor = new SearchPage(page, tag);
         await visitor.gotoJournalHome();
         await visitor.openFromHeader();
+        await visitor.search(word);
+        await expect(visitor.results()).toHaveCount(2);
+        for (const title of [restrictedTitle, openTitle]) {
+            const result = visitor.resultByTitle(title);
+            await expect(result).toHaveCount(1);
+            await expect(result.locator('.meta .authors')).toHaveText('Ada Authorson (Author)');
+            await expect(result.locator('.meta .published')).toHaveText(/^\s*\d{4}-\d{2}-\d{2}\s*$/);
+            await expect(result.locator('.galleys_links')).toHaveCount(0);
+        }
+        const restrictedMarkup = await visitor.resultMarkup(visitor.resultByTitle(restrictedTitle), restrictedTitle);
+        const openMarkup = await visitor.resultMarkup(visitor.resultByTitle(openTitle), openTitle);
+        expect(restrictedMarkup).toEqual(openMarkup);
+        expect(restrictedMarkup).not.toMatch(/subscription|restricted|lock/i);
+        // Control: the restriction is real: the restricted article's own
+        // page marks its galley "Requires Subscription", the open one's
+        // does not (the article page decides, Rule 16).
+        await page.goto(`/index.php/${tag}/article/view/${restrictedId}`);
+        await expect(page.locator('a.obj_galley_link.restricted')).toHaveCount(1);
+        await page.goto(`/index.php/${tag}/article/view/${openId}`);
+        await expect(page.locator('a.obj_galley_link')).toHaveCount(1);
+        await expect(page.locator('a.obj_galley_link.restricted')).toHaveCount(0);
 
         // Settings › Distribution › Access: the Journal Manager switches the
         // Publishing Mode off.
@@ -749,8 +911,8 @@ test.describe('Search (queue-drained index)', () => {
         await expect(readerPage.locator('input#query')).toHaveCount(0);
 
         // Control: the Journal Manager gets the Search page at the same
-        // address; with open access restored, the visitor gets the page
-        // again.
+        // address; with "Publishing Mode" set to open access, the visitor
+        // gets the page again.
         const managerSearch = new SearchPage(managerPage, tag);
         await managerSearch.goto();
         await setPublishingMode(managerPage, tag, 'open');

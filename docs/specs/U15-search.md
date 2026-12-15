@@ -490,14 +490,18 @@ jobs are run are in the footnote. <sup>s</sup>
    first article is titled "The publications of children about {its
    made-up word}", its abstract holds a second made-up word that appears
    nowhere else, the word "and" and the two-letter word "ox", one of its
-   contributors has a made-up family name, and its title in French
-   carries a made-up word its English title lacks; the second article is
+   contributors has a made-up family name, its title in French
+   carries a made-up word its English title lacks, it carries a made-up
+   keyword and a made-up subject, and it sits in a section (a series on a
+   press) whose name is a made-up word; the second article is
    titled "The {its made-up word} study"; the third is titled "The {its
    made-up word}-harbour survey"; only the first article holds "and", and
    only the third holds "harbour".
 
    - **A word in the abstract**: type the first article's abstract word and
      press "Search": exactly that article is listed.
+   - **The keyword in the result** {OPS}: on a server, the first article's
+     result in that list shows its keyword under its contributors (Rule 6).
    - **A contributor's family name**: type the made-up family name and
      press "Search": exactly that article is listed.
    - **Capitals**: type the first article's title word all in capitals and
@@ -505,6 +509,10 @@ jobs are run are in the footnote. <sup>s</sup>
    - **The French title**: with the site read in English, type the made-up
      word from the first article's French title and press "Search": that
      article is listed (Rule 3).
+   - **Keyword, subject and section name**: type the first article's
+     keyword and press "Search": "No Results" (on a press, the "No titles
+     were found…" line); type its subject, then the name of its section
+     (its series on a press): the same each time (Rule 3).
    - **Whole words**: type "publi" and press "Search": "No Results" (on a
      press, the "No titles were found…" line), although the first article's
      title holds "publications"; type "publication": the first article is
@@ -566,7 +574,8 @@ jobs are run are in the footnote. <sup>s</sup>
 5. **Unpublishing removes, republishing restores**
 
    Given: the Journal Manager, then a visitor, on a scratch journal holding
-   one published article with its own made-up word in its title.
+   one published article with its own made-up word in its title, in a
+   published issue {OJS}.
 
    - **Before**: the Journal Manager, signed in, searches the made-up word:
      the article is listed.
@@ -577,6 +586,14 @@ jobs are run are in the footnote. <sup>s</sup>
    - **Published again**: publish it again, then run the site's background
      jobs: once they have run, the visitor's search lists the article
      again.
+   - **The issue unpublished and published again** {OJS}: the Journal
+     Manager unpublishes the issue that holds the article with "Unpublish
+     Issue" ([Issues](U50-issues.md)): the visitor's search for the word
+     reads "No Results" at once, and the article's landing page, opened by
+     its address, answers a page-not-found error. The Journal Manager then
+     publishes the issue again with "Publish Issue": the visitor's search
+     still reads "No Results" until the site's background jobs have run,
+     and lists the article once they have (Rule 12, Side effects).
    - **Control**: until the jobs have run, the visitor's search still reads
      "No Results". <sup>s5</sup>
 
@@ -665,22 +682,31 @@ Journal-specific:
    - **The second word**: search it: the second journal's article,
      likewise.
    - **Control**: under "Advanced filters", choose the first journal in
-     "By Journal" and search the second word: "No Results", while the
-     select shows blank again ([OJS2](#ojs2)). <sup>s8</sup>
+     "By Journal" and search the second word: "No Results". What the
+     select shows after the search is a known defect and is not judged
+     here ([OJS2](#ojs2)). <sup>s8</sup>
 
 9. **A journal that does not publish online** {OJS}
 
-   Given: the Journal Manager, then a visitor and a Reader, on a scratch
-   journal.
+   Given: a visitor, the Journal Manager and a Reader, on a scratch
+   journal that restricts content to subscribers, holding two published
+   articles that share a made-up word in their titles, one in a restricted
+   issue and one in an open issue.
 
-   - **Settings › Distribution › Access**: set "Publishing Mode" to "OJS
-     will not be used to publish the journal's contents online." and save.
+   - **A restricted issue's article**: the visitor types the word and
+     presses "Search": both articles are listed, each with its title, its
+     contributors and its published date, and the one in the restricted
+     issue carries no lock or note: its result reads like the open one's
+     (Rule 16).
+   - **Settings › Distribution › Access**: the Journal Manager, signed in,
+     sets "Publishing Mode" to "OJS will not be used to publish the
+     journal's contents online." and saves.
    - **A visitor**: pressing the header's "Search" link (still shown) lands
      on the Login page ([OJS3](#ojs3)).
    - **A signed-in Reader**: opening the journal's Search page gets "This
      journal does not publish its content online." instead of the page.
    - **Control**: the Journal Manager, signed in, opens the same address
-     and gets the Search page; with "Publishing Mode" set back to "The
+     and gets the Search page; with "Publishing Mode" set to "The
      journal will provide open access to its contents." and saved, the
      visitor gets the page again. <sup>s9</sup>
 
@@ -701,6 +727,9 @@ Preprint-server-specific:
       press "Search": the Search page opens with the word in its search box
       and that one preprint listed, its date line reading "Downloads: 0 -
       Submitted {date} - Posted {date}".
+    - **Back to the home page**: from those results, use the browser's
+      Back button: the home page's archive box holds the typed word (Rule
+      17).
     - **The Preprints page**: the same box and button sit at its top and
       behave the same way.
     - **Control**: open the server's home page again by its address (not
@@ -744,10 +773,11 @@ Common to every application:
       ([Workflow screen & stage access](U24-workflow-screen-and-stage-access.md#done))
       and then, on the stage it returns to (Submission; Production on a
       server), presses "Decline Submission". The visitor's search still
-      lists the article on every application; its title opens the landing
-      page on a journal, and on a press or preprint server the page "404
-      Not Found", brought by the return alone, not the decline
-      [OMP3](#omp3) [OPS4](#ops4) (Rule 2).
+      lists the article on every application (Rule 2). On a journal its
+      title opens the landing page. On a press or preprint server the
+      title still links to the book's or preprint's page, but that page is
+      not opened here: what it shows from the return on is a known defect
+      [OMP3](#omp3) [OPS4](#ops4).
     - **Deleted**: the Journal Manager deletes the declined submission with
       "Delete" ([Submission stage](U25-submission-stage.md#delete)). The
       visitor's search for the word reads "No Results" at once (on a press,
@@ -770,15 +800,6 @@ Left out of the scenarios above, by reason:
   - a Search address asking for the sort by published date, newest or oldest first, lists the results in date order (Rule 14; A12) [report 2026-10-03]
   - a Search address whose page number is not a number, on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
-  - on a press, the line "1 - 1 of 1 items" under the one book found, as scenario 1's "Under the list" reads it (Rule 7) [sweep 2026-12-14]
-  - on a server, a result listing the preprint's keywords under its contributors (Rule 6) [sweep 2026-12-14]
-  - on a server, back from the Search page with the browser's Back button, the archive box holding the words typed there (Rule 17) [sweep 2026-12-14]
-  - a keyword, a subject and the section name of a published article typed into the box finding nothing (Rule 3) [sweep 2026-12-14]
-  - on a journal that restricts content to subscribers, an article in a restricted issue listed with the same summary as an open one, with no lock or note (Actors row 5, Rule 16) [sweep 2026-12-14]
-  - on a journal, "Unpublish Issue" removing the issue's articles from the results at once, their landing pages answering a page-not-found error, and "Publish Issue" listing them again only once the background jobs have run (Rule 12, Side effects) [sweep 2026-12-14]
-  - scenario 1's mail catcher read whole: no email at all from the searches, on every application (Side effects) [sweep 2026-12-14]
-  - scenario 7 on a server: the preprint still posted after its "Date Posted" is moved without republishing (Rule 12) [sweep 2026-12-14]
-  - scenario 10's positions: the archive header above the latest preprints on the home page, and at the top of the Preprints page (Rule 17) [sweep 2026-12-14]
 - **Rarely met**:
   - "Items per page" changed on Settings › Website › Setup › Lists, the
     results per page following it (Rule 8, Settings): the Journal Manager
@@ -2050,7 +2071,15 @@ answer to expect, and the "ox" step runs on MySQL and MariaDB only,
 Rule 4 stating no PostgreSQL answer for it. Every push, PR and local
 fleet runs PostgreSQL; the MySQL and MariaDB bullet runs in CI's daily
 configurations run (`e2e-matrix.yml`) and on the `mysql` and `mariadb`
-lines. Strings as fn-s3.
+lines. Strings as fn-s3. The keyword, subject and section: the first
+article seeded with the submission scenario's term keys `keywords` and
+`subjects` (one made-up token each, `submitted: true`), and a section
+whose `title` is a made-up token, through the context's `sections[]`
+(OJS, OPS: the first entry renames the default section, so every article
+sits in it) or `series[]` with the book's `series` path (OMP);
+live-probed 2026-12-14 on OJS and OPS (fn-m: each typed into the box gave
+"No Results"; fn-f: the OPS result printed the keyword after the
+contributor line, the OJS result none).
 
 <a id="fn-s3"></a>
 **s3** — Strings: `search.noResults` "No Results" (OJS/OPS);
@@ -2068,7 +2097,14 @@ scratch journal's manager. Live-probed 2026-09-02 on all three apps
 **s5** — Unpublish through the workflow's publication area ("Unpublish";
 OPS "Unpost"; *Publish, schedule & versions*); the removal needs no queue
 drain (fn-k); the republish needs `runJobs()` before the visitor's second
-search. Live-probed 2026-09-02 on all three apps (fn-k).
+search. Live-probed 2026-09-02 on all three apps (fn-k). The issue
+(OJS): the context's `issues[]` with one `published: true` entry and the
+submission's `issue`; "Unpublish Issue" ("Are you sure you want to
+unpublish this published issue?") is the issue row's action on Issues ›
+"Back Issues", which moves the issue to "Future Issues", where its row
+offers "Publish Issue" (*Issues*, its Rules 16 and 18); the landing page `article/view/{id}` is read by
+address; `runJobs()` before the visitor's search after "Publish Issue".
+Live-probed 2026-09-02 and 2026-12-14 (fn-k).
 
 <a id="fn-s6"></a>
 **s6** — 27 published articles sharing one token; page size is the
@@ -2115,9 +2151,14 @@ lands on `…/index.php/index/en`) and then requests
 <a id="fn-s9"></a>
 **s9** — Settings › Distribution › Access, publishing mode radio
 `manager.distribution.publishingMode.none`; message
-`user.authorization.journalDoesNotPublish`; a fresh scratch journal has no
-radio checked, so "restore" means choosing open access. Live-probed
-2026-09-02 (fn-l).
+`user.authorization.journalDoesNotPublish`; the Control's last save
+chooses open access. Live-probed 2026-09-02 (fn-l). The subscription
+journal: the context scenario's `publishingMode: subscription` with two
+`issues[]`, both `published: true`, one `accessStatus: 'subscription'`
+and one `accessStatus: 'open'`, one article in each through the
+submission's `issue`, then `runJobs()`; the results compared as markup
+(title, contributors, date; no icon, label or note), as the 2026-12-14
+probe read them (fn-c).
 
 <a id="fn-s10"></a>
 **s10** — `section.archiveHeader_search form.pkp_search` on `index` and
@@ -2126,7 +2167,11 @@ Live-probed 2026-09-02 (fn-p). The category: one entry in the context
 scenario's `categories[]` (scenarios.md "`categories[]`"; a scratch server
 created without the key has none, so no category line); the label is the
 visible `<label for="query">` `common.searchQuery`, the panel's centring
-the theme's `archiveHeader.less` (fn-p, re-probed 2026-10-15).
+the theme's `archiveHeader.less` (fn-p, re-probed 2026-10-15). The Back
+step: the browser's back navigation (`page.goBack()`) from the Search page,
+the box found by its "Search Query" name holding the word (fn-p, the
+2026-12-14 probe, taken on the Preprints page); the Control opens the home
+page by its address (fn-p).
 
 <a id="fn-s11"></a>
 **s11** — `catalog.browseTitles` renders "1 Titles" (no singular form);

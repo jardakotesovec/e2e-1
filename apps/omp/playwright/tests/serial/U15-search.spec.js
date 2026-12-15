@@ -33,14 +33,18 @@
  * prefix or stem of another and no earlier run's content can match (the
  * engine stems and a long-lived database keeps everything). The visitor is
  * the default `page` (no `user` option → no storage state); the Press
- * Manager comes from `asUser` on the scratch press's own manager. Mailpit
- * reads are scoped to the scratch press's throwaway addresses
- * (`<username>@mail.test`, fn-s1).
+ * Manager comes from `asUser` on the scratch press's own manager. S1's
+ * mail read takes the whole catcher (every recipient) since the searches
+ * began, bounded by a positive control the visitor sends afterwards (a
+ * "Forgot your password?" request for the scratch press's manager): it
+ * assumes nothing else on the slot mails during S1, which holds on CI and
+ * under the machine test lock (fn-s1, A8).
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {
     PressSearchPage,
     CatalogEntryControls,
+    CatalogBookPage,
     SENTENCES,
     declineFromStage,
 } = require('../../pages/SearchPages.js');
@@ -86,10 +90,11 @@ const CATALOG_BOOK = (tag) => new RegExp(`/${tag}/(en/)?catalog/book/\\d+`);
 
 /**
  * A scratch press with its own Press Manager and one or more authors.
- * `context` adds keys to the context spec (a second locale for S2).
+ * `context` adds keys to the context spec (a second locale for S2);
+ * `extra` adds top-level context-scenario keys (S2's `series[]`).
  * Returns the usernames.
  */
-async function seedPress(ompApi, tag, authors = [{key: 'aut'}], context = {}) {
+async function seedPress(ompApi, tag, authors = [{key: 'aut'}], context = {}, extra = {}) {
     const manager = `mgr${tag}`;
     const users = [{username: manager, roles: ['manager'], givenName: 'Mona', familyName: 'Managerson'}];
     const names = {};
@@ -103,12 +108,16 @@ async function seedPress(ompApi, tag, authors = [{key: 'aut'}], context = {}) {
             familyName: author.familyName || 'Plainfield',
         });
     }
-    await ompApi.createContext({tag, context: {name: `Scratch press ${tag}`, ...context}, users});
+    await ompApi.createContext({tag, context: {name: `Scratch press ${tag}`, ...context}, users, ...extra});
     return {manager, ...names};
 }
 
-/** A published book (or, with `published: false`, a submitted one). `title` may be a locale map. */
-async function seedBook(ompApi, {tag, submitter, title, abstract, published = true}) {
+/**
+ * A published book (or, with `published: false`, a submitted one). `title`
+ * may be a locale map; `extra` adds submission keys (S2's `keywords`,
+ * `subjects` and `series`).
+ */
+async function seedBook(ompApi, {tag, submitter, title, abstract, published = true, extra = {}}) {
     const {submissionId} = await ompApi.createSubmission({
         tag,
         context: tag,
@@ -117,8 +126,42 @@ async function seedBook(ompApi, {tag, submitter, title, abstract, published = tr
         abstract: abstract || 'A plain abstract about the subject.',
         submitted: true,
         published,
+        ...extra,
     });
     return submissionId;
+}
+
+/**
+ * Every message Mailpit received at or after `since` (ms), any recipient,
+ * newest first, read page by page until one is older (the whole catcher,
+ * S1). Local until a shared reader exists (proposed:
+ * `pkpMail.receivedSince(since)`).
+ */
+async function mailReceivedSince(pkpMail, since) {
+    const out = [];
+    for (let start = 0; start < 2000; start += 100) {
+        const result = await pkpMail._get('/api/v1/messages', {limit: '100', start: String(start)});
+        const messages = result.messages || [];
+        for (const m of messages) {
+            if (new Date(m.Created).getTime() >= since) out.push(m);
+        }
+        if (!messages.length || new Date(messages[messages.length - 1].Created).getTime() < since) break;
+    }
+    return out;
+}
+
+/** A message's recipients, To, Cc and Bcc. */
+const recipientsOf = (m) => [...(m.To || []), ...(m.Cc || []), ...(m.Bcc || [])].map((a) => a.Address || '');
+
+/**
+ * The visitor's "Forgot your password?" request for `email` on the Login
+ * page's reset form: the mail positive control of S1, sent after the
+ * searches, the same catcher read finding it.
+ */
+async function requestPasswordReset(page, email) {
+    await page.goto('/index.php/index/en/login/lostPassword');
+    await page.locator('input[name="email"]').fill(email);
+    await page.getByRole('button', {name: /Reset password/i}).click();
 }
 
 /** The visible label of the press's search box (S11), local to this suite. */
@@ -144,6 +187,8 @@ test.describe('Search — the press Search page', () => {
         await seedBook(ompApi, {tag, submitter: aut, title: titleA});
         await seedBook(ompApi, {tag, submitter: aut, title: titleB});
         runJobs();
+        // The mail catcher is read whole from here on (Side effects).
+        const searchesBegan = Date.now();
 
         // The header's "Search" link: from the press's home page, the page
         // "Search" opens with an empty box (Rule 1).
@@ -162,12 +207,14 @@ test.describe('Search — the press Search page', () => {
         await expect(parts.date).toHaveText(LONG_DATE);
         await expect(parts.galleyLinks).toHaveCount(0);
 
-        // Under the list: a press shows its "1 Titles" count (and the items
-        // line, coverage owed: coverage-revision/U15.md), and no page links, the list being a single page
-        // (Rules 7, 8). The status line is a journal's and a server's; a
-        // press has none to read.
-        await expect(search.countLine).toHaveText('1 Titles');
+        // Under the list: the line "1 - 1 of 1 items" and no page links, the
+        // list being a single page; a press also shows its "1 Titles" count
+        // above the list (Rules 7, 8). The status line is a journal's and a
+        // server's; a press has none to read. Control for the absent links:
+        // the pagination block itself is there, read by its items line.
+        await expect(search.pagination).toContainText('1 - 1 of 1 items');
         await expect(search.pageLinks()).toHaveCount(0);
+        await expect(search.countLine).toHaveText('1 Titles');
 
         // Control: the other book is absent from the list.
         await search.expectAbsent(titleB);
@@ -181,15 +228,22 @@ test.describe('Search — the press Search page', () => {
         await expect(search.heading).toBeVisible();
         await expect(search.box).toHaveValue(wordA);
 
-        // The mail catcher holds no email from the searches (Side effects):
-        // both searches are synchronous page loads that have answered, so
-        // any mail they sent would already be in the catcher; seeding sends
-        // none (scenarios.md, the mail fake). Read scoped to this press's
-        // two throwaway addresses; the catcher answering its total is the
-        // control that the read itself works.
-        expect(await pkpMail.messageCount()).toBeGreaterThanOrEqual(0);
-        expect(await pkpMail.count({to: emailOf(manager)})).toBe(0);
-        expect(await pkpMail.count({to: emailOf(aut)})).toBe(0);
+        // The mail catcher holds no email from the searches (Side effects),
+        // read whole: every message any recipient received since the
+        // searches began. Seeding sends none (scenarios.md, the mail fake)
+        // and was over before. Positive control, which also bounds the
+        // wait: the visitor then asks "Forgot your password?" for the
+        // press's manager, and that message arrives in the same catcher;
+        // apart from it, nothing arrived.
+        await requestPasswordReset(page, emailOf(manager));
+        await pkpMail.find({to: emailOf(manager), since: new Date(searchesBegan)});
+        const received = await mailReceivedSince(pkpMail, searchesBegan);
+        expect(received.filter((m) => recipientsOf(m).includes(emailOf(manager))).length).toBeGreaterThan(0);
+        const fromSearches = received
+            .filter((m) => !recipientsOf(m).includes(emailOf(manager)))
+            .map((m) => `${m.Subject} → ${recipientsOf(m).join(', ')}`);
+        expect(fromSearches, 'no email arrived from the searches').toEqual([]);
+        expect(await pkpMail.count({to: emailOf(aut), since: new Date(searchesBegan)})).toBe(0);
     });
 
     test('S2: Abstract and contributor names are searched too', async ({page, ompApi}, testInfo) => {
@@ -202,12 +256,17 @@ test.describe('Search — the press Search page', () => {
         const wordAbstract = makeWord(used);
         const wordFamily = makeWord(used);
         const wordFrench = makeWord(used);
+        const wordKeyword = makeWord(used);
+        const wordSubject = makeWord(used);
+        const wordSeries = makeWord(used);
+        const seriesPath = 'scratchseries';
         const titleA = `The publications of children about ${wordA}`;
         const titleAFrench = `Les publications des enfants sur ${wordFrench}`;
         const titleB = `The ${wordB} study`;
         const titleC = `The ${wordC}-harbour survey`;
         // A press reading in English and French, so the first book carries
-        // a French title beside its English one (fn-s2).
+        // a French title beside its English one, and holding one series
+        // whose name is a made-up word (fn-s2).
         const {one, two, three} = await seedPress(
             ompApi,
             tag,
@@ -216,15 +275,18 @@ test.describe('Search — the press Search page', () => {
                 {key: 'two', givenName: 'Sam', familyName: 'Smith'},
                 {key: 'three', givenName: 'Lee', familyName: 'Jones'},
             ],
-            {supportedLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']}
+            {supportedLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']},
+            {series: [{path: seriesPath, title: wordSeries}]}
         );
         // Only the first book holds "and" (and "ox"); only the third holds
-        // "harbour" (fn-s2's seeded abstracts).
+        // "harbour" (fn-s2's seeded abstracts). The first carries a made-up
+        // keyword and subject and sits in the series (fn-s2).
         await seedBook(ompApi, {
             tag,
             submitter: one,
             title: {en: titleA, fr_CA: titleAFrench},
             abstract: `An abstract about ${wordAbstract} and its measurement by ox cart.`,
+            extra: {keywords: [wordKeyword], subjects: [wordSubject], series: seriesPath},
         });
         await seedBook(ompApi, {tag, submitter: two, title: titleB, abstract: 'A plain abstract about a regional periodical.'});
         await seedBook(ompApi, {tag, submitter: three, title: titleC, abstract: 'A brief abstract on a coastal periodical.'});
@@ -266,6 +328,27 @@ test.describe('Search — the press Search page', () => {
         // The French title: the site read in English, the French title's
         // word finds the book (Rule 3).
         await expectFirstAlone(wordFrench);
+
+        // Keyword, subject and series name (Rule 3): each typed alone finds
+        // nothing, the "No titles were found…" line.
+        await expectNothing(wordKeyword);
+        await expectNothing(wordSubject);
+        await expectNothing(wordSeries);
+        // Positive control: the book does carry all three. Its title, from
+        // its own word's result, opens the catalog page, which shows the
+        // keyword under "Keywords:" and the series under "Series", and whose
+        // head names the subject (and the keyword) in `citation_keywords`.
+        await search.search(wordA);
+        await PressSearchPage.parts(search.result(titleA)).titleLink.click();
+        const book = new CatalogBookPage(page);
+        await expect(page).toHaveURL(CATALOG_BOOK(tag));
+        await expect(book.heading(titleA)).toBeVisible();
+        await expect(book.keywordsLabel).toBeVisible();
+        await expect(book.keywordsValue).toHaveText(wordKeyword);
+        await expect(book.seriesLabel).toBeVisible();
+        await expect(book.seriesLink(wordSeries)).toHaveAttribute('href', new RegExp(`/catalog/series/${seriesPath}$`));
+        await expect(book.citationKeyword(wordSubject)).toHaveCount(1);
+        await expect(book.citationKeyword(wordKeyword)).toHaveCount(1);
 
         // Whole words (Rule 4): "publi" finds nothing although the title
         // holds "publications"; "publication" finds it on PostgreSQL and
@@ -579,11 +662,11 @@ test.describe('Search — the press Search page', () => {
         await workflow.selectStage('Submission');
         await expect(workflow.actionButton('Delete')).toBeVisible();
 
-        // The visitor's search still lists the book on every application,
-        // its title linking to the catalog page (Rule 2); the page the link
-        // opens is not read: on a press it is "404 Not Found" once the book
-        // is declined (OMP3, a 🐞 never asserted as contract, M3). Control:
-        // the second book, by its word, is listed after the decline.
+        // The visitor's search still lists the book on every application
+        // (Rule 2); on a press its title still links to the book's catalog
+        // page, but that page is not opened: what it shows from the return
+        // on is a known defect (OMP3, a 🐞 never asserted as contract, M3).
+        // Control: the second book, by its word, is listed after the decline.
         await visitorSearch.search(wordA);
         await visitorSearch.expectOnly(titleA);
         await expect(PressSearchPage.parts(visitorSearch.result(titleA)).titleLink).toHaveAttribute('href', CATALOG_BOOK(tag));

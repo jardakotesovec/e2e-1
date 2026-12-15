@@ -279,3 +279,42 @@ exports.declineFromStage = async function declineFromStage(workflow) {
     await walkDecisionWizard(page);
     await expect(page.getByText('View Submission Summary')).toBeVisible();
 };
+
+/**
+ * A book's catalog page (`catalog/book/{id}`), as scenario 2's positive
+ * control reads it: the "Keywords:" item, the "Series" item's link and
+ * the page head's `citation_keywords` meta, which the Google Scholar
+ * plugin (on by default, a scratch press included) writes for every
+ * subject and keyword; the page body shows no subjects.
+ * DOM (monograph_full.tpl; confirmed live 2026-12-15 on a scratch press):
+ * `.item.keywords` with `h2` "Keywords:" and a `.value` span,
+ * `.item.series` with `h2` "Series" and a link to `catalog/series/{path}`.
+ */
+exports.CatalogBookPage = class CatalogBookPage extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     */
+    constructor(page) {
+        super(page);
+        this.keywordsItem = page.locator('.item.keywords');
+        this.keywordsLabel = this.keywordsItem.getByRole('heading', {level: 2, name: 'Keywords:', exact: true});
+        this.keywordsValue = this.keywordsItem.locator('.value');
+        this.seriesItem = page.locator('.item.series');
+        this.seriesLabel = this.seriesItem.getByRole('heading', {level: 2, name: 'Series', exact: true});
+    }
+
+    /** The book's title, the page's heading. */
+    heading(title) {
+        return this.page.getByRole('heading', {level: 1, name: title, exact: true});
+    }
+
+    /** The "Series" item's link, by the series title. */
+    seriesLink(title) {
+        return this.seriesItem.getByRole('link', {name: title, exact: true});
+    }
+
+    /** The head's `citation_keywords` meta carrying one term (a subject or a keyword). */
+    citationKeyword(term) {
+        return this.page.locator(`head meta[name="citation_keywords"][content="${term}"]`);
+    }
+};
