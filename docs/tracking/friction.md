@@ -13,3 +13,4 @@ Facts only, the same quarantine as everywhere else (nothing
 security-shaped, no credentials).
 
 ## Entries
+2026-12-15 · plugin-review · plugin-review drive (pg-612) · AppearancePages `ThemeForm` is anchored on `input[name="typography"]`, so once another theme is chosen in the select the form locator finds nothing and the theme's own options timed out (one retry); the gallery's "Upgrade" reloads the page, so reading the `upgrade-plugin` response body fails and the "Successfully upgraded" notice was lost; a theme enabled for the journal is not offered as the site theme until enabled in Site Settings › Plugins and the page reloaded, and the site-level Register page renders with the site theme (two retries) · `ThemeForm` anchored on `select[name="themePluginPath"]`; harness.md "The plugin sandbox": read the upgrade notice with `readNotices`, and a theme drive that needs a site page enables the theme at site level and sets the site theme first
