@@ -4,31 +4,41 @@
 - **Effort** small
 - **Kind** regression
 - **Affects**
-  - main: OJS, OMP, OPS
-  - 3.5: OJS, OMP, OPS
+  - main: OJS, OMP, OPS (installs upgraded from 3.4 too)
+  - 3.5: OJS, OMP, OPS (installs upgraded from 3.4 too)
   - 3.4: none (code; the redirect is never empty there)
   - 3.3: none (code; the redirect is never empty there)
 - **Introduced** `pkp/pkp-lib#10023` for `pkp/pkp-lib#8333` · [11c9f223bf](https://github.com/pkp/pkp-lib/commit/11c9f223bfe318535d23cfb741829f4958925434) · 2024-07-11 · Jonas Raoni Soares da Silva (jonasraoni)
-- **Upstream** pkp/pkp-lib#13792 (open), the same fault for the Site Settings save; fix in PRs pkp/pkp-lib#13923 (main) and pkp/pkp-lib#13922 (stable-3_5_0), open, not yet merged
+- **Upstream** pkp/pkp-lib#13792 (open), the same fault for the Site Settings save; fix in PRs pkp/pkp-lib#13923 (main) and pkp/pkp-lib#13922 (stable-3_5_0), open, not yet merged, which read the missing value as null in `SiteDAO::updateObject()` and so also stop 3.5's scheduled-task lines
 - **Tracked in** spec U60 [A3](https://github.com/pkp/e2e/blob/main/docs/specs/U60-site-settings.md#a3)
-- **Checked** 2026-10-04, each branch's tip (the commits in Evidence)
+- **Checked** 2026-12-15, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-12-15: walked again on `main` and 3.5 (OJS, OMP, OPS), with
+the same result. The Summary now gives the daily count on 3.5 for each
+app (8 on OJS, 6 on OMP, 4 on OPS), as Observed already did, and names
+two more tabs that warn, "ORCID" and "Announcements" › "Settings". Step 2
+names the "ORCID" tab the page now shows. The Cause adds a change of
+theme on the "Theme" tab, now walked on OJS `main` with "Eidos". The
+upstream fixes, `pkp/pkp-lib#13922` and `pkp/pkp-lib#13923`, are still
+open.
 
 ## Summary
 
 A Site Administrator presses "Save" on Site Settings "Security",
-"Information", "Bulk Emails", "Statistics" or "Appearance" › "Setup".
-The page shows "Saved" and the change is stored, but each save also
-writes a PHP warning about a missing "redirectContextId" to the server's
-error log. On an install with `display_errors = On`, a development
-setting, the warning is printed into the save's answer instead: the page
-shows "An unexpected error has occurred. Please reload the page and try
-again." in place of "Saved", though the change is stored.
+"Information", "Bulk Emails", "Statistics", "ORCID", "Appearance" ›
+"Setup" or "Announcements" › "Settings". The page shows "Saved" and
+the change is stored, but each save also writes a PHP warning about a
+missing "redirectContextId" to the server's error log. On an install
+with `display_errors = On`, a development setting, the warning is
+printed into the save's answer instead: the page shows "An unexpected
+error has occurred. Please reload the page and try again." in place of
+"Saved", though the change is stored.
 
 On 3.5 the scheduled tasks write the same warning with nobody saving.
 The first page request of each day that starts the daily tasks logs one
 line per task and one more for recording their run times (8 a day on
-OJS). On `main` the scheduled tasks do not write it.
+OJS, 6 on OMP, 4 on OPS). On `main` the scheduled tasks do not write it.
 
 It happens on every site with no "Journal redirect" ("Press redirect",
 "Server redirect") set, which is the default. A one-journal site has no
@@ -70,7 +80,8 @@ Steps:
 1. Sign in as `admin` (password `admin`).
 2. Open Administration › "Site Settings"
    (`/index.php/index/en/admin/settings`). The page shows "Site Setup"
-   with "Security", "Languages", "Bulk Emails" and "Statistics".
+   with "Security", "Languages", "Bulk Emails", "Statistics" and
+   "ORCID".
 3. Open "Security" and press "Save" without changing anything.
 4. Open "Bulk Emails" and press "Save".
 5. Open "Statistics" and press "Save".
@@ -96,7 +107,11 @@ Steps:
 counterpart. The 3.5 dataset also stores when each scheduled task last
 ran, stamped on the day the dataset was built. Loaded on a later day,
 its daily tasks are overdue, so step 1's page load runs them and shows
-their lines.]
+their lines. On any 3.5 install the batch comes with the first page
+request a day after the daily tasks last ran, or at once after their
+last-run times (the site setting `taskRunnerLastRunSummary`) are moved
+back a day. Emptying that setting gives a single line instead, because
+a task with no last-run time is only stamped, not run.]
 
 **Expected:** each save shows "Saved", and the error log gains no line.
 
@@ -106,8 +121,8 @@ their lines.]
 POST /index.php/index/api/v1/site   (X-Http-Method-Override: PUT)
 ```
 
-Steps 3, 4, 5, 7, 8 and 10 each add this line to the error log, just
-before the request's own line:
+Steps 3, 4, 5, 7, 8 and 10 each add this line (PHP 8.3) to PHP's error
+log, one per save:
 
 ```
 PHP Warning:  Undefined array key "redirectContextId" in …/lib/pkp/classes/site/SiteDAO.php on line 136
@@ -129,10 +144,11 @@ site's settings:
 {"about":{"en":"","fr_CA":""},…
 ```
 
-On 3.5 the line names line 130. Step 1's page load (the sign-in page)
-adds 8 of these lines on OJS, 6 on OMP and 4 on OPS, all at once and
-before any save: one for each daily task the page load started (7, 5
-and 3) and one for the final record of their run times.
+On 3.5 the line names line 130. Step 1's first page load (the site's
+address, which leads to the sign-in page) adds 8 of these lines on OJS,
+6 on OMP and 4 on OPS, all at once and before any save: one for each
+daily task the page load started (7, 5 and 3) and one for the final
+record of their run times.
 
 ## Cause
 
@@ -163,17 +179,26 @@ fields.
 The change that brought it, `pkp/pkp-lib#10023` for
 `pkp/pkp-lib#8333` (adding missing foreign keys), renamed the column
 `redirect` to `redirect_context_id` and made it nullable, with null for
-"no redirect". The old column was `NOT NULL DEFAULT 0`, so `_fromRow()`
-always loaded a value and the unguarded read in `updateObject()` never
-missed.
+"no redirect". Its upgrade step, `I8333_AddMissingForeignKeys`, turns a
+stored 0 into null, so a site upgraded from 3.4 without a redirect has
+the fault too. The column's foreign key (`nullOnDelete()`) also empties
+the redirect when the journal it names is deleted. The old column was
+`NOT NULL DEFAULT 0`, so `_fromRow()` always loaded a value and the
+unguarded read in `updateObject()` never missed.
 
 Reach (every caller of `SiteDAO::updateObject()` with a site loaded
 while no redirect is set):
 
-- `PKPSiteService::edit()`: every Site Settings save except "Settings"
-  (walked). The "Theme" tab's save, `PKPSiteController::editTheme()`,
-  calls it only when the theme itself changes (read in the code; only
-  "Default Theme" is installed).
+- `PKPSiteService::edit()`: the saves of "Security", "Information",
+  "Bulk Emails", "Statistics", "ORCID", "Appearance" › "Setup" and
+  "Announcements" › "Settings", each walked ("ORCID" and "Announcements"
+  › "Settings" once each, beside the Steps). "Settings" does not warn
+  (above). The "Theme" tab's save, `PKPSiteController::editTheme()`,
+  calls it only when the theme itself changes. Walked on OJS `main`,
+  the one app and version that ship a second theme: with a second
+  journal, "Eidos" ticked under "Plugins", a save to "Eidos" and one
+  back to "Default Theme" each log the line; a save that keeps the
+  theme logs none.
 - "Site Setup" › "Languages": installing or removing a language,
   enabling or disabling one for the site, and making one primary
   (`AdminLanguageGridHandler`, `InstallLanguageForm`); read in the code.
@@ -193,7 +218,11 @@ while no redirect is set):
     the pass saves once more at the end (one line). So each day's first
     pass writes one line per daily task plus one: 8 on OJS (7 daily
     tasks), 6 on OMP, 4 on OPS; on the 1st of a month the monthly tasks
-    add theirs (13 on OJS).
+    add theirs (13 on OJS). OJS's seventh daily task, `DOAJInfoSender`,
+    is scheduled by any of the DOAJ, Crossref and DataCite export
+    plugins (`PubObjectsExportPlugin::registerSchedules()`, once for
+    all three), which OJS ships installed; an OJS with none of them
+    writes 7.
   - a task with no stored run is only stamped, not run, and the pass
     saves once at the end: one line for the pass, however many tasks.
   - an every-minute task that runs is saved at the end of its pass. The
@@ -206,7 +235,21 @@ while no redirect is set):
   has no `saveLastRunTimes()`: its runner writes no such line, and the
   `main` walk's step 1 logged none.
 
+  Running the tasks from cron (`lib/pkp/tools/scheduler.php run`) writes
+  none of these lines: that command runs Laravel's `ScheduleRunCommand`,
+  which never calls `saveLastRunTimes()` (read in the code). The web
+  runner still runs alongside it, with its own last-run times, unless
+  `[schedule] task_runner = Off` is set, so an install that adds cron
+  and leaves the default keeps the daily lines.
+
 ## Proposed fix
+
+The open pull requests named under Upstream fix it: they make the
+first Alternative below in `SiteDAO::updateObject()`, the method every
+caller goes through, so the Site Settings saves and 3.5's scheduled
+tasks both stop logging (read in the code, not tried). The
+recommendation below is the variant tried here; it leaves a value the
+site does not hold untouched instead of writing NULL.
 
 A proposal, tried on `main` as
 [fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/fix.diff):
@@ -271,27 +314,44 @@ Small: a check in one method, and a unit test.
   from PKP's default test dataset and keeps, for each save, its answer,
   the "Saved" line, the page's notices and the lines PHP wrote to the
   server log:
-  [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js).
+  [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js),
+  with its helpers in
+  [lib.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/lib.js).
+  Run from the pkp-e2e root on an install reset to the dataset:
+  `node bin/probe.js <app> shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js [neighbour|theme|security]`.
   Its `neighbour` argument runs the redirect check of the Proposed fix;
-  its `security` argument runs steps 1 to 3 alone, which is how the
-  `display_errors = On` save was walked (the setting changed by hand in
-  the install's config, then put back).
-- Branch tips: OJS `main` ff004d0973 (lib/pkp 987776cd04), OMP `main`
-  3b0ecf794c (lib/pkp 3dc90c81a6), OPS `main` c8af945bb7 (lib/pkp
-  3dc90c81a6); OJS `stable-3_5_0` c1cee76b95 (lib/pkp 771474347e), OMP
-  9c5e24246c and OPS 38b61882d3 (lib/pkp cf3f984335). Datasets:
-  pkp/datasets 566bb1f (2026-10-03), `pgsql`. The walks ran on
-  PostgreSQL; the fault is a PHP array read and does not depend on the
-  database.
-- The `display_errors = On` walk ran on PHP 8.4's built-in server with
-  `output_buffering = 0`. The save's answer was the site's settings
-  after the save, with the warning in front, so the save completed. A
-  server that buffers its output was not tried.
-- On 3.5, step 1's lines came right after the sign-in page's request
-  line. Afterwards `taskRunnerLastRunSummary` showed seven OJS daily
-  tasks stamped at that moment, and the monthly ones still at their
-  dataset stamps (2026-10-01, 2026-09-10). The 13-line batches on the
-  1st of a month were seen in the same fleet's server log on 2026-10-01.
+  its `tabs` argument saves "ORCID" once on the one-journal site, then
+  "Announcements" › "Settings" once after creating the second journal;
+  its `theme` argument runs the theme change of the Cause (a second
+  journal, "Eidos" ticked, "Eidos" saved, "Default Theme" saved, then a
+  save that keeps it); its `security` argument runs steps 1 to 3 alone,
+  which is how the `display_errors = On` save was walked on 2026-10-04
+  (the setting changed by hand in the install's config, then put back).
+- Branch tips walked on 2026-12-15: OJS `main` 54fbd386bd, OMP
+  70c832a12b, OPS 5706ab4a74 (lib/pkp 97af0bead4 for all three); OJS
+  `stable-3_5_0` 0a7927900e, OMP f9910f58ef, OPS d32fe2c0b1 (lib/pkp
+  ce61febf00). Datasets: pkp/datasets 27ee8da6 (2026-12-13), `pgsql`.
+  The walks ran on PostgreSQL with PHP 8.3's built-in server; the fault
+  is a PHP array read and does not depend on the database.
+- On 3.5, step 1's batch followed the walk's first request, `GET /`
+  (302 to the sign-in page): 8, 6 and 4 lines in the server log, before
+  the sign-in page's own request line. The script's own count for step
+  1 started after that request's first line (7, 5, 3), so the server
+  log is the record.
+- On 2026-10-04 the OJS 3.5 store `taskRunnerLastRunSummary` showed,
+  after step 1, seven daily tasks stamped at that moment and the
+  monthly ones still at their dataset stamps. The 13-line batch of the
+  1st of a month is in the same fleet's server log of 2026-10-01.
+- The fix trial ran on 2026-10-04 on the `main` tips of then (OJS
+  ff004d0973, OMP 3b0ecf794c, OPS c8af945bb7; lib/pkp 987776cd04 and
+  3dc90c81a6). `SiteDAO.php` has not changed on `main` since
+  (d6a9c82dbf, 2026-01-13), and the diff applies to today's tip as it
+  stands; not tried again. The theme change was walked without the
+  fix; the fix is in the method every caller goes through.
+- The `display_errors = On` walk ran on 2026-10-04 on PHP 8.4's built-in
+  server with `output_buffering = 0`. The save's answer was the site's
+  settings after the save, with the warning in front, so the save
+  completed. A server that buffers its output was not tried.
 - `pkp/pkp-lib#13043` was found from the commit: GitHub's
   `repos/pkp/pkp-lib/commits/09534070b557646af9a2a052e0c3add3c2ca72ab/pulls`
   names it (merged into `stable-3_5_0` on 2026-09-14). The branch's
@@ -305,16 +365,24 @@ Small: a check in one method, and a unit test.
   `PKPSiteConfigForm`, `AdminHandler::siteSettingsAvailability()`, the
   `redirectContextId` property in `schemas/site.json`, the other callers
   named in Cause, and `EntityDAO`/`SchemaDAO` for the pattern, on
-  `main`. On `stable-3_5_0`: the same, plus `ScheduleTaskRunner::run()`,
+  `main` (re-read 2026-12-15 for `editTheme()` and `edit()`, whose
+  changes since 2026-10-04 touch only file uploads). On
+  `stable-3_5_0`: the same, plus `ScheduleTaskRunner::run()`,
   `ScheduledTaskHelper::saveLastRunTimes()`,
   `ScheduleServiceProvider::boot()` and the schedules in `PKPScheduler`
-  and each app's `Scheduler`. On `stable-3_4_0` (lib/pkp 767353f4fe) and
-  `stable-3_3_0` (lib/pkp ac3fa73402): `SiteDAO` has the same unguarded
+  and each app's `Scheduler`; `main` still has no
+  `saveLastRunTimes()`. On `stable-3_4_0` (lib/pkp c0bff44f51) and
+  `stable-3_3_0` (lib/pkp 1b0700cb7f): `SiteDAO` has the same unguarded
   read, but the column is `redirect`, `NOT NULL DEFAULT 0`
-  (`CommonMigration`), so the loaded site always holds it.
+  (`CommonMigration`), so the loaded site always holds it; no change to
+  either since the first read.
 - Upstream: pkp/pkp-lib, pkp/ojs, pkp/omp, pkp/ops and pkp/ui-library
   searched on 2026-10-04 by the warning's words, the column and property
-  names, `SiteDAO` and `taskRunnerLastRunSummary`.
+  names, `SiteDAO` and `taskRunnerLastRunSummary`; pkp/pkp-lib and
+  pkp/ojs again on 2026-12-15 (`redirectContextId`,
+  `taskRunnerLastRunSummary`, `SiteDAO updateObject`): nothing new, and
+  `pkp/pkp-lib#13792`, `pkp/pkp-lib#13922` and `pkp/pkp-lib#13923`
+  still open, the PRs not merged.
 - Unverified: the daily batches on a running 3.5 install, and the
   one-line passes for tasks never stamped or for the queued-jobs task
   (read in `ScheduleTaskRunner::run()`). Also unverified, with

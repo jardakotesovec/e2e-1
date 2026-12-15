@@ -893,7 +893,7 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
-| [A3](#a3) | Site Settings saves, and 3.5's daily scheduled tasks, log a PHP warning when no journal redirect is set | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A3](#a3) | Site Settings saves, and 3.5's daily scheduled tasks, log a PHP warning when no journal redirect is set | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
 | [A4](#a4) | A site save sent outside Site Settings stores an empty contact email, and password resets then fail | 🐞 | low · crash: server | issues (claude), 2026-10-04 — re-verified |
 | [A6](#a6) | A removed journal or site style sheet stops loading but stays online at its old address | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
 | [A7](#a7) | A reload on an "Appearance", "Announcements" or "Plugins" side tab opens "Site Setup" › "Settings" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
@@ -927,22 +927,24 @@ Basis: probe. <sup>f-a1</sup>
 <a id="a3"></a>
 **A3 — Site Settings saves, and 3.5's daily scheduled tasks, log a PHP warning when no journal redirect is set** · 🐞 · low.
 A Site Administrator presses "Save" on Site Settings "Security",
-"Information", "Bulk Emails", "Statistics" or "Appearance" › "Setup".
-The page shows "Saved" and the change is stored, but each save also
-writes a PHP warning about a missing "redirectContextId" to the server's
-error log. On an install with `display_errors = On`, a development
-setting, the warning is printed into the save's answer instead: the page
-shows "An unexpected error has occurred. Please reload the page and try
-again." in place of "Saved", though the change is stored.
+"Information", "Bulk Emails", "Statistics", "ORCID", "Appearance" ›
+"Setup" or "Announcements" › "Settings". The page shows "Saved" and
+the change is stored, but each save also writes a PHP warning about a
+missing "redirectContextId" to the server's error log. On an install
+with `display_errors = On`, a development setting, the warning is
+printed into the save's answer instead: the page shows "An unexpected
+error has occurred. Please reload the page and try again." in place of
+"Saved", though the change is stored.
+
 On 3.5 the scheduled tasks write the same warning with nobody saving.
 The first page request of each day that starts the daily tasks logs one
 line per task and one more for recording their run times (8 a day on
 OJS, 6 on OMP, 4 on OPS). On `main` the scheduled tasks do not write it.
+
 It happens on every site with no "Journal redirect" ("Press redirect",
 "Server redirect") set, which is the default. A one-journal site has no
 way round.
-Basis: probe, 2026-12-07. <sup>f-a3</sup>
-Report: refresh owed — the Summary's 3.5 sentence now gives OMP's 6 and OPS's 4 lines a day beside OJS's 8, as the report's Observed already does; driven again on `main` and `stable-3_5_0` (housekeeping, an incidental folded in), no class or method changed (2026-12-07)
+Basis: probe, 2026-12-15. <sup>f-a3</sup>
 
 <a id="a4"></a>
 **A4 — A site save sent outside Site Settings stores an empty contact email, and password resets then fail** · 🐞 · low · crash: server.

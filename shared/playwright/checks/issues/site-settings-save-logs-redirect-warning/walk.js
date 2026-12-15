@@ -19,19 +19,27 @@
 //   stored column; then Settings with the redirect blank, Save; reload, read again. A fix that skips an
 //   absent redirect must keep the set one through a Security save and still clear it when "Settings"
 //   posts it blank.
+// `theme` as the argument (the Cause's reach; runs alone): the second journal as in step 6 (a one-journal
+//   site shows no "Plugins" or "Appearance" tab), then Site Settings › Plugins, "Eidos" ticked (OJS
+//   `main` ships it; elsewhere the list has no such row and the mode records that and stops); Appearance ›
+//   Theme: "Eidos" saved, "Default Theme" saved, then a Save with nothing changed (the control).
+// `tabs` as the argument (the Cause's reach; runs alone): "Site Setup" › "ORCID" › Save on the one-journal
+//   site, then the second journal as in step 6, then "Announcements" › "Settings" › Save.
 // Each step records the state it finds and the server-log lines its request wrote, never throwing.
 //
-// Reset first:  PATH=/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH npm run fleet-prep -- --feature issues-u60b --dataset 2 --reset
-// Run (main):   PROBE_FEATURE=issues-u60b PROBE_AGENT=u60b node bin/probe.js all shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js [neighbour]
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-u60b-3_5 --dataset 2 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u60b-3_5 PROBE_AGENT=u60b node bin/probe.js all shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js
+// Reset first:  npm run fleet-prep -- --feature issues-u60r1 --dataset 3 --reset --apps <app>
+// Run (main), under the slot's app lock (Site Settings saves change the site record):
+//   bin/app-lock.sh exclusive <app> -- env PROBE_FEATURE=issues-u60r1 PROBE_AGENT=u60r1 \
+//     node bin/probe.js <app> shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js [neighbour|theme|tabs|security]
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-u60r1-3_5 --dataset 3 --reset --apps <app>
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u60r1-3_5 PROBE_AGENT=u60r1 node bin/probe.js <app> shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/walk.js
 // The fix:      node bin/try-fix.js apply shared/playwright/checks/issues/site-settings-save-logs-redirect-warning/fix.diff ojs omp ops
-// Facts: .reports/<feature>/u60b/a3-facts-<mode>-<app>.json (PROBE_RUN adds its tag)
+// Facts: .reports/<feature>/<agent>/a3-facts-<mode>-<app>.json (PROBE_RUN adds its tag)
 const {forEachApp, launch, signIn, screen, record, serverLog, sql} = require('../../../probe');
-const {createContext} = require('../all-dates-error-nothing-published/lib');
+const {createContext, tickSitePlugin} = require('./lib');
 
 const ARGS = process.argv.slice(2);
-const MODE = ARGS.includes('neighbour') ? 'neighbour' : ARGS.includes('security') ? 'security' : 'steps';
+const MODE = ARGS.includes('neighbour') ? 'neighbour' : ARGS.includes('security') ? 'security' : ARGS.includes('theme') ? 'theme' : ARGS.includes('tabs') ? 'tabs' : 'steps';
 const flat = (s, n = 600) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const safe = (p) => p.catch((e) => ({error: flat(e.message, 300)}));
 const LOG_MATCH = /warning|error|exception|fatal|\[5\d\d\]|api\/v1\/site/i;
@@ -111,6 +119,70 @@ forEachApp(async (app) => {
         if (MODE === 'security') {
             await safe(site.gotoFromAdministration());
             await save('3 security', () => site.security());
+            return;
+        }
+        // A tab's form by its panel id, saved with its own "Save" (the kit has no page object for these two).
+        const panelForm = (top, side, panelId) => async () => {
+            await safe(site.goto());
+            await site.open(top, side);
+            const form = page.locator(`[role="tabpanel"]#${panelId} form`).first();
+            await form.getByRole('button', {name: 'Save', exact: true}).last().waitFor({timeout: 30000});
+            await page.waitForTimeout(500);
+            return {
+                savedStatus: form.locator('[role="status"]').filter({hasText: 'Saved'}).first(),
+                pressSave: async () => {
+                    const answered = page.waitForResponse((r) => /\/index\/api\/v1\/site(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: 30000});
+                    answered.catch(() => {});
+                    await form.getByRole('button', {name: 'Save', exact: true}).last().click();
+                    return answered;
+                },
+            };
+        };
+        if (MODE === 'tabs') {
+            await save('X1 orcid', panelForm('Site Setup', 'ORCID', 'orcidSiteSettings'));
+            const made = await safe(createContext(page, app, {name: 'u60b Second Journal', initials: 'U60B', path: 'u60bsecond', email: 'u60b@mailinator.com'}));
+            fact('X2 second context', {status: made, log: await linesSince(null)});
+            await save('X3 announcements settings', panelForm('Announcements', 'Settings', 'announcement-settings'));
+            facts.storedAtEnd = await stored();
+            return;
+        }
+        if (MODE === 'theme') {
+            // A one-journal site shows neither "Plugins" nor "Appearance": the second journal first (step 6).
+            const made = await safe(createContext(page, app, {name: 'u60b Second Journal', initials: 'U60B', path: 'u60bsecond', email: 'u60b@mailinator.com'}));
+            fact('T2 second context', {status: made, log: await linesSince(null)});
+            const ticked = await safe(tickSitePlugin(page, 'Eidos'));
+            fact('T3 plugins, Eidos ticked', {...ticked, log: await linesSince(null)});
+            if (!ticked.listed) return;
+            // The kit's theme form finds its form by a Default Theme option ("typography"), which is gone once
+            // "Eidos" is chosen: here the form is the one holding the "Theme" list, its own "Save" pressed.
+            const setTheme = async (label, value) => save(label, async () => {
+                await safe(site.goto());
+                await site.open('Appearance', 'Theme');
+                const form = page.locator('form').filter({has: page.locator('select[name="themePluginPath"]')}).first();
+                await form.locator('select[name="themePluginPath"]').waitFor({timeout: 30000});
+                facts.themeChoices = facts.themeChoices || await form.locator('select[name="themePluginPath"] option').allInnerTexts();
+                if (value) await form.locator('select[name="themePluginPath"]').selectOption({label: value});
+                await page.waitForTimeout(800);
+                return {
+                    savedStatus: form.locator('[role="status"]').filter({hasText: 'Saved'}).first(),
+                    pressSave: async () => {
+                        const answered = page.waitForResponse((r) => /\/index\/api\/v1\/site\/theme(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: 30000});
+                        answered.catch(() => {});
+                        await form.getByRole('button', {name: 'Save', exact: true}).last().click();
+                        return answered;
+                    },
+                };
+            });
+            const themeStored = () => {
+                try { return sql(app, "SELECT setting_value FROM site_settings WHERE setting_name = 'themePluginPath'"); } catch (e) { return `error: ${flat(e.message, 100)}`; }
+            };
+            await setTheme('T4 theme Eidos', 'Eidos');
+            facts.steps['T4 theme Eidos'].stored = themeStored();
+            await setTheme('T5 theme Default Theme', 'Default Theme');
+            facts.steps['T5 theme Default Theme'].stored = themeStored();
+            await setTheme('T6 theme unchanged', null);
+            facts.steps['T6 theme unchanged'].stored = themeStored();
+            facts.storedAtEnd = await stored();
             return;
         }
         if (MODE === 'steps') {
