@@ -297,13 +297,19 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   reaches 0. It is a no-op on Vue-only surfaces; prefer `waitForResponse`
   there. The symptom that points here: a spec passes at `--workers=1` but
   flakes at 2 with timeouts right after a legacy form save.
-- **A legacy window is returned settled.** It keeps moving after it shows
-  (a grid it loads itself, a jQuery notice sliding in; the harness stops
-  CSS motion, not jQuery's timers), and a shift between a click's
-  button-down and button-up loses the press without a sound. The page
-  object that opens one returns it through
-  `waitForLegacyFormSettled(page, window)` and calls it again after a
-  change that slides something in.
+- **A legacy window is returned settled.** It keeps moving and loading
+  after it shows (a grid it loads itself, a jQuery notice sliding in; the
+  harness stops CSS motion, not jQuery's timers), a part it is refused
+  answers with an `alert()`, and a shift between a click's button-down
+  and button-up, or an alert open in between (Chromium drops the button
+  event, Playwright closes the alert late under load), loses the press
+  without a sound. The page object that opens one returns it through
+  `waitForLegacyFormSettled(page, window)`, and through
+  `legacyLoadsSettled(page)` when it loads parts of its own (no jQuery
+  request in flight, none queued by a `$(function(){…})` just applied;
+  `waitForJQueryIdle` alone can pass between an answer and the part it
+  starts), and calls it again after a change or a press that loads or
+  slides something in.
 - **A legacy form's answer is not the form taking it.** The `response`
   event fires on the headers; the form applies the answer later, and a
   refusal swaps the pressed `<form>` for a new one. A page object that

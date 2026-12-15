@@ -142,4 +142,50 @@ async function legacyTabLoaded(scope, name, {timeout = 30_000} = {}) {
     await expect(panel.locator('form.pkp_form:not([novalidate])')).toHaveCount(0, {timeout});
 }
 
-module.exports = {waitForJQueryIdle, waitForLegacyFormSettled, legacyAnswerApplied, pastLegacyModalCleanup, legacyTabLoaded};
+/**
+ * Wait until no legacy AJAX load is in flight or about to start: `jQuery.active`
+ * is 0, and still 0 once jQuery's ready callbacks queued so far have run. An
+ * answer a legacy window applies starts the parts it loads in
+ * `$(function () {…})` (`load_url_in_div`, `UrlInDivHandler`), which jQuery 3
+ * runs a task later, so `jQuery.active` reads 0 between the answer and the
+ * part's request (`waitForJQueryIdle` can pass there); a ready callback this
+ * helper queues runs after those. A part's answer is handled, a refusal's
+ * `alert()`s included, before jQuery counts its request done.
+ *
+ * Why it matters for a press: Chromium drops a button-down or button-up that
+ * reaches it while an `alert()` is open, and Playwright's auto-dismiss is
+ * late on a loaded runner. The assistant roles' "History" in a file's "More
+ * Information" is refused with two alerts (U36 A3, A27) a moment after the
+ * window opens, so a tab pressed then kept its hover, maybe its focus, and
+ * was never selected (OMP U36 S6 on CI,
+ * `.reports/flake-1215/u36s6/diagnosis.md`). This waits until the loads have
+ * answered, whatever the answer; it reads nothing about it.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function legacyLoadsSettled(page, {timeout = 30_000} = {}) {
+    await expect
+        .poll(
+            () =>
+                page.evaluate(
+                    () =>
+                        new Promise((resolve) => {
+                            const $ = window.jQuery;
+                            if (!$) return resolve(true);
+                            if ($.active !== 0) return resolve(false);
+                            $(() => resolve($.active === 0));
+                        })
+                ),
+            {message: 'no legacy AJAX load in flight or queued to start', timeout, intervals: [50]}
+        )
+        .toBe(true);
+}
+
+module.exports = {
+    waitForJQueryIdle,
+    waitForLegacyFormSettled,
+    legacyAnswerApplied,
+    pastLegacyModalCleanup,
+    legacyTabLoaded,
+    legacyLoadsSettled,
+};

@@ -836,9 +836,24 @@ trips.
   (`main` `e98b6f60`, 2026-12-14, omp 2/3, green on the retry): the
   same "Notes" tab `aria-selected="false"` for 30 s
   (`SubmissionFilesPages.js:839`, from `U36-submission-files.spec.js:644`):
-  **watch condition tripped** (upstream session, 2026-12-14), a
-  diagnosis owed to the housekeeping session; the failed try's trace is
-  in the run's artifact `playwright-artifacts-omp-2`.
+  **watch condition tripped** (upstream session, 2026-12-14). Both
+  sightings were the Copyeditor's `ceInfo.selectTab('Notes')` (the
+  spec's lines 683 and 754 at those commits); the failed tries kept no
+  trace. **Diagnosed 2026-12-15** (housekeeping, slot s1;
+  `.reports/flake-1215/u36s6/diagnosis.md` there): a race in the test's
+  own flow. The press lands while the window is still loading, and for
+  an assistant role the app refuses the History grid with two `alert()`s
+  (U36 A3, A27); Chromium drops a button event that arrives while an
+  alert is open, and Playwright closes it late under load, so the tab
+  keeps the hover and is never selected. Lever (the press's down and up
+  400 ms apart, the grid's request held to the hover, alerts closed
+  600 ms late): red 10/10; alerts closed at once, 0/6. Fix: the shared
+  `InformationCenter` (`shared/playwright/pages/SubmissionFilesPages.js`)
+  waits for the new `legacyLoadsSettled()` (`support/legacy.js`) before
+  and after a tab press and before "Close"; red 0/10 under the lever,
+  OJS and OMP U36 at `--repeat-each 5`, eight workers, 55/55 each, the
+  22 other callers green once (patterns.md "A legacy window is returned
+  settled"). **Watch condition**: a U36 `selectTab` red after the fix.
 
 - **OMP U55 S3's settings-wizard first tab press not taking after a
   reload** (OMP, once, pkp-e2e push run 37639539599 on `main` 3fbc42be,

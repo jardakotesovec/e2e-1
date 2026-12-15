@@ -46,7 +46,7 @@
 const fs = require('fs');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle, legacyTabLoaded} = require('../support/legacy.js');
+const {waitForJQueryIdle, legacyTabLoaded, legacyLoadsSettled} = require('../support/legacy.js');
 const {motionEnded} = require('../support/motion.js');
 
 /** The stage menu keys (WORKFLOW_STAGE_ID_*), for `WorkflowPage.gotoEditorial(id, {menuKey})`. */
@@ -827,11 +827,30 @@ exports.InformationCenter = class InformationCenter extends BasePage {
         return this.dialog().getByRole('tab', {name, exact: true});
     }
 
-    /** The window is open (title shown). */
+    /** The window is open (title shown), returned settled (`settled()`). */
     async expectOpen() {
         await expect(
             this.dialog().getByRole('heading', {name: `Information Center: ${this.name}`, level: 1})
         ).toBeVisible({timeout: 30_000});
+        await this.settled();
+    }
+
+    /**
+     * The window has stopped loading: its tabs built, the selected tab's
+     * answer in its panel, and every part that answer loads answered
+     * (`legacyLoadsSettled`). For an assistant role the "History" grid is
+     * refused with two browser alerts a moment after the window opens (A3,
+     * A27), and Chromium drops a button-down or button-up that arrives while
+     * one is open, so a press made then is lost without a sound (OMP U36 S6
+     * on CI, `.reports/flake-1215/u36s6/diagnosis.md`). Reads nothing about
+     * what the tab shows: a refused grid's "Loading" settles too.
+     */
+    async settled() {
+        const selected = this.dialog().locator('[role="tab"][aria-selected="true"]');
+        await expect(selected, 'the window\'s tabs are built').toHaveCount(1, {timeout: 30_000});
+        await expect(selected).not.toHaveClass(/\bui-tabs-loading\b/, {timeout: 30_000});
+        await expect(this.dialog().locator('[role="tabpanel"][aria-busy="true"]')).toHaveCount(0, {timeout: 30_000});
+        await legacyLoadsSettled(this.page);
     }
 
     /** The named tab is the selected one. */
@@ -839,12 +858,13 @@ exports.InformationCenter = class InformationCenter extends BasePage {
         await expect(this.tab(name)).toHaveAttribute('aria-selected', 'true', {timeout: 30_000});
     }
 
-    /** Select a tab and wait for its panel. */
+    /** Select a tab (once the window is settled) and wait for its panel, settled. */
     async selectTab(name) {
+        await this.settled();
         await this.tab(name).click();
         await this.expectTab(name);
         await expect(this.panel(name)).toBeVisible({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await this.settled();
     }
 
     /** A tab's panel. */
@@ -963,8 +983,9 @@ exports.InformationCenter = class InformationCenter extends BasePage {
             .toBeGreaterThan(0);
     }
 
-    /** Close the window with its header "Close". */
+    /** Close the window with its header "Close" (pressed once the window is settled). */
     async close() {
+        await this.settled();
         await this.dialog().getByRole('button', {name: 'Close', exact: true}).first().click();
         await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
     }
