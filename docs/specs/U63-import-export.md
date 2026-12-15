@@ -1009,7 +1009,7 @@ journal to another) with throwaway accounts. <sup>sc</sup>
    Lovelace, with her email and the ORCID iD
    https://orcid.org/0000-0002-1825-0097, the "Organization or group"
    Puffin Trust, with the Country "Canada" and no email, and an
-   "Anonymous" contributor {OJS}, B holding none, and, as files on the
+   "Anonymous" contributor, B holding none, and, as files on the
    computer, a Native XML file of an
    article placed in an issue of volume 99, number 9, year 2099, which B
    lacks {OJS}, one of a monograph naming a series with the path "zzz"
@@ -1017,7 +1017,7 @@ journal to another) with throwaway accounts. <sup>sc</sup>
    submission "Wombat notes" followed by an element the format does not
    know, and one holding a submission "Kea notes" whose contributors are
    the "Person" Kea Moana, with no email or Country, and the
-   "Organization or group" Kea Trust, with an ORCID iD {OJS}.
+   "Organization or group" Kea Trust, with an ORCID iD.
 
    - **A's file**: on A's "Native XML Plugin" page tick "Okapi field
      notes" on the export tab, press "Export Articles" ("Export
@@ -1064,11 +1064,13 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      Check below for errors/warnings.", then "Errors occured:" and
      "Validation errors:", each followed by lines. B's Dashboard has no
      "Wombat notes" (Rule 11).
-   - **Contributors of three types** {OJS}: on A's "Export Articles"
-     tab tick "Puffin colony notes" alone, press "Export Articles", then
-     "Download Exported File". On B's "Import" press "Change File",
-     choose that file and press "Import": another "Import Results" tab
-     opens with the success text of "Import" and the line ""{number}" -
+   - **Contributors of three types**: on A's "Export Articles" tab
+     ("Export" on a press, "Export Preprints" on a preprint server) tick
+     "Puffin colony notes" alone, press "Export Articles" ("Export
+     Submissions", "Export Preprints"), then "Download Exported File".
+     On B's "Import" press "Change File", choose that file and press
+     "Import": another "Import Results" tab ("Results" on a press) opens
+     with the success text of "Import" and the line ""{number}" -
      "Puffin colony notes"". No line under it reads "The author Puffin
      Trust does not have an email." (Rule 12b); its other lines are left
      unread [A8](#a8). On the copy's workflow screen in B, open
@@ -1079,19 +1081,21 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      given name, family name and email as in A; "Organization or group"
      for Puffin Trust, with its name and the Country "Canada"; and
      "Anonymous" for the one with no name of its own (Rule 20c).
-   - **A Person with no email** {OJS}: back on B's "Import", press
-     "Change File", choose the "Kea notes" file and press "Import":
-     another "Import Results" tab opens with the success text, the line
-     ""{number}" - "Kea notes"" and, among the lines under "Errors
-     occured:", "The author Kea does not have an email." On that copy's
-     "Contributors" press "Edit" on Kea Moana: the email box is empty.
-     Press "Save": it is refused with "This field is required." under
-     the email box (Rule 12b).
-   - **The copies exported** {OJS}: on B's "Export Articles" tab tick
-     "Puffin colony notes" and "Kea notes", press "Export Articles", then
-     "Download Exported File": the file holds Ada Lovelace's ORCID iD,
-     "ANONYMOUS" in place of the Anonymous contributor's name, and no
-     ORCID iD for Kea Trust (Rule 20c).
+   - **A Person with no email**: back on B's "Import", press "Change
+     File", choose the "Kea notes" file and press "Import": another
+     "Import Results" tab ("Results" on a press) opens with the success
+     text, the line ""{number}" - "Kea notes"" and, among the lines
+     under "Errors occured:", "The author Kea does not have an email."
+     On that copy's "Contributors" press "Edit" on Kea Moana: the email
+     box is empty. Press "Save": it is refused with "This field is
+     required." under the email box (Rule 12b).
+   - **The copies exported**: on B's "Export Articles" tab ("Export" on
+     a press, "Export Preprints" on a preprint server) tick "Puffin
+     colony notes" and "Kea notes", press "Export Articles" ("Export
+     Submissions", "Export Preprints"), then "Download Exported File":
+     the file holds Ada Lovelace's ORCID iD, "ANONYMOUS" in place of the
+     Anonymous contributor's name, and no ORCID iD for Kea Trust (Rule
+     20c).
    - **Control**: A's Dashboard still lists "Okapi field notes",
      unchanged by the export (Side effects bullet 3). <sup>sc</sup>
 
@@ -1618,13 +1622,6 @@ Left out of the scenarios above, by reason:
     DOAJ "Articles" list's "Article Title" and "Authors" search
     finding an article typed in lower case; and its issue link opening
     the window headed with the issue's name {OJS} [report 2026-10-01]
-  - scenario 4's "Contributors of three types", "A Person with no
-    email" and "The copies exported" on a press and a preprint server
-    as on a journal: the "Organization or group" with no email gets no
-    email line, the Person with none gets "The author Kea does not
-    have an email." and an "Edit" window that refuses "Save", and the
-    copies' export holds the Person's ORCID iD and none for the
-    organization (Rules 12b, 20c) [upstream 2026-11-24]
 - **Nothing new to test**:
   - the PubMed file of a journal whose "NLM Title Abbreviation" was
     never saved: the journal's name, the same fallback as the box saved
@@ -3431,11 +3428,8 @@ window lists an ORCID iD field. Kept scripts:
 
 <a id="fn-sc"></a>
 **sc** — Scenarios. Scenarios 1 to 4 run on OJS, OMP and OPS, 5, 6,
-11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS; scenario 4's
-"Contributors of three types", "A Person with no email" and "The copies exported"
-run on OJS alone so far, though OMP and OPS now behave the same
-(note z; Coverage, Planned). Scenario 2 reads `publicknowledge`
-with the roster: `sectioneditor.ana`, `copyeditor.carla` (OPS
+11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS. Scenario 2 reads
+`publicknowledge` with the roster: `sectioneditor.ana`, `copyeditor.carla` (OPS
 `assistant.rita`, Editorial Board Member), `reviewer.julia` (OJS, OMP),
 `author.alex`, `reader.rosa`, and `manager.maya` for its control, each
 with the username twice as password (`docs/process/users.md`); its
@@ -3469,8 +3463,8 @@ since no submission key sets `dataAvailability` or `fundingStatement`; the three
 from A's export, the way `shared/playwright/checks/U63/K2/k2.js` writes
 them (an `<issue_identification>` of volume 99, number 9, year 2099; a
 `<series>` with path `zzz` and title "Zed Series"; an unknown element
-after the first submission). Scenario 4 on OJS: "Puffin colony
-notes" a `POST scenarios/submission` submitted by a throwaway `author`
+after the first submission). Scenario 4, on all three apps: "Puffin
+colony notes" a `POST scenarios/submission` submitted by a throwaway `author`
 named Ada Lovelace, with
 `author: {orcid: 'https://orcid.org/0000-0002-1825-0097', orcidIsVerified: false}`,
 its "Organization or group" (`contributorType: 'ORGANIZATION'`,

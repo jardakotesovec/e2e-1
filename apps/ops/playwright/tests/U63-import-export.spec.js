@@ -20,7 +20,8 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A8: S4 reads the country line alone among the "Errors occured:" lines.
+ * - A8: S4's "Errors occured:" lines are left unread, the no-Country and
+ *   no-email lines among them aside.
  * - A10: S3 reads the posted preprint's absence under "Production" only.
  * - A1, A4, A6, A7, A9, A11–A16, A19–A26: not on these scenarios' paths.
  * - OJS1, OJS2, OJS4–OJS12: the journal's. OMP1–OMP6: the press's.
@@ -34,12 +35,17 @@
  * scenarios/submission` (`galleys[]` with `preprint.pdf`, `published`). A
  * seeded preprint without `published` is submitted and waits in
  * Production; its submitter's contributor entry has no Country
- * (seed-facts). S4's three statements are put on A's preprint with the
- * publication page's own PUT, sent from the manager's session, since no
- * submission key sets `dataAvailability` or `fundingStatement` (footnote
- * sc). The files S4 imports are written by the test into its own
- * output folder from the export it made on screen. Scratch names carry
- * the test's tag.
+ * (seed-facts). Two test-side workarounds the footnote names: S4's three
+ * statements are put on A's preprint with the publication page's own PUT,
+ * sent from the manager's session, since no submission key sets
+ * `dataAvailability` or `fundingStatement` (`putPublication`), and S4's
+ * "Organization or group" and "Anonymous" contributors of "Puffin colony
+ * notes" (the submitter's record, Ada Lovelace, seeded with her ORCID iD
+ * through `author`) are added through the contributors API, since
+ * `contributors[]` makes a Person alone (`addContributor`; footnote sc).
+ * The files S4 imports are written by the test into its own output
+ * folder from the exports it made on screen, "Kea notes" included.
+ * Scratch names carry the test's tag.
  *
  * Every absence is read settled (the list's own fetch, the landing after
  * an action) and paired with a positive control taken the same way (M4,
@@ -55,6 +61,7 @@ const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage
 const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
 const {GalleyFilesPage} = require('../pages/SubmissionFilesPages.js');
 const {PublicationScreen} = require('../pages/PublicationPages.js');
+const {ContributorsScreen} = require('../pages/ContributorPages.js');
 const {
     ToolsPage,
     NativeXmlPage,
@@ -64,6 +71,10 @@ const {
     resultLines,
     nativeWithUnknownElement,
     putPublication,
+    addContributor,
+    nativeWithContributorsEdited,
+    authorsInFile,
+    whole,
 } = require('../../../../shared/playwright/pages/ImportExportPages.js');
 
 const T = 30_000;
@@ -91,6 +102,10 @@ const OKAPI = 'Okapi field notes';
 const QUOKKA = 'Quokka survey';
 const AXOLOTL = 'Axolotl limb memory';
 const WOMBAT = 'Wombat notes';
+const PUFFIN = 'Puffin colony notes';
+const KEA = 'Kea notes';
+/** Ada Lovelace's ORCID iD on "Puffin colony notes" (S4, footnote sc). */
+const ORCID = 'https://orcid.org/0000-0002-1825-0097';
 const GALLEY = 'PDF';
 const PREPRINT_FILE = 'preprint.pdf';
 
@@ -106,6 +121,8 @@ const STATEMENTS = [
 ];
 /** Rule 12's line for a contributor with no Country ({name}: the given name the app prints). */
 const NO_COUNTRY = (givenName) => `The author ${givenName} does not have a country.`;
+/** Rule 12b's line for a contributor with no email ({name}: the given name the app prints). */
+const NO_EMAIL = (givenName) => `The author ${givenName} does not have an email.`;
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -377,7 +394,7 @@ test.describe('Import & export', () => {
     });
 
     test('S4: importing submissions from another journal', async ({browser, baseURL, asUser, opsApi, pkpMail, appContext}, testInfo) => {
-        test.setTimeout(240_000);
+        test.setTimeout(300_000);
         const tag = makeTag('s4', testInfo);
         const a = `${tag}a`;
         const b = `${tag}b`;
@@ -402,6 +419,18 @@ test.describe('Import & export', () => {
             title: OKAPI,
             galleys: [{label: GALLEY, file: PREPRINT_FILE}],
         });
+        // "Puffin colony notes": Ada Lovelace with her ORCID iD as the
+        // submitter's contributor record; its "Organization or group" and
+        // "Anonymous" contributors are added below through the contributors
+        // API (footnote sc).
+        const puffin = await opsApi.createSubmission({
+            tag: `${a}pf`,
+            context: a,
+            submitter: ada,
+            title: PUFFIN,
+            galleys: [{label: GALLEY, file: PREPRINT_FILE}],
+            author: {orcid: ORCID, orcidIsVerified: false},
+        });
         const page = await pageAs(asUser, manager);
         // Dashboard reads go through a second page, so the Native page's
         // upload box keeps its file between the imports (Rule 8).
@@ -414,6 +443,13 @@ test.describe('Import & export', () => {
         const put = await putPublication(page, a, okapi, Object.fromEntries(STATEMENTS.map((f) => [f.name, {en: STATEMENT_HTML}])));
         expect(put.status, `the publication's PUT: ${JSON.stringify(put.body).slice(0, 300)}`).toBe(200);
         for (const f of STATEMENTS) expect(put.body[f.name], f.name).toEqual({en: STATEMENT_HTML});
+        for (const contributor of [
+            {contributorType: 'ORGANIZATION', organizationName: {en: 'Puffin Trust'}, country: 'CA'},
+            {contributorType: 'ANONYMOUS'},
+        ]) {
+            const added = await addContributor(page, a, puffin, contributor);
+            expect(added.status, `${contributor.contributorType} added: ${JSON.stringify(added.body).slice(0, 300)}`).toBe(200);
+        }
         await nativeA.openExportTab();
         await nativeA.list.box(OKAPI).check();
         const exported = await nativeA.list.pressExport(nativeA);
@@ -496,6 +532,124 @@ test.describe('Import & export', () => {
         await expect(dashB.row(OKAPI).first()).toBeVisible();
         await dashboardSearch(dashB, 'Wombat');
         await expect(dashB.row(WOMBAT)).toHaveCount(0);
+
+        // Contributors of three types: A's "Puffin colony notes" ticked alone
+        // on "Export Preprints" and imported into B: the success text and its
+        // line, and no "The author Puffin Trust does not have an email."
+        // (Rule 12b), the item line its positive control in the same settled
+        // panel; its other lines are left unread (A8). A's export tab is
+        // read on the second page, so B's upload box keeps its file.
+        const nativeA2 = new NativeXmlPage(side, a, NATIVE);
+        await nativeA2.goto();
+        await nativeA2.openExportTab();
+        await nativeA2.list.box(PUFFIN).check();
+        const puffinExported = await nativeA2.list.pressExport(nativeA2);
+        const puffinXml = (await nativeA2.download(puffinExported)).text;
+        const puffinFile = testInfo.outputPath('puffin-from-a.xml');
+        fs.writeFileSync(puffinFile, puffinXml);
+        // The "Kea notes" file, written from that export (footnote sc): the
+        // title and the two names replaced, the Person's email removed, an
+        // ORCID iD added to the organization, the Anonymous contributor
+        // removed.
+        const keaFile = testInfo.outputPath('kea-notes.xml');
+        fs.writeFileSync(
+            keaFile,
+            nativeWithContributorsEdited(puffinXml, {
+                from: PUFFIN,
+                to: KEA,
+                edits: {
+                    PERSON: {names: {Ada: 'Kea', Lovelace: 'Moana'}, dropEmail: true},
+                    ORGANIZATION: {names: {'Puffin Trust': 'Kea Trust'}, addOrcid: ORCID},
+                    ANONYMOUS: {remove: true},
+                },
+            })
+        );
+        await nativeB.openTab('Import');
+        await expect(nativeB.changeFileButton()).toBeVisible();
+        await nativeB.upload(puffinFile);
+        const puffinResults = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(3);
+        await expect(puffinResults).toContainText(IMPORTED);
+        const puffinLine = resultLines(puffinResults).filter({hasText: new RegExp(`^\\s*"\\d+" - "${PUFFIN}"\\s*$`)});
+        await expect(puffinLine).toHaveCount(1);
+        await expect(resultLines(puffinResults).filter({hasText: whole(NO_EMAIL('Puffin Trust'))})).toHaveCount(0);
+        const puffinNumber = Number(((await puffinLine.innerText()).match(/"(\d+)"/) || [])[1]);
+        expect(puffinNumber).toBeGreaterThan(0);
+
+        // The copy's "Contributors" in B (under "Preprint"): each
+        // contributor's "Edit" shows the type it had in A, a Person with
+        // its names and email, an organization with its name and Country,
+        // an Anonymous one with no name box (Rule 20c).
+        await workflow.gotoEditorial(puffinNumber);
+        const contributors = new ContributorsScreen(side);
+        await contributors.openFromWorkflow();
+        await expect(contributors.rows()).toHaveCount(3, {timeout: T});
+        let edit = await contributors.openEditPanel('Ada Lovelace');
+        await expect(contributors.typeRadio(edit, 'Person')).toBeChecked();
+        await expect(contributors.input('givenName', 'en')).toHaveValue('Ada');
+        await expect(contributors.input('familyName', 'en')).toHaveValue('Lovelace');
+        await expect(contributors.input('email')).toHaveValue(mailOf(ada));
+        await contributors.closePanel(edit);
+        edit = await contributors.openEditPanel('Puffin Trust');
+        await expect(contributors.typeRadio(edit, 'Organization or group')).toBeChecked();
+        await expect(contributors.input('organizationName', 'en')).toHaveValue('Puffin Trust');
+        await expect(contributors.input('country').locator('option:checked')).toHaveText('Canada');
+        await contributors.closePanel(edit);
+        edit = await contributors.openEditPanel('Anonymous');
+        await expect(contributors.typeRadio(edit, 'Anonymous')).toBeChecked();
+        await expect(contributors.input('email')).toBeVisible();
+        await expect(contributors.input('givenName', 'en')).toHaveCount(0);
+        await expect(contributors.input('familyName', 'en')).toHaveCount(0);
+        await expect(contributors.input('organizationName', 'en')).toHaveCount(0);
+        await contributors.closePanel(edit);
+
+        // A Person with no email: the "Kea notes" file imported: the success
+        // text, its line and, under "Errors occured:", "The author Kea does
+        // not have an email."; the copy's Kea Moana has an empty email box,
+        // and "Save" is refused with "This field is required." under it, the
+        // panel staying open (Rule 12b).
+        await nativeB.openTab('Import');
+        await expect(nativeB.changeFileButton()).toBeVisible();
+        await nativeB.upload(keaFile);
+        const keaResults = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(4);
+        await expect(keaResults).toContainText(IMPORTED);
+        const keaLine = resultLines(keaResults).filter({hasText: new RegExp(`^\\s*"\\d+" - "${KEA}"\\s*$`)});
+        await expect(keaLine).toHaveCount(1);
+        await expect(keaResults).toContainText('Errors occured:');
+        await expect(resultLines(keaResults).filter({hasText: whole(NO_EMAIL('Kea'))})).toHaveCount(1);
+        const keaNumber = Number(((await keaLine.innerText()).match(/"(\d+)"/) || [])[1]);
+        expect(keaNumber).toBeGreaterThan(0);
+        await workflow.gotoEditorial(keaNumber);
+        await contributors.openFromWorkflow();
+        await expect(contributors.rows()).toHaveCount(2, {timeout: T});
+        edit = await contributors.openEditPanel('Kea Moana');
+        await expect(contributors.typeRadio(edit, 'Person')).toBeChecked();
+        await expect(contributors.input('givenName', 'en')).toHaveValue('Kea');
+        await expect(contributors.input('email')).toHaveValue('');
+        await contributors.saveButton(edit).click();
+        await expect(contributors.fieldError(edit, 'email').filter({hasText: 'This field is required.'})).toBeVisible({timeout: T});
+        await expect(edit).toBeVisible();
+        await contributors.closePanel(edit);
+
+        // The copies exported: B's "Puffin colony notes" and "Kea notes"
+        // ticked on "Export Preprints" and exported: Ada Lovelace's ORCID
+        // iD, "ANONYMOUS" for the Anonymous contributor's name, and no ORCID
+        // iD for Kea Trust, whose element is there (Rule 20c).
+        await nativeB.goto();
+        await nativeB.openExportTab();
+        await nativeB.list.box(PUFFIN).check();
+        await nativeB.list.box(KEA).check();
+        const copiesExported = await nativeB.list.pressExport(nativeB);
+        const copiesXml = (await nativeB.download(copiesExported)).text;
+        fs.writeFileSync(testInfo.outputPath('copies-from-b.xml'), copiesXml);
+        const authors = authorsInFile(copiesXml);
+        const named = (type, name) => authors.filter((x) => x.type === type && x.givenName === name);
+        expect(named('PERSON', 'Ada'), 'Ada Lovelace in the file').toHaveLength(1);
+        expect(named('PERSON', 'Ada')[0].xml).toContain(`<orcid>${ORCID}</orcid>`);
+        expect(named('ANONYMOUS', 'ANONYMOUS'), 'the Anonymous contributor named "ANONYMOUS"').toHaveLength(1);
+        expect(named('ORGANIZATION', 'Kea Trust'), 'Kea Trust in the file').toHaveLength(1);
+        expect(named('ORGANIZATION', 'Kea Trust')[0].xml).not.toContain('<orcid>');
 
         // Control: A's Dashboard still lists "Okapi field notes" in
         // "Production" (Side effects bullet 3); no email from the import
