@@ -508,10 +508,12 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
     "Registration complete" as heading and last trail step, "Thanks for
     registering! What would you like to do next?" and the links "Make a
     New Submission", "Edit My Profile" and "Continue Browsing". <sup>w</sup>
-    - 26a. **The access-denied page** (GLOSSARY) uses the same frame
-      with an empty heading and an empty last breadcrumb step, then "The
-      current role does not have access to this operation." and no link
-      back ⚠ [A3](#a3). <sup>w</sup> <sup>td14</sup>
+    - 26a. **The access-denied page** (GLOSSARY) uses the same frame,
+      named "Error" in its heading, its breadcrumb "Home / Error" and
+      its browser tab: "Error | " and the journal's name, or "Error"
+      alone on the site's pages. Below the heading it reads "The current
+      role does not have access to this operation." and has no link
+      back. <sup>w</sup> <sup>td14</sup>
     - 26b. **An address with no page.** An address the journal has no
       page for answers a bare page headed "404 Not Found", with an empty
       browser tab title and no header, sidebar or footer, so nothing on
@@ -1291,7 +1293,7 @@ are in the footnote. <sup>y</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the access-denied page a signed-in user gets: its heading, the breadcrumb's last step and the browser tab name the page (Rule 26a; the guard [A3](#a3)'s issue report proposes) [report 2026-10-03]
+  - the guard of the retired A3: the access-denied page a signed-in user gets on a journal, a press and a preprint server, headed "Error", with the breadcrumb "Home / Error" and the browser tab "Error | " and the journal's name ("Error" alone on the site's pages) (Rule 26a) [report 2026-10-03]
   - a Section Editor's "Dashboard" under the username on the public pages opens the Dashboard, with their task count (Rule 19a; the guard [A2](#a2)'s issue report proposes, shared with Notifications center & email preferences A3) [report 2026-10-03]
   - the eye notices of "Privacy Statement", "Contact" and "About" and the "About" type's description, on a journal, a press and a preprint server: each names the Settings place where the screens put it (Rules 7a–7b; the guard [A6](#a6) and [A13](#a13)'s issue report proposes) [report 2026-10-03]
   - a Site Administrator holding Reader alone in a journal opens "Editor Dashboard": the views and counts show, and no "Error" window opens on the editorial pages (Actors; the guard [A22](#a22)'s issue report proposes) [report 2026-10-03]
@@ -1328,7 +1330,6 @@ Left out of the scenarios above, by reason:
   - the Editor and the Production Editor on the Navigation tab: the same tab and the same offer as the Journal Manager in scenarios 3 to 7 (Actors row 1)
 - **Register carries it**:
   - A2 (a Section Editor's "Dashboard" opening the Profile page; Rule 19a)
-  - A3 (the access-denied page's empty heading and last trail step; Rule 26a)
   - A5 (the "About" notice's condition never applied; item types table)
   - A6 (the "Privacy Statement" and "Contact" notices naming the wrong tab; item types table)
   - A7 ("Open Menu" in English in every language; Rule 15b)
@@ -1379,7 +1380,6 @@ an entry notes otherwise; the team settles them on spec review.
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A2](#a2) | A Section or Guest Editor's "Dashboard" on the journal's public pages opens the Profile page, with no task count | 🐞 | low | issues (claude), 2026-10-29 — re-verified |
-| [A3](#a3) | The access-denied page a signed-in user gets has an empty heading and an unnamed browser tab | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
 | [A6](#a6) | The "Privacy Statement" and "Contact" notices send the manager to the wrong Settings tab | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A7](#a7) | In a narrow window the public header's menu button is named "Open Menu" in every language | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | In the menu item window, a chosen type's description replaces the "Navigation Menu Type" heading and stays after "Choose a type..." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1426,24 +1426,6 @@ narrow menu, and these editors do not.
 Their "Dashboard" has led to the Profile page since 3.1 (2017); 3.0
 took them to their submissions.
 Basis: probe, 2026-10-28; issue report refresh walk, 2026-10-29. <sup>f-a2</sup>
-
-<a id="a3"></a>
-**A3 — The access-denied page a signed-in user gets has an empty heading and an unnamed browser tab** · 🐞 · low.
-A signed-in user who opens a page their role may not see gets the
-access-denied page. Its heading is empty, its breadcrumb ends "Home /"
-with nothing after it, and the browser tab shows only the journal's
-name, or nothing at all on the site's own pages. Below that, the page
-reads "The current role does not have access to this operation.".
-
-The page has no name anywhere, so a screen reader announces a heading
-with no text and a list of tabs shows a tab without a name.
-
-A page refuses a signed-in user this way whenever their role may not
-open it: a settings or administration address opened by a role without
-access, an old bookmark, a link a colleague sent, a role that has since
-been removed. A refused file download answers a bare "403 Forbidden"
-instead, and a signed-out visitor is sent to Login.
-Basis: probe, 2026-10-03. <sup>f-a3</sup>
 
 <a id="a5"></a>
 **A5 — The "About" notice describes a condition that never applies** · ❓ · minor.
@@ -1770,6 +1752,9 @@ Basis: probe, 2026-10-03. <sup>f-ops4</sup>
 <a id="a1"></a>
 **A1 — Screen readers announced the "i" (help) icon as a raw code** · ✅ · retired. Fixed upstream (`pkp/ui-library#1046`, for `pkp/pkp-lib#12719`).
 
+<a id="a3"></a>
+**A3 — The access-denied page a signed-in user gets has an empty heading and an unnamed browser tab** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13242); 3.5 still shows it.
+
 <a id="a4"></a>
 **A4 — Site Settings › "Navigation": "Add Menu" and a menu's "Edit" opened nothing** · ✅ · retired. Fixed upstream (`pkp/pkp-lib#13649` and `pkp/ui-library#1032`, for `pkp/pkp-lib#13648`; on `ore`, `pkp/pkp-lib#13777`, `pkp/ui-library#1054` and `pkp/ojs#6061`).
 
@@ -1880,7 +1865,7 @@ menu and no primary menu.
 
 <a id="fn-d"></a>
 **d** — `header.tpl` and `footer.tpl` are included by every frontend page
-template; `message.tpl`/`error.tpl` too. Journals closed to signed-out
+template; `system-message.tpl` too. Journals closed to signed-out
 visitors: [Journal identity & about pages](U07-journal-identity-and-about-pages.md)
 Rule 22 (`RestrictedSiteAccessPolicy`). Live-probed 2026-09-23 (Actors
 row 3; Rule 15; all three apps): the header in the order skip links,
@@ -2688,19 +2673,24 @@ section page read "1-1 of 3 Next", "Previous 2-2 of 3 Next", "Previous
 A press's series and category pages over one page were not reached.
 
 <a id="fn-w"></a>
-**w** — `message.tpl` and `error.tpl`: `breadcrumbs.tpl` with
-`currentTitleKey=$pageTitle`, `<h1>{translate key=$pageTitle}</h1>`, the
-message (`$messageTranslated` or `$message` / `$errorMsg`), `{if
-$backLink}` a link labelled `$backLinkLabel`. Callers set `pageTitle` and
-`backLink` (`LoginHandler`, `RegistrationHandler`, `ResetPasswordForm`,
-payment plugins…). `PKPPageRouter::handleAuthorizationFailure()`
-redirects a signed-in user to `user/authorizationDenied?message=…`;
-`PKPUserHandler::authorizationDenied()` assigns `message` only, never
-`pageTitle`, so `translate key=""` prints an empty string for the
-heading, the breadcrumb and the title (A3); unchanged since the handler
-was written (no `pageTitle` in its history). Seen on screen 2026-09-04 on
-OPS (a reviewer's-review probe): the page's level-1 heading is empty.
-Live-probed 2026-09-23 (Rule 26; all three apps): "Home / Reset
+**w** — `PKPTemplateManager::displaySystemMessage()` (a title, the
+message, a type, `backLink` and `backLinkLabel`) displays
+`frontend/pages/system-message.tpl`: `breadcrumbs.tpl` with
+`currentTitle=$title`, `<h1>{$title}</h1>`, the message, `{if
+$backLink}` a link labelled `$backLinkLabel`; the title is also
+`pageTitleTranslated`, which `headerHead.tpl` prints as the browser
+tab's title, followed by " | " and the context's name on a context's
+pages. Callers pass the title and the back link (`LoginHandler`,
+`RegistrationHandler`, `ResetPasswordForm`, payment plugins…).
+`PKPPageRouter::handleAuthorizationFailure()` redirects a signed-in user
+to `user/authorizationDenied?message=…`;
+`PKPUserHandler::authorizationDenied()` passes the title `common.error`
+"Error" whatever the message (Rule 26a). pkp/pkp-lib#13242 (lib/pkp
+`7c9ea6c85a`, 2026-12-01) brought the method and the template in place
+of `message.tpl` and `error.tpl`; before it, `authorizationDenied()`
+assigned no `pageTitle`, and the page's heading, last breadcrumb step
+and tab title were empty, as `stable-3_5_0` still shows (code read
+2026-12-15, lib/pkp `97af0bead4`). Live-probed 2026-09-23 (Rule 26; all three apps): "Home / Reset
 Password", its heading, "A confirmation has been sent to your email
 address if a matching account was found. …" and "Login"; a journal
 closed to registration: "Register", "This journal is currently not
@@ -2709,13 +2699,20 @@ completed registration: "Registration complete", "Thanks for
 registering! What would you like to do next?" and its three links.
 
 <a id="fn-td14"></a>
-**td14** — Live-probed 2026-09-23 (Rule 26a; A3; all three apps): the
-Author at `{journal}/management/settings/context` of the seeded journal
-got an empty level-1 heading, the breadcrumb "Home / " with an empty
-last step, "The current role does not have access to this operation."
-and no link but the breadcrumb's "Home"; the same for the Reader,
-Section Editor, Reviewer and an assistant, and at the site's
-Administration address. Signed out: the Login page.
+**td14** — Live-probed 2026-12-15, two runs (Rule 26a; all three apps,
+OJS `54fbd386bd`, OMP `70c832a12`, OPS `5706ab4a74`, lib/pkp
+`97af0bead4`): `dbuskins` (a Section Editor; Series Editor on the press,
+Moderator on the server) at `publicknowledge/en/management/settings/context`
+landed on `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`:
+the heading "Error", the breadcrumb "Home / Error", the browser tab
+"Error | Journal of Public Knowledge" ("Error | Public Knowledge Press",
+"Error | Public Knowledge Preprint Server"), "The current role does not
+have access to this operation." and no link but the breadcrumb's
+"Home"; at `index/en/admin` the same page with the tab "Error".
+Live-probed 2026-09-23, before pkp/pkp-lib#13242: the same refusal for
+the Author, the Reader, a Section Editor, a Reviewer and an assistant,
+then with an empty heading and last breadcrumb step. Signed out: the
+Login page.
 
 <a id="fn-td20"></a>
 **td20** — `PKPApplication` answers a `NotFoundHttpException` (a page
@@ -2963,15 +2960,6 @@ submissions", …); "Assigned to me" opened
 number in a wide window, and "Dashboard" none in the narrow "Open Menu"
 list, where the Journal Manager and the Author showed theirs (Rule 19b).
 Issue report: [docs/issues/U08-A2-section-editor-dashboard-opens-profile.md](../issues/U08-A2-section-editor-dashboard-opens-profile.md), filed as [pkp-e2e#634](https://github.com/pkp/e2e/issues/634).
-
-<a id="fn-f-a3"></a>
-**f-a3** — Note w. The heading is `{translate key=$pageTitle}` with no
-`pageTitle` assigned by `authorizationDenied()`. Live-probed 2026-09-23
-(td14): the browser tab read "| Journal of Public Knowledge" ("| Public
-Knowledge Press", "| Public Knowledge Preprint Server"), and was empty
-at the site's address; the page body's only link was the breadcrumb's
-"Home".
-Issue report: [docs/issues/U08-A3-access-denied-page-no-heading.md](../issues/U08-A3-access-denied-page-no-heading.md), filed as [pkp-e2e#631](https://github.com/pkp/e2e/issues/631).
 
 <a id="fn-f-a5"></a>
 **f-a5** — `getMenuItemTypes()` gives `NMI_TYPE_ABOUT` a
@@ -3274,7 +3262,8 @@ Issue report: [docs/issues/U08-OPS4-server-site-level-refusal-wording.md](../iss
   OJS `breadcrumbs_issue.tpl`, `breadcrumbs_article.tpl`; OPS
   `breadcrumbs_preprint.tpl`; each app's `skipLinks.tpl`,
   `primaryNavMenu.tpl` (unrendered); OJS and OPS `notification.tpl`;
-  `lib/pkp/templates/frontend/pages/message.tpl`, `error.tpl`;
+  `lib/pkp/templates/frontend/pages/system-message.tpl` and
+  `PKPTemplateManager::displaySystemMessage()`;
   `lib/pkp/classes/core/PKPPageRouter.php` (`getHomeUrl`,
   `handleAuthorizationFailure`); `lib/pkp/pages/user/PKPUserHandler.php`
   (`authorizationDenied`); `plugins/themes/default/DefaultThemePlugin.php`,
