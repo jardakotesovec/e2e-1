@@ -133,7 +133,9 @@ const {
     appendToMessage,
     clearCompetingInterestsPolicy,
     reviewDetailsText,
+    cancelReviewer,
 } = require('../pages/ReviewerAssignmentPages.js');
+const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {
     ReviewerAssignmentsPage,
     ReviewWizardPage,
@@ -2245,6 +2247,28 @@ test.describe('Reviewer assignment & management (U27)', () => {
             [{username: 'reviewer.julia', status: 'invited'}],
             {participants: [{username: 'assistant.rita', role: 'funding'}]}
         );
+        // The second submission, on whose review stage she is assigned the
+        // same way: reviewer.julia seeded `declined`, reviewer.paul seeded
+        // `accepted` and cancelled by the Editor on screen before the
+        // Coordinator signs in (no scenario key seeds a cancelled
+        // assignment, scenarios.md "Field shapes not built yet"). Its own
+        // tag, so the dashboard search finds this row alone.
+        const tag2 = makeTag(testInfo, 'u27s18b');
+        const seeded2 = await seedExternal(
+            ompApi,
+            tag2,
+            [
+                {username: 'reviewer.julia', status: 'declined'},
+                {username: 'reviewer.paul', status: 'accepted'},
+            ],
+            {participants: [{username: 'assistant.rita', role: 'funding'}]}
+        );
+        const edPage = await (await asUser('editor.diana')).newPage();
+        const edModal = await openEditorial(edPage, PK, seeded2.submissionId);
+        // The row reading "Request Cancelled" is the cancel's own end (the
+        // "Reviewer cancelled." toast goes to a shared roster queue,
+        // parallel lesson 2, and is not read).
+        await cancelReviewer(edPage, reviewerRow(edModal, 'Paul Reviewer'));
 
         const page = await (await asUser('assistant.rita')).newPage();
         const modal = await openEditorial(page, PK, seeded.submissionId);
@@ -2296,6 +2320,56 @@ test.describe('Reviewer assignment & management (U27)', () => {
             subject: 'Manuscript Review Request',
             contains: tag,
         });
+
+        // The second submission's declined and cancelled rows: opened from
+        // her Dashboard ("Assigned to me", searched by its tag, the row's
+        // "View"), the Reviewers panel lists the declined row as "Request
+        // Declined" and the cancelled one as "Request Cancelled", each with
+        // its hover text and "More Actions" (pkp/pkp-lib#14027).
+        const dash = new EditorialDashboardPage(page, PK);
+        const dashRow = await dash.rowInView('assigned-to-me', tag2);
+        await dash.viewButton(dashRow).click();
+        await dash.expectWorkflowOpen();
+        const modal4 = workflowModal(page);
+        const declinedRow = reviewerRow(modal4, 'Julia Reviewer');
+        const cancelledRow = reviewerRow(modal4, 'Paul Reviewer');
+        await expect(statusTitle(declinedRow, 'Request Declined')).toHaveAttribute(
+            'title',
+            'The reviewer declined this review request.',
+            {timeout: 20_000}
+        );
+        await expect(statusTitle(cancelledRow, 'Request Cancelled')).toHaveAttribute(
+            'title',
+            'The editor cancelled this review request.'
+        );
+        await expect(declinedRow.getByRole('button', {name: 'More Actions'})).toBeVisible();
+        await expect(cancelledRow.getByRole('button', {name: 'More Actions'})).toBeVisible();
+        // The declined row's menu offers "Resend Review Request".
+        const declinedMenu = await openRowMenu(page, declinedRow);
+        await expect(menuEntry(declinedMenu, 'Resend Review Request')).toBeVisible();
+        await closeRowMenu(page, declinedRow, declinedMenu);
+        // The cancelled row's menu offers "Reinstate Reviewer" in place of
+        // "Review Details", "Edit" and "Cancel Reviewer" (the menu's
+        // "Email Reviewer" and "History" are the positive control of the
+        // settled menu; the declined row's menu above offered all three).
+        const cancelledMenu = await openRowMenu(page, cancelledRow);
+        await expect(menuEntry(cancelledMenu, 'Reinstate Reviewer')).toBeVisible();
+        await expect(menuEntry(cancelledMenu, 'Email Reviewer')).toBeVisible();
+        await expect(menuEntry(cancelledMenu, 'History')).toBeVisible();
+        await expect(menuEntry(cancelledMenu, 'Review Details')).toHaveCount(0);
+        await expect(menuEntry(cancelledMenu, 'Edit')).toHaveCount(0);
+        await expect(menuEntry(cancelledMenu, 'Cancel Reviewer')).toHaveCount(0);
+        await closeRowMenu(page, cancelledRow, cancelledMenu);
+
+        // Control: the Editor's Reviewers panel on the second submission
+        // lists the same two rows, read the same way.
+        const edModal2 = await openEditorial(edPage, PK, seeded2.submissionId);
+        await expect(
+            statusTitle(reviewerRow(edModal2, 'Julia Reviewer'), 'Request Declined')
+        ).toHaveAttribute('title', 'The reviewer declined this review request.', {timeout: 20_000});
+        await expect(
+            statusTitle(reviewerRow(edModal2, 'Paul Reviewer'), 'Request Cancelled')
+        ).toHaveAttribute('title', 'The editor cancelled this review request.');
 
         // Control: the Press Manager's window offers both links and the
         // row's menu offers "Editorial Notes".

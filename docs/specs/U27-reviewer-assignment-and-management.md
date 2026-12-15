@@ -67,7 +67,7 @@ list of completed reviews appears is owned by
 | Action | Who may — and when |
 |--------|--------------------|
 | **See the Reviewers panel and its rows** | • Review managers and assistant-level participants: every round of the stage<br>• Author: no panel while reviews are underway. Any reduced list of completed reviews belongs to the neighboring feature (see the preamble) <sup>a</sup> |
-| **See declined and cancelled rows** | • Review managers, and assistant-level participants whose role has the stage, with the rows' entries (Rule 3). An assistant-level participant whose role lacks the stage gets none <sup>a</sup> |
+| **See declined and cancelled rows** | • Review managers, and assistant-level participants assigned to the review stage, with the rows' entries (Rule 3). Any other assistant-level participant (a Copyeditor) gets neither row <sup>a</sup> |
 | **Add a reviewer** (search & select, "Add Reviewer") | • Review managers: on any round, including past rounds, using the search, the filters, the list's further pages and the selection<br>• Assistant-level participants: on any round, including past rounds, but only by selecting from the list as the window opens. The search, the filters and the list's further pages answer "Error" / "The current role does not have access to this operation." / "OK" ⚠ [A51](#a51)<br>• The past-round oddity is recorded with the [→ round machinery](U26-review-stage-and-rounds.md#rounds) <sup>a</sup> |
 | **"Create New Reviewer" / "Enroll Existing User"** | • Journal Manager, Editor, assigned Section Editor and Guest Editor: the two links inside the Add Reviewer window. A Site Administrator's access runs through such a journal role (see the preamble)<br>• Assistant-level participants: the two links never appear <sup>a</sup> |
 | **Manage an assignment** (row actions: "Read Review", "Send Reminder", "Thank Reviewer", "Revert Decision", and the menu's "Review Details", "Edit", "Unassign Reviewer"/"Cancel Reviewer", "Email Reviewer", "History", "Resend Review Request", "Log Response", "Reinstate Reviewer") | • Review managers and assistant-level participants, depending on the assignment's state. Rule 3 says when each action appears and in which order the menu lists them; the operations are Rules 12–21; the Email Reviewer window is described under Fields<br>• Inside the Review Details window (Rules 14a–14d): the rating stars and "Mark as Complete" work for both groups. Saving in "Modify Review" is a review manager's. An assistant-level participant is offered the button, its dialog and the edit window all the same, but "Save Changes" answers "Error" / "The current role does not have access to this operation." / "OK" and nothing is saved ⚠ [A31](#a31) <sup>a</sup> |
@@ -1457,10 +1457,12 @@ App-specific:
 
 18. **An assistant-level participant's panel**
 
-    Given: Funding Coordinator, assigned to the review stage of a
-    submission whose round has one reviewer invited, with a second Reviewer
-    of the journal not yet invited; the journal's four reviewers are too
-    few to page the opening list (Rule 5).
+    Given: Funding Coordinator, assigned to the review stages of two
+    submissions: the first's round has one reviewer invited, with a second
+    Reviewer of the journal not yet invited to it, and the second's round
+    holds one Reviewer's declined request and another Reviewer's cancelled
+    assignment; the journal's four reviewers are too few to page the
+    opening list (Rule 5).
 
     - **The panel**: the "Reviewers" panel lists the row with its five
       columns: "Reviewer", "Reviewer status", "Type", "Actions" and "More
@@ -1479,9 +1481,19 @@ App-specific:
       ("Invitation to review" {OJS} / "Manuscript Review Request" {OMP}).
       The pick is made from the opening list because this role's search,
       filters and further pages are refused ⚠ [A51](#a51).
-    - **Control**: Editor: on the same submission the Add Reviewer window
-      offers both links and the row's menu offers "Editorial Notes".
-      <sup>s</sup>
+    - **The second submission's declined and cancelled rows**: open the
+      second submission's review stage from the Dashboard: the "Reviewers"
+      panel lists the declined Reviewer's row reading "Request Declined"
+      (hover: "The reviewer declined this review request.") and the
+      cancelled Reviewer's row reading "Request Cancelled" (hover: "The
+      editor cancelled this review request."), each with "More Actions".
+      Open the declined row's "More Actions" menu: it offers "Resend Review
+      Request". Open the cancelled row's: it offers "Reinstate Reviewer" in
+      place of "Review Details", "Edit" and "Cancel Reviewer".
+    - **Control**: Editor: on the first submission the Add Reviewer window
+      offers both links and the row's menu offers "Editorial Notes", and
+      the second submission's "Reviewers" panel lists the same "Request
+      Declined" and "Request Cancelled" rows. <sup>s</sup>
 
 19. **A later round's request**
 
@@ -1685,7 +1697,6 @@ Left out of the scenarios above, by reason:
     Form Shows All Review Sections (XML)" and "Author-Only Sections
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
-  - the declined and cancelled rows for an assistant-level participant (Actors row 2, Rule 17): a Funding Coordinator assigned to the submission reads the round's "Request Cancelled" and "Request Declined" rows with "More Actions", as the editor does, and a participant whose role lacks the review stage is sent none [upstream 2026-12-14]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1763,6 +1774,7 @@ Left out of the scenarios above, by reason:
   - the "Same institution as author" badge (Rule 6): seeded accounts and contributors carry no affiliation
 - **Owned by another feature**:
   - a review manager who is also a reviewer of the submission opening its review stage: the no-access box on every stage, so their own row's menu is never reached (Actors preamble and row 6; *Workflow screen & stage access*, its finding A4)
+  - an assistant-level participant not assigned to the review stage getting no declined or cancelled row (Actors row 2): whether such a participant opens the review stage at all is the stage-access rule (Actors preamble; *Workflow screen & stage access*, scenario 3)
   - a row already reading "Overdue" with "Send Reminder" on its review due date, accepted or, with both dates today, unanswered (Rules 2, 3; *Reviewer's review*, its finding A18)
   - {OMP} "Mark this review as complete?" promising the review "alongside the article" on a press whose book page never shows it (Rule 14a; *Monograph landing page*, its finding A26)
   - "Login As" on a reviewer row (Actors row 7; *Sign-in & sessions*)
@@ -3757,7 +3769,12 @@ on a monograph with a `completed` reviewer. 15: any seeded preprint. 17:
 `author.alex` submits, `reviewer.julia` seeded `invited`. 18:
 `assistant.rita` assigned through `participants[]` as `funding`,
 `reviewer.julia` seeded `invited`, `reviewer.paul` kept out of the seed
-as the second Reviewer the Coordinator adds from the opening list. 19: `reviewer.julia` seeded `completed`
+as the second Reviewer the Coordinator adds from the opening list; the
+second submission, `assistant.rita` assigned the same way, holds
+`reviewer.julia` seeded `declined` and `reviewer.paul` seeded `accepted`
+and then cancelled through `editor.diana`'s "Cancel Reviewer" on screen
+before the Coordinator signs in (no scenario key seeds a cancelled
+assignment, scenarios.md). 19: `reviewer.julia` seeded `completed`
 on Round 1, "Mark as Complete" pressed in her Review Details window and
 "Create New Review Round" recorded on screen (the wizard belongs to
 *Review stage & rounds*); `reviewer.paul` is the never-assigned control.

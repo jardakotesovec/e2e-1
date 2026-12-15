@@ -90,6 +90,7 @@ const {
     saveModifyReviewRefused,
     reviewerCommentsGroup,
     lastModifiedLine,
+    cancelReviewer,
     waitForJQueryIdle,
     waitForLegacyFormSettled,
 } = require('../pages/ReviewStagePages.js');
@@ -2228,7 +2229,7 @@ test.describe('reviewer-assignment', () => {
 
     test("S18: an assistant-level participant's panel", async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.slow();
-        test.setTimeout(240_000);
+        test.setTimeout(300_000);
         const tag = makeTag('s18', testInfo);
         const title = `Submission ${tag}`;
         // The Funding Coordinator is assigned to the stage through the
@@ -2239,6 +2240,31 @@ test.describe('reviewer-assignment', () => {
             reviewers: [{username: 'reviewer.julia', status: 'invited'}],
             participants: [{username: 'assistant.rita', role: 'funding'}],
         });
+        // The second submission (its own tag, so the first title's mail
+        // read never matches it): the Coordinator assigned the same way,
+        // reviewer.julia seeded `declined` and reviewer.paul `accepted`,
+        // then cancelled through editor.diana's "More Actions" › "Cancel
+        // Reviewer" before the Coordinator signs in (no scenario key seeds
+        // a cancelled assignment; fn s).
+        const tag2 = makeTag('s18d', testInfo);
+        const title2 = `Submission ${tag2}`;
+        const {submissionId: submissionId2} = await seedInReview(ojsApi, tag2, {
+            reviewers: [
+                {username: 'reviewer.julia', status: 'declined'},
+                {username: 'reviewer.paul', status: 'accepted'},
+            ],
+            participants: [{username: 'assistant.rita', role: 'funding'}],
+        });
+        const dianaPage = await (await asUser('editor.diana')).newPage();
+        const dianaWorkflow = new WorkflowPage(dianaPage, JOURNAL);
+        await dianaWorkflow.gotoEditorial(submissionId2);
+        await cancelReviewer(dianaPage, dianaWorkflow.panelRow('Reviewers', 'Paul Reviewer'));
+        await dianaPage.reload();
+        await dianaWorkflow.expectOpen();
+        await expect(statusTitle(dianaWorkflow.panelRow('Reviewers', 'Paul Reviewer'))).toHaveText(
+            'Request Cancelled',
+            {timeout: 30_000}
+        );
 
         // The panel: the row with its five columns.
         const ritaPage = await (await asUser('assistant.rita')).newPage();
@@ -2286,6 +2312,37 @@ test.describe('reviewer-assignment', () => {
         });
         await pkpMail.find({to: 'reviewer.paul@mail.test', subject: 'Invitation to review', contains: title});
 
+        // The second submission's declined and cancelled rows: opened from
+        // the Dashboard ("Assigned to me", searched by its tag), its review
+        // stage lists the declined row ("Request Declined", with its hover)
+        // and the cancelled row ("Request Cancelled", with its hover), each
+        // with "More Actions". The declined row's menu offers "Resend Review
+        // Request"; the cancelled row's offers "Reinstate Reviewer" in place
+        // of "Review Details", "Edit" and "Cancel Reviewer" (bounded by the
+        // menu's own "Reinstate Reviewer" and "Email Reviewer").
+        const ritaDashboard = new EditorialDashboardPage(ritaPage, JOURNAL);
+        const dashboardRow = await ritaDashboard.rowInView('assigned-to-me', tag2, title2);
+        await ritaWorkflow.frame.openFromRow(dashboardRow, submissionId2);
+        await ritaWorkflow.expectPageTitle('Review (Round 1)');
+        const ritaDeclined = ritaWorkflow.panelRow('Reviewers', 'Julia Reviewer');
+        const ritaCancelled = ritaWorkflow.panelRow('Reviewers', 'Paul Reviewer');
+        await expect(statusTitle(ritaDeclined)).toHaveText('Request Declined', {timeout: 30_000});
+        await expect(statusTitle(ritaDeclined)).toHaveAttribute('title', 'The reviewer declined this review request.');
+        await expect(statusTitle(ritaCancelled)).toHaveText('Request Cancelled');
+        await expect(statusTitle(ritaCancelled)).toHaveAttribute('title', 'The editor cancelled this review request.');
+        await expect(ritaDeclined.getByRole('button', {name: 'More Actions'})).toBeVisible();
+        await expect(ritaCancelled.getByRole('button', {name: 'More Actions'})).toBeVisible();
+        const declinedMenu = await openRowMenu(ritaPage, ritaDeclined);
+        await expect(declinedMenu.getByRole('menuitem', {name: 'Resend Review Request'})).toBeVisible();
+        await closeRowMenu(ritaPage, ritaDeclined);
+        const cancelledMenu = await openRowMenu(ritaPage, ritaCancelled);
+        await expect(cancelledMenu.getByRole('menuitem', {name: 'Reinstate Reviewer'})).toBeVisible();
+        await expect(cancelledMenu.getByRole('menuitem', {name: 'Email Reviewer'})).toBeVisible();
+        await expect(cancelledMenu.getByRole('menuitem', {name: 'Review Details'})).toHaveCount(0);
+        await expect(cancelledMenu.getByRole('menuitem', {name: 'Edit', exact: true})).toHaveCount(0);
+        await expect(cancelledMenu.getByRole('menuitem', {name: 'Cancel Reviewer'})).toHaveCount(0);
+        await closeRowMenu(ritaPage, ritaCancelled);
+
         // Control: the Editor's window offers both links and the row's menu
         // "Editorial Notes".
         const editorPage = await (await asUser('sectioneditor.ana')).newPage();
@@ -2299,6 +2356,20 @@ test.describe('reviewer-assignment', () => {
         const editorMenu = await openRowMenu(editorPage, editorRow);
         await expect(editorMenu.getByRole('menuitem', {name: 'Editorial Notes'})).toBeVisible();
         await closeRowMenu(editorPage, editorRow);
+
+        // Control: the second submission's "Reviewers" panel lists the same
+        // "Request Declined" and "Request Cancelled" rows for the Editor who
+        // cancelled, each with "More Actions".
+        await dianaPage.reload();
+        await dianaWorkflow.expectOpen();
+        const dianaDeclined = dianaWorkflow.panelRow('Reviewers', 'Julia Reviewer');
+        const dianaCancelled = dianaWorkflow.panelRow('Reviewers', 'Paul Reviewer');
+        await expect(statusTitle(dianaDeclined)).toHaveText('Request Declined', {timeout: 30_000});
+        await expect(statusTitle(dianaDeclined)).toHaveAttribute('title', 'The reviewer declined this review request.');
+        await expect(statusTitle(dianaCancelled)).toHaveText('Request Cancelled');
+        await expect(statusTitle(dianaCancelled)).toHaveAttribute('title', 'The editor cancelled this review request.');
+        await expect(dianaDeclined.getByRole('button', {name: 'More Actions'})).toBeVisible();
+        await expect(dianaCancelled.getByRole('button', {name: 'More Actions'})).toBeVisible();
     });
 
     test("S19: a later round's request", async ({asUser, ojsApi, pkpMail}, testInfo) => {
