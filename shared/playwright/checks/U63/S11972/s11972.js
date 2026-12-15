@@ -2,8 +2,8 @@
 // and what the file carries. Spec docs/specs/U63-import-export.md at pkp-e2e 68b3cb36: Rules 10-12a (198-252),
 // Rule 20 and 20a (326-345), Rule 20b (346-364); A8, A9, A20, A26, OMP3, OMP5, OMP6 and their notes.
 // The change: a contributor of type Person needs an <email> on import, an Organization or Anonymous one does not,
-// and an <orcid> is kept for a Person only. OJS main has it; OMP and OPS main (lib/pkp 3ea73a1a7e) are the controls
-// until their pointers move.
+// and an <orcid> is kept for a Person only. OJS main had it first; OMP and OPS main (lib/pkp 3ea73a1a7e) were the
+// controls on 2026-11-24, and carry it since lib/pkp 97af0bead4 (re-driven 2026-12-15, I1215).
 //
 // Per app, one scratch tag (u63s…), contexts:
 //   A  the source: Kestrel (submitted, files; OMP in series "birds"), Axolotl (a review round with a file; OJS OMP),
@@ -17,6 +17,7 @@
 //   D  CLI import target (Heron's CLI export)
 //   O  {OMP} a press with the four ONIX details and a published book with a format (the CLI export's failing end)
 //
+// The scratch tag's prefix is u63s, or S11972_TAG (the I1215 re-drive used u63i15).
 // Phases (PHASES=seed,export,import,types,failed,problems,brokenview,sweep,cli; default all in order). State: outFile
 // 's11972-state.json' (per run and app), delete it for a fresh seed.
 //   PROBE_FEATURE=sync PROBE_AGENT=ccS63 PROBE_RUN=r1 PROBE_NOTES_FEATURE=U63 \
@@ -181,7 +182,7 @@ forEachApp(async (app) => {
     try {
         // ------------------------------------------------------------------ seed
         if (on('seed') && !S.A) {
-            const t = (S.t = tag('u63s'));
+            const t = (S.t = tag(process.env.S11972_TAG || 'u63s'));
             const U = (u, roles, g, f) => ({username: u, roles, givenName: g, familyName: f});
             const aExtra = {};
             if (isOJS) aExtra.issues = [{volume: 7, number: 1, year: 2026, published: true}];

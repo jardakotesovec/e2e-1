@@ -215,9 +215,7 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     have any contributor role. Defaults to AUTHOR." for every
     contributor, whose role then reads "Author". An "Anonymous"
     contributor is named there by the number the file gives it ("The
-    author '78' …"), a number the manager meets nowhere else. On a
-    press and a preprint server, an "Organization or group" with no
-    email also gets Rule 12b's email line.
+    author '78' …"), a number the manager meets nowhere else.
     Everything is still imported ⚠ [A8](#a8).
     On a press, the press's own exported file also lists, under
     "Warnings encountered:" and "Publication", one line "Unknown
@@ -265,10 +263,7 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     contributor's "Edit" window refuses "Save" until an email is typed
     ([Contributors and affiliations](U41-contributors-and-affiliations.md)).
     An "Organization or group" or "Anonymous" contributor needs no
-    email and gets no such line, but a press and a preprint server do
-    not follow this yet for an organization: there one with no email
-    gets "The author {organization name} does not have an email.".
-    <sup>z</sup>
+    email and gets no such line. <sup>z</sup>
 13. **No file, or not an XML file.** "Import" pressed before any file
     is up adds no results tab and changes nothing. <sup>td5</sup> A file
     that is not XML at all ends as a failed import (Rule 11): its
@@ -395,11 +390,10 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     a "Person" with its names, email and ORCID iD; an "Organization or
     group" with its name and country; an "Anonymous" contributor with
     no name of its own (the file writes "ANONYMOUS" in its place). Only
-    a Person keeps the file's ORCID iD: an Anonymous contributor's is
-    dropped, and on a journal an organization's, with no results line;
-    a press and a preprint server, not following this yet, keep an
-    organization's. Their "Edit" window has no "ORCID iD" field, so
-    the copy's own export shows it kept or dropped. <sup>z</sup>
+    a Person keeps the file's ORCID iD: an organization's and an
+    Anonymous contributor's are dropped, with no results line. Their
+    "Edit" window has no "ORCID iD" field, so the copy's own export
+    shows it kept or dropped. <sup>z</sup>
 
 **Users XML Plugin** {OJS OMP}
 
@@ -1625,11 +1619,12 @@ Left out of the scenarios above, by reason:
     finding an article typed in lower case; and its issue link opening
     the window headed with the issue's name {OJS} [report 2026-10-01]
   - scenario 4's "Contributors of three types", "A Person with no
-    email" and "The copies exported" on a press and a preprint server,
-    where an "Organization or group" with no email gets "The author
-    {organization name} does not have an email." and keeps the file's
-    ORCID iD (Rules 10a, 12b, 20c): waits for OMP and OPS `main` to
-    take pkp-lib#11972 [upstream 2026-11-24]
+    email" and "The copies exported" on a press and a preprint server
+    as on a journal: the "Organization or group" with no email gets no
+    email line, the Person with none gets "The author Kea does not
+    have an email." and an "Edit" window that refuses "Save", and the
+    copies' export holds the Person's ORCID iD and none for the
+    organization (Rules 12b, 20c) [upstream 2026-11-24]
 - **Nothing new to test**:
   - the PubMed file of a journal whose "NLM Title Abbreviation" was
     never saved: the journal's name, the same fallback as the box saved
@@ -3390,26 +3385,20 @@ contributor's role line carries that number. The export,
 `<givenname>` and `<familyname>`, an Organization's name as
 `<givenname>`, an Anonymous contributor's `<givenname>` as "ANONYMOUS"
 in the journal's primary language, then `<country>`, `<email>`,
-`<url>` and `<orcid>` where the contributor has them (Rule 20c's
-reading of an organization's iD in the copy's export is this code,
-not driven). The Person-only
+`<url>` and `<orcid>` where the contributor has them. The Person-only
 email and ORCID iD came with pkp/pkp-lib#11972 (merged 2026-11-23,
-lib/pkp `d03b7729f6` and `73bb87216e`). OJS `main` has it; OMP and OPS
-`main` point lib/pkp at `3ea73a1a7e`, before it, where `missingEmail`
-covers every type but Anonymous and `<orcid>` is dropped for an
-Anonymous contributor alone. Live-probed 2026-11-24, OJS `6ce58ddbb2`
+lib/pkp `d03b7729f6` and `73bb87216e`). OJS, OMP and OPS `main` have
+it (lib/pkp `97af0bead4`). Live-probed 2026-11-24, OJS `6ce58ddbb2`
 (lib/pkp `8096e67cd2`), OMP `05c0fee47` and OPS `a80a5decc1` (lib/pkp
 `3ea73a1a7e`), two runs each, as a scratch manager on the "Import" tab
 and from the command line (note y), each file a scratch submission's
 export with its one contributor edited: a Person with no `<email>`,
 and one with `<email></email>`, imported (one submission added each)
-with the contributor and no email (OMP and OPS store the empty one as
-an empty text), "Errors occured:", "Submission", "The author Ada does
-not have an email." and the country line; an Organization with no
+with the contributor and no email, "Errors occured:", "Submission",
+"The author Ada does not have an email." and the country line; an Organization with no
 `<email>`, and one with an `<orcid>`, on OJS with the country line
 ("The author Imported Org does not have a country.") and no email
-line, the iD dropped, on OMP and OPS also "The author Imported Org does
-not have an email." and the iD kept; an Anonymous contributor with
+line, the iD dropped; an Anonymous contributor with
 `<email>` and `<orcid>` and no `<country>`: no email or country line,
 the role line "The author '72' does not have any contributor role.
 Defaults to AUTHOR." (the file's `<author id="72">`), the iD dropped,
@@ -3424,17 +3413,28 @@ three `<author>` elements as above, the Organization's with
 journal, the copy held the three with their types, the Person's email
 and iD, the Organization's name and country, the Anonymous
 contributor's name empty; the results read the country line for "Ada",
-on OMP and OPS also "The author Org Without Email does not have an
-email.", and three role lines, the third "The author '78' …" (OJS).
-Kept scripts: `shared/playwright/checks/U63/S11972/s11972.js` and
-`shared/playwright/checks/sync/pkp-lib-13624/import.js`.
+and three role lines, the third "The author '78' …" (OJS). OMP and
+OPS, whose lib/pkp (`3ea73a1a7e`) did not have the change yet, then
+also gave each organization the email line, kept its iD and stored an
+empty `<email>` as an empty text. Re-driven 2026-12-15, OMP
+`70c832a12` and OPS `5706ab4a74` (lib/pkp `97af0bead4`) two runs
+each, OJS `54fbd386bd` one run, the same way: the variants and the
+three-contributor export read as on OJS 2026-11-24 on all three (an
+organization with no email: the country line and no email line; its
+`<orcid>` dropped; an empty `<email>` stored as null); the second
+journal's export of the copies, from its export tab, held the Person's `<orcid>` and none
+for the organization or the Anonymous contributor; no type's "Edit"
+window lists an ORCID iD field. Kept scripts:
+`shared/playwright/checks/U63/S11972/s11972.js`,
+`shared/playwright/checks/sync/pkp-lib-13624/import.js` and
+`shared/playwright/checks/U63/I1215/i1215.js`.
 
 <a id="fn-sc"></a>
 **sc** — Scenarios. Scenarios 1 to 4 run on OJS, OMP and OPS, 5, 6,
 11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS; scenario 4's
 "Contributors of three types", "A Person with no email" and "The copies exported"
-run on OJS alone until OMP's and OPS's `lib/pkp` take
-pkp/pkp-lib#11972 (note z). Scenario 2 reads `publicknowledge`
+run on OJS alone so far, though OMP and OPS now behave the same
+(note z; Coverage, Planned). Scenario 2 reads `publicknowledge`
 with the roster: `sectioneditor.ana`, `copyeditor.carla` (OPS
 `assistant.rita`, Editorial Board Member), `reviewer.julia` (OJS, OMP),
 `author.alex`, `reader.rosa`, and `manager.maya` for its control, each
