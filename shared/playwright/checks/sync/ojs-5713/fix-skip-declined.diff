@@ -1,0 +1,14 @@
+--- a/classes/controllers/grid/issues/IssueGridHandler.php
++++ b/classes/controllers/grid/issues/IssueGridHandler.php
+@@ -620,6 +620,11 @@
+                 ->getMany();
+ 
+             foreach ($submissions as $submission) { /** @var Submission $submission */
++                // A submission declined while the issue was unpublished stays declined.
++                if ($submission->getData('status') === Submission::STATUS_DECLINED) {
++                    continue;
++                }
++
+                 $publications = $submission->getData('publications');
+ 
+                 foreach ($publications as $publication) { /** @var Publication $publication */
