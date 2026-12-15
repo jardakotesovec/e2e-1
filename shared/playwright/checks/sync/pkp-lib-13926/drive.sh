@@ -12,9 +12,13 @@ LABEL=${1:-run}
 ROOT=$(cd "$(dirname "$0")/../../../../.." && pwd)
 APP=${OJS_APP:-$ROOT/checkouts/ojs}
 CFG=$APP/config.test.ds1.inc.php
-BASE=http://127.0.0.1:8061/index.php/publicknowledge
+# The fleet's address and database come from its fleet.json (they differ by slot); s0's are the fallback.
+FLEET=$ROOT/.reports/pr13926/fleet.json
+ORIGIN=$(grep -ohE 'http://127\.0\.0\.1:[0-9]+' "$FLEET" 2>/dev/null | head -1); ORIGIN=${ORIGIN:-http://127.0.0.1:8061}
+DB=$(grep -oE '"db": "[^"]+"' "$FLEET" 2>/dev/null | head -1 | cut -d'"' -f4); DB=${DB:-ojs_test_ds1}
+BASE=$ORIGIN/index.php/publicknowledge
 export PGPASSWORD=e2e
-q() { psql -h 127.0.0.1 -U e2e -d ojs_test_ds1 -At -c "$1"; }
+q() { psql -h 127.0.0.1 -U e2e -d "$DB" -At -c "$1"; }
 SECRET=e2e-pr13926-secret
 sed -i "s/^api_key_secret = .*/api_key_secret = \"$SECRET\"/" "$CFG"
 q "insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) select 'oaimetadataformatplugin_jats', 1, 'enabled', '1', 'bool' where not exists (select 1 from plugin_settings where plugin_name='oaimetadataformatplugin_jats' and context_id=1 and setting_name='enabled')" >/dev/null
@@ -49,11 +53,11 @@ show() { # who, how, url
 }
 echo "== $LABEL: ojs $(git -C "$APP" rev-parse --short HEAD), lib/pkp $(git -C "$APP/lib/pkp" rev-parse --short HEAD), jatsTemplate $(git -C "$APP/plugins/generic/jatsTemplate" rev-parse --short HEAD)"
 for sub in 1 17; do
-  curl -sL "http://127.0.0.1:8061/index.php/publicknowledge/oai?verb=GetRecord&metadataPrefix=jats&identifier=oai:ojs2.localhost:article/$sub" > /tmp/pr13926.oai
+  curl -sL "$ORIGIN/index.php/publicknowledge/oai?verb=GetRecord&metadataPrefix=jats&identifier=oai:ojs2.localhost:article/$sub" > /tmp/pr13926.oai
   urls=$(perl -0ne 'while (/production-ready-file-url<\/meta-name>\s*<meta-value>\s*<ext-link[^>]*xlink:href="([^"]*)"/g) { ($u=$1) =~ s/&amp;/&/g; print "$u\n" }' /tmp/pr13926.oai)
   echo "-- article $sub, JATS record: $(grep -c 'production-ready-file-url' /tmp/pr13926.oai) production-ready-file-url link(s); $(grep -o '<error[^<]*</error>' /tmp/pr13926.oai | head -1)"
   for url in $urls; do
-    echo " link: ${url#http://127.0.0.1:8061}"
+    echo " link: ${url#$ORIGIN}"
     show none none "$url"
     for u in rvaca rsharif admin dbarnes; do show $u bearer "$url"; done
     show rvaca param "$url"
