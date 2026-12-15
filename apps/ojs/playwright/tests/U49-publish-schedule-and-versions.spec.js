@@ -10,8 +10,10 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A5 🐞 (the amendment notice): S5 saves and publishes a summary; its
- *   reader-side rendering is asserted neither way.
+ * - A5 🐞 (the amendment notice under the default theme): S5 saves and
+ *   publishes a summary on its default-theme journal; its reader-side
+ *   rendering there is asserted neither way (S5's Eidos journal reads it,
+ *   Rule 13a).
  * - A6 🐞 (the day the page is read as the "Published" date): S4 reads the date line
  *   before the draft only; after it, the reader page's title and Versions
  *   list.
@@ -32,13 +34,17 @@
  *   A19 ❓ (S8 asserts
  *   what the Assistant's screens offer), A3 ❓ (every published version is a Version of
  *   Record; S6's button is matched by regex), A4 ❓ (S6 asserts "Minor
- *   Revision" greyed only), A9 ❓, OJS7 ❓: parked.
+ *   Revision" greyed only), A20 ❓ (S5's Eidos leg reads the "Amendment
+ *   Notice" heading its scenario names; that no reader page names the
+ *   Update Type is asserted neither way), A9 ❓, OJS7 ❓: parked.
  * - A7 ❓, OMP1, OPS1–OPS6: other apps' territory.
  *
  * Seeding: scenario endpoints only. publicknowledge is read-only — S9
  * seeds its own submissions there (one scheduled into the seeded,
  * still-unpublished issue Vol. 2 No. 1 (2015), which stays unpublished);
- * every other test runs on a scratch journal with throwaway users.
+ * every other test runs on a scratch journal with throwaway users (S5 on
+ * two, the second on the Eidos theme through the context keys `plugins`
+ * and `theme`).
  * Submissions that need a review round behind them (S4, S6, S17) are seeded
  * `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` with a
  * reviewer on the round (scenarios.md). Mailpit assertions are scoped by
@@ -69,6 +75,7 @@ const {
 } = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
 const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {EidosSite} = require('../pages/EidosPages.js');
 
 const JOURNAL = 'publicknowledge';
 const FIXTURES = path.join(__dirname, '..', 'fixtures', 'files');
@@ -83,6 +90,9 @@ const ORCID_WARNING_HEAD = 'The following issues were found, but will not preven
 const ORCID_WARNING = 'Unauthenticated ORCiDs for contributors detected.';
 /** ORCID's own example iD (spec fn-s19). */
 const EXAMPLE_ORCID = '0000-0002-1825-0097';
+/** A scratch journal on the Eidos theme (scenarios.md `theme`; spec fn-s5). */
+const EIDOS = {plugins: {eidostheme: {enabled: true}}, theme: 'eidos'};
+const SUMMARY = 'Figure 2 corrected.';
 /** A scratch journal's published back issue (scenarios.md `issues[]`). */
 const BACK_ISSUE = {volume: 1, number: 1, year: 2020};
 const BACK_ISSUE_LABEL = /Vol\. 1 No\. 1 \(2020\)/;
@@ -170,6 +180,36 @@ async function readerStatus(page, contextPath, submissionId) {
 /** The reader page's "Published" date line (its value under the label). */
 function readerDateLine(page) {
     return page.locator('.item.published > .sub_item').first().locator('.value');
+}
+
+/**
+ * An Eidos article page's amendment notice (U49 Rule 13a): the "Article"
+ * tab's `section` holding the "Amendment Notice" heading and the summary
+ * (a plain `section` with no accessible name, so it is read by its class).
+ */
+function eidosNotice(site) {
+    const section = site.page.locator('.article-section-summary-of-changes');
+    return {
+        section,
+        heading: section.getByRole('heading', {name: 'Amendment Notice', exact: true, level: 3}),
+        content: section.locator('.article-section-content'),
+    };
+}
+
+/**
+ * Read an Eidos article page shown signed out for no amendment notice: the
+ * server-rendered page settled on its "Article" tab's "Abstract" heading
+ * (the positive control, taken the same way), then no notice section, no
+ * "Amendment Notice" anywhere and the summary nowhere in the page's HTML.
+ */
+async function expectNoEidosNotice(site, summary) {
+    await expect(site.tab('Article')).toHaveAttribute('data-state', 'active', {timeout: 30_000});
+    await expect(
+        site.activePanel.getByRole('heading', {name: 'Abstract', exact: true, level: 3})
+    ).toBeVisible({timeout: 30_000});
+    await expect(eidosNotice(site).section).toHaveCount(0);
+    await expect(site.page.getByText('Amendment Notice')).toHaveCount(0);
+    expect(await site.page.content()).not.toContain(summary);
 }
 
 /** An open row menu's item by its exact name (headlessui menuitems at the document root). */
@@ -802,21 +842,27 @@ test.describe('publish, schedule & versions', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s5', testInfo);
+        const etag = `${tag}e`;
         const spareEmail = `${tag}x@mail.test`;
-        const {manager, author} = await seedJournal(ojsApi, tag, [
-            {
-                username: `${tag}x`,
-                givenName: 'Xena',
-                familyName: 'Spare',
-                email: spareEmail,
-                roles: ['author'],
-            },
-        ], {context: {country: 'CA', acronym: 'SCJ'}});
+        // The scenario's journal, and the second one on the Eidos theme
+        // (no issues on either; spec fn-s5).
+        const [{manager, author}, eidos] = await Promise.all([
+            seedJournal(ojsApi, tag, [
+                {
+                    username: `${tag}x`,
+                    givenName: 'Xena',
+                    familyName: 'Spare',
+                    email: spareEmail,
+                    roles: ['author'],
+                },
+            ], {context: {country: 'CA', acronym: 'SCJ'}}),
+            seedJournal(ojsApi, etag, [], EIDOS),
+        ]);
         const authorEmail = `${tag}au@mail.test`;
-        // The Author's published submission, and a spare author's
-        // unpublished one for the mailbox control (its "Publication
-        // Published" arrives with the email left on).
-        const [{submissionId}, spare] = await Promise.all([
+        // The Author's published submission, a spare author's unpublished
+        // one for the Control (its "Publication Published" arrives with the
+        // email left on), and the Eidos journal's published submission.
+        const [{submissionId}, spare, eidosSubmission] = await Promise.all([
             ojsApi.createSubmission({
                 tag: `${tag}s`,
                 context: tag,
@@ -829,6 +875,13 @@ test.describe('publish, schedule & versions', () => {
                 context: tag,
                 submitter: `${tag}x`,
                 title: `Submission ${tag}x`,
+            }),
+            ojsApi.createSubmission({
+                tag: `${etag}s`,
+                context: etag,
+                submitter: eidos.author,
+                title: `Submission ${etag}s`,
+                published: true,
             }),
         ]);
 
@@ -865,7 +918,7 @@ test.describe('publish, schedule & versions', () => {
         await pub.updateTypeSelect().selectOption({label: 'Correction'});
         await pub.setRichText(
             'issueEntry-summaryOfChanges-control-en',
-            '<p>Figure 2 corrected.</p>'
+            `<p>${SUMMARY}</p>`
         );
         await pub.save();
 
@@ -913,15 +966,20 @@ test.describe('publish, schedule & versions', () => {
         await pub.expectStatus('Published');
 
         // The reader page serves the new version and its Versions list
-        // gains the new entry.
+        // gains the new entry, unlinked as the version shown (U13 Rule 8;
+        // positive control: the earlier entry is a link).
         expect(await readerStatus(page, tag, submissionId)).toBe(200);
         await expect(page.getByText(`Abstract v2 ${tag}`)).toBeVisible({
             timeout: 30_000,
         });
-        await expect(page.locator('.sub_item.versions li')).toHaveCount(2);
-        await expect(page.locator('.sub_item.versions')).toContainText(
-            '(Version of Record 1.1)'
-        );
+        const versionEntries = page.locator('.sub_item.versions li');
+        await expect(versionEntries).toHaveCount(2);
+        const newEntry = versionEntries.filter({hasText: '(Version of Record 1.1)'});
+        await expect(newEntry).toHaveCount(1);
+        await expect(newEntry.getByRole('link')).toHaveCount(0);
+        await expect(
+            versionEntries.filter({hasText: '(Version of Record 1.0)'}).getByRole('link')
+        ).toHaveCount(1);
 
         // The log adds "A new version was published."
         const log = await pub.openActivityLog();
@@ -951,6 +1009,14 @@ test.describe('publish, schedule & versions', () => {
         expect(
             await pkpMail.count({to: authorEmail, subject: 'Publication Published'})
         ).toBe(0);
+        // Control: that spare Author on this journal, email left on, got
+        // the "Publication Published" email (above) and the notice.
+        const sparePage = await (await asUser(`${tag}x`)).newPage();
+        await sparePage.goto(`/index.php/${tag}/dashboard/mySubmissions`);
+        const spareTasks = await openTasks(sparePage);
+        await expect(
+            publishedNoticeRows(spareTasks, `Submission ${tag}x`).first()
+        ).toBeVisible({timeout: 30_000});
 
         // Unpublish the new version: the reader page stays live serving
         // "Version of Record 1.0", its Versions list one entry shorter.
@@ -988,6 +1054,58 @@ test.describe('publish, schedule & versions', () => {
             `Journal Title: Scratch context ${tag}`
         );
         await expect(pub.identityGroup()).not.toContainText('Renamed Journal');
+
+        // The amendment notice under Eidos (Rule 13a): the second
+        // journal's Manager makes the new version (untouched dialog) and
+        // saves "Correction" with the summary on its Publication Settings.
+        const eidosManagerPage = await (await asUser(eidos.manager)).newPage();
+        const epub = new PublishScreen(eidosManagerPage, etag);
+        const eid = eidosSubmission.submissionId;
+        await epub.gotoWorkflow(eid);
+        await epub.confirmVersionDialog(await epub.openCreateVersionDialog());
+        await epub.openVersionEntry('Version of Record 1.1', 'Publication Settings');
+        await expect(epub.updateTypeSelect()).toHaveValue('new_version', {timeout: 30_000});
+        await epub.updateTypeSelect().selectOption({label: 'Correction'});
+        await epub.setRichText('issueEntry-summaryOfChanges-control-en', `<p>${SUMMARY}</p>`);
+        await epub.save();
+
+        // Signed out, the article page shows no "Amendment Notice".
+        const site = new EidosSite(page, etag);
+        await site.goto(`/article/view/${eid}`);
+        await expectNoEidosNotice(site, SUMMARY);
+
+        // The Manager publishes the new version as above (the panel with
+        // VoR and the saved "Correction", no issue fields; the window).
+        await epub.openVersionEntry('Version of Record 1.1', 'Title & Abstract');
+        const epanel = await epub.openPublishPanel();
+        await expect(epanel.locator('select[name="versionStage"]')).toHaveValue('VoR');
+        await expect(epub.updateTypeSelect(epanel)).toHaveValue('correction');
+        await expect(epub.issueAssignmentGroup(epanel)).toHaveCount(0);
+        await epanel.getByRole('button', {name: 'Confirm', exact: true}).click();
+        const econfirmation = epub.confirmationDialog('Are you sure you want to publish this?');
+        await expect(econfirmation.getByText('Version of Record 1.1').first()).toBeVisible({
+            timeout: 30_000,
+        });
+        await epub.confirmPublish(econfirmation, 'Publish');
+        await epub.expectStatus('Published');
+
+        // Signed out, the "Article" tab now opens with the summary under
+        // "Amendment Notice".
+        await site.goto(`/article/view/${eid}`);
+        await expect(site.tab('Article')).toHaveAttribute('data-state', 'active', {timeout: 30_000});
+        const notice = eidosNotice(site);
+        await expect(site.activePanel.locator('.article-section').first()).toHaveClass(
+            /\barticle-section-summary-of-changes\b/,
+            {timeout: 30_000}
+        );
+        await expect(notice.heading).toBeVisible();
+        await expect(notice.content).toHaveText(SUMMARY);
+
+        // From "Version history", the earlier version's page shows none.
+        const history = await site.openVersionHistory();
+        await history.getByRole('link', {name: 'Version of Record 1.0', exact: true}).click();
+        await expect(page).toHaveURL(new RegExp(`/article/view/${eid}/version/\\d+$`));
+        await expectNoEidosNotice(site, SUMMARY);
     });
 
     test('S6: minor and major numbering', async ({asUser, ojsApi}, testInfo) => {

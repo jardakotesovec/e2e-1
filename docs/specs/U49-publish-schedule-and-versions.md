@@ -586,9 +586,10 @@ and preprint server, run on the seeded journal with ready accounts and
 scratch submissions; scenarios 5, 11–15 and 19, and scenarios 2 and 10
 on a journal, run on a scratch journal with throwaway accounts:
 scenarios 2 and 5 because a journal must have no issues for them
-(scenario 5's Author also changes an email setting and the journal is
-renamed), the others because each needs its own issues, a future-dated
-item or a setting of its own. The mail catcher and each scenario's
+(scenario 5's Author also changes an email setting, the journal is
+renamed, and its second journal uses the Eidos theme), the others
+because each needs its own issues, a future-dated item or a setting of
+its own. The mail catcher and each scenario's
 seeding are in its footnote.
 
 1. **Publish a submission and see it live**
@@ -768,7 +769,9 @@ seeding are in its footnote.
    unpublished "Version of Record 1.1" ("Author's Original 1.1" on a
    preprint server), as in scenario 4; on a journal, the submission sits
    on a scratch journal with no issues created, so the details saved
-   below leave the details panel to open (Rule 3a).
+   below leave the details panel to open (Rule 3a), and a second such
+   scratch journal, using the Eidos theme, holds a second such
+   submission.
 
    - **"Insert Content"** {OJS OMP}: on the new version's entry page
      (Publication Settings; the press's Catalog Entry page) the Summary
@@ -789,12 +792,13 @@ seeding are in its footnote.
      send me an email for these types of notifications." box arrives
      unticked; tick it and save (Side effects).
    - **Publish**: Journal Manager: press the publish button (a journal
-     opens "Review Publishing Details" with "Version of Record (VoR)" and
-     the saved "Correction" in place and no issue fields; Confirm); the window
-     names "Version of Record 1.1" ("Author's Original 1.1"); Confirm: the
-     head reads "Status: Published" ("Posted"); the reader
-     page now serves the new version and its "Versions" list
-     gains the new entry; the saved summary appears nowhere on the page
+     opens "Review Publishing Details" with "Version of Record (VoR)", the
+     saved "Correction" and no issue fields; Confirm); the window names
+     "Version of Record 1.1" ("Author's Original 1.1"); Confirm: the head
+     reads "Status: Published" ("Posted"); the reader page's "Versions"
+     list gains the new entry, unlinked as the version shown
+     ([Article landing page](U13-article-landing-page-and-reading.md),
+     its Rule 8); the saved summary appears nowhere on the page
      ⚠ [A5](#a5); the Activity Log adds "A new version was published."
      (Rules 8, 13; Side effects).
    - **The notice without the email**: the Author's Tasks hold "A new
@@ -811,8 +815,19 @@ seeding are in its footnote.
      then open "Version of Record 1.0" ("Author's Original 1.0") on
      Publication Settings (Preprint entry): its "Identity" list still
      names the journal by its old name (Fields).
-   - **Control**: scenario 1's Author, with the email left on, received
-     both the email and the notice (Side effects). <sup>s5</sup>
+   - **The amendment notice under Eidos** {OJS}: Journal Manager: on
+     the second journal's submission, open the new version's Publication
+     Settings, choose "Correction" in Update Type, type "Figure 2
+     corrected." in Summary of Changes, and save. Signed out, the
+     article page shows no "Amendment Notice" (Rule 13a). Journal
+     Manager: publish the new version as above. Signed out, the article
+     page's "Article" tab now opens with "Figure 2 corrected." under the
+     heading "Amendment Notice"; from the page's "Version history", open
+     the earlier version's page: it shows no "Amendment Notice" (Rule
+     13a).
+   - **Control**: an Author on this journal, email left on, gets the
+     "Publication Published" email and that notice when their submission
+     is published (Side effects). <sup>s5</sup>
 
 6. **Minor and major numbering**
 
@@ -3580,6 +3595,17 @@ version's entry page before the publish, then the context is renamed
 on Settings › Journal › "Masthead" (Settings › Server on a preprint
 server, its "Server Title"), the Masthead form's own save, and the
 group re-read on version 1.0's page after the unpublish leg (fn-j).
+The Eidos leg (OJS only; OMP and OPS install no other theme) runs on a
+second scratch journal created with the context keys `theme: 'eidos'`
+and `plugins: {eidostheme: {enabled: true}}` (scenarios.md), no
+issues, its published submission and untouched new version made as
+above. Its article page is fetched signed out before the publish
+(no "Amendment Notice") and after it: the "Article" tab, the page's
+first, opens with the "Amendment Notice" heading over the typed
+summary. The earlier version's page is the one the "Version" block's
+"Version history" list opens ("Versions" is ticked in "Article Sidebar
+Metadata" on a new Eidos journal, *The Eidos theme*), read for no notice
+(f-a5).
 
 <a id="fn-s6"></a>
 **s6 — scenario 6 seeding.** A submission with one "Version of Record"
