@@ -79,7 +79,7 @@ sit on the heading's right, left to right: <sup>a</sup> <sup>f</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | The editor's toolbar | — | Left to right: "Text style" ("Paragraph", "Heading 1", "Heading 2", "Heading 3", "Blockquote"), an "Insert" menu ("Figure", "Table", and "Equation", which is greyed), "Bold", "Italic", "Superscript", "Subscript", "Bullet list", "Ordered list", "Increase indent", "Decrease indent", "Align left", "Align center", "Align right", "Justify", "Undo", "Redo". All but "Text style" and "Insert" are greyed until the editor holds text and the cursor is in it: a click into an empty editor leaves them greyed. With the cursor in a table, a second toolbar, "Table", adds the commands for rows, columns, cells and header rows and columns, and "Delete table" <sup>d6</sup> |
-| "Body text language:" | — | Above the editor, a button per submission language of the journal ("English", "French (Canada)"), the one shown pressed; the version's language is pressed when the page opens (Rule 14) <sup>d36</sup> |
+| "Body text language:" | — | Above the editor, a button per submission language of the journal ("English", "French (Canada)"), the one shown pressed; the version's language is pressed when the page opens (Rule 14) <sup>d37</sup> |
 | The editor | — | The text itself, in the language pressed above it. Empty on a version or language whose Body Text was never saved (Rule 14) |
 | "Document Edit" panel: "Save" | — | Always offered; reads "Saved" for a moment after a save (Rule 15) |
 | "Document Edit" panel: "Unsaved Changes" | — | A badge beside "Save". It shows while the editor holds changes not yet saved; "Save" hides it (Rules 14, 15) |
@@ -238,14 +238,14 @@ Nothing on either page is required, and neither page has a form-level
     never saved, "Insert" › "Figure" first saves the text as it stands
     (Rule 22). A Body Text saved before it had languages opens as the
     version's language's text.
-    <sup>g</sup> <sup>n</sup> <sup>d16</sup> <sup>d36</sup>
+    <sup>g</sup> <sup>n</sup> <sup>d16</sup> <sup>d37</sup>
     - 14a. **Another language with unsaved changes.** Pressing another
       language while "Unsaved Changes" shows opens "Save your changes?":
       "You have unsaved changes to the English text. Save them before
       switching to French (Canada)?", with "Save and switch" and
       "Cancel". "Save and switch" saves the text shown, then shows the
       other language; "Cancel" stays on the text, unsaved. Pressing a
-      language with nothing changed switches at once. <sup>d36</sup>
+      language with nothing changed switches at once. <sup>d37</sup>
 15. **"Save" and "Unsaved Changes".** Any change in the editor shows the
     "Unsaved Changes" badge; undoing back to the saved text hides it
     again. "Save" stores the whole text, hides the badge and reads "Saved"
@@ -282,19 +282,18 @@ Nothing on either page is required, and neither page has a form-level
     enables in the Citation Style Language plugin, among those the editor
     can format. With the plugin off, as on a new journal, it offers
     "IEEE" alone. With the plugin on and its settings as they come, it
-    offers "IEEE", "Vancouver (NLM)", "ACM SIG Proceedings", "APA (7th
-    edition)", "Chicago (author-date)", "Harvard (Cite Them Right)", "MLA
-    (9th edition)" and "ABNT". A Body Text never saved starts on "IEEE"
+    offers, under the plugin's names for them, "IEEE", "ABNT", "ACM",
+    "APA", "Chicago", "Harvard", "MLA" and "Vancouver". A Body Text never saved starts on "IEEE"
     when the journal enables it, else on the plugin's first enabled
     style. A saved style the journal no longer enables stays selected
     and is listed greyed. Choosing
-    one rewrites every citation and the "Cited" group at once: in "APA
-    (7th edition)" a citation of a structured reference reads the
+    one rewrites every citation and the "Cited" group at once: in "APA"
+    a citation of a structured reference reads the
     author's family name and the year, "(Beta, 2021)", and the "Cited"
-    group is sorted by author; "Vancouver (NLM)" numbers in
+    group is sorted by author; "Vancouver" numbers in
     parentheses, "(1)". It shows
     "Unsaved Changes", and is saved with the text, one style for all its
-    languages: a reload shows the saved style. <sup>d35</sup> <sup>d36</sup>
+    languages: a reload shows the saved style. <sup>d35</sup> <sup>d37</sup> <sup>d38</sup>
 17b. **"Custom citation text".** Clicking a citation opens "Selected
     Element" with the references it cites and "Custom citation text".
     Saving a text there makes the citation show exactly that text, kept
@@ -373,7 +372,7 @@ Nothing on either page is required, and neither page has a form-level
     saved." shows under "Export". Both export the language shown
     (Rule 14): the galley takes that language, and an exported HTML file
     is marked as written in it. Who may export is Actors row 9.
-    <sup>d32</sup> <sup>d33</sup> <sup>d36</sup>
+    <sup>d32</sup> <sup>d33</sup> <sup>d37</sup>
     - 24a. **The text as the editor shows it.** Both exports take the
       text as the editor shows it, saved or not. An export saves nothing
       on "Body Text" itself: "Unsaved Changes" stays, and a reload
@@ -928,7 +927,7 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
       "Cite" beside "Alpha, A. (2020). First reference.": "Citation
       style" reads "IEEE" and the text reads "[1]First sentence.[2]"
       (Rules 17, 17a).
-    - **Another style**: in "Citation style" choose "Vancouver (NLM)":
+    - **Another style**: in "Citation style" choose "Vancouver":
       the citations read "(1)" and "(2)", and "Unsaved Changes" shows
       (Rule 17a).
     - **A custom text**: click the citation "(1)": "Selected Element"
@@ -937,8 +936,8 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
       section's "Save": the citation reads "Beta and colleagues" and the
       other still "(2)" (Rule 17b).
     - **Saved and reloaded**: press "Save" at the top of the panel on the
-      right (under "Document Edit", above "Fullscreen"), then reload the browser page: "Citation style" reads "Vancouver
-      (NLM)", the citations read "Beta and colleagues" and "(2)", and no
+      right (under "Document Edit", above "Fullscreen"), then reload the browser page: "Citation style" reads
+      "Vancouver", the citations read "Beta and colleagues" and "(2)", and no
       "Unsaved Changes" shows (Rules 15, 17a, 17b).
     - **Back to "IEEE"**: open "References" and choose "IEEE" in
       "Citation style": the custom citation still reads "Beta and
@@ -1284,7 +1283,7 @@ Editor" shows "Saved" on the button beside the "Unsaved Changes" badge
 for a moment: uploading the image saved the empty text, and the text
 the file brought is not saved. "Saved" should show only when the text
 is saved. (Its first symptom, the badge already on when such a version
-opens, is gone with pkp/ui-library#1079, d36.)
+opens, is gone with pkp/ui-library#1079, d37.)
 Basis: probe, 2026-10-02. <sup>f-a14</sup>
 
 <a id="a15"></a>
@@ -1525,8 +1524,11 @@ d6, d20, d28).
 <a id="fn-d35"></a>
 **d35** — At the PR heads ui-library `d50d823301` (pkp/ui-library#1068), pkp-lib `b56570f1b3` (pkp/pkp-lib#13929) and ojs `72a3578dea` (pkp/ojs#6145), before their merge, 2026-12-02 (Rules 17, 17a, 17b, 19; Fields, "References", "Selected Element"), OJS, `checks/sync/pkp-lib-13840/drive.js`, four references (three given structure through the citations API): "Citation style" read "IEEE" with the eight styles listed; "Cite" was greyed on arrival and on a reload and enabled after a click in the text; with the cursor at a paragraph's start it inserted "[1]" when clicked, when focused and pressed with Enter, and when reached by Tab from the text (seven presses to the third reference); citations were numbered in the order of first citation and renumbered on undo; "Cited (n)" and "Not cited yet (n)" grouped the list, the free-text reference read "No structured data, so the citation style cannot format this reference."; APA gave "(Beta, 2021)", "(Alpha, 2020a)", "(Alpha, 2020b)"; a custom text "Beta and colleagues" stayed through the switch to APA and an empty one gave "(Beta, 2021)" back; the save posted `{doc, citationStyle}` and a reload showed both with no "Unsaved Changes". "Document Outline" pressed with "References" open opened alone; a double-clicked word opened nothing; a clicked citation opened "Selected Element". `BodyTextReferenceList.vue` replaces `sciflow-reference-list`; `handleSelectionChange()` opens `selected-element` only on a node selection; `handleAccordionToggle()` clears the open key only when the closing section is the open one.
 
-<a id="fn-d36"></a>
-**d36** — At the PR heads pkp-lib `f92db59fbf` (pkp/pkp-lib#13992), ui-library `9733f8fea3` (pkp/ui-library#1079) and ojs `97957bfc47` (pkp/ojs#6204), before their merge, 2026-12-07, issue pkp/pkp-lib#13924 (Fields, "Body text language:", the editor, "Unsaved Changes", "References"; Rules 14, 14a, 17a, 24, 24b; A14), OJS, `checks/sync/pkp-lib-13924/drive.js`, scratch journals with English and French (Canada) as submission languages: "Body text language:" listed "English" and "French (Canada)", "English" pressed (`aria-pressed`), the editor `lang="en"`; each language saved its own text, shown back after a switch and a reload; the file stored `{"doc": {"en": …, "fr_CA": …}, "citationStyle": …}`, and a file in the earlier shape (`{"doc": …, "citationStyle": "apa"}`) opened as English and kept it when French was saved. A never-saved version and a never-saved language opened with no "Unsaved Changes", and switching between them asked nothing and wrote no file; typed text asked "Save your changes?" ("You have unsaved changes to the English text. Save them before switching to French (Canada)?", "Save and switch", "Cancel"): "Cancel" stayed on the typed text, "Save and switch" posted it, then loaded French. "Export to HTML" in French, then English, then French again left two galleys, "HTML" `fr_CA` and "HTML" `en`, each file's `<html lang>` its language. "Citation style" with the CSL plugin off (no plugin settings, as a new journal): "IEEE" alone, the GET's `citationStyleIds` `["ieee"]`; with the plugin on and nothing configured: "IEEE" selected on a new Body Text, the eight styles listed, `citationStyleIds` IEEE first then the plugin's order (`Repository::getCitationStyleIds()`, the plugin's default list holds IEEE); the earlier file's "apa" with the plugin off stayed selected and listed greyed. A language the journal does not offer (`contentLocale=de`) answers 422 on GET and PUT (`BodyTextRequest`). The PDF galley's language: by the code (`createPdfGalley(…, contentLocale)`), not driven.
+<a id="fn-d37"></a>
+**d37** — At the PR heads pkp-lib `f92db59fbf` (pkp/pkp-lib#13992), ui-library `9733f8fea3` (pkp/ui-library#1079) and ojs `97957bfc47` (pkp/ojs#6204), before their merge, 2026-12-07, issue pkp/pkp-lib#13924 (Fields, "Body text language:", the editor, "Unsaved Changes", "References"; Rules 14, 14a, 17a, 24, 24b; A14), OJS, `checks/sync/pkp-lib-13924/drive.js`, scratch journals with English and French (Canada) as submission languages: "Body text language:" listed "English" and "French (Canada)", "English" pressed (`aria-pressed`), the editor `lang="en"`; each language saved its own text, shown back after a switch and a reload; the file stored `{"doc": {"en": …, "fr_CA": …}, "citationStyle": …}`, and a file in the earlier shape (`{"doc": …, "citationStyle": "apa"}`) opened as English and kept it when French was saved. A never-saved version and a never-saved language opened with no "Unsaved Changes", and switching between them asked nothing and wrote no file; typed text asked "Save your changes?" ("You have unsaved changes to the English text. Save them before switching to French (Canada)?", "Save and switch", "Cancel"): "Cancel" stayed on the typed text, "Save and switch" posted it, then loaded French. "Export to HTML" in French, then English, then French again left two galleys, "HTML" `fr_CA` and "HTML" `en`, each file's `<html lang>` its language. "Citation style" with the CSL plugin off (no plugin settings, as a new journal): "IEEE" alone, the GET's `citationStyleIds` `["ieee"]`; with the plugin on and nothing configured: "IEEE" selected on a new Body Text, the eight styles listed, `citationStyleIds` IEEE first then the plugin's order (`Repository::getCitationStyleIds()`, the plugin's default list holds IEEE); the earlier file's "apa" with the plugin off stayed selected and listed greyed. A language the journal does not offer (`contentLocale=de`) answers 422 on GET and PUT (`BodyTextRequest`). The PDF galley's language: by the code (`createPdfGalley(…, contentLocale)`), not driven.
+
+<a id="fn-d38"></a>
+**d38** — At the PR heads pkp-lib `eff233c989` (pkp/pkp-lib#13992), ui-library `a74c9b6985` (pkp/ui-library#1079) and ojs `6cc0dd8eae` (pkp/ojs#6204), before their merge, 2026-12-15 (Rule 17a; Rules 14, 14a, 24, 24b met again), OJS, `checks/sync/pkp-lib-13924/drive.js`, every leg of d37 again: "Citation style" with the CSL plugin on and nothing configured listed "IEEE", "ABNT", "ACM", "APA", "Chicago", "Harvard", "MLA", "Vancouver", the plugin's titles (`plugins.generic.citationStyleLanguage.style.*`, the same words in every language it ships), the GET's `citationStyles` `[{id, label}]`, IEEE first; with the plugin off, "IEEE" alone. The save is a JSON body `{doc, citationStyle?}` with `contentLocale` required in the query (`SaveBodyText`); the earlier form field `bodyText`, a missing or non-string `contentLocale`, a `doc` that is missing, not an object or not a `doc`, and a `citationStyle` that is null, not a string or not offered each answer 422 and write nothing; spaces in a text node are stored as typed. An unwritten language's GET carries `"doc": null`. A saved style the journal no longer offers is listed greyed under its ID ("apa"), the review's item 3 (`docs/reports/pr-review/2026-12-07-pkp-lib-13924.md`).
 
 <a id="fn-d19"></a>
 **d19** — Live-probed 2026-09-25 (Rules 18, 19; Fields, "Selected Element", "Document Outline"; A17), OJS, two runs and two reruns: "Fullscreen" filled the window and read "Exit fullscreen"; Escape or that button restored the page, the workflow staying open. Pressing "Document Outline" or "Selected Element" with "References" open left all three closed, and a second press opened it. A double-click selection opened "Selected Element" with no section open and closed an open section otherwise; a keyboard selection changed nothing. With one "Heading 1" in the text, "Document Outline" listed a button named after it, with no "Insert ref", on hover either; figures in the outline were not driven. At the PR heads of pkp/ui-library#1068, before its merge: superseded by note d35.
@@ -1637,7 +1639,7 @@ Issue report: [pkp-e2e#554](https://github.com/pkp/e2e/issues/554) ([docs/issues
 Issue report: [pkp-e2e#562](https://github.com/pkp/e2e/issues/562) ([docs/issues/U48-A13-jats-image-upload-breaks-page.md](../issues/U48-A13-jats-image-upload-breaks-page.md)).
 
 <a id="fn-f-a14"></a>
-**f-a14** — Note g: the badge is `v-show="isDirty"`; before pkp/ui-library#1079 it was true on arrival at a never-saved version (the console then warned "TextSelection endpoint not pointing into a node with inline content (doc)"), the editor's normalized empty document differing from the loaded one; `loadDocument()` now takes the normalized blank document as the saved one (d36). The "Saved" during an import: `handleFigureUpload()` saves the document first when no Body Text record exists (note q), and the import uploads its images before it places the text (note p). Probe: d16, d20.
+**f-a14** — Note g: the badge is `v-show="isDirty"`; before pkp/ui-library#1079 it was true on arrival at a never-saved version (the console then warned "TextSelection endpoint not pointing into a node with inline content (doc)"), the editor's normalized empty document differing from the loaded one; `getInitialDocument()` in `useBodyTextEditor.js` now hands `loadDocument()` the normalized blank document, for an unwritten language's `null` too, as the saved one (d37, d38). The "Saved" during an import: `handleFigureUpload()` saves the document first when no Body Text record exists (note q), and the import uploads its images before it places the text (note p). Probe: d16, d20.
 Issue report: [pkp-e2e#571](https://github.com/pkp/e2e/issues/571) ([docs/issues/U48-A14-body-text-opens-with-unsaved-changes.md](../issues/U48-A14-body-text-opens-with-unsaved-changes.md)).
 Issue report: [pkp-e2e#572](https://github.com/pkp/e2e/issues/572) ([docs/issues/U48-A14-body-text-import-reads-saved-while-unsaved.md](../issues/U48-A14-body-text-import-reads-saved-while-unsaved.md)).
 

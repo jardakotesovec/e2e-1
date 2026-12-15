@@ -1201,7 +1201,7 @@ test.describe('JATS & Body Text', () => {
         await expect.poll(() => body.editorText()).toBe('[1]First sentence.[2]');
         await expect(styleOf()).toHaveText(TEXT.defaultStyle);
 
-        // Another style: "Vancouver (NLM)": "(1)", "(2)"; "Unsaved Changes"
+        // Another style: "Vancouver": "(1)", "(2)"; "Unsaved Changes"
         // (Rule 17a).
         await body.citationStyle().selectOption({label: TEXT.vancouver});
         await expect(body.citations()).toHaveText(['(1)', '(2)']);

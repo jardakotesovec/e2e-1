@@ -83,7 +83,7 @@ const TEXT = {
     noReferences: 'No references yet.',
     cite: 'Cite',
     defaultStyle: 'IEEE',
-    vancouver: 'Vancouver (NLM)',
+    vancouver: 'Vancouver',
     cited: (n) => `Cited (${n})`,
     customCitationText: 'Custom citation text',
     citedReferences: 'Cited references',
