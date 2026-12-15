@@ -37,7 +37,9 @@
  * A release (free or blocked), reconcile and free also stop the slot's
  * `php -S` servers (stopSlotServers): the probe, validation and dataset
  * servers outlive their scripts on purpose, and nothing else stopped them.
- * The browsers a run of the slot left behind go with them.
+ * The browsers a run of the slot left behind go with them. A release also
+ * prunes the slot's `.reports/` of bulk older than four weeks
+ * (bin/reports-prune.js).
  *
  * acquire, release, reconcile and free belong to the bot and the operator: a
  * Claude session (CLAUDECODE set) that runs one is refused, since a release
@@ -520,11 +522,22 @@ function release({thread, lease}) {
     if (!thread) throw new Error('release needs --thread');
     if (!lease) throw new Error('release needs --lease, the one acquire printed (the bot holds it); a feature claim is dropped with `unclaim <U<nn>>`');
     const slots = slotList();
-    return withRegistry((reg) => {
+    let dir = null;
+    const out = withRegistry((reg) => {
         const s = slots.find((x) => reg.slots[x.n]?.state === 'live' && reg.slots[x.n].thread === thread && (!lease || reg.slots[x.n].lease === lease));
         if (!s) return {ok: true, slot: null, state: 'none'};
+        dir = s.dir;
         return {ok: true, ...releaseSlot(reg, s.n, thread, s.dir)};
     });
+    if (dir) pruneSlotReports(dir); // after the registry lock: other slots' acquires never wait on it
+    return out;
+}
+
+/** The released slot's old .reports bulk (bin/reports-prune.js); a failure never fails the release. */
+function pruneSlotReports(dir) {
+    try {
+        require('./reports-prune.js').pruneReports(dir, {apply: true});
+    } catch {}
 }
 
 /** Bot start: nothing is running yet, so every live slot is released (silently). */

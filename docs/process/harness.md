@@ -904,6 +904,14 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
   `probe-servers --start`, `fleet-prep --dataset n`). The slot's browsers go with them:
   a `chrome`, `Cypress`, its crashpad handler or an `Xvfb` whose working
   directory lies in the clone, which a run killed mid-way leaves behind.
+  The same release prunes the slot's `.reports/` (`bin/reports-prune.js`):
+  files older than four weeks lose their bulk (screenshots, videos,
+  traces, zips, SQL snapshots, `pw-out*`, logs over 1 MB, anything over
+  5 MB), while every `.md`, `fleet.json` and other small text stays, so
+  a cited `diagnosis.md` still opens; `locks/`, `servers*`,
+  `lib-triage/`, `ci-tally/` and `datasets/` are never touched.
+  `npm run reports-prune` shows what it would remove (`--apply`,
+  `--days`, `--dir`).
   The VM's hourly `e2e-orphan-sweep.timer`
   (`sudo bin/orphan-sweep.sh --install`) is the net under it: such a
   browser older than two hours that no process owns any more (parent pid

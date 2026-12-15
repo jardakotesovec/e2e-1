@@ -25,6 +25,7 @@
     "fleet-prep": "node bin/fleet-prep.js",
     "cypress": "node bin/cypress-line.js",
     "test:final": "node bin/test-final.js",
+    "reports-prune": "node bin/reports-prune.js",
     "shard-timings": "node bin/shard-timings.js",
     "lint:suite": "node bin/lint-suite.js",
     "lint:probe-imports": "! git grep -l \"playwright/probe\" -- apps shared/playwright/tests shared/playwright/pages shared/playwright/support",

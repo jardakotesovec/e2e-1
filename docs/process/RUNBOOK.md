@@ -90,7 +90,8 @@ orchestrator.
     CI run was the full run, `main`'s own push run confirms it after the
     merge, and the app repos' PR checks call this `main`, so unpushed work
     counts for nothing. `.reports/` never (session scratch, gitignored, deletable
-    after review; the kept checks under `shared/playwright/checks/` are
+    after review, its bulk pruned after four weeks at each slot release
+    by `bin/reports-prune.js`; the kept checks under `shared/playwright/checks/` are
     the exception). App checkouts are read-only: pkp push URLs are
     disabled by construction, app changes go through maintainer-reviewed
     PRs, a bad push gets a follow-up commit, never a force-push. Before
