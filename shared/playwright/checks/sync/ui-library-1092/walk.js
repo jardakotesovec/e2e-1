@@ -3,7 +3,8 @@
 // names are long (spaced prose, the 255-character maximum, one 110-character word), then reads the table on the
 // editor's workflow page and, OJS/OMP, the reviewer's step 3 (accepted) and step 4 (completed), at three widths.
 // Per view: the page's horizontal overflow, the panel's own overflow, the name cell's width, whether a name spills
-// out of its cell, and whether the row's last column ("More Actions") stays inside the viewport.
+// out of its cell, whether the row's last column ("More Actions") stays inside the viewport, and the "Activity"
+// column's width and whether its two-line clamp cut its message (round 2: its own max-w-[25em]).
 // Run at the PR head and at its base (the submodule rebuilt there) for the before/after; VARIANT=nomax at the head.
 //   PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/sync/ui-library-1092/walk.js
 const {forEachApp, launch, signIn, record, shot, idle, tag} = require('../../../probe');
@@ -52,7 +53,7 @@ forEachApp(async (app) => {
                         await idle(page);
                     }
                 }
-                // VARIANT=nomax: the PR's cell with its max-w-[25em] lifted (the overflow-wrap kept), the fix tried in item 1.
+                // VARIANT=nomax (round 1, head 8b3d7cec8a): the name cell's max-w-[25em] lifted (the overflow-wrap kept), question 1's try.
                 if (process.env.VARIANT === 'nomax') await page.addStyleTag({content: 'td.max-w-\\[25em\\] { max-width: none !important; }'});
                 const panel = page.locator('[data-cy="discussion-manager"]:visible').first();
                 await panel.waitFor({timeout: 30000}).catch(() => {});
@@ -73,14 +74,16 @@ forEachApp(async (app) => {
                         const sr = s.getBoundingClientRect();
                         const lh = parseFloat(getComputedStyle(s).lineHeight) || 20;
                         const last = tr.lastElementChild.getBoundingClientRect();
+                        const act = tr.children[1] && tr.children[1].querySelector('.line-clamp-2');
                         return {name: s.innerText.trim().slice(0, 40), len: s.innerText.trim().length, cellW: Math.round(cr.width), lines: Math.round(sr.height / lh),
-                            spill: Math.round(Math.max(sr.right, s.scrollWidth + sr.left) - cr.right), lastRight: Math.round(last.right), cols: [...tr.children].map((c) => Math.round(c.getBoundingClientRect().width))};
+                            spill: Math.round(Math.max(sr.right, s.scrollWidth + sr.left) - cr.right), lastRight: Math.round(last.right), cols: [...tr.children].map((c) => Math.round(c.getBoundingClientRect().width)),
+                            actClamped: act ? act.scrollHeight > act.clientHeight + 1 : null};
                     });
                     return {docOverflow: de.scrollWidth - de.clientWidth, viewport: de.clientWidth, panelW: Math.round(pr.width), panelRight: Math.round(pr.right),
                         tableW: table ? Math.round(table.getBoundingClientRect().width) : null, tableScroller: scroller && scroller !== document.body ? `${scroller.tagName}.${scroller.className}`.slice(0, 80) : null, rows};
                 });
                 facts[`${v.name}@${w}`] = m;
-                console.log(`[${app.name} ${v.name}@${w}]`, JSON.stringify({doc: m.docOverflow, panelW: m.panelW, tableW: m.tableW, scroller: m.tableScroller, rows: (m.rows || []).map((r) => `${r.len}ch cell=${r.cellW} lines=${r.lines} spill=${r.spill} lastRight=${r.lastRight}/${m.viewport}`)}));
+                console.log(`[${app.name} ${v.name}@${w}]`, JSON.stringify({doc: m.docOverflow, panelW: m.panelW, tableW: m.tableW, scroller: m.tableScroller, rows: (m.rows || []).map((r) => `${r.len}ch cell=${r.cellW} lines=${r.lines} spill=${r.spill} lastRight=${r.lastRight}/${m.viewport} act=${r.cols[1]}${r.actClamped ? ' clamped' : ''}`)}));
                 await shot(page, `${v.name}-${w}`).catch(() => {});
             }
         } finally {
