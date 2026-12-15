@@ -1,7 +1,7 @@
 # Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}"
 
 - **Severity** medium
-- **Effort** medium
+- **Effort** medium (one line in each of the three apps' reader-page handlers: three repos, each change with its own test; the same lines backport to 3.5 and 3.4)
 - **Kind** regression
 - **Affects**
   - main: OJS, OMP, OPS
@@ -9,17 +9,24 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: none (code; the first version is taken by list order, not by date)
 - **Introduced** `pkp/ojs#3131`, `pkp/omp#979`, `pkp/ops#158` for `pkp/pkp-lib#5328` · [9fcf842157](https://github.com/pkp/ojs/commit/9fcf84215758ec5d22128d2cb40574bb3a4b4378) · 2021-05-04 · Nate Wright (NateWr)
-- **Upstream** pkp/pkp-lib#13245 (open) reports this fault on OJS's article page and names this cause; it also asks about versions published out of order. Its fix, PR pkp/ojs#5929 (open, not yet in main), changes the OJS handler on `stable-3_5_0` alone and has no fallback when no version is published. This report adds OMP, OPS and `main` (where OJS's Eidos theme also reads the wrong date), the saved-date behaviour, and a fix for all three apps with that fallback
+- **Upstream** pkp/pkp-lib#13245 (open) reports this fault on OJS's article page and names this cause; it also asks about versions published out of order. Its fix, PR pkp/ojs#5929 (open, not yet in main), changes the OJS handler on `stable-3_5_0` alone and has no fallback when no version is published: an editor who previews an item not yet published, whose date is already set, would get a server error in place of the preview (read in the code). This report adds OMP, OPS and `main` (where OJS's Eidos theme reads the wrong date in its metrics line), the saved-date behaviour, and a fix for all three apps with that fallback
 - **Tracked in** spec U49 [A6](https://github.com/pkp/e2e/blob/main/docs/specs/U49-publish-schedule-and-versions.md#a6)
-- **Checked** 2026-12-02, each branch's tip (the commits in Evidence)
+- **Checked** 2026-12-15, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-12-15: the fault is unchanged on `main` and 3.5. On a
+journal using OJS's Eidos theme, the article page's own date keeps the
+real date; only the "Metrics" block's "… views and … downloads since
+{date}" line shows the day of the visit (steps 11 to 13, now walked).
+The Summary, Impact and the Cause's reach are narrowed to match, the
+Steps gain the Eidos group, and the fix was tried again on OJS.
 
 Update 2026-12-02: the fault is unchanged on `main` and 3.5. Newly
 established: the first date is the day of the visit, not the day the
 new version was made; a date saved in the new version's own date box
 changes the line (steps 8 to 10); no screen deletes a version, only the
 REST API does; on `main`, OJS's new Eidos theme reads the same wrong
-value; and `pkp/ojs#5929` was opened as a fix for OJS 3.5.
+value in its metrics block's "since {date}" line only; and `pkp/ojs#5929` was opened as a fix for OJS 3.5.
 
 ## Summary
 
@@ -40,15 +47,24 @@ one makes the line read "{the saved date} — Updated on {the real
 date}"; the same date or a later one gives back the real date alone;
 emptying the box brings the day of the visit back.
 
+All of this happens on the default theme's pages, the only theme a
+press and a preprint server have. On a journal using the Eidos theme
+the article page keeps its real date while the new version stays
+unpublished; only its "… views and … downloads since {date}" line reads
+the day of the visit.
+
 ## Impact
 
-- **Lost.** The publication date a reader sees on the item's own page,
-  and on OJS `main`'s Eidos theme in its "… views and … downloads since
-  {date}" line. Listings, search results, feeds, OAI-PMH, the DOI
-  deposits, the page's citation tags ("citation_date",
-  "DC.Date.created") and "How to cite" keep the real date.
+- **Lost.** The publication date a reader sees on the item's own page
+  under the default theme. Under Eidos, a theme only OJS `main` has,
+  only the "… views and … downloads since {date}" line is wrong; that
+  line shows while either count is zero. Listings, search results,
+  feeds, OAI-PMH, the DOI deposits, the page's citation tags
+  ("citation_date", "DC.Date.created") and "How to cite" keep the real
+  date.
 - **Who.** Every reader of a published item for which an editor has
-  started a new version and not yet published it, on any install; no
+  started a new version and not yet published it: on every press and
+  preprint server, and on every journal using the default theme; no
   setting is needed.
 - **Way round.** Only for the editor, who is not told. Publishing the
   new version restores the line. No screen deletes a version, but a
@@ -107,12 +123,12 @@ Preconditions:
 **Expected:** the line is unchanged, "2024-12-31" (OMP: "December 31,
 2024"), as the page still serves the one published version.
 
-**Observed** (walked on 2026-12-02):
+**Observed** (walked on 2026-12-15):
 
 ```
-OJS  Published  2026-12-02 — Updated on 2024-12-31
-OMP  Published  December 2, 2026 — Updated on December 31, 2024
-OPS  Posted     2026-12-02 — Updated on 2024-12-31
+OJS  Published  2026-12-15 — Updated on 2024-12-31
+OMP  Published  December 15, 2026 — Updated on December 31, 2024
+OPS  Posted     2026-12-15 — Updated on 2024-12-31
 ```
 
 The page otherwise still shows version 1.0, and its "Versions" list
@@ -131,15 +147,43 @@ The new version's own date box, continuing from step 7:
 **Expected:** the line stays "2024-12-31" each time, as the new version
 is still unpublished.
 
-**Observed** (walked on 2026-12-02): each save answered with the date
+**Observed** (walked on 2026-12-15): each save answered with the date
 stored, and the workflow kept offering "Publish" ("Post"):
 
 ```
 saved        OJS, OPS line                         OMP line
 2024-11-30   2024-11-30 — Updated on 2024-12-31    November 30, 2024 — Updated on December 31, 2024
 2025-01-31   2024-12-31                            December 31, 2024
-emptied      2026-12-02 — Updated on 2024-12-31    December 2, 2026 — Updated on December 31, 2024
+emptied      2026-12-15 — Updated on 2024-12-31    December 15, 2026 — Updated on December 31, 2024
 ```
+
+Under OJS's Eidos theme (OJS `main`; 3.5 has no Eidos), continuing from
+step 10:
+
+11. Sign in as `rvaca`, open "Settings" > "Website" > "Plugins" and,
+    under "Theme Plugins", tick "Eidos".
+12. Open "Appearance" > "Theme", choose "Eidos" in "Theme" and press
+    "Save".
+13. Signed out, open the article page and press its "Metadata" tab.
+
+The "Metrics" block shows only while the article's views or downloads
+count is zero, so step 13 holds until the install's usage statistics
+job has counted the visits of steps 5 to 9; the counts it prints do not
+matter here, only its date.
+
+**Expected:** the date reads "December 31, 2024", and the "Metrics"
+block's line ends "since December 31, 2024."
+
+**Observed** (walked on 2026-12-15): the date is right and the metrics
+line is not:
+
+```
+Posted   December 31, 2024
+Metrics  0 views and 0 downloads since December 15, 2026.
+```
+
+The heading "Posted" on a Version of Record is a fault of its own, spec
+U76 [A61](https://github.com/pkp/e2e/blob/main/docs/specs/U76-the-eidos-theme.md#a61).
 
 
 ## Cause
@@ -157,9 +201,9 @@ $firstPublication = $article->getData('publications')->reduce(function ($a, $b) 
 }, 0);
 ```
 
-[ArticleHandler.php L275–278](https://github.com/pkp/ojs/blob/1ecda99591/pages/article/ArticleHandler.php#L275-L278),
-[CatalogBookHandler.php L208–211](https://github.com/pkp/omp/blob/66cea36c7/pages/catalog/CatalogBookHandler.php#L208-L211),
-[PreprintHandler.php L188–191](https://github.com/pkp/ops/blob/aa1971d626/pages/preprint/PreprintHandler.php#L188-L191).
+[ArticleHandler.php L275–278](https://github.com/pkp/ojs/blob/54fbd386bd/pages/article/ArticleHandler.php#L275-L278),
+[CatalogBookHandler.php L208–211](https://github.com/pkp/omp/blob/70c832a12/pages/catalog/CatalogBookHandler.php#L208-L211),
+[PreprintHandler.php L188–191](https://github.com/pkp/ops/blob/5706ab4a74/pages/preprint/PreprintHandler.php#L188-L191).
 
 `Repository::version()` in pkp-lib copies a version "without the
 datePublished", so the new draft's date is null. `strtotime('')` is
@@ -185,21 +229,24 @@ Reach:
 - Only the visible date lines. `$firstPublication` is assigned by these
   three handlers and read by the three templates and, on OJS `main`, by
   the Eidos theme's metrics block
-  ([metrics.blade L14](https://github.com/pkp/ojs/blob/1ecda99591/plugins/themes/eidos/templates/components/metadata-blocks/metrics.blade#L14)),
-  which formats its date through the same `smartyDateFormat()` (read in
-  the code; the theme was not walked, and the block shows only when the
-  views or downloads count is empty). Everything else reads the shown
-  or the current version's own date, and creating a version leaves the
-  submission's current version on the published one: the issue table of
-  contents, catalog and preprint listings and search results, the
-  feeds, OAI-PMH, JATS, the DOI deposits (`ArticleCrossrefXmlFilter`
-  takes the publication's own `datePublished`), the sitemap and the
-  citation tags; "How to cite" takes `getOriginalPublication()`, which
+  ([metrics.blade L14](https://github.com/pkp/ojs/blob/54fbd386bd/plugins/themes/eidos/templates/components/metadata-blocks/metrics.blade#L14)),
+  which formats its date through the same `smartyDateFormat()` and so
+  reads the day of the visit (seen in the browser, steps 11 to 13; the
+  block shows only while the views or the downloads count is zero).
+  Everything else reads the shown or the current version's own date,
+  and creating a version leaves the submission's current version on
+  the published one: the issue table of contents, catalog and preprint
+  listings and search results, the feeds, OAI-PMH, JATS, the DOI
+  deposits (`ArticleCrossrefXmlFilter` takes the publication's own
+  `datePublished`), the sitemap and the citation tags; "How to cite" takes `getOriginalPublication()`, which
   reads published versions only (read in the code). The page's head
   kept the real date while the line read the day of the visit (seen in
   the browser).
-- Every theme that prints the line from `$firstPublication`; the
-  default themes were seen in the browser, themes outside the app
+- The default themes of the three apps, which print the line from
+  `$firstPublication` (seen in the browser). OJS's Eidos theme prints
+  the article's date from the shown version alone (pkp-lib
+  `templates/components/metadata-blocks/date-published.blade`), so its
+  date keeps the real one (seen in the browser). Themes outside the app
   repos were not read.
 - Any unpublished version with a date earlier than the first published
   one wins the same way, which is what a date saved in the new
@@ -248,24 +295,34 @@ recommended as the smaller one; the shared method is the better choice
 if the team wants themes and plugins to have one call for "the first
 published version".
 
-Tried on `main`, all three apps, on 2026-10-02: step 7 read the
-unchanged "2024-12-31" ("December 31, 2024"). After the new version was
-published, the page read "2024-12-31 — Updated on 2026-10-02" and the
-older version's page "2024-12-31", the same with and without the fix.
-The handlers have changed since (OJS's for the Eidos theme among
-others), but the reduce lines are the same and the three diffs still
-apply to `main`; the trial predates Eidos.
+Tried on OJS `main` on 2026-12-15: steps 7 to 10 each read
+"2024-12-31", and under Eidos (step 13) the metrics line read "since
+December 31, 2024". After the new version was published, the Eidos
+page read "Posted" "December 15, 2026" and "since December 31, 2024",
+the same with and without the fix. OMP and OPS were tried on `main` on
+2026-10-02: step 7 kept the real date, and after the new version was
+published the page and the older version's page read the same with and
+without the fix. Their reduce lines have not changed since, and their
+diffs still apply to `main`.
 
 **Alternatives:**
 
 - `pkp/ojs#5929` sorts the published versions by date and takes the
-  first, the same choice as the recommendation. It has no fallback:
-  when no version is published, `$firstPublication` is null, and the
+  first, the same choice as the recommendation, but has no fallback.
+  When no version is published, `$firstPublication` is null. The
   template calls `getId()` on it whenever the shown version has a date,
-  as on an editor's preview of a dated, unpublished first version, and
-  on `main` the Eidos metrics block calls `getData()` on it as well
-  (read in the code). It covers OJS 3.5 alone; OMP, OPS and `main` need
-  the same change.
+  so an editor's preview of an item not yet published, whose date is
+  already set, fails with a server error; on `main` the Eidos metrics
+  block calls `getData()` on it as well (read in the code). It covers
+  OJS 3.5 alone; OMP, OPS and `main` need the same change.
+- Make pkp-lib's `smartyDateFormat()` print nothing for an empty date,
+  where "today" comes from (`new Carbon(null)`); no caller needs today
+  from an empty date (in OJS and its pkp-lib, the 25 templates using
+  `date_format` and the 11 Blade views using `ViewHelper::dateFormat()`
+  pass a stored date, and the two that print the current time pass
+  `$smarty.now`). It is a guard worth having on its own, but the draft
+  would still be taken as the first version, so the line would read
+  " — Updated on 2024-12-31" (both read in the code).
 - `$submission->getOriginalPublication()` in pkp-lib, which "How to
   cite" already uses: one call instead of the reduce, but it takes the
   published version with the lowest ID, not the earliest date, so a
@@ -301,17 +358,20 @@ test; the number of repos is what puts it above small.
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js)
   takes steps 1 to 7 on OJS, OMP and OPS on an install freshly loaded
   from the default dataset, and with `PHASE=typed`, run next on the
-  state they leave, steps 8 to 10:
-  `PROBE_FEATURE=<feature> PROBE_AGENT=<id> [PHASE=typed] node bin/probe.js all shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js`.
+  state they leave, steps 8 to 10, and with `PHASE=eidos` (OJS `main`)
+  next, steps 11 to 13:
+  `PROBE_FEATURE=<feature> PROBE_AGENT=<id> [PHASE=typed|eidos] node bin/probe.js all shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js`.
   Before step 8 it moves the new version's `created_at` and
   `last_modified` (3.5: `last_modified`, it has no `created_at`) to
   2025-06-01 by SQL, to rule them out as the source of the first date:
-  the page still read "2026-12-02 — Updated on 2024-12-31" ("December
-  2, 2026 — …").
+  the page still read "2026-12-15 — Updated on 2024-12-31" ("December
+  15, 2026 — …").
 - Where the walk differed from the Steps: the reader pages are read in
   a fresh signed-out browser while `dbarnes` stays signed in elsewhere.
   On 3.5 the lines read the same; the page shows no "Versions" list
-  while one version is published.
+  while one version is published. Step 13 reads the "Metadata" tab's
+  blocks; that tab lists every block, ticked for the sidebar or not
+  (`tab-metadata.blade`).
 - Seen in the browser on other dates: the page's head kept the real
   date with the draft in place on 3.5 (2026-10-02) and on `main`
   (2026-12-02, on a journal, press and server of the campaign's own
@@ -325,17 +385,19 @@ test; the number of repos is what puts it above small.
   the real one, read in the code only. That a saved date becomes the
   new version's publication date when it is published is read in the
   code (`Repository::setStatusOnPublish()` in each app keeps a date
-  already set). The REST API delete, read in the code only. The Eidos
-  theme was not walked.
+  already set). The REST API delete, read in the code only. Under
+  Eidos, the fix trial's neighbour read the current version's page
+  only: the older version's page was not read, since Eidos lists the
+  versions in a drop-down the walk did not open.
 - Walked on `main` and `stable-3_5_0` (OJS, OMP, OPS), PostgreSQL;
   nothing here depends on the database. Datasets: pkp/datasets fetched
-  at f1926a14 (2026-12-02).
-- Tips: OJS `main` 1ecda99591, OMP `main` 66cea36c7 and OPS `main`
-  aa1971d626 (lib/pkp 371581be02); `stable-3_5_0` OJS 39e61ecc49, OMP
-  ba09404403, OPS 36393b60f6 (lib/pkp c0a2734ef7); `stable-3_4_0` OJS
-  5562ca3959, OMP 1234b7fed, OPS ae94f46ceb (lib/pkp 5b230850d8);
-  `stable-3_3_0` OJS 93dbc583ca, OMP b94ac30df, OPS 5489f8f980 (lib/pkp
-  53192a9bd9).
+  at 27ee8da6 (2026-12-13).
+- Tips: OJS `main` 54fbd386bd, OMP `main` 70c832a12 and OPS `main`
+  5706ab4a74 (lib/pkp 97af0bead4); `stable-3_5_0` OJS 0a7927900e, OMP
+  f9910f58e, OPS d32fe2c0b1 (lib/pkp ce61febf00); `stable-3_4_0` OJS
+  792fe5d38b, OMP a8de4e90f, OPS 145015da42 (lib/pkp c0bff44f51);
+  `stable-3_3_0` OJS 8c435cf489, OMP d63a38982, OPS 38428a2f62 (lib/pkp
+  1b0700cb7f).
 - Code reads: the reduce in the three handlers, the date line in the
   three templates, `smartyDateFormat()` and pkp-lib
   `Repository::version()` (`setData('datePublished', null)`) on `main`,
@@ -348,15 +410,27 @@ test; the number of repos is what puts it above small.
   `preprint_summary.tpl`, each the current version's date), the web
   feed templates, `ArticleCrossrefXmlFilter`, and
   `PKPSubmissionController::deletePublication()` (refuses only a
-  published version; production-stage roles). After the walk the
+  published version; production-stage roles), and, for Eidos, its
+  `metrics.blade` and `classes/MetadataBlocks.php`, pkp-lib
+  `date-published.blade` and `ViewHelper::dateFormat()` (which calls
+  `smartyDateFormat()`). On 2026-12-15 the 3.4 handlers, 3.4's
+  `Repository::version()` and the 3.3 handlers were read again at the
+  tips above, unchanged. After the walk the
   submissions' current version was still the published one (database
   read). A search of the three app repos and pkp-lib for
   `firstPublication` found the handlers, the templates and, on OJS
   `main`, Eidos's `metrics.blade` (added by 7e31b4ebe5,
   `pkp/pkp-lib#13242`, 2026-12-01). The reduce lines are unchanged
-  since the fix trial; the handlers changed around them (OJS
-  dde4cc70f4, f854ff8db2, 7e31b4ebe5; OMP 8c807c919, d90afe2c7; OPS
-  409a4f19c3), and the diffs pass `git apply --check` on `main`.
+  since the 2026-10-02 trial; the handlers changed around them (OJS
+  dde4cc70f4, f854ff8db2, 7e31b4ebe5, 1d65471dd3; OMP 8c807c919,
+  d90afe2c7; OPS 409a4f19c3), and the three diffs pass
+  `git apply --check` on `main`.
+- Fix trial (OJS `main`, 2026-12-15): `node bin/try-fix.js apply`
+  with fix-ojs.diff, the install reset, the kept script's steps,
+  `PHASE=typed` and `PHASE=eidos`, then `PHASE=nb` (the new version
+  published, the page read); the diff reverted, and `PHASE=nbread`
+  read the same page on the same data without the fix, so the
+  neighbour compares one state with the fix in and out.
 - Introduced: `git blame` on the reduce names OJS 9fcf842157
   ("Refactor submissions and publications to use repositories",
   2021-05-04), OMP
@@ -367,7 +441,9 @@ test; the number of repos is what puts it above small.
   repositories". Merged by `pkp/ojs#3131`, `pkp/omp#979` and
   `pkp/ops#158` (2021-06-10); in every release from 3.4.0.
 - Upstream: `pkp/ojs#5929` opened 2026-10-13, base `stable-3_5_0`,
-  head 575767a61e, read through its diff. Searched 2026-12-02 in
-  pkp/pkp-lib, pkp/ojs, pkp/omp and pkp/ops (the issue number,
-  `firstPublication`, "Updated on" with new version and date); no OMP
-  or OPS PR found.
+  head 575767a61e, read through its diff; still open and unmerged on
+  2026-12-15. Searched 2026-12-15 in pkp/pkp-lib, pkp/ojs, pkp/omp and
+  pkp/ops (`firstPublication`, "Updated on" with new version and date,
+  a new version unpublished with today's date, Eidos metrics "since");
+  no OMP or OPS PR found. `pkp/pkp-lib#13774` (OMP dates) names a
+  different date fault.

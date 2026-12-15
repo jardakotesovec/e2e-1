@@ -1391,7 +1391,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 |----|------------------------------|------|--------|--------|
 | [A2](#a2) | Section and guest editors, series editors and moderators assigned to a submission get no "Publish", "Unpublish" or "Create New Version" | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A5](#a5) | Under the default theme readers never see a new version's Summary of Changes, though the editor is told it appears publicly | 🐞 | high | issues (claude), 2026-12-15 — re-verified |
-| [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
+| [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-12-15 — re-verified |
 | [A10](#a10) | In French the "Create New Version" dialog and the Publication Settings / Preprint entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A version created through the programming interface with a cover image the app refuses is reported as failed, yet created without the cover | 🐞 | minor | — |
 | [A14](#a14) | A program creating a version with a stage the app does not know gets a server error instead of a refusal | 🐞 | low · crash: server | issues (claude), 2026-10-23 — re-verified |
@@ -1537,11 +1537,11 @@ date}"; the same date or a later one gives back the real date alone;
 emptying the box brings the day of the visit back.
 
 All of this happens on the default theme's pages, the only theme a
-press and a preprint server have. On a journal using the Eidos theme the article
-page keeps its real date, under "Posted", while the new version stays
-unpublished.
+press and a preprint server have. On a journal using the Eidos theme
+the article page keeps its real date while the new version stays
+unpublished; only its "… views and … downloads since {date}" line reads
+the day of the visit.
 Since: 2026-08-29 · Basis: probe, 2026-12-15. <sup>[f-a6](#fn-a6)</sup>
-Report: refresh owed — the fold of 2026-12-15 walked OJS's Eidos theme: with a new version saved and unpublished, the article page's date block read "Posted" "March 15, 2025", the real date, so the Summary's and Impact's "on any install" and the Reach's "Every theme that prints the line from `$firstPublication`" narrow to the default themes (the Eidos metrics block's "since {date}" line, which the Reach reads from `$firstPublication` in `metrics.blade`, was not read in the walk and stays a code reading); no class or method the report names changed, and the default themes read as the report says on the three apps (2026-12-15)
 
 <a id="a7"></a>
 **A7 — A requirement-shaped sentence under "all met"** · ❓ · minor.

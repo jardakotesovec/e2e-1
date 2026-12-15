@@ -19,10 +19,17 @@
 // new version's own date box ("Publication Date" / "Date Published" / "Date
 // Posted") typed 2024-11-30 (earlier than the real date), "Save", the reader
 // page read; 2025-01-31 (later), the same; emptied, the same.
+// PHASE=eidos (OJS main only; a separate run, on the state PHASE=typed leaves:
+// the new version unpublished, its date box emptied): as rvaca, Plugins ›
+// "Theme Plugins" › "Eidos" ticked, Appearance › "Theme" › "Eidos", "Save";
+// then the article page, signed out, its "Metadata" tab: the date block and
+// the "Metrics" block's "… since {date}" line.
+// PHASE=nbread (a fix trial's nb-out, on the state PHASE=nb left, the fix
+// reverted): the same two pages read again, nothing pressed.
 // Reset the dataset fleet first; the walk changes the dataset.
-// Run: PROBE_FEATURE=<feature> PROBE_AGENT=<id> [PHASE=nb|typed] node bin/probe.js all shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js
+// Run: PROBE_FEATURE=<feature> PROBE_AGENT=<id> [PHASE=nb|typed|eidos|nbread] node bin/probe.js all shared/playwright/checks/issues/new-version-draft-rewrites-published-date/walk.js
 const {forEachApp, launch, signIn, signOut, screen, record, idle, sql} = require('../../../probe');
-const {sleep, rel, workflowFrame, createNewVersion, pressAndConfirm, controls, readDates, publishShown, setVersionDate} = require('./lib');
+const {sleep, rel, workflowFrame, createNewVersion, pressAndConfirm, controls, readDates, publishShown, setVersionDate, tickEidos, setTheme, readEidos} = require('./lib');
 
 const PHASE = process.env.PHASE || 'steps';
 const DATE = '2024-12-31';
@@ -49,6 +56,8 @@ async function visitor(app, label, address) {
         await idle(page).catch(() => {});
         record(`a6-${PHASE}-${label}`, await screen(page));
         const out = {status: resp ? resp.status() : null, ...(await readDates(page))};
+        // Under OJS's Eidos theme: its "Metadata" tab's date and "Metrics" blocks.
+        if (await page.locator('.article-tabs-wrapper').count()) out.eidos = await readEidos(page);
         console.log(`[fact] ${app.name} ${label}: ${JSON.stringify(out)}`);
         return out;
     } finally {
@@ -154,7 +163,51 @@ forEachApp(async (app) => {
         return;
     }
 
+    if (PHASE === 'eidos') {
+        if (app.name !== 'ojs' || (app.line && app.line !== 'main')) {
+            console.log(`[fact] ${app.name} eidos: skipped (Eidos is OJS main's alone)`);
+            return;
+        }
+        facts.draft = facts.before.filter((p) => p.status !== 3).pop() || null;
+        const {page, close} = await launch(app);
+        try {
+            // 11. rvaca ticks "Eidos" under "Theme Plugins".
+            await signIn(page, 'rvaca');
+            await step(facts, 'eidos11Tick', () => tickEidos(page, app));
+            record('a6-eidos-11-plugins', await screen(page));
+            // 12. Appearance › "Theme" › "Eidos", "Save".
+            await step(facts, 'eidos12Theme', () => setTheme(page, app, 'Eidos'));
+            record('a6-eidos-12-theme', await screen(page));
+        } finally {
+            await close();
+        }
+        // 13. The article page, signed out, its "Metadata" tab.
+        const b = await launch(app);
+        try {
+            const resp = await b.page.goto(app.url(reader));
+            await idle(b.page).catch(() => {});
+            facts.eidos13 = {status: resp ? resp.status() : null, ...(await readEidos(b.page))};
+            record('a6-eidos-13-reader', await screen(b.page));
+            console.log(`[fact] ojs eidos13: ${JSON.stringify(facts.eidos13)}`);
+        } finally {
+            await b.close();
+        }
+        facts.metricsRows = sql(app, `select count(*) from metrics_submission where submission_id=${sid}`);
+        record('a6-eidos-facts', facts);
+        return;
+    }
+
     // PHASE=nb: publish the new version, then the reader's two pages.
+    // PHASE=nbread: the two pages only, on the state PHASE=nb left (a fix trial's
+    // nb-out read on the reverted code, the same data as nb-in).
+    if (PHASE === 'nbread') {
+        facts.nb9Current = await visitor(app, '9-reader-current', reader);
+        const firstId = facts.before[0].id;
+        const link = (facts.nb9Current.versionLinks || []).find((l) => new RegExp(`/version/${firstId}(/|$)`).test(l.href));
+        facts.nb9Older = link ? await visitor(app, '9-reader-older', rel(link.href)) : {missing: 'no version link'};
+        record('a6-nbread-facts', facts);
+        return;
+    }
     const {page, close} = await launch(app);
     try {
         await signIn(page, 'dbarnes');
