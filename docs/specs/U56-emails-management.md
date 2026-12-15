@@ -61,7 +61,7 @@ sentence under it, except "Advanced", which has its heading alone; one
 |------------------|-----------|-------|
 | Group "Manage Emails": "Edit the messages sent in emails from this journal." | — | — <sup>b</sup> |
 | "Email Templates" | — | No box: the sentence "Add and edit templates for all of the emails sent by the system.", whose words "Add and edit templates" are a link to the "Manage Emails" page (Rule 6) <sup>b</sup> |
-| "Signature", described "Emails sent automatically on behalf of the journal will have the following signature added." | no | Rich text with "Insert Content" (Rule 2) <sup>c</sup> |
+| "Signature", described "Emails sent automatically on behalf of the journal will have the following signature added." (on a press "Emails sent automatically on behalf of the press will have the following signature added.", on a preprint server "Emails sent automatically on behalf of the preprint server will have the following signature added.") | no | Rich text with "Insert Content"; may be saved empty (Rules 2, 2a) <sup>c</sup> |
 | Group "New Submission": "Configure the email notifications to send when a new submission is made." | — | — <sup>b</sup> |
 | "Submission Confirmation" (on a preprint server "Submission Acknowledgement (Pending Moderation)"), described "Who should receive an email when a new submission is completed." | no | Three choices: "Send an email to all authors." (the default), "Send an email to the submitting author only.", "Do not send an email." (Rule 3). After "Do not send an email." is saved, the tab reopens with it selected; on a journal upgraded from 3.3 with the acknowledgement email off, none of the three is ([Submission wizard A12](U21-submission-wizard.md#a12)) <sup>b</sup> |
 | "Notify Primary Contact", described "Send a copy of the submission acknowledgement email to this journal's primary contact." | no | Shown only while "Submission Confirmation" is not at "Do not send an email." (Rule 4). Two choices: "Yes, send a copy to {email}", {email} being the journal's principal contact, and "No" (the default). On a press neither choice is selected when the tab opens ⚠ [OMP2](#omp2) <sup>b</sup> |
@@ -127,8 +127,10 @@ The three fields hold one text per form language of the journal (Rule
    - on a journal: "Submission Confirmation", "Submission Confirmation
      (Other Authors)", "Editor Assigned (Auto)", "Open Access Notify",
      "Review Reminder (Automated)", "Review Response Overdue (Automated)",
-     "Statistics Report Notification" and "Validate Email (Journal
-     Registration)";
+     "Statistics Report Notification", "Validate Email (Journal
+     Registration)", and the three ORCID emails, listed as
+     "orcidCollectAuthorId", "orcidRequestAuthorAuthorization" and
+     "orcidRequestUpdateScope" [A2](#a2);
    - on a press: the same without "Open Access Notify", with "Validate
      Email (Press Registration)";
    - on a preprint server: "Moderator Assigned (Auto)", "Statistics Report
@@ -150,6 +152,13 @@ The three fields hold one text per form language of the journal (Rule
    "##emailTemplate.variable.context.contextAcronym##" ⚠ [OPS1](#ops1).
    This is the journal's signature, distinct from the "Signature" a user
    keeps on their own profile. <sup>c</sup>
+
+   - 2a. **An emptied signature.** "Signature" may be saved empty. The
+     journal then has no signature, and the emails of Rule 2 end without
+     one (Settings bullet 1). On the tab, the whole "Signature" field
+     (its label, description, box and "Insert Content") disappears as
+     soon as "Saved" shows, and only a reload of the page brings it
+     back, empty ⚠ [A14](#a14). <sup>c</sup>
 3. **Choosing not to send an email takes it off the list.** Each choice
    below stops an email from going out, and while it stands the email has
    no row on the "Manage Emails" page, so its templates cannot be edited;
@@ -426,8 +435,9 @@ The three fields hold one text per form language of the journal (Rule
 1. **"Signature"** (Settings › Workflow › "Emails", group "Manage
    Emails"; a new journal holds the automated-message line of Rule 2).
    Changed, every email whose template holds "{$contextSignature}" ends
-   with the new text; emptied, those emails end with nothing (Rule 2).
-   <sup>c</sup>
+   with the new text. Emptied, those emails end with their template's own
+   last line: "Submission Confirmation (Other Authors)" ends with "Kind
+   regards," and no name after it (Rules 2, 2a). <sup>c</sup>
 2. **"Submission Confirmation"** (same tab, group "New Submission";
    default "Send an email to all authors."). "Send an email to the
    submitting author only." removes "Submission Confirmation (Other
@@ -842,9 +852,14 @@ Left out of the scenarios above, by reason:
   - the guard for OMP2 (issue report `docs/issues/U56-OMP2-press-notify-primary-contact-unselected.md`): a new press's "Emails" tab opens with "Notify Primary Contact" at "No", as a journal's and a preprint server's do (Fields, the "Emails" tab; scenario 2) [report 2026-10-04]
   - the guard for A4 (issue report `docs/issues/U56-A4-add-template-window-titled-edit-template.md`): "Add Template" opens a window titled "Add Template", and an existing template's window stays "Edit Template" (Rule 12; scenario 3) [report 2026-10-04]
   - the guard for A5 (issue report `docs/issues/U56-A5-remove-template-confirmation-names-subject.md`): "Remove" on an added template whose name and subject differ asks about the template by the name its row shows (Rule 17; scenario 3) [report 2026-10-04]
+  - "Signature" emptied and saved: the next "Submission Confirmation
+    (Other Authors)" ends with "Kind regards," and no name after it, and
+    the "Submission Confirmation" with its template's own last line
+    (Rule 2a; Settings bullet 1; the tab needs a reload after the save,
+    A14) [incidental 2026-12-15]
 - **Nothing new to test**:
-  - "Signature" emptied, so that the emails carrying it end with nothing
-    (Settings bullet 1)
+  - the signature at the end of the other emails Rule 2 lists: the same
+    placeholder as in the "Submission Confirmation" scenario 4 reads
   - the search and a filter applied together (Rule 7)
   - the Editor whose role has "Permit changes to Settings" ticked, and the
     Site Administrator: the same offer on both screens as the Journal
@@ -873,6 +888,8 @@ Left out of the scenarios above, by reason:
     Emails"; Rule 6a)
   - A13 (the installed signature's link keeping the address the journal
     was created at; Rule 2; scenario 4 passes it)
+  - A14 (the "Signature" field gone from the tab after an emptied save
+    until a reload; Rule 2a)
   - OMP1 (the press's masthead email whose "Edit" leaves the page stuck;
     Rule 9)
   - OMP2 (a press's "Notify Primary Contact" with neither choice
@@ -930,6 +947,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A5](#a5) | On "Manage Emails", "Remove" on a template a manager created names it by its subject, not its row's name | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A10](#a10) | A press's or preprint server's French submission confirmation thanks the author for choosing "notre revue" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A12](#a12) | In any language but English, every email's button on "Manage Emails" reads "Edit" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
+| [A14](#a14) | Emptying "Signature" removes the whole field from the "Emails" tab until the page is reloaded | 🐞 | minor · crash: script | — |
 | [OMP1](#omp1) | On a press, "Edit" on the masthead email leaves the page stuck behind a spinner | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OMP2](#omp2) | On a press, "Notify Primary Contact" opens with neither "Yes" nor "No" selected | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [OMP3](#omp3) | A press's French "Editorial Reminder" prints "{$journalName}" where the press's name belongs | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
@@ -1114,6 +1132,21 @@ address, as the rest of the email does?
 Lean: yes, a defect; the box's own "Insert Content" offers the journal's
 address as a placeholder filled in when the email goes out.
 Basis: probe, 2026-10-13. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — Emptying "Signature" removes the whole field from the "Emails" tab until the page is reloaded** · 🐞 · minor · crash: script.
+On Settings › Workflow › "Emails", a manager empties "Signature" and
+presses "Save". "Saved" shows beside the button, but the page then
+fails to show the emptied field: the whole "Signature" field (its
+label, description, box and "Insert Content") disappears, and the
+tab's other choices stay. Going to another tab of the page and back
+does not bring it back; pressing "Save" again shows "Saved" and the
+field stays away. A reload shows the field again, empty, to the
+manager and to a Site Administrator alike. The emptying itself is
+saved: the next emails that carry the signature end without it. A
+manager who empties the signature to write a new one has
+to reload the page before typing it. Seen in all three apps.
+Basis: probe, 2026-12-15. <sup>f-a14</sup>
 
 ### OMP
 
@@ -1306,12 +1339,33 @@ Its "Insert Content" listed nine rows ("{$contactEmail}",
 "{$contactName}", "{$contextAcronym}", "{$contextName}",
 "{$contextUrl}", "{$mailingAddress}", "{$passwordLostUrl}",
 "{$submissionsUrl}", "{$userProfileUrl}"), no signature row. The
-templates of every row of a new context were read: OJS holds
-"{$contextSignature}" in exactly the eight named, OMP in seven, OPS in
-six. A typed and saved signature ended the next submission confirmation;
-emptied and saved, the confirmation ended with the template's last line;
-a confirmation template saved without the placeholder went out without
-the signature. Code: `emailSignature` has `defaultLocaleKey`
+templates of every row of a new context were read: OJS then held
+"{$contextSignature}" in eight, OMP in seven, OPS in six. A typed and
+saved signature ended the next submission confirmation; emptied and
+saved, the confirmation ended with the template's last line; a
+confirmation template saved without the placeholder went out without
+the signature. Live-probed 2026-12-15 (Fields row "Signature"; Rules 2,
+2a; Settings bullet 1), all three apps on `main`, two runs each on
+scratch contexts as their manager: the field's description read "…on
+behalf of the journal…" on OJS, "…on behalf of the press…" on OMP and
+"…on behalf of the preprint server…" on OPS. With every "Manage
+Emails" row opened, the templates held "{$contextSignature}" in 11 emails on OJS
+(66 rows) and 10 on OMP (56 rows), the earlier eight and seven plus
+"orcidCollectAuthorId", "orcidRequestAuthorAuthorization" and
+"orcidRequestUpdateScope", and in the six named on OPS (17 rows); OMP's
+"User Role Masthead Visibility Update Notification" opens nothing (note
+f-omp1), and its lib/pkp text `emails.userRoleMastheadUpdateNotify.body`
+holds no placeholder. With the signature set to a marker, both
+confirmations of the next submission ended with it; a "Submission
+Confirmation" (OPS "Submission Acknowledgement (Pending Moderation)")
+saved without the placeholder ended "… Abel Author." while the same
+submission's "(Other Authors)" email ended with the marker. Emptied and
+saved (note f-a14), the confirmation ended "Thank you for considering
+{name} as a venue for your work." and "Submission Confirmation (Other
+Authors)" ended "Kind regards," with nothing after it, where the
+installed signature puts the dash line and a set one the marker. The
+profile's own "Signature", saved and reloaded, left the tab's
+"Signature" unchanged. Code: `emailSignature` has `defaultLocaleKey`
 `default.contextSettings.emailSignature`
 ("<br><br>—<br><p>This is an automated message from <a
 href="{$contextUrl}">{$contextName}</a>.</p>"), set at context creation
@@ -1321,7 +1375,12 @@ by `PKPSchemaService::setDefaults()`. `ContextEmailVariable`
 each app's `locale/en/emails.po` (lib/pkp's where the app has none):
 `emails.submissionAck.body`, `submissionAckNotAuthor`, `editorAssign`,
 `openAccessNotify` (OJS), `reviewRemindAuto`, `reviewResponseOverdueAuto`,
-`statisticsReportNotification`, `userValidateContext`; OPS
+`statisticsReportNotification`, `userValidateContext`, and on OJS and
+OMP lib/pkp's `emails.orcidCollectAuthorId.body`,
+`orcidRequestAuthorAuthorization.body` and
+`orcidRequestUpdateScope.body`, which carry `{$contextSignature}` since
+pkp/pkp-lib#13155 (lib/pkp `8a722c63f3`, 2026-10-13) and carried
+`{$principalContactSignature}` before; OPS
 `editorAssign`, `statisticsReportNotification`, `submissionAck`,
 `submissionAckCanPost`, `submissionAckNotAuthor`, `userValidateContext`.
 The field's `preparedContent` is `ContextEmailVariable::descriptions()`
@@ -1899,6 +1958,30 @@ text through `Mail::compileParams()` with the context's variables, so a
 signature holding "{$contextUrl}" would be filled with the current
 address. The journal's name is written in the same way (read from the
 code, not driven).
+
+<a id="fn-f-a14"></a>
+**f-a14** — Live-probed 2026-12-15, OJS, OMP and OPS `main` (lib/pkp
+`97af0bead4`, ui-library `bb10ceeb`), two runs each on scratch contexts
+as their manager, with a signature set and saved first: "Signature"
+emptied and "Save" pressed sent `emailSignature` empty (form-encoded
+`PUT {journal}/api/v1/contexts/{id}`), answered 200 with
+`emailSignature: null`, and showed "Saved". At once and two seconds
+later the tab had no "Signature" label, description, editor or "Insert
+Content": the "Manage Emails" group went from "Email Templates" to "New
+Submission", every other field in place. The browser console logged,
+once per app and run at that save,
+`TypeError: Cannot read properties of null (reading 'replace')`,
+caught by Vue; no response of 500 or more. A second "Save" sent the same and answered the same, the field
+still absent; another Workflow tab and back left it absent; a reload
+showed it empty with "Insert Content", and so did the Site
+Administrator's fresh load. The context kept no stored `emailSignature`
+value, and the next submission's two confirmations ended without a
+signature (note c). Leaving the page with another choice changed
+afterwards asked nothing (Rule 1). Code: the form puts the answer's
+`null` back into the field, and `FieldPreparedContent` passes it to the
+`preparedContent` mixin's `renderPreparedContent()`, which calls
+`replace()` on it (ui-library `src/mixins/preparedContent.js`,
+unchanged at `bb10ceeb`).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Live-probed 2026-09-26 on the seeded press and on a new
