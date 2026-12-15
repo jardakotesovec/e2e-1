@@ -69,7 +69,7 @@ arrived, the choices made before "Cancel" gone. <sup>h</sup>
 | Publication Stage | Yes | Select: Author's Original (AO) · Published Manuscript Under Review (PMUR) · Version of Record (VoR). |
 | Revision Significance | Yes | Major Revision / Minor Revision. "Minor Revision" can be selected only when a version of the chosen stage already exists (Rule 12). |
 | Update Type | No | Select, "New Version" preselected. The other choices name the reason for the version (Correction, Erratum, Retraction, …). |
-| Summary of Changes (Amendment Notice) | No | Rich text, multilingual. The screen describes it as the public amendment notice, but no reader page shows it (Rule 13) ⚠ [A5](#a5). An "Insert Content" button on the submission-language box offers the change summaries authors saved with their review revisions (Rule 14). |
+| Summary of Changes (Amendment Notice) | No | Rich text, multilingual. The screen describes it as the public amendment notice, but under the default theme no reader page shows it (Rule 13) ⚠ [A5](#a5); only a journal using the Eidos theme shows it (Rule 13a). An "Insert Content" button on the submission-language box offers the change summaries authors saved with their review revisions (Rule 14). |
 | Issue Assignment | Yes | Radio. The choices offered depend on which issues the journal has (Rule 5): Don't Assign To An Issue · Assign To Future Issue and Publish Immediately · Assign To Future Issue and Schedule Only · Assign To Current/Back Issue. The panel opens with the saved choice preselected. With nothing saved, "Assign To Current/Back Issue" is preselected, with no issue chosen, whenever the journal has a published or back issue; a Confirm without an issue is refused with "This field is required." under the group. With only future issues nothing is preselected, and the first pick misfires ⚠ [OJS2](#ojs2). |
 | Issue | Yes, when the assignment names an issue | Select over the matching issues (future or published, per the chosen assignment). |
 | Associated review round | No | Select over the submission's review rounds. It arrives pre-filled with the round ("Round 1 — opened {date}") only on the version the round was opened for, the submission's original one, so an untouched publish there keeps the link. On a version created afterwards with "Create New Version" it arrives at "Select a review round", the round listed greyed and not choosable. A "Published Manuscript Under Review" version without a round is refused (Rule 7). |
@@ -342,10 +342,11 @@ In French most of its headings and descriptions are raw codes
     published. On a stage-assigned source the dialog arrives pre-answered
     (Fields), so an untouched Confirm yields a minor version of the same
     stage: "Version of Record 1.1", not an unassigned one. The side menu
-    gains the version (Rule 11a). Readers keep getting the published version until the new one is
-    published. Yet the reader page's date line changes at once: under
-    "Published" ("Posted" on a preprint server) it reads "{the day the
-    page is read} — Updated on {the real date}", the same date twice for
+    gains the version (Rule 11a). Readers keep getting the published
+    version until the new one is published. Yet under the default theme
+    the reader page's date line changes at once: under "Published"
+    ("Posted" on a preprint server) it reads "{the day the page is read}
+    — Updated on {the real date}", the same date twice for
     an item published that day ⚠ [A6](#a6). Signed out, the address the
     draft's "Preview" opens (the reader page's address with "/version/"
     and the version's internal number, not the side menu's "1.1")
@@ -409,19 +410,34 @@ In French most of its headings and descriptions are raw codes
 13. **Update type and the amendment notice.** The Update Type and Summary
     of Changes save onto the version, and every screen carrying them
     promises the summary "will appear publicly as the version amendment
-    notice". But after publishing, no reader page shows it in any app.
-    Readers are never told what the version changed ⚠ [A5](#a5).
+    notice". But under the default theme, after publishing, no reader
+    page shows it in any app (a press and a preprint server have no other
+    theme). Readers are never told what the version changed ⚠ [A5](#a5).
     <sup>t</sup>
+13a. **Under the Eidos theme {OJS}.** A journal can use a second
+    theme, "Eidos", ticked on its Plugins list and chosen under "Theme"
+    (see [The Eidos theme](U76-the-eidos-theme.md)). There the published
+    version's article page shows the summary to every visitor, signed in
+    or not: its "Article" tab opens with it, headed "Amendment Notice"
+    (the tab's other parts are in that spec's Rule 34). The notice is
+    the shown version's own: the earlier version's page,
+    opened from "Version history", shows none when that version had no
+    summary, and a summary saved on a version not yet published stays
+    off the public page. Neither theme shows the Update Type on any
+    reader page; every notice is headed "Amendment Notice", a
+    "Correction" and a "New Version" alike ⚠ [A20](#a20).
+    <sup>[f-a5](#fn-a5)</sup>
 14. **Insert Content {OJS OMP}.** The Summary of Changes box (panel and
     entry page) carries "Insert Content" on the submission-language text
     only. It opens a side panel listing the change summaries authors saved
     with each review revision file, newest first, each labeled
     "Review (Round {n}) • {date} • {file}" ("External Review (Round {n})
-    • …" on a press). Choosing one appends its text after whatever the box
-    already holds. With none saved it reads "No saved summaries found for
-    this submission's review revisions." A saved summary is listed as its
-    text, and markup in it runs nothing. A preprint server has no review,
-    so it has no such button. <sup>u</sup>
+    • …" on a press). Choosing one appends it, formatting included (bold
+    type, a picture the author pasted), after whatever the box already
+    holds. With none saved it reads "No saved summaries found for this
+    submission's review revisions." A saved summary is listed as its
+    text, and markup in it runs nothing, in the list or once inserted. A
+    preprint server has no review, so it has no such button. <sup>u</sup>
 15. **A journal with no issues {OJS}.** With not a single issue created,
     the publish flow shows no issue fields at all and publishes
     immediately, without an issue. Scheduling is unreachable. <sup>m</sup>
@@ -1179,7 +1195,8 @@ Left out of the scenarios above, by reason:
   - the guard for A5 (issue report
     `docs/issues/U49-A5-amendment-notice-shown-to-no-reader.md`): a version
     published with Update Type "Correction" and a Summary of Changes showing
-    that summary on its own reader page, in every app [report 2026-10-02]
+    that summary on its own reader page under the default theme, in every
+    app [report 2026-10-02]
   - the guard for A6 (issue report
     `docs/issues/U49-A6-new-version-draft-rewrites-published-date.md`): an
     item published before today keeping its "Published {date}" line
@@ -1204,6 +1221,12 @@ Left out of the scenarios above, by reason:
     (Rule 3d); the same Confirm opens OJS5's second panel, so this waits
     for OJS5's fix, after which the one panel stays open with the
     choices made [report 2026-12-04]
+  - on a journal using the Eidos theme, a version published with a
+    Summary of Changes showing it under "Amendment Notice" first on its
+    article page's "Article" tab, signed out, while the earlier version's
+    page, without a summary, shows none and a summary saved on a new
+    version not yet published stays off the page (Rule 13a)
+    [incidental 2026-12-15]
 - **Rarely met**:
   - two contributors holding the same verified iD, warned about with
     "Duplicate ORCiDs for contributors detected.", and two sharing one
@@ -1255,6 +1278,9 @@ Left out of the scenarios above, by reason:
   - A7 (the requirement-shaped stage sentence under the all-met line on
     a press or preprint server; Rule 4; scenario 1 passes it)
   - A9 (same-day unassigned versions sharing one name; Rules 11a, 16)
+  - A20 (every amendment notice headed "Amendment Notice", a
+    "Retraction" or "Correction" included, and no reader page naming the
+    Update Type; Rule 13a)
   - A10 (in French the version dialog and the entry page reading raw
     codes; Fields)
   - A12 (a version created through the programming interface with a
@@ -1349,7 +1375,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A2](#a2) | Section and guest editors, series editors and moderators assigned to a submission get no "Publish", "Unpublish" or "Create New Version" | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
-| [A5](#a5) | Readers never see a new version's Summary of Changes, though the editor is told it appears publicly | 🐞 | high | issues (claude), 2026-10-02 — re-verified |
+| [A5](#a5) | Under the default theme readers never see a new version's Summary of Changes, though the editor is told it appears publicly | 🐞 | high | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A10](#a10) | In French the "Create New Version" dialog and the Publication Settings / Preprint entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A version created through the programming interface with a cover image the app refuses is reported as failed, yet created without the cover | 🐞 | minor | — |
@@ -1370,6 +1396,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A9](#a9) | Unassigned versions made the same day carry identical names in every version list | ❓ | minor | — |
 | [A13](#a13) | A real picture whose file name has the wrong ending (a PNG named "cover.jpg") is now refused as a cover image | ❓ | user-visible | — |
 | [A19](#a19) | Assistants assigned on Production get no publish button, no "Unpublish" and no "Create New Version", which 3.4 gave them | ❓ | user-visible | — |
+| [A20](#a20) | No reader page names a version's Update Type: a retraction's notice reads like any other amendment | ❓ | user-visible | — |
 | [OJS6](#ojs6) | With a summary required, a journal publishes a version without one | ❓ | latent | — |
 | [OJS7](#ojs7) | A title typed with markup may run as script in the editor's browser when Crossref's publish warning names it | ❓ | user-visible | — |
 | [OMP1](#omp1) | The press's publish confirmation promises to make the entry public while a future date schedules it instead | ❓ | minor | — |
@@ -1454,21 +1481,24 @@ overriding a made choice is a defect-shaped convenience. Since:
 <sup>[f-a4](#fn-a4)</sup>
 
 <a id="a5"></a>
-**A5 — Readers never see a new version's Summary of Changes, though the editor is told it appears publicly** · 🐞 · high.
+**A5 — Under the default theme readers never see a new version's Summary of Changes, though the editor is told it appears publicly** · 🐞 · high.
 An editor who publishes a new version of an article, book or preprint
 with Update Type "Correction" and a Summary of Changes is promised on
 the form that "This will appear publicly as the version amendment
-notice". After publishing, the new version's reader page does not show
-it. Readers see only a new entry in the "Versions" list and an "Updated
-on" date, with no word on what changed. The publish goes through and the
-form keeps the text, so the editor has no reason to check. A retraction
-or a withdrawal published this way leaves readers no mark at all. The
-display was never built: the change that added the field left the themes
-for later, and upstream's open plan for the feature lists only where the
-notice should go on a press and a preprint server. Every version
-published with a summary is affected, whatever its Update Type, on every
-install using the default theme, the only theme the three apps ship.
-Basis: probe, 2026-10-02. <sup>[f-a5](#fn-a5)</sup>
+notice". After publishing, the new version's reader page under the
+default theme does not show it. Readers see only a new entry in the
+"Versions" list and an "Updated on" date, with no word on what changed.
+The publish goes through and the form keeps the text, so the editor has
+no reason to check. A retraction or a withdrawal published this way
+leaves readers no mark at all. The default theme never got the display:
+the change that added the field left the themes for later, and
+upstream's open plan for the feature lists only where the notice should
+go on a press and a preprint server. OJS's second theme, Eidos, does
+show the summary (Rule 13a). Every version published with a summary is
+affected, whatever its Update Type, on every press and preprint server
+and on every journal using the default theme.
+Basis: probe, 2026-12-15. <sup>[f-a5](#fn-a5)</sup>
+Report: refresh owed — the fold of 2026-12-15 saw OJS's Eidos theme (ojs `7e31b4ebe5`, pkp/pkp-lib#13242, 2026-12-01) show a published version's summary on its article page under "Amendment Notice" (`plugins/themes/eidos/templates/components/article/tab-article.blade`, through `ViewHelper::sanitizeHtml()`), so the title, the Summary's "The display was never built … the only theme the three apps ship", the Cause's "`default` is the only theme in each app's `plugins/themes`" and the severity's "It would sit at medium if a bundled theme showed the notice; none does" narrow to the default theme and the severity is weighed again; of the names the report rests on, the same commit touched `article_details.tpl` (the JATS link's test and the comments heading's key, nothing of the notice), and the fault was walked again unchanged on the three apps' default theme (2026-12-15)
 
 <a id="a6"></a>
 **A6 — Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}"** · 🐞 · medium.
@@ -1488,7 +1518,13 @@ line while the version stays unpublished. A date earlier than the real
 one makes the line read "{the saved date} — Updated on {the real
 date}"; the same date or a later one gives back the real date alone;
 emptying the box brings the day of the visit back.
-Since: 2026-08-29 · Basis: probe, 2026-12-02. <sup>[f-a6](#fn-a6)</sup>
+
+All of this happens on the default theme's pages, the only theme a
+press and a preprint server have. On a journal using the Eidos theme the article
+page keeps its real date, under "Posted", while the new version stays
+unpublished.
+Since: 2026-08-29 · Basis: probe, 2026-12-15. <sup>[f-a6](#fn-a6)</sup>
+Report: refresh owed — the fold of 2026-12-15 walked OJS's Eidos theme: with a new version saved and unpublished, the article page's date block read "Posted" "March 15, 2025", the real date, so the Summary's and Impact's "on any install" and the Reach's "Every theme that prints the line from `$firstPublication`" narrow to the default themes (the Eidos metrics block's "since {date}" line, which the Reach reads from `$firstPublication` in `metrics.blade`, was not read in the walk and stays a code reading); no class or method the report names changed, and the default themes read as the report says on the three apps (2026-12-15)
 
 <a id="a7"></a>
 **A7 — A requirement-shaped sentence under "all met"** · ❓ · minor.
@@ -1709,6 +1745,19 @@ then the server should refuse an Assistant too, so that screen and
 server agree. Since: 2024-10-03 (pkp/ui-library#418) · Basis: probe,
 2026-12-08 (the server and 3.4 are a code reading).
 <sup>[f-a19](#fn-a19)</sup>
+
+<a id="a20"></a>
+**A20 — No reader page names a version's Update Type** · ❓ · user-visible.
+An editor publishing a new version picks its Update Type ("Correction",
+"Erratum", "Retraction", "Withdrawal" and others), but no reader page
+says which it is, in any app or theme. Where a notice shows, on a
+journal using Eidos (Rule 13a), it is headed "Amendment Notice" for
+every type, so a retraction reads like any other amendment, and the
+word "Correction" appears nowhere on a corrected version's page.
+Question: should a version's notice carry its Update Type, at least for
+a "Retraction" or a "Withdrawal"? Lean: yes. A retraction that looks
+like a routine amendment misleads readers about whether the work still
+stands. Basis: probe, 2026-12-15. <sup>[f-a20](#fn-a20)</sup>
 
 ### OJS
 
@@ -2462,6 +2511,11 @@ has no publication stages (no `versionStage` in its code, read
 `summaryOfChanges` are stored on the publication;
 `publication.summaryOfChanges.description`: "This will appear publicly
 as the version amendment notice…". Rendering evidence: fn-a5.
+Live-probed 2026-12-15, two runs each (Rule 13): "Correction" with a
+summary saved on OJS's "Publication Settings" (an English and a French
+one), OMP's "Catalog Entry" and OPS's "Preprint entry" read back
+unchanged at once and after a reload; the promise read verbatim on each of those
+pages and in OJS's "Review Publishing Details".
 
 <a id="fn-u"></a>
 **u** — `useInsertSummaryOfChangesContent.js` adds the TinyMCE button on
@@ -2480,6 +2534,18 @@ summary after prefilled text, the other locale's box untouched; the OPS
 Preprint entry page carried no such button on either box. The list is
 fed by the author's revision-upload wizard, whose details step carries
 the same "Summary of Changes (Amendment Notice)" field.
+Live-probed 2026-12-15 (OJS, OMP, two runs each; a submission whose
+author saved three revision summaries in round 1): the panel listed
+"Review (Round 1) • 2026-12-15 • u49i-rev-three.txt", then "…rev-two",
+then "…rev-one" ("External Review (Round 1) • …" on OMP); one "Insert
+Content" on the entry page with the French box shown, and one in OJS's
+"Review Publishing Details" though it holds both boxes. A summary
+pasted with bold type and a picture whose error handler was stripped
+at paste was listed as plain text, no picture, and Insert put
+`<p>Editor prefix.</p>` followed by its paragraph with `<strong>` and
+`<img>` into the box; no script ran in the panel or after Insert. The
+empty message showed on OJS (a new version with no review) and OMP
+(before any revision); OPS's Preprint entry carried no "Insert Content".
 
 <a id="fn-v"></a>
 **v** — `WorkflowVersionDialogBody.vue` accepts modes
@@ -2795,6 +2861,25 @@ promise is `publication.summaryOfChanges.description` ("This will
 appear publicly as the version amendment notice. Ensure it accurately
 reflects the changes made in this version before publishing."), shown
 on the panel and every entry page.
+Live-probed 2026-12-15, two runs each, on `main` (scratch contexts,
+items published 2025-03-15): the default theme as above on all three
+apps, the summary and "Correction" absent from the page signed out, as
+a Reader and at the new version's own address. On OJS an Eidos journal
+showed the summary of a published version (Update Type "Correction";
+also one left at "New Version") as the first part of the "Article" tab,
+`h3#summary-of-changes` "Amendment Notice" over the text, signed out,
+as a Reader, as the submitting Author and as the Journal Manager, at
+the current address and the version's own; the 1.0 page (no summary)
+showed none and carried the outdated-version line. A summary saved on
+an unpublished version stayed off the live page, and that version's
+address answered 404 signed out while the manager's preview showed the
+draft's notice. Code: `plugins/themes/eidos/templates/components/article/tab-article.blade`
+(`summaryOfChanges` through `ViewHelper::sanitizeHtml()`), present since
+the theme's first commit (ojs `7e31b4ebe5`, "Eidos theme initial",
+pkp/pkp-lib#13242, 2026-12-01), after this entry's first probe. OJS
+lists "Default Theme" and "Eidos" under "Theme Plugins"; OMP and OPS
+list "Default Theme" alone and their `plugins/themes/` holds `default`
+only.
 Issue report: [pkp-e2e#547](https://github.com/pkp/e2e/issues/547) ([docs/issues/U49-A5-amendment-notice-shown-to-no-reader.md](../issues/U49-A5-amendment-notice-shown-to-no-reader.md)).
 
 <a id="fn-a6"></a>
@@ -2828,6 +2913,13 @@ window says nothing about the public page; no notice followed
 "Confirm". The page heads kept the real date (OJS `DC.Date.created`,
 `citation_date`; OMP `DC.Date.created`, `citation_publication_date`;
 OPS `citation_online_date`).
+Live-probed 2026-12-15, two runs each (items published 2025-03-15),
+right after "Create New Version", signed out and as a Reader: OJS
+"2026-12-15 — Updated on 2025-03-15", OMP "December 15, 2026 — Updated
+on March 15, 2025", OPS "Posted 2026-12-15 — Updated on 2025-03-15". On
+an OJS journal using Eidos, with a new version saved and unpublished,
+the article page's date read "Posted" "March 15, 2025"; the Eidos
+metrics block that reads `$firstPublication` was not read.
 Issue report: [pkp-e2e#550](https://github.com/pkp/e2e/issues/550) ([docs/issues/U49-A6-new-version-draft-rewrites-published-date.md](../issues/U49-A6-new-version-draft-rewrites-published-date.md)).
 
 <a id="fn-a7"></a>
@@ -3167,6 +3259,19 @@ reaches them by the same unconditional push (fn-a2). Walked 2026-12-08 on the da
 installs of fn-a2: `gcox` as Layout Editor (OJS submission 5, OMP book
 4) had no publishing control, on `main` with the report's fix in and
 out. A preprint server has no Assistant group by default.
+
+<a id="fn-a20"></a>
+**f-a20** — `updateType` holds one of twelve values
+(`PKP\publication\enums\UpdateType`, labels `publication.updateType.*`).
+Live-probed 2026-12-15, two runs each: under the default theme (OJS,
+OMP, OPS), a version published with "Correction" and a summary showed
+neither on its page (fn-a5); under Eidos (OJS), a version published
+with "Correction" and one left at "New Version" (a major revision) were
+both headed "Amendment Notice" over their summaries, in English and in
+French, and the word "Correction" was in neither page. Eidos's
+`tab-article.blade` heads the notice with `submission.files.amendmentNotice`
+whatever the type, and no template of either theme reads `updateType`
+(code read).
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — OJS1 (retired). Live 2026-08-28 (metadata spec, register A1): with
@@ -3695,3 +3800,5 @@ is homed at
   `ops/classes/observers/listeners/SendPostedAcknowledgement.php`
 - `lib/pkp/classes/task/PublishSubmissions.php` +
   `{app}/classes/scheduler/Scheduler.php`
+- `ojs/plugins/themes/eidos/templates/components/article/tab-article.blade`
+  — the Eidos article page's "Amendment Notice" (Rule 13a)
