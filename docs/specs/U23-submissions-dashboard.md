@@ -258,8 +258,11 @@ the account's roles, never on which dashboard page it opens from:
      on the "Declined" view, and the row keeps its "View". <sup>j</sup>
    - 9c. **Incomplete submission**: a **"Complete submission"** button. It
      takes the editor into the *author's* submission wizard for that draft
-     ⚠ [A2](#a2). The row has no "View". What follows is owned by
-     *[Submission wizard](U21-submission-wizard.md)*.
+     ⚠ [A2](#a2). What follows is owned by
+     *[Submission wizard](U21-submission-wizard.md)*. The row has no
+     "View", but typing the address that records a panel open on the
+     draft (Rule 11) still opens it; what that panel offers a draft belongs to
+     [→ the workflow screen](U24-workflow-screen-and-stage-access.md#workflow-addresses). <sup>l</sup>
    - 9d. **Submission stage, no editor assigned** {OJS OMP}: an **"Assign
      Editor"** button that opens the "Assign Participant" window (the form
      is owned by [Stage participants](U35-stage-participants.md)). Once an
@@ -377,10 +380,10 @@ the account's roles, never on which dashboard page it opens from:
 13. **Counts stay current.** The sidebar badges and the heading's total
     update in place, without a reload, after anything done from this screen
     that changes them: a bulk deletion of incomplete submissions from the
-    list (Rule 12), an assignment made from a row, a decision taken in the
-    workflow panel before closing it, and a submission deleted from inside
-    its workflow panel, after which the badges and the total follow within
-    a few seconds. <sup>d</sup>
+    list (Rule 12), an assignment made from a row {OJS OMP}, a decision
+    taken in the workflow panel before closing it, and a submission deleted
+    from inside its workflow panel. The heading's total changes as soon as
+    the list does; the badges follow within a few seconds. <sup>d</sup>
 
 ## Side effects
 
@@ -1037,6 +1040,7 @@ Left out of the scenarios above, by reason:
   - disabling submissions hiding "Start A New Submission" (Settings; *Submission wizard*, scenario 7)
   - My Submissions and the reviewer's list reusing the table, search, filters and selection (Cross-feature; *My Submissions*, scenarios 2 and 3; *Reviewer's review*, scenario 1)
   - what "View" opens (Cross-feature; *Workflow screen & stage access*, scenario 1), the "Assign Editor" window (*Stage participants*) and the Add Reviewer window (*Reviewer assignment & management*, scenario 1)
+  - an incomplete submission's workflow panel opened by its typed address, and what the panel offers a draft (Rule 9c; *Workflow screen & stage access*, scenario 6)
 
 ## Findings register
 
@@ -1463,6 +1467,20 @@ had taken for a lag until reload. With Reader as a Site Administrator's
 only journal role, `_submissions/viewsCount` answers 401 on every
 dashboard load, both in the session that ended their Journal Manager role
 and after a fresh sign-in (live-probed 2026-09-28, all three apps; fn-a9).
+Live-probed 2026-12-15 (Rule 13; OJS, OMP, OPS `main`, two runs each, a
+scratch journal, the Journal Manager, no reload throughout): after a
+bulk delete of one draft, then of two, the heading total moved with the
+list's refetch right after "Confirm", and the badges "Active
+submissions", "Needs editor" and "All in submission stage" followed 1 to
+3 seconds later; "Assign Editor" on a row, completed in the "Assign
+Participant" window, showed "User added as a stage participant." and
+took "Needs editor" from 2 to 1 within 2.5 seconds (OJS, OMP; no OPS row
+offers "Assign Editor" or any other assignment control, its rows
+offering only "View" or "Complete submission"); "Decline Submission"
+taken inside the panel, then "Close", moved "Active submissions (3)" to
+"(2)" and the badge "0 Declined" to "1 Declined" within 2 seconds; a
+declined submission's "Delete" and "Confirm" inside the panel moved
+"Declined (1)" to "(0)" and its badge from 1 to 0 within 2 seconds.
 
 <a id="fn-e"></a>
 **e — addresses.** URL query params: `currentViewId`, `searchPhrase`,
@@ -1872,6 +1890,15 @@ three apps from the editorial dashboard (and the same day from the
 author's list — same store path): "View" opened the panel in place, the
 address gained `workflowSubmissionId` + `workflowMenuKey`, reloading that
 address reopened the panel, and closing restored the bare list address.
+Live-probed 2026-12-15 (Rule 9c; OJS, OMP, OPS `main`, two runs each, a
+scratch journal, the Journal Manager): `?workflowSubmissionId={draft id}`
+typed on the dashboard opened an incomplete submission's panel, its
+heading chip reading "Incomplete" ("Production" on OPS), though the row
+offers no "View". What the panel offered there (the stage's decision
+buttons, "Record Decision" in the "Decline Submission" window refused
+with an "Error" window, "Workflow access for incomplete submission is
+restricted.", the draft left incomplete, and no "Delete") is the
+workflow screen's.
 
 <a id="fn-m"></a>
 **m — bulk delete.** `useDashboardBulkDelete.js`:
@@ -1903,9 +1930,30 @@ controls). Live-probed 2026-11-18 (all three apps, two runs): in
 selection mode, opening "Published" and returning to "Active submissions
 (3)", or committing a search that listed the two drafts, left no checkbox
 on any row and no "Delete Incomplete Submissions" button, with both
-drafts still listed. The filters leg rests on the 2026-08-26 drive and the same
-watcher. The single-row delete endpoint on the
-same API is not offered by this page's screens.
+drafts still listed. Live-probed 2026-12-15 (Rule 12, Actors row 7, Side
+effects; OJS, OMP, OPS `main`, two runs each, a scratch journal): moving
+"Days since last activity" one step and pressing "Apply Filters" in
+selection mode likewise left no checkbox and neither button, with
+nothing deleted; "Confirm" on one draft, then on two, sent `POST
+_submissions?ids[]=…` (DELETE override), each answering 200, the rows and
+their database records gone, the heading "Active submissions (4)"
+reading "(3)", then "(1)", with no notice
+and no undo, and the same after a reload; the item was grayed on the
+page of a 31-row list that held no draft, on "Published (0)" and after
+the last draft on the page was deleted; no email reached the three
+authors or the manager and no job was queued; the drafts were gone from
+the sidebar search and from their authors' My Submissions, and the
+deleted submission's panel address opened an "Error" dialog, "Invalid
+submission.", over the list; the Section Editor and the assistant
+(OPS's Editorial Board Member) again had no "More Actions" button, now
+on all three apps. The workflow panel's "Delete", offered on a declined
+submission and not on a draft, sends the same API's single-row delete
+(`_submissions/{id}`, DELETE override), which answered 200 (fn-d). The
+public REST API's `DELETE submissions/{id}` is sent by none of these
+screens; sent directly as the Journal Manager on the same runs, it deleted an
+incomplete or a submitted submission and answered 500 "Call to a member
+function getData() on null" on all three apps
+([My Submissions A8](U22-my-submissions.md#a8)).
 
 <a id="fn-n"></a>
 **n — the outstanding-tasks email.** Scheduled task
