@@ -916,10 +916,10 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OJS2](#ojs2) | On the site-wide Search page, "By Journal" limits the first page only and never shows as chosen | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS4](#ojs4) | Rebuilding one journal's search index by its path leaves Search empty on every other journal until a full rebuild | 🐞 | medium | — |
 | [OMP1](#omp1) | Rebuilding one press's search index by its path empties Search on every other press until the queue re-indexes them | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
-| [OMP3](#omp3) | Returning a published book or preprint to the workflow takes its page offline for readers, while Search still links to it | 🐞 | high | issues (claude), 2026-10-03 — re-verified |
+| [OMP3](#omp3) | Returning a published book or preprint to the workflow takes its page offline for readers, while Search still links to it | 🐞 | high | issues (claude), 2026-12-15 — re-verified |
 | [OPS1](#ops1) | On a preprint server the screen-reader result count always says "Found one item." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS3](#ops3) | Rebuilding one server's search index by its path empties Search on every other server until the queue re-indexes them | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
-| [OPS4](#ops4) | Returning a posted preprint to the workflow takes its page offline for readers, while Search still links to it | 🐞 | high | issues (claude), 2026-10-03 — re-verified |
+| [OPS4](#ops4) | Returning a posted preprint to the workflow takes its page offline for readers, while Search still links to it | 🐞 | high | issues (claude), 2026-12-15 — re-verified |
 | [A2](#a2) | "Published Before" leaves out the chosen day itself | ❓ | minor | — |
 | [A4](#a4) | Results come in no particular order | ❓ | user-visible | — |
 | [A5](#a5) | How typed words match and combine depends on the site's database | ❓ | user-visible | — |
@@ -1327,19 +1327,18 @@ preprint to keep working on it after publication. The published version
 should stay public while that work goes on, as a journal's article does.
 
 Instead, readers lose it at once. Its page shows only "404 Not Found",
-and it disappears from the catalog (on a server, the preprint list). The
-workflow's stage reads "Production", while its "Title & Abstract" panel
-still reads "Status: Published" (on a server "Status: Posted"), and
-nobody is told. The Search page
-keeps listing the item, so a reader who finds it there lands on the dead
-page. If the preprint is then declined, readers still get the dead page
-and the search result.
+and it disappears from the catalog (on a server, the preprint list). A
+preprint's DOI leads to the same dead page, and OAI-PMH harvesters stop
+receiving the item. The workflow's stage reads "Production", while its
+"Title & Abstract" panel still reads "Status: Published" (on a server
+"Status: Posted"), and nobody is told. The Search page keeps listing the
+item, so a reader who finds it there lands on the dead page. Declining
+the returned preprint afterwards changes nothing for readers.
 
 This lasts until the editor presses "Return to Done", which stops the
 work the return was for. The action is new in the coming 3.6, and no
 release has it.
-Basis: test run, 2026-10-03. <sup>f-omp3</sup>
-Report: refresh owed — the drift sweep of 2026-12-14 corrected the Summary's "The workflow still reads "Published"": after the return the workflow's stage reads "Production", and the "Title & Abstract" panel still reads "Status: Published", on a server "Status: Posted" (step 3 quotes "Status: Published" for OPS too); no class or method the report names is touched (2026-12-14)
+Basis: test run, 2026-12-15. <sup>f-omp3</sup>
 
 ### OPS
 
@@ -1387,8 +1386,7 @@ leaves the preprint list, while Search keeps listing it
 and its "Title & Abstract" panel still reads "Status: Posted". Declining it afterwards
 changes nothing for the visitor. The server's OAI-PMH interface also
 reports the preprint as deleted to harvesters.
-Basis: probe, 2026-10-03. <sup>f-ops4</sup>
-Report: refresh owed — the drift sweep of 2026-12-14 corrected "the workflow still reads "Published"": on a server the preprint's "Title & Abstract" panel reads "Status: Posted" after the return, while the workflow's stage reads "Production"; no class or method the report names is touched (2026-12-14)
+Basis: probe, 2026-12-15. <sup>f-ops4</sup>
 
 ### Seen on the way, owned elsewhere
 

@@ -6,12 +6,15 @@
 // article 17), a second browser never signed in as the visitor:
 //   1. visitor: "Search" for a title word (item listed), its page, its listing page
 //   2. sign in as dbarnes, the item's workflow
-//   3. "Return to Workflow" › "Confirm" (3.5: no such button, the step records that)
+//   3. "Return to Workflow" › "Confirm" (3.5: no such button, the step records that), then
+//      Publication (OPS: Preprint) › "Title & Abstract": its "Status: …" line and controls
 //   4. visitor: the item's page, its listing page and the OAI-PMH records (a harvester's read)
 //   5. side menu "Production", "Decline Submission" › "Continue" … "Record Decision" (offered
 //      on OPS only; the step records what Production offers)
 //   6. visitor: "Search" for the word, the item's page, its listing page
 //   7. dbarnes: the item's page
+//   8. OMP only, dbarnes: the press's Catalog management list, on first load and after its
+//      "Search" for the word (the list's own fetch), whether the book's row is there
 // NB=1 is the neighbour check for a fix trial, alone: another published item, untouched, is
 // listed by the search and its page and listing open for the visitor, while never-published
 // submissions (OMP 4, OPS 1 and the declined OPS 4) stay "404 Not Found" and unlisted.
@@ -65,6 +68,10 @@ forEachApp(async (app) => {
         // 3
         await step('3 return to workflow', () => L.returnToWorkflow(page));
         record('step3-workflow', await screen(page));
+        if (facts['3 return to workflow'] && facts['3 return to workflow'].offered) {
+            await step('3 title & abstract', () => L.titleAbstract(page, app));
+            record('step3-title-abstract', await screen(page));
+        }
         // 4
         await readVisitor(4);
         // 5
@@ -78,6 +85,11 @@ forEachApp(async (app) => {
         // 7
         await step('7 dbarnes item page', () => L.readPage(app, page, item.page(ctx)));
         record('step7-page', await screen(page));
+        // 8
+        if (app.name === 'omp') {
+            await step('8 dbarnes catalog management', () => L.catalogManagement(app, page, item.word, item.id));
+            record('step8-manage-catalog', await screen(page));
+        }
     } finally {
         record('walk-facts', facts);
         await ed.close();

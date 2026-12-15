@@ -37,6 +37,144 @@
              ->getMany();
  
          foreach ($submissions as $submission) {
+--- a/classes/view/HomepageBlocksRegistry.php
++++ b/classes/view/HomepageBlocksRegistry.php
+@@ -26,6 +26,7 @@
+ use PKP\context\Context;
+ use PKP\db\DAORegistry;
+ use PKP\facades\Locale;
++use PKP\publication\PKPPublication;
+ use PKP\submission\GenreDAO;
+ use PKP\view\HomepageBlock;
+ 
+@@ -102,7 +103,7 @@
+                                 'submissions' => Repo::submission()
+                                     ->getCollector()
+                                     ->filterByCategoryIds([$category->getId()])
+-                                    ->filterByStatus([Submission::STATUS_PUBLISHED])
++                                    ->filterByCurrentPublicationStatus([PKPPublication::STATUS_PUBLISHED])
+                                     ->filterByContextIds([$context->getId()])
+                                     ->orderBy(Collector::ORDERBY_DATE_PUBLISHED)
+                                     ->limit(3)
+@@ -127,7 +128,7 @@
+                 loader: function (?Context $context) {
+                     $count = Repo::submission()
+                         ->getCollector()
+-                        ->filterByStatus([Submission::STATUS_PUBLISHED])
++                        ->filterByCurrentPublicationStatus([PKPPublication::STATUS_PUBLISHED])
+                         ->filterByContextIds([$context?->getId() ?? Application::SITE_CONTEXT_ID_ALL])
+                         ->getCount();
+ 
+--- a/classes/issue/IssueAction.php
++++ b/classes/issue/IssueAction.php
+@@ -27,6 +27,7 @@
+ use Exception;
+ use PKP\db\DAORegistry;
+ use PKP\plugins\Hook;
++use PKP\publication\PKPPublication;
+ use PKP\security\Role;
+ use PKP\security\RoleDAO;
+ use PKP\submission\PKPSubmission;
+@@ -152,7 +153,7 @@
+             if (!$result && $journal->getData('subscriptionExpiryPartial')) {
+                 if ($submission) {
+                     $publication = $submission->getCurrentPublication();
+-                    if ($submission->getData('status') === PKPSubmission::STATUS_PUBLISHED) {
++                    if ($publication->getData('status') === PKPPublication::STATUS_PUBLISHED) {
+                         $result = $subscriptionDao->isValidInstitutionalSubscription($request->getRemoteDomain(), $request->getRemoteAddr(), $journal->getId(), Subscription::SUBSCRIPTION_DATE_END, $publication->getData('datePublished'));
+                     }
+                 } elseif (isset($issueId)) {
+--- a/plugins/generic/recommendBySimilarity/RecommendBySimilarityPlugin.php
++++ b/plugins/generic/recommendBySimilarity/RecommendBySimilarityPlugin.php
+@@ -25,6 +25,7 @@
+ use PKP\facades\Locale;
+ use PKP\plugins\GenericPlugin;
+ use PKP\plugins\Hook;
++use PKP\publication\PKPPublication;
+ 
+ class RecommendBySimilarityPlugin extends GenericPlugin
+ {
+@@ -72,7 +73,7 @@
+ 
+         // Retrieve the article.
+         $submission = Repo::submission()->get($submissionId);
+-        if ($submission->getData('status') != Submission::STATUS_PUBLISHED) {
++        if ($submission->getCurrentPublication()?->getData('status') != PKPPublication::STATUS_PUBLISHED) {
+             return $searchTerms;
+         }
+ 
+--- a/plugins/generic/pflPlugin/PflPlugin.php
++++ b/plugins/generic/pflPlugin/PflPlugin.php
+@@ -25,6 +25,7 @@
+ use APP\core\Application;
+ use PKP\core\JSONMessage;
+ use PKP\db\DAORegistry;
++use PKP\publication\PKPPublication;
+ use PKP\submission\PKPSubmission;
+ use APP\template\TemplateManager;
+ 
+@@ -72,7 +73,7 @@
+             ->join('sections AS sec', 'p.section_id', '=', 'sec.section_id')
+             ->where('s.context_id', $journalId)
+             ->where('sec.meta_reviewed', 1)
+-            ->where('s.status', STATUS_PUBLISHED)
++            ->where('p.status', PKPPublication::STATUS_PUBLISHED)
+             ->when($dateStart, fn($q) => $q->where('s.date_submitted', '>=', strtotime($dateStart)))
+             ->get()->first();
+         return $row->submission_count;
+@@ -102,7 +103,7 @@
+                 JOIN submissions s ON (ra.submission_id = s.submission_id)
+                 JOIN publications p ON (s.current_publication_id = p.publication_id)
+                 JOIN sections sec ON (p.section_id = sec.section_id)
+-                WHERE s.context_id = ' . ((int) $journalId) . ' AND sec.meta_reviewed = 1 AND s.status = ' . ((int) PKPSubmission::STATUS_PUBLISHED) . '
++                WHERE s.context_id = ' . ((int) $journalId) . ' AND sec.meta_reviewed = 1 AND p.status = ' . ((int) PKPPublication::STATUS_PUBLISHED) . '
+                 ' . ($dateStart ? ' AND s.date_submitted >= ' . strtotime($dateStart) : '') . '
+                 GROUP BY s.submission_id
+             ) a'
+@@ -125,7 +126,7 @@
+                 JOIN submissions s ON (ra.submission_id = s.submission_id)
+                 JOIN publications p ON (s.current_publication_id = p.publication_id)
+                 JOIN sections sec ON (p.section_id = sec.section_id)
+-                WHERE s.context_id = ' . ((int) $journalId) . ' AND sec.meta_reviewed = 1 AND s.status = ' . ((int) PKPSubmission::STATUS_PUBLISHED) . '
++                WHERE s.context_id = ' . ((int) $journalId) . ' AND sec.meta_reviewed = 1 AND p.status = ' . ((int) PKPPublication::STATUS_PUBLISHED) . '
+                 AND p.date_published > s.date_submitted
+                 ' . ($dateStart ? ' AND s.date_submitted >= ' . strtotime($dateStart) : '') . '
+                 GROUP BY p.publication_id, s.submission_id
+@@ -167,7 +168,7 @@
+             ->join('sections AS sec', 'p.section_id', '=', 'sec.section_id')
+             ->where('s.context_id', $journalId)
+             ->where('sec.meta_reviewed', 1)
+-            ->where('s.status', PKPSubmission::STATUS_PUBLISHED)
++            ->where('p.status', PKPPublication::STATUS_PUBLISHED)
+             ->get()->first();
+         return $row->submission_count;
+     }
+@@ -184,7 +185,7 @@
+             ->join('sections AS sec', 'p.section_id', '=', 'sec.section_id')
+             ->where('s.context_id', $journalId)
+             ->where('sec.meta_reviewed', 1)
+-            ->where('s.status', PKPSubmission::STATUS_PUBLISHED)
++            ->where('p.status', PKPPublication::STATUS_PUBLISHED)
+             ->when($dateStart, fn($qb) => $qb->where('s.date_submitted', '>=', strtotime($dateStart)))
+             ->get()->first();
+         return $row->submission_count;
+--- a/plugins/generic/citationStyleLanguage/pages/CitationStyleLanguageHandler.php
++++ b/plugins/generic/citationStyleLanguage/pages/CitationStyleLanguageHandler.php
+@@ -108,13 +108,7 @@
+ 
+     protected function isUnpublished(PKPPublication $publication, Submission $submission): bool
+     {
+-        $applicationName = Application::get()->getName();
+-
+-        if ($applicationName === 'ojs2') {
+-            return $publication->getData('status') != PKPPublication::STATUS_PUBLISHED;
+-        }
+-
+-        return $submission->getData('status') != PKPSubmission::STATUS_PUBLISHED;
++        return $publication->getData('status') != PKPPublication::STATUS_PUBLISHED;
+     }
+ 
+     /**
 --- a/plugins/generic/webFeed/WebFeedGatewayPlugin.php
 +++ b/plugins/generic/webFeed/WebFeedGatewayPlugin.php
 @@ -28,6 +28,7 @@

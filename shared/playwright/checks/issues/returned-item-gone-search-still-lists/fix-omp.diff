@@ -46,25 +46,6 @@
              ->orderBy($orderBy, $orderDir)
              ->orderByFeatured();
  
---- a/pages/sitemap/SitemapHandler.php
-+++ b/pages/sitemap/SitemapHandler.php
-@@ -22,6 +22,7 @@
- use PKP\db\DAORegistry;
- use PKP\pages\sitemap\PKPSitemapHandler;
- use PKP\plugins\Hook;
-+use PKP\publication\PKPPublication;
- 
- class SitemapHandler extends PKPSitemapHandler
- {
-@@ -43,7 +44,7 @@
-         $submissions = Repo::submission()
-             ->getCollector()
-             ->filterByContextIds([$pressId])
--            ->filterByStatus([Submission::STATUS_PUBLISHED])
-+            ->filterByCurrentPublicationStatus([PKPPublication::STATUS_PUBLISHED])
-             ->getMany();
- 
-         foreach ($submissions as $submission) {
 --- a/classes/oai/omp/OAIDAO.php
 +++ b/classes/oai/omp/OAIDAO.php
 @@ -31,6 +31,7 @@
@@ -94,6 +75,15 @@
  use PKP\security\authorization\PKPSiteAccessPolicy;
  use PKP\security\Role;
  use PKP\submission\GenreDAO;
+@@ -110,7 +111,7 @@
+                 'catalogSortBy' => $catalogSortBy,
+                 'catalogSortDir' => $catalogSortDir,
+                 'getParams' => [
+-                    'status' => Submission::STATUS_PUBLISHED,
++                    'currentPublicationStatus' => PKPPublication::STATUS_PUBLISHED,
+                     'orderByFeatured' => true,
+                     'orderBy' => $catalogSortBy,
+                     'orderDirection' => $catalogSortDir,
 @@ -121,7 +122,7 @@
          $collector = Repo::submission()
              ->getCollector()
@@ -103,6 +93,60 @@
              ->orderBy($catalogSortBy, $catalogSortDir)
              ->orderByFeatured();
          $total = $collector->getCount();
+--- a/classes/components/listPanels/CatalogListPanel.php
++++ b/classes/components/listPanels/CatalogListPanel.php
+@@ -21,6 +21,7 @@
+ use APP\template\TemplateManager;
+ use PKP\components\listPanels\ListPanel;
+ use PKP\core\PKPApplication;
++use PKP\publication\PKPPublication;
+ use PKP\submission\PKPSubmission;
+ 
+ class CatalogListPanel extends ListPanel
+@@ -56,7 +57,7 @@
+         $this->getParams = array_merge(
+             $this->getParams,
+             [
+-                'status' => PKPSubmission::STATUS_PUBLISHED,
++                'currentPublicationStatus' => PKPPublication::STATUS_PUBLISHED,
+                 'orderByFeatured' => true,
+                 'orderBy' => $catalogSortBy,
+                 'orderDirection' => $catalogSortDir,
+--- a/lib/pkp/api/v1/_submissions/PKPBackendSubmissionsController.php
++++ b/lib/pkp/api/v1/_submissions/PKPBackendSubmissionsController.php
+@@ -543,6 +543,10 @@
+                     $collector->filterByStatus(array_map(intval(...), paramToArray($val)));
+                     break;
+ 
++                case 'currentPublicationStatus':
++                    $collector->filterByCurrentPublicationStatus(array_map(intval(...), paramToArray($val)));
++                    break;
++
+                 case 'stageIds':
+                     $collector->filterByStageIds(array_map(intval(...), paramToArray($val)));
+                     break;
+--- a/classes/press/NewReleaseDAO.php
++++ b/classes/press/NewReleaseDAO.php
+@@ -20,6 +20,7 @@
+ 
+ use APP\facades\Repo;
+ use Illuminate\Support\Facades\DB;
++use PKP\publication\PKPPublication;
+ use PKP\submission\PKPSubmission;
+ 
+ class NewReleaseDAO extends \PKP\db\DAO
+@@ -62,9 +63,9 @@
+ 			WHERE	n.submission_id = s.submission_id
+ 				AND p.publication_id = s.current_publication_id
+ 				AND n.assoc_type = ? AND n.assoc_id = ?
+-				AND s.status = ?
++				AND p.status = ?
+ 			ORDER BY p.date_published DESC',
+-            [$assocType, $assocId, PKPSubmission::STATUS_PUBLISHED]
++            [$assocType, $assocId, PKPPublication::STATUS_PUBLISHED]
+         );
+ 
+         $returner = [];
 --- a/classes/publicationFormat/PublicationFormatTombstoneManager.php
 +++ b/classes/publicationFormat/PublicationFormatTombstoneManager.php
 @@ -107,7 +107,7 @@
@@ -123,6 +167,23 @@
              ->getMany();
  
          foreach ($submissions as $submission) {
+--- a/plugins/generic/citationStyleLanguage/pages/CitationStyleLanguageHandler.php
++++ b/plugins/generic/citationStyleLanguage/pages/CitationStyleLanguageHandler.php
+@@ -108,13 +108,7 @@
+ 
+     protected function isUnpublished(PKPPublication $publication, Submission $submission): bool
+     {
+-        $applicationName = Application::get()->getName();
+-
+-        if ($applicationName === 'ojs2') {
+-            return $publication->getData('status') != PKPPublication::STATUS_PUBLISHED;
+-        }
+-
+-        return $submission->getData('status') != PKPSubmission::STATUS_PUBLISHED;
++        return $publication->getData('status') != PKPPublication::STATUS_PUBLISHED;
+     }
+ 
+     /**
 --- a/plugins/generic/webFeed/WebFeedGatewayPlugin.php
 +++ b/plugins/generic/webFeed/WebFeedGatewayPlugin.php
 @@ -28,6 +28,7 @@
