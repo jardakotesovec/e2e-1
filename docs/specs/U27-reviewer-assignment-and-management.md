@@ -2738,7 +2738,8 @@ left assistants out, where 3.4's reviewers grid listed every assignment
 to them). Driven at the PR head `92f9a63283`, before its merge
 (2026-12-14, PKP's dataset, OJS and OMP; kept walks `walk.js`,
 `vendor.js` and `neighbour.js` in
-`shared/playwright/checks/sync/pkp-lib-10076/`): a Funding Coordinator
+`shared/playwright/checks/sync/pkp-lib-10076/`, deleted with the issue
+report at the 3.5 merge; in git): a Funding Coordinator
 and a Section Editor assigned to the submission only in an all-stage
 assistant role both saw the "Request Cancelled" and "Request Declined"
 rows with "More Actions" and the dashboard row's two indicators, as the

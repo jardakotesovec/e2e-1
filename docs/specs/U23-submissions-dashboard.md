@@ -1877,7 +1877,8 @@ admin or, since pkp/pkp-lib#14025's fix (pkp/pkp-lib#14027), assistant
 (`pkp/pkp-lib#10076` had left assistants out; 3.4's reviewers grid
 listed every reviewer to them). Driven at the PR head `92f9a63283`,
 before its merge (2026-12-14, PKP's dataset, OJS and OMP; kept walks
-`walk.js` and `vendor.js` in `shared/playwright/checks/sync/pkp-lib-10076/`):
+`walk.js` and `vendor.js` in `shared/playwright/checks/sync/pkp-lib-10076/`,
+deleted with the issue report at the 3.5 merge; in git):
 a Funding Coordinator, and a Section Editor assigned to the submission
 only in an all-stage assistant role, both read "Review request cancelled
 by editor" and "Review Request declined on {date}" on the row, as
