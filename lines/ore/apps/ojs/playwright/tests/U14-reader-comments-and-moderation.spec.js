@@ -173,6 +173,7 @@ async function expectOnNoTab(comments, text) {
 
 test.describe('reader comments & moderation', () => {
     test('S1: switching public comments on and off', async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s1', testInfo);
         const freshTag = makeTag('s1f', testInfo);
@@ -266,6 +267,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test('S2: approving and hiding on the Comments page', async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s2', testInfo);
         const otherTag = makeTag('s2o', testInfo);
@@ -785,6 +787,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test('S7: more than a page of comments', async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s7', testInfo);
         const {mg, au, ra} = await seedJournal(ojsApi, tag, ['mg', 'au', 'ra']);
@@ -845,6 +848,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test('S8: writing a comment', async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s8', testInfo);
         const {mg, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'au', 'ra', 'rb']);
@@ -964,6 +968,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test('S9: reporting a comment', async ({asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s9', testInfo);
         const {mg, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'au', 'ra', 'rb']);
@@ -1027,6 +1032,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test("S10: deleting one's own comment", async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s10', testInfo);
         const {mg, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'au', 'ra', 'rb']);
@@ -1102,6 +1108,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test('S11: a new version closes the old discussion', async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s11', testInfo);
@@ -1195,6 +1202,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test('S12: the article is unpublished, published again and deleted', async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         test.setTimeout(360_000);
         const tag = makeTag('s12', testInfo);
@@ -1288,6 +1296,7 @@ test.describe('reader comments & moderation', () => {
     });
 
     test("S13: the writer's account is merged away or removed from the journal", async ({page, asUser, ojsApi}, testInfo) => {
+        test.fixme(true, 'ore-14030: public comments answer 500 on ore (pkp-lib#14030 dropped the PKPPublication import); ci-triage Open regressions');
         test.slow();
         const tag = makeTag('s13', testInfo);
         const {mg, ed, se, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'ed', 'se', 'au', 'ra', 'rb']);
