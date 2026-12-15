@@ -1025,7 +1025,7 @@ Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A14](#a14) | A reader's comment report the server refuses closes the "Report Comment" window and loses the typed reason | 🐞 | low | @jarda.kotesovec 2026-10-22 · handled separately; issues (claude), 2026-10-26 — re-verified |
 | [A16](#a16) | Merging an account deletes its public comments and reports, and after a moderator's merge the comments that moderator approved stop loading | 🐞 | medium · crash: server | issues (claude), 2026-12-08 — re-verified |
 | [A24](#a24) | Each load of an article's page writes two PHP warnings to the error log per comment shown | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
-| [A25](#a25) | A moderator's "Approve Comment" or "Hide Comment" writes two PHP warnings to the server's error log | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A25](#a25) | A moderator's "Approve Comment" or "Hide Comment" writes two PHP warnings to the server's error log | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
 | [A1](#a1) | A hidden comment reads to its writer exactly like one awaiting approval | ❓ | minor | — |
 | [A2](#a2) | Approving or hiding a comment leaves every moderator's "pending review" task in place | ❓ | minor | — |
 | [A3](#a3) | The report dialog neither refuses an empty reason with a message nor confirms a filed report, and the same person can report the same comment again | ❓ | minor | — |
@@ -1255,8 +1255,7 @@ screen shows the warnings. The cause: the comment declares no type for
 the two settings that record who approved it and when. Opening the
 Comments page, its panels and its reports, and deleting a report, write
 none. Expected a clean log; observed two warnings per press.
-Basis: probe, 2026-11-16. <sup>f-a25</sup>
-Report: refresh owed — pkp/pkp-lib#13242 (lib/pkp `7c9ea6c85a`, 2026-12-01, the Eidos theme) made the comment request name the submission (`submissionId`) in place of the publication (`publicationId`), so the Steps' console snippet for OMP and OPS (step 2, `publicationId: 5` / `publicationId: 2`) now answers 422 "The `submissionId` field is required." and writes no comment; the change touched `api/v1/comments/UserCommentController.php` (`submit()` now files the comment under the submission's current publication; `setApproval()` untouched) and `classes/userComment/UserComment.php` (a scope's argument type only; `casts()` and `getSettings()` untouched), and the sweep's walk still saw the two warnings per press on the three apps once the request named the submission; rewrite the snippet with `submissionId` (OMP book 5, OPS preprint 2) (2026-12-09)
+Basis: probe, 2026-12-15. <sup>f-a25</sup>
 
 ### OMP
 

@@ -10,10 +10,19 @@
   - 3.4: none (code; no public comments)
   - 3.3: none (code; no public comments)
 - **Introduced** `pkp/pkp-lib#11647` for `pkp/pkp-lib#11576` · [1869f217fd](https://github.com/pkp/pkp-lib/commit/1869f217fda0b6f3ce5c86445b181516ce89e552) · 2025-08-28 · Taslan A. Graham (taslangraham)
-- **Upstream** none found (2026-11-16)
+- **Upstream** none found (2026-12-15)
 - **Tracked in** spec U14 [A25](https://github.com/pkp/e2e/blob/main/docs/specs/U14-reader-comments-and-moderation.md#a25)
-- **Checked** 2026-11-16, each branch's tip (the commits in Evidence)
+- **Checked** 2026-12-15, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-12-15: since `pkp/pkp-lib#13242` (lib/pkp
+[7c9ea6c85a](https://github.com/pkp/pkp-lib/commit/7c9ea6c85aba499c192aa0b832123b7d3c431fda),
+2026-12-01), the body of the `POST …/comments` request that creates a
+comment names the submission (`submissionId`) instead of the
+publication. The stored comment still belongs to a publication, the
+submission's current one. Step 2's console request for OMP and OPS is
+rewritten to match, since the old body now answers 422. The two
+warnings show as before on today's code.
 
 ## Summary
 
@@ -61,23 +70,24 @@ Preconditions:
    comment box: sign in as `zzedd` (OMP) or `ccorino` (OPS), and on the
    "Submissions" page they land on, run in the browser's console the
    request OJS's comment box sends, for OMP book 5 "Bomb Canada and
-   Other Unkind Remarks in the American Media" (publication 5) or OPS
-   preprint 2 "The Facets Of Job Satisfaction: A Nine-Nation
-   Comparative Study Of Construct Equivalence" (publication 2):]
+   Other Unkind Remarks in the American Media" or OPS preprint 2 "The
+   Facets Of Job Satisfaction: A Nine-Nation Comparative Study Of
+   Construct Equivalence"; it answers 200 with the new comment:]
 
    ```js
    fetch(pkp.context.apiBaseUrl + 'comments', {method: 'POST',
        headers: {'Content-Type': 'application/json', 'X-Csrf-Token': pkp.currentUser.csrfToken},
-       body: JSON.stringify({publicationId: 5, commentText: 'u14n16b comment by zzedd'})});
+       body: JSON.stringify({submissionId: 5, commentText: 'u14n16b comment by zzedd'})});
    ```
 
-   [On OPS, `publicationId: 2` and the text "u14n16b comment by ccorino".]
+   [On OPS, `submissionId: 2` and the text "u14n16b comment by ccorino".]
 3. Sign in as `dbarnes` and open the side menu's "Content" › "Comments"
    (`/index.php/publicknowledge/en/management/settings/userComments`).
 4. On the comment's row press "…" › "View Comment".
 5. Press "Approve Comment", and read the server's error log.
-6. On the comment's row press "…" › "View Comment" again, press "Hide
-   Comment", and read the log.
+6. The comment's row is still on the "All" tab the page opens on, and
+   now also on the "Approved" tab. On that row press "…" › "View
+   Comment" again, press "Hide Comment", and read the log.
 
 **Expected**: nothing in the error log at steps 5 and 6.
 
@@ -105,7 +115,7 @@ writes nothing.
 `casts()`, and `UserComment::casts()` lists the primary columns only.
 
 `UserCommentController::setApproval()` sets both settings (lines
-406–407) and calls `save()`. `SettingsBuilder::update()` looks up the
+424–425) and calls `save()`. `SettingsBuilder::update()` looks up the
 type of each setting being written in the model's casts; for one it
 does not find there, it falls back to `string` and raises
 `E_USER_WARNING` (lines 100–108), added for `pkp/pkp-lib#10292` to make
@@ -153,11 +163,17 @@ schema-less models do for their settings
          ];
 ```
 
-Tried on the three apps: with the two lines in, steps 5 and 6 log
-nothing. The panel's notes after an approval ("This comment was
-approved on 2026-11-16 by Daniel Barnes.") and after a hide, the stored
-values, and on OJS the approved comment on the article's page are the
-same with and without the fix.
+Tried on the three apps (2026-11-16; the diff applies unchanged to
+today's `main`): with the two lines in, steps 5 and 6 log nothing. The
+panel's notes after an approval ("This comment was approved on
+2026-11-16 by Daniel Barnes.") and after a hide, the stored values, and
+on OJS the approved comment on the article's page are the same with and
+without the fix.
+
+`ReviewerRecommendation`'s untyped `defaultTranslationKey` is left out
+of this fix: it is written only when a recommendation is created, an
+insert, which looks up no types, so it logs nothing today; a cast for
+it belongs with any change that starts updating it.
 
 **Alternatives**:
 
@@ -178,8 +194,10 @@ same with and without the fix.
 - No data repair: the stored value keeps its `Y-m-d H:i:s` form.
 - The message text in `SettingsBuilder` can drop its backslash in the
   same change; the fix does not need it.
-- Guard: a pkp-lib unit test on `UserComment` asserting that each name
-  in `getSettings()` has a cast in `getCasts()`; in the e2e suite, a U14
+- Guard: a pkp-lib unit test on `UserComment` alone asserting that
+  each name in `getSettings()` has a cast in `getCasts()` (run over
+  every schema-less model, it would fail on `ReviewerRecommendation`,
+  which this fix leaves alone); in the e2e suite, a U14
   check that the log stays clean across both presses (a **Planned**
   item in the spec).
 
@@ -193,7 +211,18 @@ Small: two lines and a unit test.
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/approve-hide-comment-logs-warnings/walk.js`;
   `neighbour` as its argument runs the check of what the fix leaves
   alone.
-- Walked 2026-11-16 on main, PHP 8.3.36, PostgreSQL, each walk on an
+- Walked 2026-12-15 on main, PHP 8.3, PostgreSQL, each walk on an
+  install freshly reset to the default dataset (pkp/datasets
+  `27ee8da6`): ojs `54fbd386bd`, omp `70c832a12`, ops `5706ab4a74`,
+  lib/pkp `97af0bead4` and ui-library `bb10ceeb` in all three.
+  Observed as written on each app: two warnings per press, the step 2
+  request with `submissionId` answering 200 on OMP and OPS, and steps
+  2 to 4 writing neither warning. The walk below of 2026-11-16, the
+  fix trial and the neighbour check ran on the code before
+  `pkp/pkp-lib#13242`; that change left `casts()`, `getSettings()`,
+  `setApproval()` and `SettingsBuilder::update()` as they were (read
+  in its diff).
+- First walked 2026-11-16 on main, PHP 8.3.36, PostgreSQL, each walk on an
   install freshly reset to the default dataset (pkp/datasets
   `961a9871`): ojs `925ed49f3b`, omp `92dd31031`, ops `d75f514776`,
   lib/pkp `3ed5d1c3b3` in all three. Observed as written on each app,
@@ -214,21 +243,30 @@ Small: two lines and a unit test.
   models named in the Cause; ui-library
   `src/pages/userComments/UserCommentDetailModal.vue` and
   `src/utils/dateUtils.js` (`formatShortDate()`).
+- Every instance, re-read 2026-12-15: of the models using
+  `ModelWithSettings` in lib/pkp `97af0bead4`, those not named in the
+  Cause (`Funder`, `DataCitation`, `ContributorRole`, `UserGroup`,
+  `Announcement`) each name a JSON schema in `getSchemaName()`, so
+  `SettingsBuilder::update()` takes their types from it and never
+  reaches the warning.
 - Introduced: `git blame` on `getSettings()`'s two names and on
-  `setApproval()` lines 406–407 lands on `1869f217fd` (squash of
+  `setApproval()` lines 424–425 (main `97af0bead4`) lands on `1869f217fd` (squash of
   `pkp/pkp-lib#11647`); `casts()` dates from `3aa127313b`
   (`pkp/pkp-lib#11410`, the comments back end, which had no settings);
   the warning from `47d1b477a9` (`pkp/pkp-lib#10292`, 2024-10-22).
-- 3.5 (ojs `6cfc46e6fc` with lib/pkp `bb17ba1380`; omp `3f0fd0a7d`,
-  ops `e290d8d8af`, both with lib/pkp `5af8e67ab4`): walked on a fresh
+- 3.5 (2026-12-15: ojs `0a7927900e`, omp `f9910f58e`, ops
+  `d32fe2c0b1`, lib/pkp `ce61febf00` in all three): walked on a fresh
   dataset install, the Website settings have no "Content" tab, so step
   1 cannot be taken; no `classes/userComment/` or `api/v1/comments/`.
-- ore (lib/pkp `9353b8232f`, ojs `404f86e4f6`): the same `casts()`,
-  `getSettings()`, `setApproval()` lines and warning. Not walked.
-- 3.4 (lib/pkp `origin/stable-3_4_0` `2dd24cc5ae`, ojs
-  `upstream/stable-3_4_0` `61835656a2`) and 3.3 (lib/pkp `df738d3a66`,
-  ojs `b83fb9e44d`): no file of public comments in pkp-lib.
-- Tracker searches 2026-11-16 (pkp/pkp-lib, pkp/ojs, pkp/ui-library;
+- ore (2026-12-15: lib/pkp `789a5e5c7e`, ojs `e7af7e243b`): the same
+  `casts()`, `getSettings()` and warning, the two settings set at
+  `setApproval()` lines 406–407. Not walked.
+- 3.4 (2026-12-15: lib/pkp `origin/stable-3_4_0` `c0bff44f51`, ojs
+  `upstream/stable-3_4_0` `792fe5d38b`) and 3.3 (lib/pkp `1b0700cb7f`,
+  ojs `8c435cf489`): no file of public comments in pkp-lib.
+- Tracker searches 2026-12-15 (pkp/pkp-lib: "defined type" setting,
+  "using string instead", `approvedAt`, `UserComment` casts; pkp/ojs:
+  "Approve Comment"): no match. Earlier, 2026-11-16 (pkp/pkp-lib, pkp/ojs, pkp/ui-library;
   "defined type", "using string instead", `approvedAt`,
   `approvedByUserId`, `setApproval`, `UserComment` casts, "User
   Comments", "Public Comments" approve): no match.

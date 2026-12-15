@@ -1,6 +1,6 @@
 --- a/lib/pkp/classes/userComment/UserComment.php
 +++ b/lib/pkp/classes/userComment/UserComment.php
-@@ -53,6 +53,8 @@
+@@ -54,6 +54,8 @@
              'isApproved' => 'boolean',
              'createdAt' => 'datetime',
              'updatedAt' => 'datetime',

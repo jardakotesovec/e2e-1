@@ -4,7 +4,7 @@
 // report's console snippet sends, since no screen there writes one), reading the fleet's server log per step.
 //
 //   default mode (the report's steps):
-//     PROBE_FEATURE=issues-n16b PROBE_AGENT=n16b node bin/probe.js all shared/playwright/checks/issues/approve-hide-comment-logs-warnings/walk.js
+//     PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/approve-hide-comment-logs-warnings/walk.js
 //   neighbour mode (what the fix must leave alone: the panel's "approved on … by …" note after an approval
 //   and its plain note after hiding, the approval date and approver the page's own list request returns, the stored settings, and on OJS the approved comment on the article's page):
 //     PROBE_RUN=nb-in … walk.js neighbour
@@ -17,8 +17,8 @@ const MODE = process.argv[2] || 'walk';
 const EDITOR = 'dbarnes';
 const READER = {
     ojs: {user: 'ccorino', submissionId: 17},
-    omp: {user: 'zzedd', publicationId: 5},
-    ops: {user: 'ccorino', publicationId: 2},
+    omp: {user: 'zzedd', submissionId: 5},
+    ops: {user: 'ccorino', submissionId: 2},
 };
 
 forEachApp(async (app) => {
@@ -39,9 +39,7 @@ forEachApp(async (app) => {
             return {id: await H.writeComment(page, ctx, reader.submissionId, text)};
         }
         await signIn(page, reader.user, {contextPath: ctx});
-        // main asks for `submissionId` since pkp-lib 7c9ea6c85a (#13260); `publicationId` is what it asked before.
-        const submissionId = Number(sql(app, `SELECT submission_id FROM publications WHERE publication_id = ${Number(reader.publicationId)}`));
-        return await H.writeCommentByRequest(page, reader.publicationId, text, submissionId);
+        return await H.writeCommentByRequest(page, reader.submissionId, text);
     };
     const settingsOf = (id) => (id ? sql(app, `SELECT setting_name, setting_value FROM user_comment_settings WHERE user_comment_id = ${Number(id)} ORDER BY 1`).split('\n').filter(Boolean) : null);
     try {
@@ -107,7 +105,7 @@ forEachApp(async (app) => {
         from = log.mark();
         step('s4-view', {...(await H.viewComment(page, comments, text)), log: logSince(from)});
 
-        // Steps 5-6: "Approve Comment", then the log.
+        // Step 5: "Approve Comment", then the log.
         from = log.mark();
         const approved = await H.press(page, comments, 'Approve Comment');
         approved.log = logSince(from);
@@ -116,15 +114,15 @@ forEachApp(async (app) => {
         step('s5-approve', approved);
         await shot(page, `${MODE}-s5-approved`);
 
-        // Steps 7-8: "View Comment" again, "Hide Comment", then the log.
+        // Step 6: "View Comment" again, "Hide Comment", then the log.
         await H.viewComment(page, comments, text);
         from = log.mark();
         const hidden = await H.press(page, comments, 'Hide Comment');
         hidden.log = logSince(from);
         hidden.listed = await H.tabsListing(page, comments, text);
         hidden.stored = settingsOf(made.id);
-        step('s7-hide', hidden);
-        await shot(page, `${MODE}-s7-hidden`);
+        step('s6-hide', hidden);
+        await shot(page, `${MODE}-s6-hidden`);
     } catch (e) {
         out.error = String(e.stack || e).slice(0, 1500);
         record(MODE, out);

@@ -14,7 +14,7 @@
 - **Upstream** pkp/pkp-lib#13813 (open), this report's origin; fix in PR pkp/pkp-lib#13814 with pkp/ojs#6088 (both open), not yet in main, covering the comments and reports but not the approvals
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13813`; spec U14 [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U14-reader-comments-and-moderation.md#a16)
 - **Checked** 2026-12-08, each branch's tip (the commits in Evidence)
-- **Model** claude-mythos-5-2
+- **Model** claude-mythos-5-2, parts on claude-opus-5-5
 
 **Update 2026-12-14**: the team ruled, in the PR review of pkp/pkp-lib#13814 (taslangraham, on Mattermost), that a report the merge leaves on the kept account's own comment is kept. The PR's head `1cb6a16f0a` also moves the approvals, as the Proposed fix does.
 

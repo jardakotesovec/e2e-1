@@ -31,12 +31,12 @@ async function writeComment(page, ctx, submissionId, text) {
 
 /**
  * OMP and OPS: no screen writes a comment, so the reader, on the back-office page they land on after
- * signing in, sends the request OJS's comment box sends (POST api/v1/comments {publicationId, commentText}),
+ * signing in, sends the request OJS's comment box sends (POST api/v1/comments {submissionId, commentText}),
  * as the report's console snippet does. Returns {status, id}.
  */
-async function writeCommentByRequest(page, publicationId, text, submissionId) {
+async function writeCommentByRequest(page, submissionId, text) {
     await idle(page);
-    const res = await apiAs(page, 'POST', '/comments', {publicationId, submissionId, commentText: text});
+    const res = await apiAs(page, 'POST', '/comments', {submissionId, commentText: text});
     let body = null;
     try { body = await res.json(); } catch (e) { body = flat(await res.text()); }
     return {page: page.url().replace(/^https?:\/\/[^/]+/, ''), status: res.status(), id: body && body.id, body: body && body.id ? undefined : body};
