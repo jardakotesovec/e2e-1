@@ -1373,7 +1373,9 @@ context whose `enablePublicComments` is off (at `9be1c9efb0` the context
 was not checked, A23); `PKPPageRouter::handleAuthorizationFailure()`
 sends the browser to
 "…/user/authorizationDenied?message=user.authorization.accessDenied",
-the context's public page reading "Home / Access denied.". `UserCommentController::authorize()` refuses
+the context's access-denied page reading "Access denied." (its breadcrumb read "Home / Access denied." at that probe;
+on `main` since pkp/pkp-lib#13242 the page is headed "Error", its breadcrumb "Home / Error",
+[Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md) Rule 26a and note td14, 2026-12-15). `UserCommentController::authorize()` refuses
 every comments route while the setting is off (its comment: "All
 /comments endpoints should be inaccessible if comments are disabled"),
 the public list and a writer's own `DELETE comments/{id}` included
