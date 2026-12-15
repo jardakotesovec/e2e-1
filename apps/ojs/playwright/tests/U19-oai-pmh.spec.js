@@ -12,7 +12,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A2 🐞, A3 🐞, A20 🐞, A26 ❓: whole UTC days only, all in the calendar.
+ * - A2 🐞, A3 🐞, A20 🐞: whole UTC days only, all in the calendar.
  * - A4 🐞, A24 🐞: no last part's "Resume" is read; S10's `driver` list is
  *   read on its first part, its token neither asserted nor followed.
  * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
