@@ -68,7 +68,7 @@ async function publishIssue(page, contextPath, name) {
 /**
  * Issues › "Back Issues" › the issue's "Edit" › "Issue Data" › "Save", changing nothing (IssueForm
  * saves through Repo::issue()->edit(), so the journal's order is renumbered).
- * (After shared/playwright/checks/issues/oai-datestamp-no-issue-mysql/lib.js.)
+ * (After the U19 A26 walk's helper, deleted with pkp-e2e#1096 at its fix, pkp/ojs#6255.)
  */
 async function saveIssueData(page, contextPath, issueName) {
     const admin = new IssuesAdmin(page, contextPath);
