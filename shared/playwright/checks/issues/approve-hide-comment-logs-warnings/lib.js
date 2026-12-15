@@ -1,7 +1,7 @@
 // Helpers of walk.js (U14 A25). Requiring this file runs nothing. Every helper drives the screens through
 // the OJS U14 suite's page objects (required inside the call, once withApp has set the app); the Comments
 // page and the Website settings are pkp-lib's and the same in the three apps. enableComments and
-// writeComment are copied from ../deleted-comment-tasks-stay-blank/lib.js.
+// writeComment were copied from the U14 A10 report's walk (deleted with it at pkp-lib#13813's merge).
 const {idle, screen, signIn, apiAs} = require('../../../probe');
 
 const T = 30_000;

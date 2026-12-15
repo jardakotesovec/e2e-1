@@ -1,6 +1,6 @@
 // Helpers of walk.js (U14 A24). Requiring this file runs nothing. Every helper drives the screens,
 // through the OJS U14 suite's page objects (required inside the call, once withApp has set the app).
-// enableComments, writeComment and approve are copied from deleted-comment-tasks-stay-blank/lib.js.
+// enableComments, writeComment and approve were copied from the U14 A10 report's walk (deleted with it at pkp-lib#13813's merge).
 const {idle, screen, serverLog} = require('../../../probe');
 
 const T = 30_000;
