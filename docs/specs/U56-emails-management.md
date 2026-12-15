@@ -145,10 +145,11 @@ The three fields hold one text per form language of the journal (Rule
    page at the address the site had when the journal was created. The link
    keeps that address after the site moves to another one ⚠ [A13](#a13).
    The box's "Insert Content" lists the journal's own
-   placeholders (its name, address, initials, principal contact's name and
-   email, mailing address, and the addresses of the lost-password page, the
-   submissions list and the user's profile), not the signature itself; on
-   a preprint server the initials row is described
+   placeholders ("{$contextName}", "{$contextUrl}", "{$contextAcronym}",
+   "{$contactName}", "{$contactEmail}", "{$mailingAddress}",
+   "{$passwordLostUrl}", "{$submissionsUrl}", "{$userProfileUrl}"), not
+   the signature itself; on a preprint server the "{$contextAcronym}" row
+   is described
    "##emailTemplate.variable.context.contextAcronym##" ⚠ [OPS1](#ops1).
    This is the journal's signature, distinct from the "Signature" a user
    keeps on their own profile. <sup>c</sup>
@@ -330,8 +331,8 @@ The three fields hold one text per form language of the journal (Rule
     grey tag in capitals. It is filled in when a sending window opens the
     letter (a decision letter shows the author's name where the template
     has "{$recipientName}") or when the email goes out. On a preprint
-    server the initials row shows the raw description of [OPS1](#ops1).
-    <sup>o</sup>
+    server the "{$contextAcronym}" row shows the raw description of
+    [OPS1](#ops1). <sup>o</sup>
 15. **Closing without saving.** The back arrow at the window's top left
     (read "Close" by a screen reader), or Escape, closes "Edit Template"
     without asking; Escape closes only "Edit Template", and the email's
@@ -741,20 +742,34 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 4. **The journal's signature, a one-template email, and "Reset All"**
 
    Given: Journal Manager, on a scratch journal whose "Emails" tab and
-   templates are at the install defaults, with an Author who holds two
-   submission drafts ready to submit.
+   templates are at the install defaults, with an Author who holds three
+   submission drafts ready to submit, the first with a second contributor
+   who has an email address.
 
    - **The signature as installed**: open Settings › Workflow › "Emails":
      "Signature" reads a dash, then "This is an automated message from
      {journal name}.", the journal's name a link to its home page (Rule 2).
-   - **The signature changed**: replace the "Signature" text with The
-     Scratch Journal team and press "Save": "Saved" beside the button
+   - **The signature emptied**: delete all of the "Signature" text and
+     press "Save": "Saved" beside the button. After this save the field
+     is hidden until the page is reloaded ⚠ [A14](#a14), so reload the
+     page: "Signature" is there, empty (Rule 2a).
+   - **The Author's first submission, with no signature**: the Author
+     submits the first draft through the
+     [submission wizard](U21-submission-wizard.md). Their mailbox holds
+     the email "Submission Confirmation" (on a preprint server
+     "Submission Acknowledgement (Pending Moderation)") with no signature
+     at its end: neither the dash nor "This is an automated message from
+     {journal name}.". The second contributor's mailbox holds "Submission
+     Confirmation (Other Authors)", ending with "Kind regards," and no
+     name after it (Rule 2a; Settings bullet 1).
+   - **The signature changed**: type The Scratch Journal team in the empty
+     "Signature" and press "Save": "Saved" beside the button
      (Rule 1; Settings bullet 1).
-   - **The Author's first submission**: the Author submits the first draft
-     through the [submission wizard](U21-submission-wizard.md). Their
-     mailbox holds the email "Submission Confirmation" (on a
-     preprint server "Submission Acknowledgement (Pending Moderation)"),
-     ending with "The Scratch Journal team" (Rule 2; Settings bullet 1).
+   - **The Author's second submission**: the Author submits the second
+     draft through the wizard. Their mailbox holds a second "Submission
+     Confirmation" (on a preprint server "Submission Acknowledgement
+     (Pending Moderation)"), ending with "The Scratch Journal team"
+     (Rule 2; Settings bullet 1).
    - **A one-template email**: press "Add and edit templates", search
      that email's name with Enter, and press its "Edit": after a short
      full-screen spinner "Edit Template" opens straight away with the
@@ -762,15 +777,15 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      button ⚠ [A6](#a6). Note the body. Replace "Body" with Thank you
      for your submission. and press "Save": "Saved", and the window
      closes about a second later (Rules 9, 11, 18).
-   - **The Author's second submission**: the Author submits the second
-     draft; their mailbox holds a second confirmation reading
+   - **The Author's third submission**: the Author submits the third
+     draft; their mailbox holds a third confirmation reading
      "Thank you for your submission." without "The Scratch Journal team"
      (Rule 2; Side effects).
    - **The site's placeholders**: search Password Reset Confirm with Enter
      and press its "Edit": "Edit Template" opens straight away. In "Body"
-     press "Insert Content": the window offers the site's placeholders
-     "{$siteTitle}", "{$siteSignature}", "{$siteContactName}" and
-     "{$siteContactEmail}" and none of the journal's own. Press "Insert"
+     press "Insert Content": the window offers "{$siteTitle}",
+     "{$siteSignature}", "{$siteContactName}" and "{$siteContactEmail}"
+     and none of the journal's own (Rule 2). Press "Insert"
      on "{$siteTitle}": the window closes. Press the back arrow: "Edit
      Template" closes without asking, and nothing is stored (Rules 14,
      15).
@@ -852,11 +867,6 @@ Left out of the scenarios above, by reason:
   - the guard for OMP2 (issue report `docs/issues/U56-OMP2-press-notify-primary-contact-unselected.md`): a new press's "Emails" tab opens with "Notify Primary Contact" at "No", as a journal's and a preprint server's do (Fields, the "Emails" tab; scenario 2) [report 2026-10-04]
   - the guard for A4 (issue report `docs/issues/U56-A4-add-template-window-titled-edit-template.md`): "Add Template" opens a window titled "Add Template", and an existing template's window stays "Edit Template" (Rule 12; scenario 3) [report 2026-10-04]
   - the guard for A5 (issue report `docs/issues/U56-A5-remove-template-confirmation-names-subject.md`): "Remove" on an added template whose name and subject differ asks about the template by the name its row shows (Rule 17; scenario 3) [report 2026-10-04]
-  - "Signature" emptied and saved: the next "Submission Confirmation
-    (Other Authors)" ends with "Kind regards," and no name after it, and
-    the "Submission Confirmation" with its template's own last line
-    (Rule 2a; Settings bullet 1; the tab needs a reload after the save,
-    A14) [incidental 2026-12-15]
 - **Nothing new to test**:
   - the signature at the end of the other emails Rule 2 lists: the same
     placeholder as in the "Submission Confirmation" scenario 4 reads
@@ -889,7 +899,7 @@ Left out of the scenarios above, by reason:
   - A13 (the installed signature's link keeping the address the journal
     was created at; Rule 2; scenario 4 passes it)
   - A14 (the "Signature" field gone from the tab after an emptied save
-    until a reload; Rule 2a)
+    until a reload; Rule 2a; scenario 4 passes it)
   - OMP1 (the press's masthead email whose "Edit" leaves the page stuck;
     Rule 9)
   - OMP2 (a press's "Notify Primary Contact" with neither choice
@@ -1702,12 +1712,14 @@ passwords are the username twice. Scenarios 2 to 5 each run on their own
 scratch context from `POST scenarios/context` with throwaway `users[]`
 whose first entry, `roles: ['manager']`, is the Journal Manager signed in;
 nothing else is configured, so the "Emails" tab and the templates are the
-install's. Scenario 4 adds an `author` throwaway and two drafts from `POST
+install's. Scenario 4 adds an `author` throwaway and three drafts from `POST
 scenarios/submission` (`submitter` the Author, `submitted: false`, with
-the file the wizard's required component needs), each finished through
-the wizard's "Submit" (a seeded submission sends no email; the wizard's
-submit does); both confirmations are read in Mailpit through
-`pkpMail.find()` scoped to the Author's address. Scenario 5's context
+the file the wizard's required component needs; the first also with one
+`contributors[]` entry `{givenName, familyName, email}`, the second
+contributor), each finished through the wizard's "Submit" (a seeded
+submission sends no email; the wizard's submit does); the confirmations
+are read in Mailpit through `pkpMail.find()` scoped to the Author's
+address, and the "(Other Authors)" one to the second contributor's. Scenario 5's context
 adds `context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales:
 ['en', 'fr_CA']}`, French (Canada) under "UI" and "Forms". See `docs/process/scenarios.md` and `users.md`.
 

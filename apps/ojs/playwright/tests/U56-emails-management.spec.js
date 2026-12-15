@@ -8,13 +8,15 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A2 🐞,
- * A4 🐞, A5 🐞, A6 ❓, A12 🐞, and Submission wizard A12 🐞 (U21). Where a
- * test passes through one it leaves the finding's own claim unasserted
- * either way: S1 reads the list's order without the three ORCID rows (A2);
- * S3 finds the "Add Template" window as "Edit Template" or "Add Template"
- * (A4) and reads the "Remove Template" sentence up to the template's name
- * (A5); S4 reads the one-template window's "Save" and not whether it
- * offers anything else (A6); S5 reads the French rows' buttons by their
+ * A4 🐞, A5 🐞, A6 ❓, A12 🐞, A14 🐞, and Submission wizard A12 🐞 (U21).
+ * Where a test passes through one it leaves the finding's own claim
+ * unasserted either way: S1 reads the list's order without the three ORCID
+ * rows (A2); S3 finds the "Add Template" window as "Edit Template" or "Add
+ * Template" (A4) and reads the "Remove Template" sentence up to the
+ * template's name (A5); S4 reads the one-template window's "Save" and not
+ * whether it offers anything else (A6), and reloads after the emptied
+ * signature's save without reading the tab before the reload (A14); S5
+ * reads the French rows' buttons by their
  * screen-reader name, not their visible word (A12). U21 A12 needs a
  * journal upgraded from 3.3, which no test builds. The spec's Coverage
  * section records everything else left out.
@@ -22,14 +24,16 @@
  * Seeding (footnote s): scenario 1 reads `publicknowledge` only, as
  * `manager.maya` and `sectioneditor.ana`; scenarios 2–5 each run on their
  * own scratch journal from `POST scenarios/context` with a throwaway
- * Journal Manager (scenario 4 adds a throwaway Author and two drafts that
- * carry the wizard's required file; scenario 5 English and French under
+ * Journal Manager (scenario 4 adds a throwaway Author and three drafts that
+ * carry the wizard's required file, the first with a second contributor
+ * who has an address of its own, `contributors[]`; scenario 5 English and French under
  * "UI" and "Forms" through `supportedLocales` and `supportedFormLocales`),
  * and scenarios 3 and 5 read `publicknowledge` as `manager.maya` in a
  * second browser. Every actor is
  * opened through `asUser` (no default user: a multi-actor test sets none,
  * patterns.md "Fixture selection"). Scenario 4's confirmations are read
- * in Mailpit by the Author's throwaway address (PRINCIPLES A8); the
+ * in Mailpit by the Author's throwaway address, the "(Other Authors)" one
+ * by the second contributor's (PRINCIPLES A8); the
  * submission confirmation is sent by the wizard's submit itself, so no
  * job queue is drained and the suite runs in the parallel project.
  */
@@ -46,6 +50,19 @@ const SEEDED = 'publicknowledge';
 const LIST_COUNT = 66;
 const REGISTRATION_EMAIL = 'Validate Email (Journal Registration)';
 const ACK_EMAIL = 'Submission Confirmation';
+/** The journal's own placeholders "Insert Content" offers in its emails (Rule 2). */
+const JOURNAL_PLACEHOLDERS = [
+    '{$contextName}',
+    '{$contextUrl}',
+    '{$contextAcronym}',
+    '{$contactName}',
+    '{$contactEmail}',
+    '{$mailingAddress}',
+    '{$passwordLostUrl}',
+    '{$submissionsUrl}',
+    '{$userProfileUrl}',
+];
+const SITE_PLACEHOLDERS = ['{$siteTitle}', '{$siteSignature}', '{$siteContactName}', '{$siteContactEmail}'];
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
 const FILTER_BLOCKS = [
     {heading: null, buttons: ['Submission', 'Review', 'Copyediting', 'Production', 'Other']},
@@ -558,9 +575,10 @@ test.describe('emails management', () => {
         test.setTimeout(300_000);
         const tag = makeTag(4, testInfo);
         const author = person(tag, 'au', 'Ada', 'Author', ['author']);
+        const coauthor = {givenName: 'Cleo', familyName: 'Coauthor', email: `${tag}co@mail.test`};
         const manager = await seedScratchJournal(ojsApi, tag, {extraUsers: [author]});
         const drafts = [];
-        for (const n of [1, 2]) {
+        for (const n of [1, 2, 3]) {
             drafts.push(
                 await ojsApi.createSubmission({
                     tag: `${tag}d${n}`,
@@ -569,6 +587,7 @@ test.describe('emails management', () => {
                     title: `Draft ${n} ${tag}`,
                     submitted: false,
                     files: [{file: 'article.pdf'}],
+                    ...(n === 1 ? {contributors: [coauthor]} : {}),
                 })
             );
         }
@@ -597,17 +616,47 @@ test.describe('emails management', () => {
         expect(link?.[2]).toBe(`Scratch context ${tag}`);
         expect(plain(installedSignature)).toBe(`— This is an automated message from Scratch context ${tag}.`);
 
+        // The signature emptied (Rule 2a): "Saved"; the field is off the tab
+        // until a reload (A14, not read), so the page is reloaded and the
+        // field read there, empty.
+        await tab.clearSignature();
+        await tab.save();
+        await tab.reload();
+        await expect(tab.signatureLabel()).toBeVisible();
+        expect(await tab.signatureHtml(), 'the reloaded signature is empty').toBe('');
+
+        // The Author's first submission, with no signature (Rule 2a;
+        // Settings bullet 1): the confirmation ends on its template's own
+        // last line, and the second contributor's "(Other Authors)" on
+        // "Kind regards," with no name after it.
+        await submitDraft(drafts[0]);
+        const first = await pkpMail.find({to: author.email, contains: `Draft 1 ${tag}`, timeoutMs: 30_000});
+        const firstFull = await pkpMail.fullMessage(first.ID);
+        expect(firstFull.Subject).toBe(`Thank you for your submission to Scratch context ${tag}`);
+        const firstText = (firstFull.Text || '').trim();
+        expect(firstText.endsWith(`Thank you for considering Scratch context ${tag} as a venue for your work.`), 'the confirmation ends on its own last line').toBe(true);
+        expect(firstText, 'no dash line').not.toContain('—');
+        expect(firstText, 'no automated-message line').not.toContain('This is an automated message from');
+        const other = await pkpMail.find({to: coauthor.email, contains: `Draft 1 ${tag}`, timeoutMs: 30_000});
+        const otherFull = await pkpMail.fullMessage(other.ID);
+        expect(otherFull.Subject).toBe('Submission confirmation');
+        expect(otherFull.Text || '').toContain('Dear Cleo Coauthor,');
+        const otherText = (otherFull.Text || '').trim();
+        expect(otherText.endsWith('Kind regards,'), '"(Other Authors)" ends with "Kind regards," and no name').toBe(true);
+        expect(otherText, 'no automated-message line').not.toContain('This is an automated message from');
+
         // The signature changed (Rule 1; Settings bullet 1).
         await tab.typeSignature('The Scratch Journal team');
         await tab.save();
 
-        // The Author's first submission: the confirmation ends with the
+        // The Author's second submission: the confirmation ends with the
         // signature (Rule 2).
-        await submitDraft(drafts[0]);
-        const first = await pkpMail.find({to: author.email, contains: 'The Scratch Journal team', timeoutMs: 30_000});
-        const firstFull = await pkpMail.fullMessage(first.ID);
-        expect(firstFull.Subject).toBe(`Thank you for your submission to Scratch context ${tag}`);
-        expect((firstFull.Text || '').trim().endsWith('The Scratch Journal team'), 'the confirmation ends with the signature').toBe(true);
+        await submitDraft(drafts[1]);
+        const second = await pkpMail.find({to: author.email, contains: 'The Scratch Journal team', timeoutMs: 30_000});
+        const secondFull = await pkpMail.fullMessage(second.ID);
+        expect(secondFull.Subject).toBe(`Thank you for your submission to Scratch context ${tag}`);
+        expect(secondFull.Text || '').toContain(`Draft 2 ${tag}`);
+        expect((secondFull.Text || '').trim().endsWith('The Scratch Journal team'), 'the confirmation ends with the signature').toBe(true);
 
         // A one-template email (Rules 9, 11, 18).
         const manage = await tab.openManageEmails();
@@ -621,14 +670,14 @@ test.describe('emails management', () => {
         await manage.typeBody('Thank you for your submission.');
         await manage.saveTemplate();
 
-        // The Author's second submission: the edited text, no signature
+        // The Author's third submission: the edited text, no signature
         // (Rule 2; Side effects).
-        await submitDraft(drafts[1]);
-        await expect.poll(() => pkpMail.count({to: author.email}), {timeout: 30_000}).toBe(2);
-        const second = (await pkpMail.inboxFor(author.email)).find((m) => m.ID !== first.ID);
-        const secondFull = await pkpMail.fullMessage(second.ID);
-        expect(secondFull.Text || '').toContain('Thank you for your submission.');
-        expect(secondFull.Text || '').not.toContain('The Scratch Journal team');
+        await submitDraft(drafts[2]);
+        await expect.poll(() => pkpMail.count({to: author.email}), {timeout: 30_000}).toBe(3);
+        const third = (await pkpMail.inboxFor(author.email)).find((m) => m.ID !== first.ID && m.ID !== second.ID);
+        const thirdFull = await pkpMail.fullMessage(third.ID);
+        expect(thirdFull.Text || '').toContain('Thank you for your submission.');
+        expect(thirdFull.Text || '').not.toContain('The Scratch Journal team');
 
         // The site's placeholders (Rules 14, 15).
         const reset = await manage.openEmail('Password Reset Confirm');
@@ -636,8 +685,8 @@ test.describe('emails management', () => {
         const resetBody = await manage.bodyHtml();
         const insert = await manage.openInsertContent();
         const values = (await manage.insertContentRows(insert)).map((r) => r.value);
-        expect(values).toEqual(expect.arrayContaining(['{$siteTitle}', '{$siteSignature}', '{$siteContactName}', '{$siteContactEmail}']));
-        expect(values.filter((v) => v.startsWith('{$context')), 'none of the journal\'s own').toEqual([]);
+        expect(values).toEqual(expect.arrayContaining(SITE_PLACEHOLDERS));
+        expect(values.filter((v) => JOURNAL_PLACEHOLDERS.includes(v)), 'none of the journal\'s own').toEqual([]);
         await manage.insertPlaceholder(insert, '{$siteTitle}');
         await expect(insert).toBeHidden();
         const asked = [];

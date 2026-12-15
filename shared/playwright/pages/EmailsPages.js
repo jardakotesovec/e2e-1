@@ -34,6 +34,8 @@
  *   `input[name=<setting>]`, "Notify Anyone" `input[name=copySubmissionAckAddress]`,
  *   the signature the TinyMCE editor `emailSetup-emailSignature-control`;
  *   the Save answers PUT `contexts/{id}` and shows `[role=status]` "Saved";
+ *   a save of an emptied signature takes the whole field off the tab
+ *   until a reload (register A14, U56 ccI1215), so `reload()` follows it;
  * - the list is `.manageEmails__listPanel`, a row `.listPanel__item` with
  *   the name in `.listPanel__itemTitle` and the description in
  *   `.listPanel__itemSubtitle`; a row's "Edit" is named "Edit {name}" for
@@ -278,12 +280,34 @@ exports.WorkflowEmailsSettingsPage = class WorkflowEmailsSettingsPage extends Ba
 
     /** Replace the signature by typing through the editor. */
     async typeSignature(text) {
+        await this.clearSignature();
+        await this.signatureBody().pressSequentially(text);
+    }
+
+    /** Delete all of the signature's text (select all, Delete), leaving the box empty. */
+    async clearSignature() {
         await waitEditor(this.page, this.signatureId);
         const body = this.signatureBody();
         await body.click();
         await this.page.keyboard.press(SELECT_ALL);
         await this.page.keyboard.press('Delete');
-        await body.pressSequentially(text);
+        await expect.poll(() => editorHtml(this.page, this.signatureId)).toBe('');
+    }
+
+    /** The "Signature" field's label on the tab. */
+    signatureLabel() {
+        return this.panel.getByText('Signature', {exact: true});
+    }
+
+    /**
+     * Reload the page and open the "Emails" tab again, settled on its form
+     * and signature editor. After an emptied signature's save the field is
+     * gone until a reload (U56 A14), so a read of it after such a save
+     * comes through here.
+     */
+    async reload() {
+        await this.page.reload();
+        await this.openTab();
     }
 
     manageEmailsLink() {
