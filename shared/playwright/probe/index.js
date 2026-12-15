@@ -931,13 +931,18 @@ async function rawKeys(page, {scope} = {}) {
 
 /**
  * Full-page screenshot as <name>.png in the output dir. Returns the path.
+ * A full-page shot can resize the page for the capture, which closes open
+ * menus and popups (TinyMCE's), restarts a canvas chart's animation and
+ * draws what is scrolled out as if it were in the window; `{viewport: true}`
+ * takes the window alone and leaves the page as it was.
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} name
+ * @param {{viewport?: boolean}} [options]
  */
-async function shot(page, name) {
+async function shot(page, name, {viewport = false} = {}) {
     const file = path.join(outDir(), `${appSuffixed(name)}.png`);
-    await page.screenshot({path: file, fullPage: true});
+    await page.screenshot({path: file, fullPage: !viewport});
     return file;
 }
 
@@ -1403,6 +1408,32 @@ async function drainJobs(app, {passes = 6, timeoutMs = 300_000} = {}) {
 }
 
 /**
+ * Run one of the app's command-line tools on the fleet the bag names:
+ * `php <script> ...args` in the app root under the fleet's
+ * `PKP_CONFIG_FILE` (without it a tool dies on "Cannot read configuration
+ * file"). Returns `{code, stdout, stderr}`; a tool may print an exception
+ * and still exit 0 (`tools/importExport.php`), so read `stderr` too.
+ *
+ * @param {object} app the bag
+ * @param {string} script relative to the app root, e.g. 'tools/importExport.php'
+ * @param {string[]} [args]
+ * @param {{timeoutMs?: number}} [options]
+ */
+function cli(app, script, args = [], {timeoutMs = 300_000} = {}) {
+    const result = spawnSync('php', [script, ...args], {
+        cwd: app.root,
+        env: {...process.env, PKP_CONFIG_FILE: app.configFile},
+        encoding: 'utf8',
+        timeout: timeoutMs,
+        maxBuffer: 64 * 1024 * 1024,
+    });
+    if (result.error) {
+        throw result.error;
+    }
+    return {code: result.status, stdout: result.stdout || '', stderr: result.stderr || ''};
+}
+
+/**
  * One request to the context's own API in the session of the page's user,
  * as a client of that user would send it: the address is the page's
  * `pkp.context.apiBaseUrl` plus `path`, the CSRF token the page's
@@ -1579,6 +1610,7 @@ module.exports = {
     settled,
     waitForSave,
     drainJobs,
+    cli,
     apiAs,
     sql,
     axExposure,

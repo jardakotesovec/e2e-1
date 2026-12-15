@@ -709,13 +709,13 @@ const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idl
 
 forEachApp(async (app) => {
     const scratch = tag('u03reg');
-    await app.api.createContext({tag: scratch, users: [{username: `${scratch}mgr`, roles: ['manager']}]});
+    const ctx = await app.api.createContext({tag: scratch, users: [{username: `${scratch}mgr`, roles: ['manager']}]});   // {path, contextId, users, …}
     const {page, close} = await launch(app);
     try {
-        await signIn(page, 'manager.maya');
-        await page.goto(app.url(`/index.php/${app.contextPath}/management/settings/website`));
+        await signIn(page, `${scratch}mgr`);
+        await page.goto(app.url(`/index.php/${ctx.path}/management/settings/website`));
         await idle(page);
-        record(`website-${app.name}`, await screen(page));   // {url, title, aria, text}
+        record(`website-${app.name}`, await screen(page));   // {url, title, aria, text: {header, main, dialog}, notices}
         await shot(page, `website-${app.name}`);            // full-page PNG
         await loc(page, 'the Save button', page.getByRole('button', {name: 'Save', exact: true}));
         await signOut(page);
@@ -828,7 +828,10 @@ script.
   object into the file's earlier one, for a script run in phases. The
   names are the agent folder's, not the script's: two scripts of one
   agent take different names or a `PROBE_RUN`.
-- `shot(page, name)`: a full-page PNG, named the same way.
+- `shot(page, name)`: a full-page PNG, named the same way. A full-page
+  capture closes open menus and popups (TinyMCE's), restarts a canvas
+  chart's animation and draws the scrolled-out part as if in the window:
+  `{viewport: true}` takes the window alone.
 - `outFile(name)`: names a file the script writes itself (a state file,
   an export) the same way. `PROBE_RUN=r1` puts the run in all three names
   (`<name>-r1-<app>`), so two runs at once keep apart.
@@ -855,6 +858,10 @@ script.
   0, down outside a run, and never `jobs.php run` by hand, which stops at
   the first failing job. A drain also runs other features' queued jobs on
   that fleet.
+- `cli(app, script, args)`: one of the app's command-line tools
+  (`tools/importExport.php`) under the fleet's config, returning
+  `{code, stdout, stderr}`; a tool may print an exception and exit 0, so
+  read `stderr` too.
 
 ### The run record
 

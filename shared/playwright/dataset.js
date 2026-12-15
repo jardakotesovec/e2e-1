@@ -363,8 +363,14 @@ function dropStaleUsageLogs(fleet) {
     return stale;
 }
 
-function runUpgrade(fleet) {
-    const result = spawnSync('php', ['tools/upgrade.php', 'upgrade'], {
+/**
+ * `php tools/upgrade.php upgrade` on dataset fleet `fleet` (`datasetFleet()`),
+ * under its config, the output written to
+ * `.reports/datasets/upgrade-<line>-<app>-ds<n>.log`. `phpArgs` go before the
+ * script (`['-d', 'memory_limit=128M']`). Returns `{code, log}`.
+ */
+function runUpgrade(fleet, {phpArgs = []} = {}) {
+    const result = spawnSync('php', [...phpArgs, 'tools/upgrade.php', 'upgrade'], {
         cwd: fleet.root,
         env: {...process.env, PKP_CONFIG_FILE: fleet.configFile},
         encoding: 'utf8',
@@ -486,21 +492,31 @@ async function resetDataset(name, n, {log = console.log} = {}) {
         versionCode: code,
         upgraded: false,
     };
+    // PKP_E2E_DATASET_NO_UPGRADE=1 leaves a lagging dataset at its own
+    // version, for a walk whose step is the upgrade: it runs `runUpgrade()`
+    // (or its own `php tools/upgrade.php`) once its precondition is in.
+    const noUpgrade = process.env.PKP_E2E_DATASET_NO_UPGRADE === '1';
     if (compareVersions(db, code) < 0) {
-        log(`dataset: the dataset's schema is ${db}, the checkout is ${code}: running the app's upgrade (php tools/upgrade.php upgrade)`);
+        log(noUpgrade
+            ? `dataset: the dataset's schema is ${db}, the checkout is ${code}: left un-upgraded (PKP_E2E_DATASET_NO_UPGRADE=1); the fleet serves errors until the walk runs the upgrade`
+            : `dataset: the dataset's schema is ${db}, the checkout is ${code}: running the app's upgrade (php tools/upgrade.php upgrade)`);
         if (compareVersions(db, '3.4.0.0') < 0) {
             const stale = dropStaleUsageLogs(fleet);
             if (stale.length) log(`dataset: removed ${stale.join(', ')} from the fleet's files (the 3.4 pre-flight check refuses a dataset's usage event logs)`);
         }
-        const upgrade = runUpgrade(fleet);
-        entry.upgradeLog = path.relative(REPO_ROOT, upgrade.log);
-        if (upgrade.code !== 0) {
-            throw new Error(`the upgrade from ${db} to ${code} failed (exit ${upgrade.code}) — see ${entry.upgradeLog}`);
+        if (noUpgrade) {
+            entry.upgradeSkipped = true;
+        } else {
+            const upgrade = runUpgrade(fleet);
+            entry.upgradeLog = path.relative(REPO_ROOT, upgrade.log);
+            if (upgrade.code !== 0) {
+                throw new Error(`the upgrade from ${db} to ${code} failed (exit ${upgrade.code}) — see ${entry.upgradeLog}`);
+            }
+            ({db} = versions(fleet));
+            entry.upgraded = true;
+            entry.versionAfterUpgrade = db;
+            log(`dataset: upgraded to ${db} (log ${entry.upgradeLog})`);
         }
-        ({db} = versions(fleet));
-        entry.upgraded = true;
-        entry.versionAfterUpgrade = db;
-        log(`dataset: upgraded to ${db} (log ${entry.upgradeLog})`);
     } else if (compareVersions(db, code) > 0) {
         log(`dataset: WARNING the dataset's schema ${db} is newer than the checkout's ${code} — update the checkout (npm run fetch-apps -- --update)`);
     } else {
@@ -538,6 +554,7 @@ module.exports = {
     loadDump,
     cleanDump,
     dropStaleUsageLogs,
+    runUpgrade,
     dropDatabase,
     campaignCredentials,
     contextTables,

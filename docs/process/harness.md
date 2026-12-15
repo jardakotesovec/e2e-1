@@ -583,6 +583,10 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   `stable-3_3_0` works too, on `main` and on 3.5. Before an upgrade from
   a dataset older than 3.4 the reset removes the dataset's own usage
   event log, which would stop the 3.4 pre-flight check, and says so.
+  `PKP_E2E_DATASET_NO_UPGRADE=1` beside the branch stops short of the
+  upgrade, for a walk whose step is the upgrade: it writes its
+  precondition, then runs `runUpgrade(datasetFleet(app, n))` from
+  `shared/playwright/dataset.js`.
 - **The kit on a dataset fleet.** `bin/probe.js` reads
   `.reports/<PROBE_FEATURE>/fleet.json`: a dataset fleet's sets
   `PKP_E2E_DATASET` (and `PKP_E2E_LINE`, which may be left out), so the
@@ -756,15 +760,22 @@ node bin/plugin-sandbox.js canary                     # the acceptance test of t
 - **Driving the pod's app.** Installed Plugins' "Enabled" box re-renders
   its row, so Playwright's `check()` reports no change: click it and read
   the row; switching it off first asks "Are you sure you want to disable
-  this plugin?". Plugin settings written by SQL stay unseen until the
-  `pluginSettings-<context>-<plugin>` cache entry is forgotten
-  (patterns.md "Probe kit", `sql`). A PHP snippet through `php` needs a
+  this plugin?". Settings written by SQL stay unseen until their cache
+  entry (`pluginSettings-<context>-<plugin>`, `navigationMenu-<id>`) is
+  forgotten (patterns.md "Probe kit", `sql`). A PHP snippet through `php` needs a
   command-line tool instance for its router (as `tools/jobs.php` makes),
   since a bare `tools/bootstrap.php` makes every localized getter throw;
   and `jobs.php run` returns while a retried job waits out its backoff,
   so each retry is one more run. A table is read with
   `plugin-sandbox.js sql <review> "<one statement>"`, as the app's own
   role: rows tab-separated, or the database's error.
+- **A theme's settings forms.** Settings › Website has two tabs named
+  "Setup" (the top one, then Appearance's own); an Appearance picture
+  box takes its file only through "Upload File" and the file chooser,
+  the colour's code box is the picker's first `input`, and the forms
+  save as a POST with `X-Http-Method-Override`. Copy those reads from
+  `shared/playwright/pages/AppearancePages.js` (`UploadBox.choose()`,
+  `ThemeForm.typeColour()`).
 - **The canary** (`sandbox/canary/probe.php`) tries the ways out a
   plugin could: the bot's files, `/etc/shadow`, DNS over the pod's
   resolver, pasta's and an outside one, HTTP by name and by address, the
