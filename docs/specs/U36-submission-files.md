@@ -605,8 +605,9 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 
 Scenario 10, and the "Open" review of scenario 8, run on a scratch
 journal with throwaway accounts, since each needs a setting away from its
-install default; every other scenario runs on the seeded journal with
-ready accounts and scratch submissions. The accounts, the files and the
+install default, and so does scenario 13, whose accounts hold API tokens;
+every other scenario runs on the seeded journal with ready accounts and
+scratch submissions. The accounts, the files and the
 tooling recipe are in the footnote. <sup>s0</sup>
 
 1. **Upload a new file** {OJS OMP}
@@ -1060,6 +1061,57 @@ App-specific:
     - **Control**: "Submission Files" holds that one file alone: neither
       edit moved it to another list (Rule 10b).
 
+13. **A file downloaded with an API token** {OJS OMP}
+
+    Given: Editor, holding an API token, on a scratch journal with a
+    published submission whose "Submission Files" list holds "article.pdf"
+    as "Article Text" and whose "Production Ready Files" list holds
+    "article.docx", and, on a journal {OJS}, a Subscription Manager also
+    holding an API token and a second submission at Production, not
+    published, whose "Production Ready Files" list holds "article.docx".
+
+    - **The files' numbers**: Editor: open the published submission and
+      select "Production" in the workflow menu: the address carries its
+      `workflowSubmissionId` ({id} below), and "Production Ready Files"
+      lists "article.docx" under a "No" of its own; select "Submission":
+      "Submission Files" lists "article.pdf" under its "No" ({fileId}
+      below); {OJS} open the second submission at "Production": its
+      address and "Production Ready Files" give its own
+      `workflowSubmissionId` and the "No" of its "article.docx" (Rule 1).
+    - **A revision first**: press "Upload" above "Submission Files", choose
+      "article.pdf" in "If you are uploading a revision of an existing
+      file, please indicate which file.", attach "notes.md", press
+      "Continue", "Continue", then "Complete": the list shows one row with
+      the same number under "No", "notes.md" under "File Name" (Rule 8).
+    - **The Editor's download**: from a program, not the signed-in
+      browser, send
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=1`
+      (1 the Submission stage) with the header
+      `Authorization: Bearer {token}`, {token} the Editor's API token: it
+      answers with the file's current revision, the content of "notes.md",
+      not the PDF first uploaded (Rule 10c).
+    - **The token as `apiToken`**: send the same address with
+      `&apiToken={token}` added and no header: it answers with "notes.md"
+      again (Rule 10c).
+    - **No `stageId`**: send it with the header and without `?stageId=1`:
+      it answers 401 "The current role does not have access to this
+      operation." (Rule 10c).
+    - **The Subscription Manager's file** {OJS}: Subscription Manager:
+      from a program, with their API token as `Authorization: Bearer`, send
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download`
+      with {fileId} the "No" of "article.docx" on "Production Ready
+      Files" and no `stageId`: it answers with "article.docx"; send it
+      again with `?stageId=1` added: it answers with "article.docx" again
+      (Rule 10c).
+    - **What the Subscription Manager is refused** {OJS}: with the same
+      token, send the Editor's download request for "notes.md", with
+      `?stageId=1`: it answers 401; send the request for the second
+      submission's "article.docx", with that submission's own numbers and
+      no `stageId`: it answers 401 (Rule 10c).
+    - **Control**: the Editor's download request sent with no token at all,
+      no header and no `apiToken`, answers 401, where with the token it
+      answered with "notes.md" (Rule 10c).
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1077,7 +1129,6 @@ Left out of the scenarios above, by reason:
   - "2. Review Details" reopened from "3. Confirm": the button reads "Continue", and one "Complete" on step 3 closes the window ([A15](#a15)): the guard the issue report proposes [report 2026-10-02]
   - step 1 of the upload wizard with a component chosen: Tab stops on "Upload File", and Enter opens the computer's file picker ([A26](#a26)): the guard the issue report proposes [incidental 2026-10-05]
   - "Change File" on step 1 of a new file's upload {OJS OMP}, then "Cancel": the list as it was before the window opened ([A14](#a14), Rule 7): the guard, waits for the fix [incidental 2026-11-27]
-  - a file downloaded with an API token through `…/files/{fileId}/download?stageId=…`: the file for an Editor, 401 without the `stageId`, and a Subscription Manager limited to a published submission's production-ready files (Rule 10c) [upstream 2026-12-07]
 - **Nothing new to test**:
   - "Cancel" after revising a file renamed since its last upload: the previous file back, its rename kept, and no line of the cancelled upload in its "History" (Rule 9)
   - the header "Close" after a revision: the new file kept, the earlier version a "Download" in "History" (Rule 9)
@@ -1091,6 +1142,7 @@ Left out of the scenarios above, by reason:
   - the "Dependent Files" list keeping only "More Information" on a galley whose version is published (Rule 11)
   - the "Search" control of an older file list narrowing it by name (Rule 16)
   - the Author deleting their own file on "Revisions Uploaded" (Actors row 5): the "Delete" dialog and "Removed file." scenario 5 reads as the Journal Manager
+  - the download with an API token on a preprint server, of a galley's file: the same request on the same terms as on a journal or press, scenario 13's (Rule 10c; Purpose)
 - **Register carries it**:
   - A2 (the Author offered "Update File Details" on a file an editor uploaded, and refused; Actors row 3; scenario 7 marks it)
   - A3 ("History" keeps showing "Loading" for the assistant roles; Actors row 4; scenario 6 marks it)
@@ -2612,7 +2664,7 @@ file in a scenario is uploaded on screen. Where each scenario runs: 1–7, 9 and
 and all of 8 but its "Open" review on the seeded journal or press `publicknowledge`,
 submissions from `POST scenarios/submission` with submitter `author.alex`
 (on the press `series: 'monographs'`, so the series' editors are assigned
-automatically as on the journal's section ART); 10 and the "Open" review of 8
+automatically as on the journal's section ART); 10, 13 and the "Open" review of 8
 on scratch contexts from `POST scenarios/context`; 11 on the seeded preprint
 server. The Journal Manager is `manager.maya`, the Editor `editor.diana`, the Section Editor
 `sectioneditor.ana` (assigned automatically), the Copyeditor
@@ -2658,7 +2710,25 @@ each edit is replayed in that session with the workflow page's CSRF token
 `submissions/{id}/files/{fileId}?stageId=1`, the first with
 `{name: {en: 'API rename'}, fileStage: 10}` (Production Ready Files), the
 second with `{name: {en: 'API rename 2'}, assocType: 520, assocId: 1}`, in
-the shape of the requests the claim check sent (note d23). The recipe is the tooling's: no screen shows it.
+the shape of the requests the claim check sent (note d23). 13 — a scratch
+journal or press with throwaway `editor` and `author` users and, on the
+journal, a throwaway `subscriptionManager` (the roster has none, and its
+accounts are never changed, so none of them is given a key); each throwaway
+that sends a request signs in once and presses "Create API Key" on its
+Profile › "API Key" tab, as *User profile* scenario 9 does, the key read from
+the box (the fleets' config sets `api_key_secret`); the published seed with
+the throwaway author as submitter,
+`decisions: ['skipExternalReview', 'sendToProduction']`, `published: true`
+and
+`files: [{file: 'article.pdf'}, {file: 'article.docx', list: 'productionReady'}]`;
+on the journal a second seed with the same `decisions`, no `published` and
+`files: [{file: 'article.docx', list: 'productionReady'}]`; the revision
+uploaded on screen as the throwaway editor; {id} and {fileId} may be read from the seed's response
+(`submissionId`, `files[].submissionFileId`, the numbers the screen shows);
+each request is sent from a new request context that carries no cookie (as
+*User profile* scenario 9's application request), and an answer "with" a file
+is a body equal to the fixture's bytes; the shape of the requests is note
+d24's. The OMP suite runs the bullets not marked {OJS}. The recipe is the tooling's: no screen shows it.
 Live-probed 2026-09-23: the claim check seeded its submissions through these
 keys on all three apps, OPS refusing `files[]`.
 

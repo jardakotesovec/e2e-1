@@ -3,7 +3,7 @@
  * @file playwright/tests/U36-submission-files.spec.js
  *
  * Submission files — OMP suite, one test per canonical scenario the spec
- * runs on a press (S1–S10 and S12; scenario 11 is OPS-only), in the press's own
+ * runs on a press (S1–S10, S12 and S13; scenario 11 is OPS-only), in the press's own
  * words: "Submission Component" / "Select component" in the upload wizard,
  * "Book Manuscript" as the main-work component (the default of a seeded
  * file), "Prospectus" as the supplementary one, "Image" and "HTML
@@ -64,11 +64,19 @@
  * and reads their outcome on the screens after a reload; its second edit
  * waits for the clock's next second, so the two "History" rows it reads
  * newest first do not share one second and tie as T-ojs-1's did.
+ * S13 runs on a scratch press with a throwaway Press editor and Author
+ * (footnote s0, recipe 13): the editor's API key is made on its own Profile
+ * "API Key" tab, as the U03 suite's S9 makes one, and the downloads no
+ * screen sends (Rule 10c, note d24) go from a new request context with no
+ * cookie, each answer "with" a file a body equal to the fixture's bytes; the
+ * Subscription Manager's bullets are the journal's ({OJS}) and do not run.
  * Waits are web-first (A5). Everything runs in the parallel `omp` project.
  */
+const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {
     STEPS,
@@ -219,6 +227,41 @@ async function editFileByApi(page, contextPath, submissionId, fileId, body) {
         headers: {'X-Csrf-Token': token},
         data: body,
     });
+}
+
+/** The refusal a download without the file's `stageId` answers with (Rule 10c). */
+const ROLE_REFUSED = 'The current role does not have access to this operation.';
+
+/**
+ * Send `GET {press}/api/v1/submissions/{id}/files/{fileId}/download` (Rule
+ * 10c, note d24) the way a program does: from a new request context that
+ * carries no cookie, as the U03 suite's S9 "application request". `query`
+ * is the address's query string (with `?`, or empty), `bearer` a key sent
+ * as `Authorization: Bearer`. Returns the answer's status, content type and
+ * body bytes. Local until the shared page object carries it (proposed:
+ * `downloadFileByApi(playwright, baseURL, contextPath, submissionId, fileId, {query, bearer})`).
+ */
+async function downloadByApi(playwright, baseURL, contextPath, submissionId, fileId, {query = '', bearer = null} = {}) {
+    const program = await playwright.request.newContext({baseURL, storageState: {cookies: [], origins: []}});
+    try {
+        const response = await program.get(`/index.php/${contextPath}/api/v1/submissions/${submissionId}/files/${fileId}/download${query}`, {
+            headers: bearer ? {Authorization: `Bearer ${bearer}`} : {},
+            maxRedirects: 0,
+        });
+        return {status: response.status(), type: response.headers()['content-type'] || '', body: await response.body()};
+    } finally {
+        await program.dispose();
+    }
+}
+
+/** A JSON refusal's `errorMessage`, or the body as text when it is not JSON. */
+function errorMessage(answer) {
+    const text = answer.body.toString('utf8');
+    try {
+        return JSON.parse(text).errorMessage;
+    } catch {
+        return text;
+    }
 }
 
 /** A notice the app shows after a legacy save ("Removed file.", "Note posted."). */
@@ -1232,5 +1275,89 @@ test.describe('submission files', () => {
         // Control: "Submission Files" holds that one file alone.
         await list.expectNames(['API rename 2']);
         await expect(list.rows()).toHaveCount(1);
+    });
+
+    test('S13: a file downloaded with an API token', async ({asUser, ompApi, appContext, playwright, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s13', testInfo);
+        const users = await seedScratchPress(ompApi, tag, ['editor', 'author']);
+        const {submissionId, files} = await seed(ompApi, tag, {
+            context: tag,
+            submitter: users.author,
+            decisions: ['skipExternalReview', 'sendToProduction'],
+            published: true,
+            files: [{file: 'article.pdf'}, {file: 'article.docx', list: 'productionReady'}],
+        });
+        const seededPdf = files.find((f) => f.file === 'article.pdf').submissionFileId;
+        const seededDocx = files.find((f) => f.file === 'article.docx').submissionFileId;
+        const notes = fs.readFileSync(fx('notes.md'));
+        const pdf = fs.readFileSync(fx('article.pdf'));
+
+        // The Press editor's API key, made on their own Profile "API Key" tab.
+        const page = await (await asUser(users.editor)).newPage();
+        const profile = new ProfilePage(page, tag);
+        await profile.goto('apiKey');
+        await profile.createApiKey();
+        await expect(profile.apiKeyBox()).toHaveValue(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/);
+        const token = await profile.apiKeyBox().inputValue();
+
+        // The files' numbers: "Production" in the workflow menu, the address
+        // carrying the submission's id, "article.docx" under a "No" of its
+        // own; then "Submission", "article.pdf" under its "No" (Rule 1).
+        const frame = workflowFrame(page, tag, appContext);
+        await frame.gotoEditorial(submissionId);
+        await frame.selectStage('Production');
+        expect(frame.submissionIdFromUrl()).toBe(String(submissionId));
+        const ready = new FileList(page, frame, PRODUCTION_READY_FILES);
+        await ready.expectNames(['article.docx']);
+        const docxNumber = await ready.rowNumber(ready.row('article.docx'));
+        expect(docxNumber).toBe(String(seededDocx));
+        await frame.selectStage('Submission');
+        const list = new FileList(page, frame, SUBMISSION_FILES);
+        await list.expectNames(['article.pdf']);
+        const fileId = await list.rowNumber(await list.expectRow('article.pdf', {type: MAIN}));
+        expect(fileId).toBe(String(seededPdf));
+        expect(fileId, 'each list\'s file has a number of its own').not.toBe(docxNumber);
+
+        // A revision first: "notes.md" in place of "article.pdf", one row
+        // under the same number (Rule 8).
+        await list.uploadButton().click();
+        const wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
+        await wizard.expectOpen();
+        await wizard.chooseRevision('article.pdf');
+        await wizard.attach(fx('notes.md'), 'notes.md');
+        await wizard.continueTo(WIZARD_STEPS[1]);
+        await wizard.continueTo(WIZARD_STEPS[2]);
+        await wizard.complete();
+        await list.expectNames(['notes.md']);
+        await expect(list.rows()).toHaveCount(1);
+        await expect(list.numberCell(list.row('notes.md'))).toHaveText(fileId);
+
+        // The Editor's download, the token as `Authorization: Bearer`, with
+        // `stageId=1`: the current revision, "notes.md", not the PDF (Rule 10c).
+        const bearer = await downloadByApi(playwright, baseURL, tag, submissionId, fileId, {query: '?stageId=1', bearer: token});
+        expect(bearer.status, `the Bearer download answers ${bearer.status} ${errorMessage(bearer)}`).toBe(200);
+        expect(bearer.body.equals(notes), 'the body is notes.md\'s bytes').toBe(true);
+        expect(bearer.body.equals(pdf), 'the body is not the PDF first uploaded').toBe(false);
+
+        // The token as `apiToken`, no header: "notes.md" again (Rule 10c).
+        const apiToken = await downloadByApi(playwright, baseURL, tag, submissionId, fileId, {
+            query: `?stageId=1&apiToken=${encodeURIComponent(token)}`,
+        });
+        expect(apiToken.status, `the apiToken download answers ${apiToken.status} ${errorMessage(apiToken)}`).toBe(200);
+        expect(apiToken.body.equals(notes), 'the body is notes.md\'s bytes').toBe(true);
+
+        // No `stageId`: 401 "The current role does not have access to this
+        // operation." (Rule 10c).
+        const noStage = await downloadByApi(playwright, baseURL, tag, submissionId, fileId, {bearer: token});
+        expect(noStage.status, `the download without stageId answers ${noStage.status}`).toBe(401);
+        expect(errorMessage(noStage)).toBe(ROLE_REFUSED);
+        expect(noStage.body.equals(notes), 'no file in the refusal').toBe(false);
+
+        // Control: no token at all, no header and no `apiToken`: 401, where
+        // with the token the same address answered with "notes.md" (Rule 10c).
+        const anonymous = await downloadByApi(playwright, baseURL, tag, submissionId, fileId, {query: '?stageId=1'});
+        expect(anonymous.status, `the download with no token answers ${anonymous.status}`).toBe(401);
+        expect(anonymous.body.equals(notes), 'no file in the refusal').toBe(false);
     });
 });
