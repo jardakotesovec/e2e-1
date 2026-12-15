@@ -1,0 +1,28 @@
+--- a/lib/pkp/classes/form/FormBuilderVocabulary.php
++++ b/lib/pkp/classes/form/FormBuilderVocabulary.php
+@@ -941,10 +941,9 @@
+ 
+         $form = $this->getForm();
+         if (isset($form) && isset($form->errorFields[$params['name']])) {
+-            $smarty->assign('FBV_error', true);
++            // The label keeps the name of the field; the error is shown beside it
+             $errors = $form->getErrorsArray();
+-            $smarty->assign('FBV_subLabelTranslate', false);
+-            $smarty->assign('FBV_label', $errors[$params['name']]);
++            $smarty->assign('FBV_error', $errors[$params['name']]);
+         } else {
+             $smarty->assign('FBV_error', false);
+         }
+--- a/lib/pkp/templates/form/subLabel.tpl
++++ b/lib/pkp/templates/form/subLabel.tpl
+@@ -17,6 +17,9 @@
+ {else}
+ 	{assign var="forElement" value=$FBV_id}
+ {/if}
+-<label class="sub_label field_label{if $FBV_error} error{/if}" {if !$FBV_suppressId} for="{$forElement|escape}"{/if}>
++<label class="sub_label field_label" {if !$FBV_suppressId} for="{$forElement|escape}"{/if}>
+ 	{if $FBV_subLabelTranslate}{translate key=$FBV_label|escape}{else}{$FBV_label|escape}{/if}{if $FBV_required}<span class="req" aria-hidden="true">*</span>{/if}
+ </label>
++{if $FBV_error}
++	<label class="sub_label error" {if !$FBV_suppressId} for="{$forElement|escape}"{/if}>{$FBV_error|escape}</label>
++{/if}
