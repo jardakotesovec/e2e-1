@@ -597,7 +597,7 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
       submission wizard, the Profile page, Administration), the chosen
       journal's landing page. From "Comments", while the chosen
       journal's public comments are off, that page is the access-denied
-      page reading "Access denied."
+      page reading "Access denied." in place of Rule 26a's sentence
       ([Reader comments & moderation](U14-reader-comments-and-moderation.md),
       Rule 2b).
 30. **The side menu.** Down the left of the editorial screens, for the
@@ -1227,8 +1227,13 @@ are in the footnote. <sup>y</sup>
      journal's side menu choose "Content" › "Comments", then the second
      journal in the sitemap list: the second journal's "Comments" page
      opens; choose the seeded journal in the sitemap list: the
-     access-denied page opens, reading "Access denied.", that journal's
-     public comments being off (Rule 29a).
+     access-denied page opens, reading "Access denied." in place of
+     Rule 26a's sentence, that journal's public comments being off
+     (Rule 29a). It is headed "Error", its
+     breadcrumb reads "Home / Error" and its browser tab
+     "Error | Journal of Public Knowledge"
+     ("Error | Public Knowledge Press",
+     "Error | Public Knowledge Preprint Server") (Rule 26a).
    - **"Administration"**: open the first journal's home page and press
      the username: the list holds "Dashboard", "View Profile",
      "Administration" and "Logout"; press "Administration": the
@@ -1240,7 +1245,10 @@ are in the footnote. <sup>y</sup>
      page opens, reading "No journal was found that matched your
      request." ("No press was found that matched your request.") in
      place of "The current role does not have access to this
-     operation." (Rules 26a, 26c). The visitor opens the same address:
+     operation." (Rules 26a, 26c). The address points at the site, so
+     the page is the site's: headed "Error", its breadcrumb reading
+     "Home / Error" and its browser tab "Error" alone (Rules 26a,
+     26c). The visitor opens the same address:
      the site's Login page opens; the visitor signs in there as the
      Author: the same access-denied page opens, with the same sentence
      (Rule 26c). A preprint server answers otherwise [OPS4](#ops4).
@@ -1293,7 +1301,6 @@ are in the footnote. <sup>y</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the guard of the retired A3: the access-denied page a signed-in user gets on a journal, a press and a preprint server, headed "Error", with the breadcrumb "Home / Error" and the browser tab "Error | " and the journal's name ("Error" alone on the site's pages) (Rule 26a) [report 2026-10-03]
   - a Section Editor's "Dashboard" under the username on the public pages opens the Dashboard, with their task count (Rule 19a; the guard [A2](#a2)'s issue report proposes, shared with Notifications center & email preferences A3) [report 2026-10-03]
   - the eye notices of "Privacy Statement", "Contact" and "About" and the "About" type's description, on a journal, a press and a preprint server: each names the Settings place where the screens put it (Rules 7a–7b; the guard [A6](#a6) and [A13](#a13)'s issue report proposes) [report 2026-10-03]
   - a Site Administrator holding Reader alone in a journal opens "Editor Dashboard": the views and counts show, and no "Error" window opens on the editorial pages (Actors; the guard [A22](#a22)'s issue report proposes) [report 2026-10-03]

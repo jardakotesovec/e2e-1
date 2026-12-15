@@ -17,8 +17,6 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A3 🐞: S9 reads "Access denied." in the access-denied page's body,
- *   never its empty heading.
  * - A12 🐞: S5 never reads the line under the type list.
  * - A13 🐞: S3 reads the warning's notice up to its first sentence; the
  *   rest speaks of a journal on a preprint server.
@@ -1072,8 +1070,9 @@ test.describe('navigation menus & site chrome', () => {
         // The switcher from "Comments": the first server's Content ›
         // "Comments", then the second server: its "Comments" page; then
         // the seeded server, whose public comments are off: the
-        // access-denied page reading "Access denied." (Rule 29a; A3, the
-        // page's empty heading, not read).
+        // access-denied page reading "Access denied." (Rule 29a), headed
+        // "Error", its breadcrumb "Home / Error" and its tab
+        // "Error | Public Knowledge Preprint Server" (Rule 26a).
         await adminEd.waitSideMenu();
         await adminEd.chooseSideEntry('Content', 'Comments');
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${tagA}/management/settings/userComments`));
@@ -1087,6 +1086,9 @@ test.describe('navigation menus & site chrome', () => {
         await adminEd.switcherLink(SERVER_NAME).click();
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${SERVER}/(en/)?user/authorizationDenied`));
         await expect(admin.locator('.pkp_structure_main')).toContainText('Access denied.');
+        await expect(admin.getByRole('heading', {name: 'Error', exact: true, level: 1})).toBeVisible({timeout: T});
+        expect(await new PublicChrome(admin, SERVER).trail()).toEqual(['Home', 'Error']);
+        await expect(admin).toHaveTitle(`Error | ${SERVER_NAME}`);
         await expect(admin.getByRole('heading', {name: 'Comments', exact: true})).toHaveCount(0);
 
         // "Administration": the first server's home page, the username:

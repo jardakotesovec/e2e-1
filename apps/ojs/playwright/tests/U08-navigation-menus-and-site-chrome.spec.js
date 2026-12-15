@@ -17,7 +17,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A2, A3, A4, A6, A7, A16, A21, A22, A26, OJS1 🐞: not asserted.
+ * - A2, A4, A6, A7, A16, A21, A22, A26, OJS1 🐞: not asserted.
  * - A12, A15, A18 🐞: S5 never reads the type's description line, S4 and
  *   S7 never read the "Navigation" cells between a save and a reload, and
  *   S5's back arrow is pressed with a listener that answers "OK" if the
@@ -165,11 +165,26 @@ function atSiteLevel(page, contextPath) {
  * The access-denied page at the site's level reading "No journal was found
  * that matched your request." in place of the role sentence (Rules 26a,
  * 26c); the sentence shown is the positive control for the one absent.
+ * The page is the site's: headed "Error", its breadcrumb "Home / Error",
+ * its tab "Error" alone (Rules 26a, 26c).
  */
 async function expectNoContextPage(page, what) {
     await expect(page, `${what}: the access-denied page`).toHaveURL(/\/index\.php\/index(\/en)?\/user\/authorizationDenied/, {timeout: T});
     await expect(page.getByText(NO_CONTEXT, {exact: true}), `${what}: its sentence`).toBeVisible({timeout: T});
     await expect(page.getByText(NO_ACCESS), `${what}: not the role sentence`).toHaveCount(0);
+    await expectErrorPage(page, 'Error', what);
+}
+
+/**
+ * The access-denied page's own name (Rule 26a): headed "Error", its
+ * breadcrumb "Home / Error" with "Error" the last step, and the browser
+ * tab `tab`.
+ */
+async function expectErrorPage(page, tab, what) {
+    await expect(page.getByRole('heading', {level: 1, name: 'Error', exact: true}), `${what}: the heading`).toBeVisible({timeout: T});
+    await expect(page.locator('.cmp_breadcrumbs'), `${what}: the breadcrumb`).toHaveText(/^\s*Home\s*\/\s*Error\s*$/);
+    await expect(page.locator('.cmp_breadcrumbs li').last(), `${what}: the breadcrumb's last step`).toHaveText(whole('Error'));
+    await expect(page, `${what}: the browser tab`).toHaveTitle(tab);
 }
 
 /** The header's name, primary menu and user menu, as read. */
@@ -1050,7 +1065,9 @@ test.describe('navigation menus & site chrome', () => {
         // The switcher from "Comments": the first journal's Content ›
         // "Comments", then the second journal: its "Comments" page; then
         // the seeded journal, whose public comments are off: the
-        // access-denied page reading "Access denied." (Rule 29a).
+        // access-denied page reading "Access denied." (Rule 29a), headed
+        // "Error", its breadcrumb "Home / Error", its tab "Error | " and the
+        // journal's name (Rule 26a).
         await aed.waitReady();
         await aed.chooseSideEntry('Content', 'Comments');
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${first}/management/settings/userComments`), {timeout: T});
@@ -1067,6 +1084,7 @@ test.describe('navigation menus & site chrome', () => {
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${JOURNAL}(/en)?/user/authorizationDenied`), {timeout: T});
         await expect(admin.getByText(ACCESS_DENIED, {exact: true})).toBeVisible({timeout: T});
         await expect(admin.getByText(NO_ACCESS)).toHaveCount(0);
+        await expectErrorPage(admin, `Error | ${JOURNAL_NAME}`, 'Comments switcher to the seeded journal');
 
         // "Administration": the Site Administrator's username list on the
         // first journal holds it; it opens the Administration page (Rule 18).
@@ -1082,8 +1100,10 @@ test.describe('navigation menus & site chrome', () => {
         // A journal's settings address at the site's level {OJS OMP}: the
         // first journal's Settings › Website with "index" in place of its
         // path gives the Site Administrator the access-denied page reading
-        // "No journal was found that matched your request." (Rules 26a,
-        // 26c); control: the journal's own address opens Settings › Website.
+        // "No journal was found that matched your request.", the site's
+        // page headed "Error", its breadcrumb "Home / Error", its tab
+        // "Error" alone (Rules 26a, 26c); control: the journal's own
+        // address opens Settings › Website.
         await admin.goto(`/index.php/${first}/management/settings/website`);
         await aed.waitReady();
         await expect(aed.contextTitle).toHaveText(whole(firstName));

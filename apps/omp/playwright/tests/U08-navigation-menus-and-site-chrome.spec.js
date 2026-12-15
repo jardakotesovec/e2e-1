@@ -16,7 +16,7 @@
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked, not a gap; the spec's Coverage section is the
  * record of everything else left out):
- * - 🐞 A2, A3, A4, A6, A7, A12, A13, A15, A16, A18, A21, A22, A26.
+ * - 🐞 A2, A4, A6, A7, A12, A13, A15, A16, A18, A21, A22, A26.
  * - ❓ A5, A8, A9, A10, A14, A25, A27.
  * - OJS1, OPS1, OPS2, OPS4: another app's territory.
  *
@@ -148,6 +148,21 @@ async function expectNoPressPage(page, who) {
     const main = page.locator('.pkp_structure_main');
     await expect(main.getByText(NO_PRESS, {exact: true}), `${who}: "${NO_PRESS}"`).toBeVisible({timeout: T});
     await expect(main.getByText(ROLE_DENIED), `${who}: no "${ROLE_DENIED}"`).toHaveCount(0);
+}
+
+/**
+ * The access-denied page's frame (Rule 26a): headed "Error", the
+ * breadcrumb "Home / Error" with "Error" its last step, and the browser
+ * tab `tab` ("Error | " and the press's name, or "Error" alone on the
+ * site's pages).
+ */
+async function expectErrorFrame(page, who, tab) {
+    const main = page.locator('.pkp_structure_main');
+    await expect(main.getByRole('heading', {level: 1}), `${who}: the heading`).toHaveText(whole('Error'), {timeout: T});
+    const crumbs = main.locator('nav.cmp_breadcrumbs');
+    await expect(crumbs.locator('li'), `${who}: the breadcrumb "Home / Error"`).toHaveText([/^\s*Home\s*\/\s*$/, whole('Error')]);
+    await expect(crumbs.locator('[aria-current="page"]'), `${who}: the breadcrumb's last step`).toHaveText(whole('Error'));
+    await expect(page, `${who}: the browser tab`).toHaveTitle(tab);
 }
 
 /** An address's path, for URL assertions on a context-relative page. */
@@ -1100,7 +1115,9 @@ test.describe('navigation menus & site chrome', () => {
         // The switcher from "Comments": the first press's Content ›
         // "Comments", then the second press in the list: the second's
         // "Comments" page; then the seeded press, whose public comments are
-        // off: the access-denied page reading "Access denied." (Rule 29a).
+        // off: the access-denied page reading "Access denied." (Rule 29a),
+        // headed "Error", its breadcrumb "Home / Error", its tab "Error | "
+        // and the press's name (Rule 26a).
         await aed.waitReady();
         await aed.chooseSideEntry('Content', 'Comments');
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${first}/management/settings/userComments`));
@@ -1116,6 +1133,7 @@ test.describe('navigation menus & site chrome', () => {
         await aed.switcherLink(PRESS_NAME).click();
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${PRESS}(/en)?/user/authorizationDenied\\b`));
         await expect(admin.locator('.pkp_structure_main').getByText('Access denied.', {exact: true})).toBeVisible({timeout: T});
+        await expectErrorFrame(admin, 'the seeded press', `Error | ${PRESS_NAME}`);
 
         // "Administration": the Site Administrator's username list on the
         // first press holds it; it opens the Administration page (Rule 18).
@@ -1132,7 +1150,9 @@ test.describe('navigation menus & site chrome', () => {
         // Settings › Website again, its path replaced by "index" in the
         // address: the access-denied page with "No press was found that
         // matched your request." in place of the role sentence (Rules 26a,
-        // 26c). Control: the press's own address opened the Website page.
+        // 26c), the site's page: headed "Error", its breadcrumb "Home /
+        // Error", its tab "Error" alone. Control: the press's own address
+        // opened the Website page.
         await admin.goto(`/index.php/${first}/management/settings/website`);
         await expect(admin).toHaveURL(new RegExp(`/index\\.php/${first}/management/settings/website`));
         await aed.waitReady();
@@ -1141,6 +1161,7 @@ test.describe('navigation menus & site chrome', () => {
         expect(siteLevel).toBe('/index.php/index/management/settings/website');
         await admin.goto(siteLevel);
         await expectNoPressPage(admin, 'Site Administrator');
+        await expectErrorFrame(admin, 'Site Administrator at the site', 'Error');
 
         // The visitor, signed out, at the same address: the site's Login
         // page; signing in there as the Author leads to the same page with
