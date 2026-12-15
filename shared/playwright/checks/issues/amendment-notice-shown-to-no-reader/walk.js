@@ -17,13 +17,16 @@
 // On stable-3_5_0 (no such field): steps 1-2, then every publication entry of
 // the side menu is read for an "Update Type" or "Summary of Changes" field.
 //
-// Reset first:  npm run fleet-prep -- --feature issues-v1 --dataset 1 --reset
-// Run (main):   PROBE_FEATURE=issues-v1 PROBE_AGENT=v1 node bin/probe.js all shared/playwright/checks/issues/amendment-notice-shown-to-no-reader/walk.js
-// Neighbour:    WALK=neighbour PROBE_RUN=nb-out (or nb-in with fix.diff applied) … the same command
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-v1-3_5 --dataset 1 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-v1-3_5 PROBE_AGENT=v1 node bin/probe.js all shared/playwright/checks/issues/amendment-notice-shown-to-no-reader/walk.js
+// The default theme only: under OJS's Eidos theme the article page shows the summary
+// (U49 Rule 13a; checks/U49/I1215). With fix-<app>.diff in, the current page shows it
+// under "Amendment Notice", as Eidos does.
+// Reset first:  npm run fleet-prep -- --feature <f> --dataset <n> --reset
+// Run (main):   PROBE_FEATURE=<f> PROBE_AGENT=<a> node bin/probe.js all shared/playwright/checks/issues/amendment-notice-shown-to-no-reader/walk.js
+// Fix trial:    PROBE_RUN=fix, then WALK=neighbour PROBE_RUN=nb-in (fix in) and nb-out (fix out), the same command
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature <f-3_5> --dataset <n> --reset
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=<f-3_5> PROBE_AGENT=<a> node bin/probe.js all shared/playwright/checks/issues/amendment-notice-shown-to-no-reader/walk.js
 const {forEachApp, launch, signIn, signOut, screen, record, idle} = require('../../../probe');
-const {APP, createVersion, publishLatest} = require('../minor-version-new-galley-dois/lib');
+const {APP, createVersion, publishLatest} = require('./lib');
 
 const T = 30_000;
 const MODE = process.env.WALK || 'walk';
@@ -50,7 +53,7 @@ forEachApp(async (app) => {
 
     const {page, close} = await launch(app);
     const frame = new WorkflowPage(page, app.contextPath, {labels: {publicationGroup: a.group}});
-    /** The page's full HTML read for the summary, the word "Correction" and a notice block. */
+    /** The page's full HTML read for the summary, the words "Correction" and "Amendment Notice", and a notice block. */
     const readReader = async (label) => {
         const html = await page.content();
         const text = await page.locator('body').innerText();
@@ -58,6 +61,7 @@ forEachApp(async (app) => {
             url: page.url(),
             summaryInHtml: html.includes(SUMMARY),
             correctionInHtml: /Correction/.test(html),
+            amendmentNoticeInHtml: /Amendment Notice/.test(html),
             noticeBlocks: await page.locator('.amendment_notice').count(),
             noticeText: (await page.locator('.amendment_notice').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()),
             dateLine: (await page.locator('.published .value, .item.date_published .value, .item.published .value').allInnerTexts().catch(() => [])).map((t) =>
@@ -169,7 +173,7 @@ forEachApp(async (app) => {
         fact('verdict', {
             shownOnCurrent: current.summaryInHtml,
             noticeBlocks: current.noticeBlocks,
-            expected: MODE === 'neighbour' ? 'no draft text, no notice block' : 'summary and "Correction" on the current page',
+            expected: MODE === 'neighbour' ? 'no draft text, no notice block' : 'the summary under "Amendment Notice" on the current page',
         });
     } finally {
         record(name('facts'), facts);
