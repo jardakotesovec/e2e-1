@@ -63,12 +63,14 @@ Editor; on a preprint server the Preprint Server Manager alone. <sup>e</sup>
 
 ## Fields & validation
 
-**Profile › "Notifications" tab.** The tab opens with one sentence, its
+**Profile › "Notifications" tab.** The tab opens with one paragraph, its
 only explanation of the two boxes: "Select the system events that you wish
 to be notified about. Unchecking an item will prevent notifications of the
 event from showing up in the system and also from being emailed to you.
 Checked events will appear in the system and you have an extra option to
-receive or not the same notification by email." Under it the event types
+receive or not the same notification by email." Its last sentence does not
+hold for the rows that raise no task in Rule 6: those events only ever
+arrive by email ⚠ [A17](#a17). Under the paragraph the event types
 are listed in four groups, headed "Public Announcements", "Submission
 Events", "Reviewing Events" and "Editors", in this order. Each row is the
 event's sentence, followed by the two boxes named below. Where the row's
@@ -87,7 +89,7 @@ or a Reader sees the "Editors" group too. <sup>d</sup>
 | Box (UI label, under every row) | Required? | Rules |
 |------------------|-----------|-------|
 | "Enable these types of notifications." | — | Ticked by default. Unticked, the event is not raised for this account in this journal (Rule 5a; one email ignores the box ⚠ [A10](#a10)). Unticking it greys out the email box below it, whose tick is dropped on save (Rule 5c) |
-| "Do not send me an email for these types of notifications." | — | Unticked by default. Ticked, the event still reaches the account in the application but sends no email (Rule 5b). Greyed out while "Enable these types of notifications." is unticked |
+| "Do not send me an email for these types of notifications." | — | Unticked by default. Ticked, the event still produces its task where it has one but sends this account no email (Rule 5b). On a row that raises no task in Rule 6 (among them the announcement row, {OJS} "An issue has been published." and the review row), ticking it means nothing tells the account of the event at all, the same as unticking "Enable…" [A17](#a17). Greyed out while "Enable these types of notifications." is unticked |
 
 **The Unsubscribe page** (Rule 8): under the heading "Unsubscribe" and the
 sentence "Select the emails that you no longer wish to receive at {email}
@@ -940,6 +942,7 @@ Left out of the scenarios above, by reason:
   - A13 (the Site Administrator's unread count hidden on the site's home page at a desktop width; Rule 4d; scenario 7 marks it)
   - A15 (no unread count beside the name on a journal with French under "Forms"; Rule 4c, *Settings*)
   - A16 (the discussion email's "#{submission number} {authors}" link refusing the submission's Author; Rule 7a)
+  - A17 (the tab's opening paragraph promising that checked events appear in the system, on rows that raise no task; *Fields & validation*, Rule 6)
 - **No seed**:
   - the journal initials on the rows of an account with roles in several journals (Rules 2b, 2d)
   - each journal keeping its own set of choices (Rule 5d)
@@ -980,6 +983,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OPS2](#ops2) | On a preprint server, the Notifications tab's new-preprint row has a stray space before the comma | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A15](#a15) | On a journal, press or server with a "Forms" language other than the page's language, the signed-in name on the public pages loses its task count | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A16](#a16) | A discussion email's "#{submission number} {authors}" link tells the submission's own Author "The current role does not have access to this operation." | 🐞 | user-visible | — |
+| [A17](#a17) | The Notifications tab says checked events appear in the system, but the announcement, issue and review rows only ever send an email | 🐞 | minor | — |
 | [A4](#a4) | The site-level profile's Notifications tab offers choices that no event honours | ❓ | latent | — |
 | [A5](#a5) | A mail program's own "Unsubscribe" button, offered because of the emails' headers, is probably refused | ❓ | latent | — |
 | [A6](#a6) | Without an API secret in the configuration file, which a fresh install leaves empty, every footer "Unsubscribe" link opens "404 Not Found" | ❓ | user-visible | — |
@@ -1266,6 +1270,24 @@ themselves. A preprint's first-post email has the same kind of link
 Basis: probe, 2026-10-20. <sup>[f-a16](#fn-a16)</sup>
 Report: paused — written and read 2026-10-21, held until a related item is settled before it is published (2026-10-21)
 
+<a id="a17"></a>
+**A17 — The Notifications tab says checked events appear in the system, but the announcement, issue and review rows only ever send an email** · 🐞 · minor.
+Profile › "Notifications" opens with "Checked events will appear in the
+system and you have an extra option to receive or not the same
+notification by email.". For the rows that raise no task that is not
+so: with every box at its default, a new announcement, {OJS} a published issue
+and {OJS OMP} a submitted review add no task to the person's Tasks
+window and no number to the bell; they arrive by email only (Rule 6).
+On those rows the two boxes do the same thing: unticking "Enable these
+types of notifications." or ticking "Do not send me an email for these
+types of notifications." stops the email, and nothing then tells the
+person of the event. Someone who ticks "Do not send me an email…" to
+follow announcements in the application instead of their mailbox
+receives nothing. "Statistics report summary." is not one of these rows:
+it adds a task as well as its email. An open upstream issue,
+pkp/pkp-lib#8431, proposes redesigning these rows' choices.
+Basis: probe, 2026-12-15. <sup>[f-a17](#fn-a17)</sup>
+
 ### OPS
 
 <a id="ops1"></a>
@@ -1488,7 +1510,7 @@ sentences come from `getNotificationSettingsMap()` `settingKey` translated
 with `title="common.title"` ("Title"); app locale files override the shared
 ones (`notification.type.newAnnouncement`: OJS and OPS "A new announcement
 has been created.", the shared "New announcement." where the app has no
-override — OMP, to be confirmed live; `notification.type.submissionSubmitted`
+override — OMP; `notification.type.submissionSubmitted`
 and `.editorAssignmentTask` per app as quoted in Fields). Storage:
 `NotificationSubscriptionSettingsDAO` rows `blocked_notification` (the
 "Enable…" box unticked) and `blocked_emailed_notification` (the email box
@@ -1528,6 +1550,16 @@ pkp-lib `aeac6f75cf`, 2026-09-16, pkp/pkp-lib#13181); the site home's "View Prof
 a hidden dropdown item under the name (`href` `…/index/en/user/profile`);
 whether hovering or pressing the name shows it was not tried, so scenario
 7 goes by address.
+Live-probed again 2026-12-15 on OJS, OMP and OPS `main`, two runs each
+(Fields' paragraph, both tables, the box table): the paragraph, groups and
+rows verbatim as quoted, the same for a Journal Manager, a Section Editor,
+an assistant, {OJS OMP} a Reviewer, an Author, a Reader, {OJS} a
+Subscription Manager and `admin` on a scratch journal and for
+`manager.maya`; with the statistics email off, the "Editors" group held
+the reminder row alone, as on `admin`'s site-level tab; the round trip of
+Rule 5c held on "Discussion added."; "Do not send me an email…" ticked
+kept the statistics task and left a row with no task telling the account
+nothing (note f-a17).
 
 <a id="fn-e"></a>
 **e** — Emitters, per row: announcements
@@ -2297,6 +2329,30 @@ submission's Author (the Author role alone), the link answered
 the page reading "The current role does not have access to this
 operation."; signed in as the Journal Manager, the same link opened the
 submission's workflow.
+
+<a id="fn-a17"></a>
+**f-a17** — The paragraph is lib/pkp's `notification.settingsDescription`
+(note d). Live-probed 2026-12-15 on OJS, OMP and OPS `main`, two runs
+each, on a scratch journal with announcements on and every box at its
+default: an announcement posted with its email box ticked sent the
+Reader "Ann one …" and left their Tasks window empty with no number on
+the bell; {OJS} "Publish Issue" with its box ticked sent "Just published:
+Vol. 1 No. 1 (2026): …" and likewise no task; {OJS OMP} a submitted
+review sent the assigned Section Editor "Review complete: …" while their
+Tasks window held only the statistics task. The monthly statistics run
+added the task "This is a kind reminder for you to check your
+publication's health through the editorial report." beside "Editorial
+activity for November, 2026" ("Preprint Server activity for …" on OPS).
+Second round, the boxes changed on the tab and saved (each read on the
+same page and after a reload): "Enable…" unticked stopped the
+announcement, issue and review-complete emails and the statistics task
+and email; a second Reader with "Do not send me an email…" ticked on the
+announcement row got neither the email nor a task, while {OJS} the issue
+email still reached them, that row untouched; a second Journal Manager
+with that box ticked on "Statistics report summary." got the task and no
+email. No crash in any run. pkp/pkp-lib#8431 ("Revise unsubscribe
+options in user profile notifications form") is open, labelled an
+enhancement.
 
 <a id="fn-ops1"></a>
 **f-ops1** — OPS's `NotificationSettingsForm` and `NotificationManager` do not
