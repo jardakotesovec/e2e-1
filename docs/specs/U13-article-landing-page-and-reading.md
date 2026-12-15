@@ -985,18 +985,21 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
 4. **An unpublished article: the preview, and "404 Not Found" for
    everyone else**
 
-   Given: the Journal Manager, the Author, the Reader and a visitor,
-   signed out, on the seeded journal (preprint server), with the
-   Author's article "Tidal Draft" submitted today ({today} below) and in
-   Production, never published ({number} below is its number), and, on a
-   journal, an article scheduled into the unpublished issue "Vol. 2
-   No. 1 (2015)".
+   Given: the Journal Manager, the Author, the Reader, on a journal a
+   Section Editor assigned to none of the articles below, and a visitor,
+   signed out, on the seeded journal (preprint server), with
+   the Author's article "Tidal Draft" submitted today ({today} below) and
+   in Production, never published ({number} below is its number), and, on
+   a journal, an article scheduled into the unpublished issue "Vol. 2
+   No. 1 (2015)" and the Author's article "Harbour Draft", submitted and
+   still at the Submission stage, never published ({draft number} below
+   is its number).
 
    - **The visitor**: open {journal address}/article/view/{number}
-     ("preprint/view/" on a preprint server): the "404 Not Found" page.
-     On a journal the scheduled article's address answers the same, and
-     so, on both, does {journal address}/article/view/no-such-article
-     (Rule 3; Actors row 2).
+     ("preprint/view/" here and below on a preprint server): the "404
+     Not Found" page. On a journal the scheduled article's address
+     answers the same; on both, so does
+     {journal address}/article/view/no-such-article (Rule 3; Actors row 2).
    - **The Reader**: signed in, the Reader opens the same addresses:
      "404 Not Found" each time (Rule 3; Actors row 2).
    - **The Journal Manager's "Preview"**: open "Tidal Draft" from the
@@ -1016,9 +1019,16 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      "View" on My Submissions: its workflow offers no "Preview". The
      Author types the article's address: the same preview opens, under
      the same notice ([A5](#a5)) (Actors row 2; Rule 4).
+   - **An unassigned Section Editor at the Submission stage** {OJS}:
+     signed in, the Section Editor types {journal
+     address}/article/view/{draft number}: the article's page opens under
+     "This is a preview and has not been published. View submission",
+     headed "Harbour Draft", with no "Published" line and no "Versions"
+     list. "View submission" is left unpressed ([A5](#a5)) (Actors row 2;
+     Rule 4).
    - **Control**: the address the Journal Manager's "Preview" opened is
-     {journal address}/article/view/{number}, the address that answered
-     "404 Not Found" to the visitor and the Reader (Rules 3, 4).
+     {journal address}/article/view/{number}, which answered "404 Not
+     Found" to the visitor and the Reader (Rules 3, 4).
      <sup>s</sup>
 
 5. **A journal closed to visitors**
@@ -1450,7 +1460,8 @@ Left out of the scenarios above, by reason:
 - **Register carries it**:
   - A5 (the Author's "View submission" on the preview, and an
     unassigned Section Editor's, an assistant's or a Subscription
-    Manager's; Rule 4; scenario 4 passes the Author's)
+    Manager's; Rule 4; scenario 4 passes the Author's and, on a journal,
+    an unassigned Section Editor's)
   - OPS1 (a preprint server's preview of a new version with both
     notices; Rule 4)
   - A13 (the PDF or HTML reader opened from a new version's preview,
@@ -3394,7 +3405,10 @@ issue); scenario 4 with the ready accounts `manager.maya`, `author.alex`
 unpublished article carried to Production by OJS
 `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` (a submitted
 preprint already sits there) and the scheduled one by `published: true`
-with `issue: {volume: 2, number: 1, year: 2015}` (seed facts). The
+with `issue: {volume: 2, number: 1, year: 2015}` (seed facts); on OJS
+also `sectioneditor.ravi`, the Section Editor of "Reviews" alone, and
+"Harbour Draft" submitted by `author.alex` with `section: 'ART'` and no
+`decisions`, which leaves it at the Submission stage. The
 others run on their own scratch context from `POST scenarios/context`,
 with throwaway `users[]` (password: the username twice): `manager` and
 `author` everywhere, `reader` in scenario 5 and in scenario 6 on OJS;

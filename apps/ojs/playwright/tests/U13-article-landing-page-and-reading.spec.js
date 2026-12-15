@@ -13,7 +13,8 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * - A3 ❓, A17 ❓: S7 reads the drawn chart and its visible heading.
- * - A5 🐞: S4's Author's "View submission" is not pressed.
+ * - A5 🐞: S4's Author's and unassigned Section Editor's "View submission"
+ *   is not pressed.
  * - A6 🐞: the older version's browser tab is never read.
  * - A8 🐞: S6's RIS file is read for its name only.
  * - A11 🐞: S1's keywords are read in either order.
@@ -26,8 +27,9 @@
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. S1 and S4 run on publicknowledge (S1 signed out,
- * submitter `author.alex`; S4 with `manager.maya`, `author.alex` and
- * `reader.rosa`), and S7's control reads an article there; the others on
+ * submitter `author.alex`; S4 with `manager.maya`, `author.alex`,
+ * `reader.rosa` and `sectioneditor.ravi`, the Section Editor of "Reviews"
+ * alone, so assigned to none of S4's "Articles" submissions), and S7's control reads an article there; the others on
  * scratch journals with throwaway accounts
  * (the username twice as password), as footnote s says: the version's
  * display values, `galleys[]` with `urlPath` and `genre`, `citationsRaw`,
@@ -75,6 +77,8 @@ const JOURNAL = 'publicknowledge';
 const MANAGER = 'manager.maya';
 const AUTHOR = 'author.alex';
 const READER = 'reader.rosa';
+/** S4's Section Editor of "Reviews" alone: the publicknowledge submit assigns "Articles" editors only. */
+const SECTION_EDITOR = 'sectioneditor.ravi';
 const REMOTE_URL = 'https://example.org/paper';
 const COVER = {file: 'profile-image-400.png'};
 const NOTIFY_SUBJECT = 'Discussion (Submission)';
@@ -631,7 +635,7 @@ test.describe('article landing page and reading', () => {
     test('S4: an unpublished article: the preview, and "404 Not Found" for everyone else', async ({page, asUser, ojsApi}, testInfo) => {
         test.setTimeout(240_000);
         const tag = makeTag('s4', testInfo);
-        const [draft, scheduled] = await Promise.all([
+        const [draft, scheduled, harbour] = await Promise.all([
             ojsApi.createSubmission({
                 tag,
                 context: JOURNAL,
@@ -646,6 +650,14 @@ test.describe('article landing page and reading', () => {
                 title: 'Tidal Scheduled',
                 published: true,
                 issue: {volume: 2, number: 1, year: 2015},
+            }),
+            // {OJS}: submitted, no decision, so still at the Submission stage.
+            ojsApi.createSubmission({
+                tag: `${tag}h`,
+                context: JOURNAL,
+                submitter: AUTHOR,
+                title: 'Harbour Draft',
+                section: 'ART',
             }),
         ]);
         const landing = new ArticleLandingPage(page, JOURNAL);
@@ -710,6 +722,23 @@ test.describe('article landing page and reading', () => {
         await authorPreview.goto(draft.submissionId);
         await expect(authorPreview.notices()).toHaveText([TEXT.preview]);
         await expect(authorPreview.title()).toHaveText('Tidal Draft');
+
+        // An unassigned Section Editor at the Submission stage {OJS}: the
+        // typed address of "Harbour Draft" opens its page under the same
+        // notice, with no "Published" line and no "Versions" (the side
+        // column's "Section" the control read beside them); "View
+        // submission" is shown and left unpressed (A5) (Actors row 2;
+        // Rule 4).
+        const editorPage = await (await asUser(SECTION_EDITOR)).newPage();
+        const editorPreview = new ArticleLandingPage(editorPage, JOURNAL);
+        await editorPreview.goto(harbour.submissionId);
+        expect(new URL(editorPage.url()).pathname).toMatch(new RegExp(`^/index\\.php/${JOURNAL}(/en)?/article/view/${harbour.submissionId}$`));
+        await expect(editorPreview.notices()).toHaveText([TEXT.preview]);
+        await expect(editorPreview.noticeLink('View submission')).toBeVisible();
+        await expect(editorPreview.title()).toHaveText('Harbour Draft');
+        await expect(editorPreview.sideValue('Section')).toHaveText('Articles');
+        await expect(editorPreview.publishedLine()).toHaveCount(0);
+        await expect(editorPreview.versionsPart()).toHaveCount(0);
 
         // Control: the address "Preview" opened is the one that answered
         // "404 Not Found" to the visitor (Rules 3, 4).
