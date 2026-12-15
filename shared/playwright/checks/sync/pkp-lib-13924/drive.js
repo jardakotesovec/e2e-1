@@ -20,6 +20,9 @@
 //   apa      the style switched to APA and saved, then the CSL plugin's enabled styles cut to IEEE alone
 //            (plugin_settings): the page opened, the select, a save
 //   badloc   the API asked for a language the journal does not support (de), on GET and PUT
+//   json     (round 3, the JSON save) the PUT's edges: the round-2 form body, contentLocale in the body only or
+//            missing, doc missing / a string / a list / not a doc, citationStyle null / a number / unknown,
+//            spaces and empty attrs kept, the GET of an unwritten language (doc null), then the page opened
 //   nostyle  journal K, CSL plugin disabled: a new body text's style select and save
 // No assertions: facts per leg go to result files; the reader judges.
 const fs = require('fs');
@@ -161,7 +164,7 @@ forEachApp(async (app) => {
         const r = await apiAs(page, 'GET', `submissions/${s.id}/publications/${s.pub}/bodyText${loc ? `?contentLocale=${loc}` : ''}`);
         const txt = await r.text();
         let j = null; try { j = JSON.parse(txt); } catch (e) { /* */ }
-        return {status: r.status(), citationStyleIds: j && j.citationStyleIds, contentLocales: j && j.contentLocales, bodyTextContent: flat(j ? j.bodyTextContent : txt, 700), errors: j && !j.bodyTextContent ? flat(txt, 400) : undefined};
+        return {status: r.status(), citationStyleIds: j && j.citationStyleIds, citationStyles: j && j.citationStyles, contentLocales: j && j.contentLocales, bodyTextContent: flat(j ? j.bodyTextContent : txt, 700), errors: j && !j.bodyTextContent ? flat(txt, 400) : undefined};
     };
     const filesDir = () => {
         const cfg = fs.readFileSync(path.isAbsolute(app.configFile) ? app.configFile : path.join(__dirname, '../../../../..', app.configFile), 'utf8');
@@ -340,6 +343,15 @@ forEachApp(async (app) => {
         await open(s);
         await state('apa.cutToIeeeApa');
         fact('apa.cslRows', cslRows(S.J));
+        // Round 3: the saved APA taken out of the enabled list altogether: how the select names it.
+        sql(app, `update plugin_settings set setting_value = '["ieee"]' where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid} and setting_name = 'enabledCitationStyles'`);
+        await open(s);
+        await state('apa.cutToIeee');
+        fact('apa.apiCutToIeee', await apiGet(s));
+        // And the plugin disabled: only IEEE offered.
+        sql(app, `update plugin_settings set setting_value = '0' where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid} and setting_name = 'enabled'`);
+        await open(s);
+        await state('apa.pluginOff');
         // Put J back as it was (no plugin rows).
         sql(app, `delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid}`);
     }
@@ -354,7 +366,7 @@ forEachApp(async (app) => {
         const base = await page.evaluate(() => window.pkp.context.apiBaseUrl);
         const put = async (q, body) => {
             const r = await page.request.fetch(`${base.replace(/\/$/, '')}/submissions/${s.id}/publications/${s.pub}/bodyText${q}`, {
-                method: 'PUT', headers: {'X-Csrf-Token': csrf}, multipart: {bodyText: body}, failOnStatusCode: false});
+                method: 'PUT', headers: {'X-Csrf-Token': csrf, 'Content-Type': 'application/json'}, data: body, failOnStatusCode: false});
             return {status: r.status(), body: flat(await r.text(), 300)};
         };
         const doc = JSON.stringify({doc: {type: 'doc', content: []}});
@@ -362,6 +374,59 @@ forEachApp(async (app) => {
         fact('badloc.put.fr', await put('?contentLocale=fr_CA', doc));
         fact('badloc.put.badStyle', await put('?contentLocale=fr_CA', JSON.stringify({doc: {type: 'doc', content: []}, citationStyle: 'nope'})));
         fact('badloc.put.notDoc', await put('', JSON.stringify({doc: {type: 'paragraph'}})));
+    }
+
+    // ------------------------------------------------------------------ json
+    if (want('json')) {
+        if (!S.s.json) {
+            const t = tag('u48l');
+            const r = await app.api.createSubmission({tag: `${t}json`, context: S.J.path, submitter: S.J.au, title: `PR13924 json ${t}`,
+                decisions: ['skipExternalReview', 'sendToProduction'], citationsRaw: REFS});
+            S.s.json = {id: r.submissionId, pub: r.publicationId};
+            save();
+        }
+        const s = S.s.json;
+        await open(s);
+        const csrf = await page.evaluate(() => window.pkp.currentUser.csrfToken);
+        const base = await page.evaluate(() => window.pkp.context.apiBaseUrl);
+        const endpoint = (q) => `${base.replace(/\/$/, '')}/submissions/${s.id}/publications/${s.pub}/bodyText${q}`;
+        const put = async (q, body, type = 'application/json') => {
+            const r = await page.request.fetch(endpoint(q), {method: 'PUT', headers: {'X-Csrf-Token': csrf, 'Content-Type': type}, data: body, failOnStatusCode: false});
+            return {status: r.status(), body: flat(await r.text(), 300)};
+        };
+        const form = async (q, body) => {
+            const r = await page.request.fetch(endpoint(q), {method: 'PUT', headers: {'X-Csrf-Token': csrf}, multipart: {bodyText: body}, failOnStatusCode: false});
+            return {status: r.status(), body: flat(await r.text(), 300)};
+        };
+        const empty = {type: 'doc', content: []};
+        fact('json.fileBefore', storedPath(s) || 'no file');
+        fact('json.get.fr.unwritten', await apiGet(s, 'fr_CA'));
+        fact('json.form.round2', await form('?contentLocale=en', JSON.stringify({doc: empty})));
+        fact('json.noQueryLocale', await put('', JSON.stringify({doc: empty, contentLocale: 'en'})));
+        fact('json.noDoc', await put('?contentLocale=en', JSON.stringify({citationStyle: 'ieee'})));
+        fact('json.docString', await put('?contentLocale=en', JSON.stringify({doc: 'doc'})));
+        fact('json.docList', await put('?contentLocale=en', JSON.stringify({doc: [1, 2]})));
+        fact('json.docNumber', await put('?contentLocale=en', JSON.stringify({doc: 5})));
+        fact('json.docContentNotList', await put('?contentLocale=en', JSON.stringify({doc: {type: 'doc', content: 'x'}})));
+        fact('json.bodyList', await put('?contentLocale=en', JSON.stringify([1])));
+        fact('json.bodyNotJson', await put('?contentLocale=en', '{not json'));
+        fact('json.styleNull', await put('?contentLocale=en', JSON.stringify({doc: empty, citationStyle: null})));
+        fact('json.styleNumber', await put('?contentLocale=en', JSON.stringify({doc: empty, citationStyle: 5})));
+        fact('json.styleUnknown', await put('?contentLocale=en', JSON.stringify({doc: empty, citationStyle: 'nope'})));
+        fact('json.localeList', await put('?contentLocale[]=en', JSON.stringify({doc: empty})));
+        fact('json.textPlainType', await put('?contentLocale=en', JSON.stringify({doc: empty}), 'text/plain'));
+        fact('json.fileAfterRefusals', storedPath(s) || 'no file');
+        const kept = {type: 'doc', attrs: {}, content: [{type: 'paragraph', content: [{type: 'text', text: '  Spaced  text '}]}, {type: 'paragraph', content: []}]};
+        fact('json.saveSpaced', await put('?contentLocale=en', JSON.stringify({doc: kept})));
+        fact('json.storedSpaced', stored(s));
+        fact('json.get.en', await apiGet(s, 'en'));
+        fact('json.get.fr.stillUnwritten', await apiGet(s, 'fr_CA'));
+        fact('json.saveStyleOnFr', await put('?contentLocale=fr_CA', JSON.stringify({doc: empty, citationStyle: 'ieee'})));
+        fact('json.storedBoth', stored(s));
+        await open(s);
+        await state('json.opened');
+        await pick('French (Canada)', 'json.toFrench');
+        await state('json.french');
     }
 
     // ------------------------------------------------------------------ nostyle
