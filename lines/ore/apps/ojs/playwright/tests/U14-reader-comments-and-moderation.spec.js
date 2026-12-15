@@ -19,8 +19,7 @@
  * A15 ❓ (the landing page's hollow icon is not read),
  * A7 ❓ (the "…" button is reached as the article's only button; nothing
  * asserts its name), A8 ❓ (S3 asserts both numbers leaving the address on
- * the report panel's "Close"), A9 ❓, A10 🐞 (S12 and S13 assert the rows
- * staying blank, the scenario's sentence, never what pressing them does),
+ * the report panel's "Close"), A9 ❓,
  * OMP1 and OPS1 (a press's and a preprint server's). The spec's Coverage
  * section records everything else left out.
  *
@@ -1269,14 +1268,13 @@ test.describe('reader comments & moderation', () => {
         await comments.openTab('Reported');
         await expect(comments.noItems()).toBeVisible();
 
-        // The Tasks panel: the rows about both comments and the report stay, blank (A10's sentence).
+        // The Tasks panel: the rows about both comments and the report are gone; the other article's stays.
         const tasks = new TasksPanel(manager);
         await gotoEditorial(manager, tag);
         await tasks.open();
-        const blank = (rows) => rows.filter({hasNot: manager.locator('.task .details .submission', {hasText: /\S/})});
-        await expect(blank(tasks.rowsOpening(COMMENT_TASK))).toHaveCount(2);
-        await expect(blank(tasks.rowsOpening(REPORT_TASK))).toHaveCount(1);
         await expect(tasks.row(otherText)).toHaveCount(1);
+        await expect(tasks.rowsOpening(COMMENT_TASK)).toHaveCount(1);
+        await expect(tasks.rowsOpening(REPORT_TASK)).toHaveCount(0);
         await expect(tasks.row(approvedText)).toHaveCount(0);
         await expect(tasks.row(pendingText)).toHaveCount(0);
         await expect(tasks.row(reason)).toHaveCount(0);
@@ -1292,9 +1290,10 @@ test.describe('reader comments & moderation', () => {
     test("S13: the writer's account is merged away or removed from the journal", async ({page, asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s13', testInfo);
-        const {mg, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'au', 'ra', 'rb']);
+        const {mg, ed, se, au, ra, rb} = await seedJournal(ojsApi, tag, ['mg', 'ed', 'se', 'au', 'ra', 'rb']);
         const textA = `S13 comment by A ${tag}.`;
         const textB = `S13 comment by B ${tag}.`;
+        const textE = `S13 approved by the editor ${tag}.`;
         const reason = `S13 report by B ${tag}.`;
         const article = await seedArticle(ojsApi, {
             tag,
@@ -1303,9 +1302,21 @@ test.describe('reader comments & moderation', () => {
             userComments: [
                 {user: ra, text: textA, approved: true, reports: [{user: rb, note: reason}]},
                 {user: rb, text: textB, approved: true},
+                {user: ra, text: textE, approved: false},
             ],
         });
         const commentA = article.userComments[0].id;
+
+        // The Journal editor approves A's pending comment on the Comments page (the given).
+        const editor = new CommentsPage(await pageAs(asUser, ed), tag);
+        await editor.goto();
+        await editor.openTab('Hidden/Needs Approval');
+        await editor.viewComment(editor.row(textE));
+        await editor.setApproval('Approve Comment');
+        await editor.openTab('Approved');
+        await editor.viewComment(editor.row(textE));
+        await expect(editor.note()).toContainText(`approved on ${today()} by Eddie Editor.`);
+        await editor.closeCommentPanel();
 
         // The manager's panel holds the rows about both comments and the report (the given).
         const manager = await pageAs(asUser, mg);
@@ -1317,25 +1328,47 @@ test.describe('reader comments & moderation', () => {
         await expect(tasks.row(reason)).toHaveCount(1);
         await tasks.close();
 
-        // "Merge user": B into A; B's comment and B's report gone.
+        // "Merge user": B into A; B's comment and B's report pass to A.
         const users = new UsersPage(manager, tag);
         await users.goto(rb);
         await users.mergeUser(rb, ra);
+        const nameA = ROSTER.ra.slice(0, 2).join(' ');
         const comments = new CommentsPage(manager, tag);
         await comments.goto();
-        await expectOnNoTab(comments, textB);
+        await expect(comments.row(textB)).toHaveCount(1);
+        await expect(comments.userCell(comments.row(textB))).toHaveText(nameA);
+        await comments.openTab('Approved');
+        await expect(comments.row(textB)).toHaveCount(1);
         await comments.openTab('Reported');
-        await expect(comments.noItems()).toBeVisible();
-        await comments.openTab('All');
         await expect(comments.row(textA)).toHaveCount(1);
         await comments.viewComment(comments.row(textA));
-        await expect(comments.noReports()).toBeVisible();
+        await expect(comments.reportRows()).toHaveCount(1);
+        const reportCells = await comments.cells(comments.reportRow(reason));
+        expect(reportCells[0]).toBe(nameA);
         await comments.closeCommentPanel();
         const visitor = new ArticleCommentsPage(page, tag);
         await visitor.goto(article.submissionId);
-        await expect(visitor.comment(textB)).toHaveCount(0);
         await expect(visitor.comment(textA)).toHaveCount(1);
-        await visitor.expectPartCount(VERSION_1, 1);
+        await expect(visitor.comment(textB)).toHaveCount(1);
+        await expect(visitor.author(visitor.comment(textB))).toContainText(nameA);
+        await visitor.expectPartCount(VERSION_1, 3);
+
+        // A moderator's "Merge user": the Journal editor into the Section editor;
+        // the comment the Journal editor approved keeps showing, the note naming
+        // the account merged into (footnote s13).
+        await users.goto(ed);
+        await users.mergeUser(ed, se);
+        await comments.goto();
+        await expect(comments.row(textE)).toHaveCount(1);
+        await comments.openTab('Approved');
+        await expect(comments.row(textE)).toHaveCount(1);
+        await comments.viewComment(comments.row(textE));
+        await expect(comments.note()).toHaveText(APPROVED_NOTE);
+        await expect(comments.note()).toContainText(`approved on ${today()} by Sonia Sectioneditor.`);
+        await comments.closeCommentPanel();
+        await visitor.goto(article.submissionId);
+        await expect(visitor.comment(textE)).toHaveCount(1);
+        await visitor.expectPartCount(VERSION_1, 3);
 
         // "Remove User" on A: A's comment stays listed.
         await users.goto(ra);
@@ -1345,14 +1378,11 @@ test.describe('reader comments & moderation', () => {
         await comments.openTab('Approved');
         await expect(comments.row(textA)).toHaveCount(1);
 
-        // The Tasks panel: the rows about B's comment and B's report stay, blank (A10's sentence).
+        // The Tasks panel: the rows about B's comment and B's report keep their text.
         await gotoEditorial(manager, tag);
         await tasks.open();
-        const blank = (rows) => rows.filter({hasNot: manager.locator('.task .details .submission', {hasText: /\S/})});
-        await expect(blank(tasks.rowsOpening(COMMENT_TASK))).toHaveCount(1);
-        await expect(blank(tasks.rowsOpening(REPORT_TASK))).toHaveCount(1);
-        await expect(tasks.row(textB)).toHaveCount(0);
-        await expect(tasks.row(reason)).toHaveCount(0);
+        await expect(tasks.row(textB)).toHaveCount(1);
+        await expect(tasks.row(reason)).toHaveCount(1);
 
         // Control: the row about A's comment still opens the Comments page with its panel.
         await expect(tasks.row(textA)).toHaveCount(1);
