@@ -1,36 +1,39 @@
 // Issue report docs/issues/U02-A2-activation-pages-no-heading.md (U02 A2): with email
 // validation required, the page the emailed link opens ("Confirm and activate your account")
-// and the page after "Activate Account" have no heading, an empty current breadcrumb and a
-// browser tab without the page's name; the second offers no Login link. Takes the report's
-// Steps on PKP's default test dataset (a dataset fleet, harness.md "Dataset fleets"). The
-// install is served with [email] require_validation = On by a php -S of the script's own
-// (validationServer() of ../register-no-support-contact-empty-page/lib.js: a copy of the
-// fleet's config with that key, base_url and the session cookie changed, at the fleet's
-// port + 25), since the fleet's own config must not be edited. Everything else goes through
-// the screens.
+// has no heading, an empty current breadcrumb and a browser tab without the page's name, and
+// the page after "Activate Account" offers no Login link. Takes the report's Steps on PKP's
+// default test dataset (a dataset fleet, harness.md "Dataset fleets"). The install is served
+// with [email] require_validation = On by a php -S of the script's own (validationServer() in
+// ./lib.js: a copy of the fleet's config with that key, base_url and the session cookie
+// changed, at the fleet's port + 25), since the fleet's own config must not be edited.
+// Everything else goes through the screens.
 //
-//   (default)  1. signed out, Register u02creader on publicknowledge (the pending page: control)
+//   (default)  default theme, every app:
+//              1. signed out, Register u02ir1reader on publicknowledge (the pending page: control)
 //              2. the "Validate Your Account" email's link
 //              3. "Activate Account"
-//              4. the page's "Login" link if any, else the header's "Login"; sign in as u02creader
-//   neighbour  (the fix's, run alone): other message pages keep their state: signed out,
+//              4. the page's "Login" link if any, else the header's "Login", else the Login
+//                 address typed; sign in as u02ir1reader
+//              the Eidos theme, OJS where the theme is listed (main):
+//              5. dbarnes: Website › Plugins, tick "Eidos"; Appearance › Theme "Eidos", Save
+//              6. steps 1 to 4 again as u02ir1eidos
+//   neighbour  (the fix's, run alone): other one-message pages keep their state: signed out,
 //              Login › "Forgot your password?" › dbarnes@mailinator.com › "Reset Password"
 //              (named, with its Login link); dbuskins types the journal's settings address
 //              (the access-denied page, which the fix leaves alone).
 //
-// Reset first:  npm run fleet-prep -- --feature issues-u02c --dataset 3 --reset
-// Run (main):   PROBE_FEATURE=issues-u02c PROBE_AGENT=u02c node bin/probe.js all shared/playwright/checks/issues/activation-pages-no-heading/walk.js [neighbour]
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-u02c-3_5 --dataset 3 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u02c-3_5 PROBE_AGENT=u02c node bin/probe.js all shared/playwright/checks/issues/activation-pages-no-heading/walk.js
-// Facts: .reports/<feature>/u02c/a2-facts[-neighbour][-<run>]-<app>.json
+// Reset first:  npm run fleet-prep -- --feature issues-u02r1 --dataset 2 --reset
+// Run (main):   PROBE_FEATURE=issues-u02r1 PROBE_AGENT=u02r1 node bin/probe.js all shared/playwright/checks/issues/activation-pages-no-heading/walk.js [neighbour]
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-u02r1-3_5 --dataset 2 --reset
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u02r1-3_5 PROBE_AGENT=u02r1 node bin/probe.js all shared/playwright/checks/issues/activation-pages-no-heading/walk.js
+// Facts: .reports/<feature>/u02r1/a2-facts[-neighbour][-<run>]-<app>.json
 const {forEachApp, launch, signIn, signOut, screen, shot, record, idle, sql} = require('../../../probe');
+const L = require('./lib');
 
 const MODE = process.argv[2] || 'steps';
 
 forEachApp(async (app) => {
     if (!app.dataset) throw new Error('walk.js runs on a dataset fleet');
-    const A6 = require('../register-no-support-contact-empty-page/lib');
-    const L = require('./lib');
     const facts = {app: app.name, line: app.line || 'main', mode: MODE};
     const fact = (k, v) => {
         facts[k] = v;
@@ -48,7 +51,7 @@ forEachApp(async (app) => {
     };
     const snap = async (page, name) => {
         record(`a2-${name}`, await screen(page).catch((e) => ({error: e.message})));
-        await shot(page, `a2-${name}`).catch(() => {});
+        await shot(page, `a2-${name}`, {viewport: true}).catch(() => {});
     };
     const ctx = app.contextPath;
     const L35 = app.line && /3_[34]/.test(app.line) ? '' : '/en';
@@ -80,47 +83,82 @@ forEachApp(async (app) => {
         return;
     }
 
-    const server = await A6.validationServer(app, {port: app.port + 25, name: 'u02c'});
+    const server = await L.validationServer(app, {port: app.port + 25, name: 'u02r1'});
     fact('server', {url: server.url});
     const vapp = {...app, baseURL: server.url, url: (p) => `${server.url}${p}`};
-    const {page, close} = await launch(vapp);
-    const who = {givenName: 'u02c', familyName: 'Reader', username: 'u02creader'};
+
+    // Steps 1 to 4 as `who`, under the theme the journal has; `k` prefixes the facts' keys.
+    const activation = async (who, k) => {
+        const {page, close} = await launch(vapp);
+        try {
+            // 1
+            const since = new Date();
+            const from = server.mark();
+            await step(`${k}1 register`, () => L.register(page, ctx, who));
+            await step(`${k}1 pending page`, () => L.readPage(page, null));
+            await snap(page, `${k}1`);
+            // 2
+            const mail = await step(`${k}2 email`, () => L.validationEmail(app, `${who.username}@mailinator.com`, since));
+            if (!mail || !mail.link) throw new Error('no activation link in the email');
+            await step(`${k}2 emailed link page`, async () => L.readPage(page, await page.goto(mail.link)));
+            await snap(page, `${k}2`);
+            // 3
+            await step(`${k}3 activated page`, async () => {
+                const answered = page.waitForResponse((r) => r.request().resourceType() === 'document' && /activateUser/.test(r.url()), {timeout: 60_000});
+                await page.getByRole('link', {name: 'Activate Account', exact: true}).click();
+                const r = await answered;
+                await page.waitForLoadState('load');
+                return L.readPage(page, r);
+            });
+            await snap(page, `${k}3`);
+            fact(`${k}3 account`, sql(app, `SELECT username, disabled, date_validated IS NOT NULL AS validated FROM users WHERE username = '${who.username}'`));
+            // 4
+            await step(`${k}4 sign in`, async () => {
+                const inPage = page.locator('.page a, .system-main a').filter({hasText: /^\s*Login\s*$/});
+                const inHeader = page.locator('.pkp_navigation_user a, #navigationUser a').filter({hasText: /^\s*Login\s*$/});
+                let via;
+                if (await inPage.count()) {
+                    via = 'the page';
+                    await Promise.all([page.waitForLoadState('load'), inPage.first().click()]);
+                } else if (await inHeader.count()) {
+                    via = 'the header';
+                    await Promise.all([page.waitForLoadState('load'), inHeader.first().click()]);
+                } else {
+                    via = 'the Login address typed (no Login link on the page)';
+                    await page.goto(`/index.php/${ctx}${L35}/login`);
+                }
+                await idle(page).catch(() => {});
+                const login = {url: L.rel(page.url()), title: await page.title()};
+                return {via, login, ...(await L.loginHere(page, who.username))};
+            });
+            fact(`${k} server log`, server.since(from).slice(0, 8));
+        } finally {
+            await close();
+        }
+    };
+
     try {
-        // 1
-        const since = new Date();
-        const from = server.mark();
-        await step('1 register', () => A6.register(page, ctx, who));
-        await step('1 pending page', () => L.readPage(page, null));
-        await snap(page, '1');
-        // 2
-        const mail = await step('2 email', () => L.validationEmail(app, `${who.username}@mailinator.com`, since));
-        if (!mail || !mail.link) throw new Error('no activation link in the email');
-        await step('2 emailed link page', async () => L.readPage(page, await page.goto(mail.link)));
-        await snap(page, '2');
-        // 3
-        await step('3 activated page', async () => {
-            const answered = page.waitForResponse((r) => r.request().resourceType() === 'document' && /activateUser/.test(r.url()), {timeout: 60_000});
-            await page.getByRole('link', {name: 'Activate Account', exact: true}).click();
-            const r = await answered;
-            await page.waitForLoadState('load');
-            return L.readPage(page, r);
-        });
-        await snap(page, '3');
-        fact('3 account', sql(app, `SELECT username, disabled, date_validated IS NOT NULL AS validated FROM users WHERE username = '${who.username}'`));
-        // 4
-        await step('4 sign in', async () => {
-            const inPage = page.locator('.page_message .cmp_back_link a, .page a').filter({hasText: /^\s*Login\s*$/});
-            const via = (await inPage.count()) ? 'the page' : 'the header';
-            const link = via === 'the page' ? inPage.first() : page.locator('.pkp_navigation_user a, #navigationUser a').filter({hasText: /^\s*Login\s*$/}).first();
-            await Promise.all([page.waitForLoadState('load'), link.click()]);
-            await idle(page).catch(() => {});
-            const login = {url: page.url().replace(/^https?:\/\/[^/]+/, ''), title: await page.title()};
-            return {via, login, ...(await L.loginHere(page, who.username))};
-        });
-        fact('server log', server.since(from).slice(0, 8));
+        await activation({givenName: 'u02ir1', familyName: 'Reader', username: 'u02ir1reader'}, '');
+        if (app.name === 'ojs') {
+            // 5
+            const {page, close} = await launch(app);
+            let listed = false;
+            try {
+                await signIn(page, 'dbarnes', {contextPath: ctx});
+                const tick = await step('5 dbarnes ticks Eidos', () => L.tickEidos(page, app));
+                listed = !!(tick && tick.listed);
+                if (listed) {
+                    await step('5 dbarnes chooses Eidos, Save', () => L.setTheme(page, app, 'Eidos'));
+                    await signOut(page);
+                }
+            } finally {
+                await close();
+            }
+            // 6
+            if (listed) await activation({givenName: 'u02ir1', familyName: 'Eidos', username: 'u02ir1eidos'}, 'e');
+        }
     } finally {
         record('a2-facts', facts);
-        await close();
         await server.stop();
     }
 });

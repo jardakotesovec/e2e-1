@@ -267,8 +267,8 @@ except the two password boxes, which come back empty and must be retyped.
     account" with one button, "Activate Account". Pressing it enables the
     account and answers "Thank you for activating your account. You may now
     log in using the credentials you supplied when you created your
-    account." Neither page carries a heading, and the second offers no link
-    to the Login page ⚠ [A2](#a2). Signing in now works: on the journal's
+    account." The first page carries no heading; the second, headed
+    "Completed", offers no link to the Login page ⚠ [A2](#a2). Signing in now works: on the journal's
     Login page it lands on the journal's homepage, on the site's Login page
     (after a site-level registration) on the site's journal list. Opening
     the button's own address a second time silently lands on the Login
@@ -752,9 +752,9 @@ Left out of the scenarios above, by reason:
     report (`docs/issues/U02-OMP1-press-site-register-consent-raw-codes.md`)
     proposes, once fixed [report 2026-10-04]
   - with validation required, the page the emailed activation link opens
-    and the thank-you page after "Activate Account" each named in heading,
-    breadcrumb and browser tab, the thank-you page ending with a "Login"
-    link ([A2](#a2); Rule 13): the guard the issue report
+    named in heading, breadcrumb and browser tab, and the thank-you page
+    after "Activate Account" ending with a "Login" link, on the default
+    theme and {OJS} on Eidos ([A2](#a2); Rule 13): the guard the issue report
     (`docs/issues/U02-A2-activation-pages-no-heading.md`) proposes, once
     fixed [report 2026-10-04]
   - registering on the site-wide Register page with a journal's role and
@@ -827,7 +827,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A1](#a1) | Account activation links stop working after 3 days, not the 14 days the configuration file sets | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
-| [A2](#a2) | A new user activating their account sees two pages with no heading and no Login link | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A2](#a2) | A new user activating their account sees a confirmation page with no heading, then no Login link | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
 | [A3](#a3) | Registering on the site-wide Register page ignores an unticked "notify me" box: announcement emails stay on | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A4](#a4) | Journals closed to registration, or offering no role, listed with nothing to tick | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A6](#a6) | With validation required and no technical support contact on the journal, "Register" ends on an empty page and leaves a disabled account nobody can activate | 🐞 | medium · crash: server | issues (claude), 2026-10-04 — re-verified |
@@ -862,22 +862,25 @@ default).
 Basis: probe, 2026-10-04. <sup>[f-a1](#fn-a1)</sup>
 
 <a id="a2"></a>
-**A2 — A new user activating their account sees two pages with no heading and no Login link** · 🐞 · low.
+**A2 — A new user activating their account sees a confirmation page with no heading, then no Login link** · 🐞 · low.
 The page the emailed activation link opens ("Confirm and activate your
-account") and the page after "Activate Account" (the thank-you
-sentence) both have no heading. The title area and the current
-breadcrumb are empty, and the browser tab shows only the journal's
-name, where the other one-message pages (such as "Reset Password" or
-"Registration awaiting verification") carry a title. The second page
-says the user "may now log in" but offers no Login link; its only link
-is the breadcrumb's "Home".
+account") has no heading. Its title area and current breadcrumb are
+empty, and the browser tab shows only the journal's name, where the
+other one-message pages (such as "Reset Password" or "Registration
+awaiting verification") carry a title. The page after "Activate
+Account" says the user "may now log in" but offers no Login link.
+
+With the default theme the header's "Login" link is the way on. With
+the Eidos theme, which is on OJS's `main` only and in no release yet,
+that second page has no link at all, since Eidos's account pages have
+no site header, and the user must type the journal's address. That is
+the same missing Login link, and adding it fixes both themes.
 
 It happens only where an administrator has turned on email validation
 for new accounts (`require_validation` in the install's configuration
 file, off by default), on every journal, press or server of that
 install.
-Basis: probe, 2026-10-04. <sup>[f-a2](#fn-a2)</sup>
-Report: refresh owed — pkp/pkp-lib#13242 (lib/pkp `7c9ea6c85a`, 2026-12-01, the Eidos theme) renamed `templates/frontend/pages/message.tpl` to `system-message.tpl` and added `PKPTemplateManager::displaySystemMessage()`; `RegistrationHandler::activateUser()` now calls it for both activation pages where it displayed `message.tpl` and `error.tpl`, and the PayPal error page it also serves now reads "Error" (retired in Payments & APCs 2026-12-09, pkp-e2e#352 closed); walk whether both pages have their heading on `main` (3.5 unchanged) (2026-12-09)
+Basis: probe, 2026-12-15. <sup>[f-a2](#fn-a2)</sup>
 
 <a id="a3"></a>
 **A3 — Registering on the site-wide Register page ignores an unticked "notify me" box: announcement emails stay on** · 🐞 · medium.
