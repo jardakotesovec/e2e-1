@@ -52,7 +52,7 @@ the app repos: a feature's second green is that run (`VERSIONS.md` step
 | U36 | Submission files | OJS OMP OPS | | pending |  |
 | U38 | Submission activity log & notes | OJS OMP OPS | | pending |  |
 | U39 | Submission & Publisher Libraries | OJS OMP OPS | | pending |  |
-| U40 | Publication metadata | OJS OMP OPS | | pending | To drive (seen in U26's build, 2026-11-12): on OPS a preprint's Author opening the workflow lands on "Title & Abstract", whose request answers 500 and an Error window covers the workflow, on the seeded server and scratch ones, whose section stores no abstract word limit; check first whether a section made on screen does the same (`lines/stable-3_5_0/shared/playwright/checks/U26-stable-3_5_0/K2/k2.js`, `old.js`). |
+| U40 | Publication metadata | OJS OMP OPS | | pending | To drive (seen in U26's build, 2026-11-12): on OPS a preprint's Author opening the workflow lands on "Title & Abstract", whose request answers 500 and an Error window covers the workflow, on the seeded server and scratch ones, whose section stores no abstract word limit; check first whether a section made on screen does the same (`lines/stable-3_5_0/shared/playwright/checks/U26-stable-3_5_0/K2/k2.js`, `old.js`). The cause, read in the code: `TitleAbstractForm::__construct()` takes `$section->getData('wordCount')` uncast from `api/v1/submissions/SubmissionController.php`; `main` has the `(int)` cast since `12c625bd7e` (pkp/pkp-lib#13227), stable-3_5_0 does not (seen again in the pkp-lib#13993 PR review, 2026-12-08). |
 | U41 | Contributors & affiliations | OJS OMP OPS | | pending |  |
 | U42 | Citations & references | OJS OMP OPS | | pending |  |
 | U43 | Funding | OJS OMP OPS | | pending |  |

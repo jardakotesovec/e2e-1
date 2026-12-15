@@ -9,7 +9,7 @@
   - 3.4: none (code)
   - 3.3: none (code)
 - **Introduced** `pkp/omp#1819` for `pkp/pkp-lib#7135` · [17f2661a46](https://github.com/pkp/omp/commit/17f2661a46cb67cabe295071223d64a81e8e42b5) · 2025-02-06 · Bozana Bokan (bozana)
-- **Upstream** none found (2026-10-03)
+- **Upstream** pkp/pkp-lib#14024 (open), the team's copy of this issue
 - **Tracked in** spec U41 [A1](https://github.com/pkp/e2e/blob/main/docs/specs/U41-contributors-and-affiliations.md#a1) (the book page half; the workflow and wizard half is [its own report](https://github.com/pkp/e2e/blob/main/docs/issues/U41-A1-contributor-rows-no-affiliation.md))
 - **Checked** 2026-10-03, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

@@ -2924,7 +2924,7 @@ Contact Author Wendy Wizard Author", Wendy Wizard holding "Wizard
 Institute" in her "Edit" window; the workflow and wizard rows' subtitle
 line was present and empty for every affiliated contributor.
 Issue report: [pkp-e2e#756](https://github.com/pkp/e2e/issues/756) ([docs/issues/U41-A1-contributor-rows-no-affiliation.md](../issues/U41-A1-contributor-rows-no-affiliation.md)).
-Issue report: [pkp-e2e#758](https://github.com/pkp/e2e/issues/758) ([docs/issues/U41-A1-book-page-long-credits-dangling-comma.md](../issues/U41-A1-book-page-long-credits-dangling-comma.md)).
+Issue report: [pkp-e2e#758](https://github.com/pkp/e2e/issues/758) ([docs/issues/U41-A1-book-page-long-credits-dangling-comma.md](../issues/U41-A1-book-page-long-credits-dangling-comma.md)). The team's copy is `pkp/pkp-lib#14024` (2026-12-14).
 
 <a id="fn-f-a2"></a>
 **f-a2 — A2 evidence.** `PKP\author\DAO::delete()` sets
