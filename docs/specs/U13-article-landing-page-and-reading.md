@@ -56,11 +56,21 @@ what a visitor may open is *Subscriptions & open access control*'s.
 | Action | Who may, and when |
 |--------|--------------------|
 | **Read a published version's page** (the current version, or an older one at its own address) | • anyone, signed in or not (Rules 1, 2) <sup>b</sup> <sup>q1</sup> |
-| **Open an unpublished version's page** | • the Journal Manager, the Site Administrator and a Section Editor assigned to the submission, whose workflow offers "Preview" ([Workflow screen & stage access](U24-workflow-screen-and-stage-access.md), Rule 6), under the preview notice (Rule 4)<br>• the submission's Author, by typing the page's address; the Author's workflow offers no "Preview"<br>• a Section Editor, a Subscription Manager, or a Copyeditor, Layout Editor, Proofreader or other assistant role of the journal not assigned to the submission, by typing the page's address, once the submission has reached copyediting or production<br>• a visitor, a Reader and a Reviewer get the "404 Not Found" page (Rule 3) <sup>b</sup> <sup>q3</sup> |
+| **Open an unpublished version's page** | • the Journal Manager, the Site Administrator and a Section Editor assigned to the submission, whose workflow offers "Preview" ([Workflow screen & stage access](U24-workflow-screen-and-stage-access.md), Rule 6), under the preview notice (Rule 4)<br>• the submission's Author, by typing the page's address; the Author's workflow offers no "Preview"<br>• a Section Editor, a Subscription Manager, or a Copyeditor, Layout Editor, Proofreader or other assistant role of the journal not assigned to the submission, by typing the page's address, at any stage<br>• a visitor, a Reader and a Reviewer get the "404 Not Found" page (Rule 3) <sup>b</sup> <sup>q3</sup> |
 | **Open or download a galley** | • anyone who may read the page, on a journal whose content is open and on every preprint server (Rules 10, 11)<br>• on a journal with subscriptions, *Subscriptions & open access control* decides <sup>b</sup> |
 | **Show the citation in another format; download a citation** | • anyone who may read the page, while the "Citation Style Language" plugin is on (Rule 15) <sup>h</sup> |
 | **Configure "How to Cite" and the journal's extra blocks** (the plugins' "Settings" windows, the chart choice) | • whoever opens the Settings pages ([→ settings access](U07-journal-identity-and-about-pages.md#settings-access)), on Settings › Website › "Plugins" and "Appearance" (Rules 16, 17, 19, 20) <sup>i</sup> |
 | **Comment on the article** {OJS} | • described in [Reader comments & moderation](U14-reader-comments-and-moderation.md) |
+
+An application can send a user's API key (made on Profile › "API Key")
+with its request, in the header `Authorization: Bearer {API key}`; no
+screen of the app sends such a request. A journal treats it as that
+user signed in. The key of the Journal Manager or of the submission's
+Author opens an unpublished article's preview, its galley and a new
+version's preview without signing in, and a Reader's key gets the "404
+Not Found" page on the same addresses, as the row "Open an unpublished
+version's page" says for each of them signed in. On a preprint server
+every such request fails ⚠ [OPS10](#ops10). <sup>b</sup>
 
 ## Fields & validation
 
@@ -1380,6 +1390,11 @@ Left out of the scenarios above, by reason:
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
     "HTML") pressed on its preview opening the reader with no outdated
     notice, while an older published version's reader keeps it [incidental 2026-10-02]
+  - a Section Editor not assigned to the submission typing the address
+    of an article still at the Submission stage, the preview opening
+    under "This is a preview and has not been published. View
+    submission", "View submission" left unpressed since it refuses them
+    (Actors row 2; Rule 4; A5) {OJS} [incidental 2026-12-15]
 - **Rarely met**:
   - a galley whose component was made a dependent one after the galley
     was built, which the page no longer lists (Rule 10; Settings
@@ -1429,6 +1444,9 @@ Left out of the scenarios above, by reason:
     computer under the same bar, its title and "Download" unchanged: the
     viewer's own menu, under the bar scenario 2 reads (Fields, the PDF
     reader page)
+  - a request carrying a user's API key {OJS}: no screen sends it, and
+    each key gets what its owner gets signed in, the preview or "404 Not
+    Found", as scenario 4 reads (Actors, under the table; Actors row 2)
 - **Register carries it**:
   - A5 (the Author's "View submission" on the preview, and an
     unassigned Section Editor's, an assistant's or a Subscription
@@ -1456,6 +1474,8 @@ Left out of the scenarios above, by reason:
     Rules 1, 13b)
   - OPS3 (a galley's number address answering "404 Not Found" on a
     preprint server; Rule 13)
+  - OPS10 (a preprint's page, galley or version address requested with
+    a user's API key; Actors, under the table)
   - OJS14 (an older version's galley typed by its number under the
     version's address, landing on the current version's galley, and a
     new version's galley typed the same way answering "404 Not Found"
@@ -1541,7 +1561,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-24; additions
-2026-09-28, 2026-10-02, 2026-10-05, 2026-10-27, 2026-12-01, 2026-12-08 and 2026-12-09), unreviewed unless an entry notes otherwise; the team settles them on spec review.
+2026-09-28, 2026-10-02, 2026-10-05, 2026-10-27, 2026-12-01, 2026-12-08, 2026-12-09 and 2026-12-15), unreviewed unless an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -1578,6 +1598,7 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [OPS7](#ops7) | On a French preprint page the keywords label reads "##preprint.subject## :" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OPS8](#ops8) | On a French page the PDF reader's browser tab reads "##article.pageTitle##" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OPS9](#ops9) | A click on a cover beside its summary text opens nothing, in a journal's issue page and a server's lists | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
+| [OPS10](#ops10) | A preprint's page, galley or version address requested with a user's API key fails with an empty page | 🐞 | minor · crash: server | — |
 | [A3](#a3) | An article with no downloads shows an empty chart instead of "Download data is not yet available." | ❓ | minor | — |
 | [A12](#a12) | Once the first version is unpublished, the page still opens its date line with that version's date | ❓ | minor | — |
 | [A14](#a14) | The "ABNT" citation shortens given names to initials and, on a journal, prints no address or access date | ❓ | minor | — |
@@ -2226,6 +2247,21 @@ The title and the rest of the cover still open the page, so readers get
 there with a second click.
 Basis: probe, 2026-10-01. <sup>[f-ops9](#fn-f-ops9)</sup>
 
+<a id="ops10"></a>
+**OPS10 — A preprint's page requested with a user's API key fails** · 🐞 · minor · crash: server.
+An application that requests a preprint's page, one of its galleys or a
+version's own address with a user's API key in the header
+`Authorization: Bearer {API key}` expects what that user may open, as a
+journal gives it (Actors & permissions, under the table). On a preprint
+server the app fails on the server instead and the browser shows an
+empty page with no title. It happens whoever owns the key (the Journal
+Manager, the submission's Author, a Reader) and whether the preprint is
+posted or not, so even a posted preprint's page fails. No screen sends the
+header, so readers and editors in the browser never meet it; an
+application that uses an API key to fetch preprints gets nothing, and
+nobody gains access.
+Basis: probe, 2026-12-15. <sup>[f-ops10](#fn-f-ops10)</sup>
+
 ### Retired
 
 <a id="ojs1"></a>
@@ -2326,6 +2362,24 @@ the access-denied page there. Reading the page, a format, a citation
 download, the PDF reader and its "Download" left the mail catcher's
 counts for the manager, the author, the section editor and the Reader,
 and the manager's and the author's "Tasks" counts, unchanged.
+The API key: `ArticleHandler::authorize()` and
+`PreprintHandler::authorize()` read an `Authorization: Bearer {key}`
+header and pass the decoded key to `setApiToken()`, so the request runs
+as the key's owner; OPS's decoding call fails (note f-ops10).
+Live-probed 2026-12-15 (Actors, under the table; Rule 3; OPS10), OJS and
+OPS `main`, two runs on scratch contexts whose config sets
+`api_key_secret`: keys made with "Create API Key" on Profile › "API Key"
+by the Journal Manager, the Author and the Reader (172 characters) were
+sent with requests carrying no session, to a published article's page
+and PDF galley, an unpublished article's page and PDF galley, and the own
+address of a published article's new, unpublished version. On the
+journal the manager's and the Author's keys opened all five (200), the
+two pages under "This is a preview and has not been published. View
+submission" and the galley in the PDF reader; the Reader's key opened
+the published page and galley and got "404 Not Found" on the three
+unpublished addresses, as the Reader signed in does. On the server all
+five answered 500 for each key (note f-ops10). Signed in without the
+header, the same three users got what Actors row 2 says on both apps.
 
 <a id="fn-q1"></a>
 **q1** — Live-probed 2026-09-25 (Actors preamble, row 1), OJS and OPS:
@@ -2640,6 +2694,22 @@ under a dialog "Error", "The current role does not have access to this
 operation.", "OK"; the journal's Subscription Manager, like the Author,
 to `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`.
 No request failed and no browser dialog opened.
+Live-probed 2026-12-15 (Actors row 2; Rules 3, 4; A5; OPS1), OJS and
+OPS `main`, two runs on scratch contexts: the 2026-12-02 reads above
+held, both apps, for an item in Production. On the journal, an article
+still at the Submission stage, never published, opened under "This is a
+preview and has not been published. View submission" for the unassigned
+Section Editor, the Copyeditor and the Subscription Manager, each typing
+its address, and for the manager, whose "View submission" landed on
+`…workflowMenuKey=workflow_1`, the Submission stage: the stage limit the
+row once named is 3.5's and older (A5); `Repository::_roleCanPreview()`
+checks the roles only. A preprint server's submission sits in Production
+from the start. The visitor, the Reader and an unassigned Reviewer (OJS)
+got "404 Not Found" on both items. A new version's preview read the
+label line "Preprint / 2026-12-15 (Author's Original 1.1)" (the second
+version), and with the publication's creation moved ten days back on the
+scratch server, a preprint never posted read "Preprint / 2026-12-15
+(Unassigned version (2026-12-05))".
 
 <a id="fn-q4"></a>
 **q4** — Live-probed 2026-09-25 (Rule 5; A6), OJS and OPS: an article
@@ -3932,6 +4002,26 @@ keywords and the details line) opened nothing; on the journal's current
 issue page the author line's row, 25 px, opened nothing and the cover's
 middle opened the article. A press's catalog has no such band.
 Issue report: [pkp-e2e#216](https://github.com/pkp/e2e/issues/216) ([docs/issues/U13-OPS9-preprint-summary-cover-middle-dead.md](../issues/U13-OPS9-preprint-summary-cover-middle-dead.md)). The team's copy for OPS is `pkp/pkp-lib#13775` (2026-11-10).
+
+<a id="fn-f-ops10"></a>
+**f-ops10** — Note b: `PreprintHandler::authorize()` decodes the key
+with `JWT::decode($jwt, $secret, ['HS256'])`, php-jwt 5's form. lib/pkp
+ships php-jwt v6.11.1, whose third parameter is `?stdClass &$headers`,
+so PHP stops at the call before the key is read; read from the code, any
+value after "Bearer" fails the same way. OJS's
+`ArticleHandler::authorize()` passes `new Key($secret, 'HS256')` since
+pkp/pkp-lib#9110 (`6f27726daa`, 2023-06-27); OPS's call was left as it
+was. `stable-3_5_0` carries the same OPS call and php-jwt version (code
+read). Live-probed 2026-12-15 (note b), OPS `main` (`5706ab4a74`), two
+runs on scratch servers: with the manager's, the Author's and the
+Reader's keys, a posted preprint's page and PDF galley, an unposted
+preprint's page and PDF galley, and a new version's own address each
+answered 500 with an empty page and no title, in the browser and to a
+request with no session alike, 15 times per run (five addresses × three
+keys); the server log read "PHP Fatal error: Uncaught Error:
+Firebase\JWT\JWT::decode(): Argument #3 ($headers) could not be passed
+by reference in …/pages/preprint/PreprintHandler.php" each time. No
+answer carried the secret.
 
 ## Reference — entry points & surfaces
 
