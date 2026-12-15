@@ -470,6 +470,26 @@ test.describe('tasks and discussions', () => {
         add = await jm.panel.openAdd();
         await add.cancelUntouched();
 
+        // The longest name (Fields; Rule 1): 256 characters refused under
+        // "Name"; 255 saved, wrapped inside the "Name" column, nothing
+        // scrolling sideways. Its first word, 100 characters with no space,
+        // needs the column to break it anywhere.
+        const LONG = `${'Supplementary_data_set_'.repeat(5).slice(0, 100)} ${'with ordinary words that wrap '.repeat(6)}`.slice(0, 255);
+        await jm.panel.reland();
+        add = await jm.panel.openAdd();
+        await add.nameField().fill(`${LONG}x`);
+        await add.typeMessage('Please check the file.');
+        await add.tick(SECTION_EDITOR);
+        await add.saveExpectRefused();
+        await expect(add.fieldError('title')).toHaveText(TEXT.nameTooLong);
+        await add.nameField().fill(LONG);
+        await add.saveExpectClosed();
+        await jm.panel.expectInGroup(LONG, 'In progress');
+        const layout = await jm.panel.nameLayout(LONG);
+        expect(layout.nameInCell, 'the name inside its "Name" cell').toBe(true);
+        expect(layout.sidewaysScroll, 'nothing scrolls sideways').toEqual([]);
+        expect(layout.lines, 'the name over several lines').toBeGreaterThan(1);
+
         // Control: the same discussion with the Section Editor ticked saves.
         await jm.panel.reland();
         add = await jm.panel.openAdd();

@@ -92,6 +92,7 @@ const TEXT = {
     windowGroups: ['Details', 'Task Information', 'Discussion'],
     required: 'This field is required.',
     twoParticipants: 'At least two participants are required for a discussion.',
+    nameTooLong: 'This may not be greater than 255 characters.',
     creatorMust: 'The creator must participate in the task/discussion.',
     oneOwner: 'There should be one user responsible for the task.',
     reviewersIdentity: 'Cannot disclose the identity of reviewers in the task/discussion.',
@@ -455,6 +456,36 @@ class TasksDiscussionsPanel extends BasePage {
     /** The row's "Name" cell. */
     nameCell(name) {
         return this.row(name).locator('td').nth(0);
+    }
+
+    /**
+     * Where the name of `name` sits (Rule 1): its lines, whether it stays
+     * inside its "Name" cell, and whether anything scrolls sideways: no
+     * scrolling box around the table (the workflow window's, the page) is
+     * wider inside than it shows. The panel widens with its table, so the
+     * table's own edges cannot tell.
+     *
+     * @returns {Promise<{lines: number, nameInCell: boolean, sidewaysScroll: string[]}>}
+     */
+    async nameLayout(name) {
+        return this.row(name)
+            .locator('span[id^="discussion_name_"]')
+            .evaluate((span) => {
+                const box = span.getBoundingClientRect();
+                const cell = span.closest('td, th').getBoundingClientRect();
+                const sidewaysScroll = [];
+                for (let el = span.closest('table').parentElement; el; el = el.parentElement) {
+                    const scrolls = el === document.documentElement || /auto|scroll/.test(getComputedStyle(el).overflowX);
+                    if (scrolls && el.scrollWidth > el.clientWidth + 1) {
+                        sidewaysScroll.push(`${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(/\s+/)[0] : ''} ${el.scrollWidth}>${el.clientWidth}`);
+                    }
+                }
+                return {
+                    lines: Math.round(box.height / parseFloat(getComputedStyle(span).lineHeight)),
+                    nameInCell: box.left >= cell.left - 0.5 && box.right <= cell.right + 0.5 && span.scrollWidth <= span.clientWidth + 1,
+                    sidewaysScroll,
+                };
+            });
     }
 
     /** The name, as the link-styled button that opens the discussion window. */

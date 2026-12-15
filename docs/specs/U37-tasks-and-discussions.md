@@ -126,6 +126,9 @@ one-line description under its heading (Rule 6). <sup>m</sup>
    rows are grouped under three headings, always in this order: "Yet to
    begin", "In progress" and "Closed"; an empty group reads "No Items".
    Within a group the oldest item comes first. <sup>j</sup>
+   A long name wraps inside the "Name" column, a word too long for the
+   column broken anywhere, so the table fits and nothing scrolls sideways.
+   <sup>td24</sup>
    A screen reader hears a task row's "Started" and "Closed" boxes under
    one name, the task's own; only their column tells them apart ⚠
    [A32](#a32). <sup>td20</sup>
@@ -923,6 +926,14 @@ and the tooling recipe are in the footnote. <sup>s</sup>
      check the margins." in the message box, tick the Section Editor,
      press "Save", and reload the page: no prompt, and "Margin note" is
      listed under "In progress" (Rules 11b, 11c, 11d).
+   - **The longest name**: press "Add", type in "Name" a name of 256
+     characters whose first word is 100 characters with no space, type
+     "Please check the file." in the message box, tick the Section Editor
+     and press "Save": "This may not be greater than 255 characters."
+     shows under "Name"; delete the last character and press "Save": the
+     window closes, and under "In progress" the row shows the whole name
+     over several lines inside the "Name" column, with nothing on the page
+     scrolling sideways (Fields; Rule 1).
    - **Control**: press "Add", type "Layout question" in "Name" and "Is
      the layout final?" in the message box, tick the Section Editor and
      press "Save": the discussion is saved under "In progress", so the
@@ -2224,6 +2235,9 @@ Basis: probe. <sup>[f-ops2](#fn-ops2)</sup>
 
 <a id="fn-td23"></a>
 **td23** — Live-probed 2026-10-05 (Rule 13d; A36; all three apps, two runs, two browsers at once on a scratch journal): a discussion written by the Section Editor (Moderator) with the Journal Manager and a second Section Editor, the Journal Manager's window open while the Section Editor unticked them in "Edit" and saved; the Journal Manager's "Add New Message" › "Save" answered 422 and showed "Error" "An unexpected error has occurred. Please reload the page and try again." with "OK", and after a reload the window read "To add a new message, please assign yourself as a participant."; the Section Editor's reply after the Journal Manager unticked them from a discussion the Journal Manager wrote: 401 "You do not have permission to modify this discussion." (`user.authorization.submissionQuery.edit`), and after a reload no row for it.
+
+<a id="fn-td24"></a>
+**td24** — Live-probed 2026-12-15 (Rule 1; all three apps, and OJS on `ore`) at pkp/ui-library#1092 `d14242de2e` before its merge (squashed as `21d89ad78d`; on `ore` #1093 as `0ddc7c7e3b`), pkp/pkp-lib#12411, with the kept check `shared/playwright/checks/sync/ui-library-1092/walk.js`: discussions and a task named with spaced prose (99–113 characters), 255 characters and a 103-character word, read on the editor's workflow and the reviewer's steps 3 and 4 at 1024, 1280 and 1600 px. Every name wrapped inside its cell and nothing scrolled sideways; on the editor's workflow at 1280 px "Name" 177 px, "Activity" 134 px, a 255-character name over 15 lines. Before the change (`bb10ceeb`) the table, and the panel with it, grew to 1129 px in the workflow window's 550 px, which scrolled sideways, and the reviewer's step 4 page scrolled sideways. `DiscussionManagerCellName.vue` (`max-w-[40em]`, `[overflow-wrap:anywhere]`), `DiscussionManagerCellActivity.vue` (`max-w-[25em]`).
 
 <a id="fn-a2"></a>
 **f-a2** — `DiscussionManagerFormModal.vue` `#description` = `discussion.form.description` "Open for What? Open to What? Beyond Content" (lib/pkp `locale/en/submission.po`), for add and edit alike. Live-probed 2026-09-04 (Reviewer's review probes, the reviewer's "Add" window). Live-probed 2026-09-23 on all three apps: the line in every "Add" window (Journal Manager, Site Administrator, Editor, Section Editor, Copyeditor, Author, a Reviewer under each review type) and every "Edit" window driven.
