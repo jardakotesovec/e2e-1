@@ -1282,6 +1282,10 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         const r4 = `${tag}rd`;
         const r5 = `${tag}re`;
         const r6 = `${tag}rf`;
+        // The Funding Coordinator: a throwaway account in the press's
+        // default Funding coordinator group, an assistant group with the
+        // review stages (fn-s9).
+        const fc = `${tag}fc`;
         await ompApi.createContext({
             tag,
             users: [
@@ -1293,6 +1297,7 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
                 user(r4, 'Cora', 'Canc', ['externalReviewer']),
                 user(r5, 'Olga', 'Ovreq', ['externalReviewer']),
                 user(r6, 'Otto', 'Ovrev', ['externalReviewer']),
+                user(fc, 'Fern', 'Fundco', ['funding']),
             ],
         });
         // Six monographs in external review round 1 (fn-s9): "Bare study"
@@ -1314,6 +1319,7 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
                     {username: r3, status: 'declined'},
                 ],
             }],
+            participants: [{username: fc, role: 'funding'}],
         });
         // …"Revise study", with revisions requested this round, and
         // "Resubmit study", with revisions to be taken to a new round…
@@ -1327,11 +1333,13 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         });
         // …and "Accepted study", whose single reviewer has accepted (the
         // cancel leg's; a cancelled status has no key, so the editor
-        // cancels on screen, fn-s9).
+        // cancels on screen, fn-s9). The Funding Coordinator is assigned
+        // to "Pending study" and to this one (fn-s9).
         await ompApi.createSubmission({
             tag, context: tag, submitter: `${tag}au`, title: `rve${tag}`,
             decisions: ['skipInternalReview'],
             reviewRounds: [{stage: 'external', reviewers: [{username: r4, status: 'accepted'}]}],
+            participants: [{username: fc, role: 'funding'}],
         });
         // …and "Overdue study", with one request out, unanswered, and one
         // reviewer who has accepted; their dates are moved on screen below
@@ -1609,7 +1617,62 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         await dash.closeActivityPopover(acceptedRow);
         await expect(cancelled).toHaveCount(1);
 
-        // Due tomorrow: on "Overdue study", the unanswered request's ring
+        // Funding Coordinator: signed in, on "Assigned to me", the declined
+        // reviewer's icon on "Pending study" opens "Review Request declined
+        // on {date}" with "Resend Review Request", "View details" and
+        // "Cancel Reviewer", and the cancelled reviewer's icon on "Accepted
+        // study" opens "Review request cancelled by editor" with "Reinstate
+        // Reviewer", as the Press Manager's rows do (Rule 10; the assistant
+        // with the review stage, pkp/pkp-lib#14027). Nothing is pressed in
+        // them. On the scratch press the view holds exactly the two
+        // monographs the coordinator is on; the cell's sentence above the
+        // cancelled icon is A20's and is not asserted.
+        const fcPage = await (await asUser(fc)).newPage();
+        const fcDash = new EditorialDashboardPage(fcPage, tag);
+        await fcDash.goto();
+        await fcDash.expectViewHeading('Assigned to me', 2);
+        const fcPending = fcDash.row(`rvb${tag}`);
+        const fcAccepted = fcDash.row(`rve${tag}`);
+        await expect(fcPending).toBeVisible({timeout: 30_000});
+        await expect(fcAccepted).toBeVisible();
+        // Positive control of the assigned-only scope: a monograph of the
+        // press the coordinator is not on is not listed.
+        await expect(fcDash.row(`rva${tag}`)).toHaveCount(0);
+
+        const fcDeclined = fcDash.activityIndicator(fcPending, /Review Request declined on/);
+        await expect(fcDeclined).toHaveCount(1);
+        await expect(fcDash.indicatorIcon(fcDeclined)).toHaveCount(1);
+        // Control: the same row's open request reads as for the manager.
+        await expect(fcDash.activityIndicator(fcPending, AWAITING)).toHaveCount(1);
+        await fcDeclined.click();
+        const fcDeclinedPopover = fcDash.activityPopover(fcPending);
+        await expect(fcDeclinedPopover).toContainText(/Review Request declined on \d{4}-\d{2}-\d{2}/);
+        await expect(fcDeclinedPopover).toContainText('Dekl');
+        // Its buttons: the review type's own badge, then the three actions.
+        await expect(fcDeclinedPopover.getByRole('button')).toHaveText([
+            /^\s*Anonymous Reviewer\/Anonymous Author\s*$/,
+            /^\s*Resend Review Request\s*$/,
+            /^\s*View details\s*$/,
+            /^\s*Cancel Reviewer\s*$/,
+        ]);
+        await fcDash.closeActivityPopover(fcPending);
+
+        const fcCancelled = fcDash.activityIndicator(fcAccepted, /Review request cancelled by editor/);
+        await expect(fcCancelled).toHaveCount(1);
+        await expect(fcDash.indicatorIcon(fcCancelled)).toHaveCount(1);
+        await fcCancelled.click();
+        const fcCancelledPopover = fcDash.activityPopover(fcAccepted);
+        await expect(fcCancelledPopover).toContainText('Review request cancelled by editor');
+        await expect(fcCancelledPopover).toContainText('Canc');
+        await expect(fcCancelledPopover.getByRole('button')).toHaveText([
+            /^\s*Anonymous Reviewer\/Anonymous Author\s*$/,
+            /^\s*Reinstate Reviewer\s*$/,
+        ]);
+        await fcDash.closeActivityPopover(fcAccepted);
+        await fcPage.close();
+
+        // Due tomorrow: the Press Manager, back on "All in review stage",
+        // on "Overdue study", the unanswered request's ring
         // opens its popover; "Edit Due Date" opens the "Edit Review" window
         // of the workflow's Reviewers panel (U27); its "Response Due Date"
         // set to tomorrow and saved, the list refetches and the ring reads

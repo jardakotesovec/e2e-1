@@ -712,7 +712,8 @@ scenario's starting state are in its footnote.
    asked for revisions to be taken to a new review round; "Accepted
    study", whose single reviewer has accepted; "Overdue study", whose
    round has one review request out, unanswered, and one reviewer who has
-   accepted.
+   accepted; a Funding Coordinator assigned to "Pending study" and
+   "Accepted study".
 
    - **No reviewers yet**: "Bare study"'s cell offers "Assign Reviewers";
      press it: the Add Reviewer window opens; close it.
@@ -757,8 +758,15 @@ scenario's starting state are in its footnote.
      "Review request cancelled by editor" with "Reinstate Reviewer" as its
      only action; press it: the window the Reviewers panel's "Reinstate
      Reviewer" opens appears; close it.
-   - **Due tomorrow**: on "Overdue study", click the unanswered request's
-     countdown ring and press "Edit Due Date": the window the workflow's
+   - **Funding Coordinator**: signed in as the Funding Coordinator, on
+     "Assigned to me", click "Pending study"'s declined reviewer's icon:
+     "Review Request declined on {date}", with "Resend Review Request",
+     "View details" and "Cancel Reviewer"; click "Accepted study"'s
+     cancelled reviewer's icon (the sentence above it: [A20](#a20)):
+     "Review request cancelled by editor", with "Reinstate Reviewer".
+   - **Due tomorrow**: Journal Manager: back on "Active submissions", on
+     "Overdue study", click the unanswered request's countdown ring and
+     press "Edit Due Date": the window the workflow's
      Reviewers panel opens for editing that reviewer's assignment appears
      ([→ deadlines](U27-reviewer-assignment-and-management.md#due-dates));
      set its "Response Due Date" to tomorrow's date in the site's time
@@ -1004,7 +1012,6 @@ Left out of the scenarios above, by reason:
     (`docs/issues/U23-A15-dashboard-sorted-header-not-announced.md`)
     proposes, once fixed [report 2026-10-21]
   - the guard for A10 (issue report `docs/issues/U23-A10-pager-next-lacks-spoken-label.md`): on a list with two pages, every pager button carries a "Go to …" name, "Go to Next" included [report 2026-10-04]
-  - an assigned assistant's row (a Funding Coordinator) carrying "Review Request declined on {date}" and "Review request cancelled by editor" for a round's declined and cancelled reviewers, as the Journal Manager's does (Rule 10) [upstream 2026-12-14]
 - **Nothing new to test**:
   - the "Showing {first} to {last} of {total}" line under the list, and "Previous" and "Next" that cannot be pressed at the ends of the pager (Rule 5)
   - Site Administrator holding Journal Manager in the journal, journal-wide like the Journal Manager (Actors row 2; the Journal Manager's views, scenario 2)
@@ -2168,6 +2175,15 @@ and closed unsubmitted (what a reinstatement does is *Reviewer assignment
 every popover also renders the review-type badge as a button (seen
 2026-11-12, OMP), so a count of all its buttons reads two. The cell's
 sentence after the cancel is A20's (fn-a20) and is not asserted.
+The Funding Coordinator rides on "Pending study" and "Accepted study" as
+`participants: [{username: <fc>, role: 'funding'}]`, the default Funding
+coordinator group, which has the review stage (OJS: `assistant.rita`;
+OMP: a throwaway account with the `funding` role on the scratch press).
+It signs in after the on-screen cancel, reads the two icons' popovers on
+"Assigned to me" by the submissions' titles (other seeded rows may list
+there too), and the Journal Manager signs in again for the due-date
+legs; the evidence is note k's (pkp/pkp-lib#14027, driven at its head
+before the merge).
 The reviewer accepts and later completes through their own wizard
 ([reviewer flows](U28-reviewers-review.md)), the list reloaded after
 each.

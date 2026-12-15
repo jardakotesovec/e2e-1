@@ -51,6 +51,9 @@ const {
 const {waitForLegacyFormSettled} = require('../support/legacy.js');
 
 const JOURNAL = 'publicknowledge';
+/** The seeded Funding Coordinator: the default Funding coordinator group,
+ * the one assistant group with the review stage (users.md). */
+const FUNDING_COORDINATOR = 'assistant.rita';
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
 const BULK_DELETE_CONFIRM =
     'Are you sure you want to delete the selected items? This action cannot be undone. Please confirm to proceed.';
@@ -1195,7 +1198,10 @@ test.describe('submissions dashboard', () => {
         // cancelled status has no key, so the cancel is driven on screen),
         // and "Overdue study" with one request out and one reviewer who has
         // accepted (no key seeds a due date, so the editor sets them on
-        // screen through "Edit Due Date"; fn-s9).
+        // screen through "Edit Due Date"; fn-s9). The Funding Coordinator
+        // (`assistant.rita`, the default Funding coordinator group, which
+        // has the review stage) is assigned to "Pending study" and
+        // "Accepted study" (fn-s9).
         await ojsApi.createSubmission({
             tag, context: JOURNAL, submitter: 'author.alex', title: `Bare study ${tag}`,
             decisions: ['sendExternalReview'],
@@ -1209,6 +1215,7 @@ test.describe('submissions dashboard', () => {
                 {username: 'reviewer.paul', status: 'invited'},
                 {username: 'reviewer.amara', status: 'declined'},
             ]}],
+            participants: [{username: FUNDING_COORDINATOR, role: 'funding'}],
         });
         await ojsApi.createSubmission({
             tag, context: JOURNAL, submitter: 'author.alex', title: `Revise study ${tag}`,
@@ -1222,6 +1229,7 @@ test.describe('submissions dashboard', () => {
             tag, context: JOURNAL, submitter: 'author.alex', title: `Accepted study ${tag}`,
             decisions: ['sendExternalReview'],
             reviewRounds: [{reviewers: [{username: 'reviewer.adam', status: 'accepted'}]}],
+            participants: [{username: FUNDING_COORDINATOR, role: 'funding'}],
         });
         await ojsApi.createSubmission({
             tag, context: JOURNAL, submitter: 'author.alex', title: `Overdue study ${tag}`,
@@ -1491,6 +1499,66 @@ test.describe('submissions dashboard', () => {
         // Closed unsubmitted, the reviewer stays cancelled.
         await expect(dash.activityIndicator(rowAccepted, /Review request cancelled by editor/)).toHaveCount(1);
 
+        // Funding Coordinator: signed in, on "Assigned to me", the declined
+        // reviewer's icon on "Pending study" opens "Review Request declined
+        // on {date}" with "Resend Review Request", "View details" and
+        // "Cancel Reviewer", and the cancelled reviewer's icon on "Accepted
+        // study" opens "Review request cancelled by editor" with "Reinstate
+        // Reviewer", as the Journal Manager's rows do (Rule 10; the
+        // assistant with the review stage, pkp/pkp-lib#14027). Nothing is
+        // pressed in them. The rows are read by the tag's search, other
+        // seeded rows listing there too (fn-s9); the cell's sentence above
+        // the cancelled icon is A20's and is not asserted.
+        const fcPage = await (await asUser(FUNDING_COORDINATOR)).newPage();
+        const fcDash = new EditorialDashboardPage(fcPage, JOURNAL);
+        await fcDash.goto();
+        await fcDash.expectViewHeading('Assigned to me');
+        const fcListed = fcPage.waitForResponse(
+            (r) => /\/_submissions\/assigned\?/.test(r.url()) && r.url().includes(tag),
+            {timeout: 30_000}
+        );
+        await fcDash.searchFor(tag);
+        expect((await fcListed).ok()).toBe(true);
+        const fcPending = fcDash.row(`Pending study ${tag}`);
+        const fcAccepted = fcDash.row(`Accepted study ${tag}`);
+        await expect(fcPending).toBeVisible({timeout: 30_000});
+        await expect(fcAccepted).toBeVisible();
+        // Positive control of the assigned-only scope: a tagged submission
+        // the coordinator is not on is not listed.
+        await expect(fcDash.row(`Bare study ${tag}`)).toHaveCount(0);
+
+        const fcDeclined = fcDash.activityIndicator(fcPending, /Review Request declined on/);
+        await expect(fcDeclined).toHaveCount(1);
+        await expect(fcDash.indicatorIcon(fcDeclined)).toHaveCount(1);
+        // Control: the same row's open request reads as for the manager.
+        await expect(fcDash.activityIndicator(fcPending, /Awaiting Response from the reviewer/)).toHaveCount(1);
+        await fcDeclined.click();
+        const fcDeclinedPopover = fcDash.activityPopover(fcPending);
+        await expect(fcDeclinedPopover).toContainText(/Review Request declined on \d{4}-\d{2}-\d{2}/);
+        await expect(fcDeclinedPopover).toContainText('Amara Reviewer');
+        // Its buttons: the review type's own badge, then the three actions.
+        await expect(fcDeclinedPopover.getByRole('button')).toHaveText([
+            /^\s*Anonymous Reviewer\/Anonymous Author\s*$/,
+            /^\s*Resend Review Request\s*$/,
+            /^\s*View details\s*$/,
+            /^\s*Cancel Reviewer\s*$/,
+        ]);
+        await fcDash.closeActivityPopover(fcPending);
+
+        const fcCancelled = fcDash.activityIndicator(fcAccepted, /Review request cancelled by editor/);
+        await expect(fcCancelled).toHaveCount(1);
+        await expect(fcDash.indicatorIcon(fcCancelled)).toHaveCount(1);
+        await fcCancelled.click();
+        const fcCancelledPopover = fcDash.activityPopover(fcAccepted);
+        await expect(fcCancelledPopover).toContainText('Review request cancelled by editor');
+        await expect(fcCancelledPopover).toContainText('Adam Reviewer');
+        await expect(fcCancelledPopover.getByRole('button')).toHaveText([
+            /^\s*Anonymous Reviewer\/Anonymous Author\s*$/,
+            /^\s*Reinstate Reviewer\s*$/,
+        ]);
+        await fcDash.closeActivityPopover(fcAccepted);
+        await fcPage.close();
+
         /**
          * Press "Edit Due Date" in the row's open popover: the window the
          * workflow's Reviewers panel opens for editing that reviewer's
@@ -1513,10 +1581,11 @@ test.describe('submissions dashboard', () => {
             await dash.closeActivityPopover(row);
         };
 
-        // Due tomorrow: on "Overdue study", the unanswered request's ring
-        // (in time: no attention color); "Edit Due Date", "Response Due
-        // Date" set to tomorrow and saved: back on the list the ring reads
-        // 1 (Rule 10; the site's day, A21 not asserted).
+        // Due tomorrow: the Journal Manager, back on "Active submissions"
+        // (the list still searched for the tag), on "Overdue study": the
+        // unanswered request's ring (in time: no attention color); "Edit Due
+        // Date", "Response Due Date" set to tomorrow and saved: back on the
+        // list the ring reads 1 (Rule 10; the site's day, A21 not asserted).
         const rowOverdue = dash.row(`Overdue study ${tag}`);
         const request = dash.activityIndicator(rowOverdue, /Awaiting Response from the reviewer/);
         await expect(request).toHaveCount(1);
