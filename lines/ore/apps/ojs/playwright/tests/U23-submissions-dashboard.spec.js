@@ -45,6 +45,9 @@ const {
 } = require('../pages/ReviewStagePages.js');
 
 const JOURNAL = 'publicknowledge';
+/** The seeded Funding Coordinator: the default Funding coordinator group,
+ * the one assistant group with the review stage (users.md). */
+const FUNDING_COORDINATOR = 'assistant.rita';
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
 const BULK_DELETE_CONFIRM =
     'Are you sure you want to delete the selected items? This action cannot be undone. Please confirm to proceed.';
@@ -804,7 +807,9 @@ test.describe('submissions dashboard', () => {
         // Four submissions in external review round 1: one with no
         // reviewers, one with two invitations out and a third reviewer who
         // declined, one with revisions requested this round and one with
-        // revisions to be taken to a new round (fn-s9).
+        // revisions to be taken to a new round. The Funding Coordinator
+        // (`assistant.rita`, the default Funding coordinator group, which
+        // has the review stage) is assigned to the second (fn-s9).
         await ojsApi.createSubmission({
             tag, context: JOURNAL, submitter: 'author.alex', title: `norev ${tag}`,
             decisions: ['sendExternalReview'],
@@ -818,6 +823,7 @@ test.describe('submissions dashboard', () => {
                 {username: 'reviewer.paul', status: 'invited'},
                 {username: 'reviewer.amara', status: 'declined'},
             ]}],
+            participants: [{username: FUNDING_COORDINATOR, role: 'funding'}],
         });
         await ojsApi.createSubmission({
             tag, context: JOURNAL, submitter: 'author.alex', title: `revreq ${tag}`,
@@ -906,6 +912,43 @@ test.describe('submissions dashboard', () => {
         await expect(declinedPopover.getByRole('button', {name: 'Cancel Reviewer', exact: true})).toBeVisible();
         await expect(declinedPopover.getByRole('button', {name: 'Unassign', exact: true})).toHaveCount(0);
         await dash.closeActivityPopover(rowTwoRev);
+
+        // Funding Coordinator: signed in, on "Assigned to me", the second
+        // row's declined reviewer's icon opens "Review Request declined on
+        // {date}" with "Resend Review Request", "View details" and "Cancel
+        // Reviewer", as the Journal Manager's does (Rule 10; the assigned
+        // assistant with the review stage, pkp/pkp-lib#14028 on ore).
+        // Nothing is pressed in it. The row is read by the tag's search
+        // (fn-s9); the Journal Manager's page stays as it was.
+        const fcPage = await (await asUser(FUNDING_COORDINATOR)).newPage();
+        const fcDash = new EditorialDashboardPage(fcPage, JOURNAL);
+        await fcDash.goto();
+        await fcDash.expectViewHeading('Assigned to me');
+        const fcListed = fcPage.waitForResponse(
+            (r) => /\/_submissions\/assigned\?/.test(r.url()) && r.url().includes(tag),
+            {timeout: 30_000}
+        );
+        await fcDash.searchFor(tag);
+        expect((await fcListed).ok()).toBe(true);
+        const fcTwoRev = fcDash.row(`tworev ${tag}`);
+        await expect(fcTwoRev).toBeVisible({timeout: 30_000});
+        // Positive control of the assigned-only scope: a tagged submission
+        // the coordinator is not on is not listed.
+        await expect(fcDash.row(`norev ${tag}`)).toHaveCount(0);
+        // Control: the same row's two open requests read as for the manager.
+        await expect(fcDash.activityIndicator(fcTwoRev, /Awaiting Response from the reviewer/)).toHaveCount(2);
+        const fcDeclined = fcDash.activityIndicator(fcTwoRev, /Review Request declined on/);
+        await expect(fcDeclined).toHaveCount(1);
+        await fcDeclined.click();
+        const fcDeclinedPopover = fcDash.activityPopover(fcTwoRev);
+        await expect(fcDeclinedPopover).toContainText(/Review Request declined on \d{4}-\d{2}-\d{2}/);
+        await expect(fcDeclinedPopover).toContainText('Amara Reviewer');
+        await expect(fcDeclinedPopover.getByRole('button', {name: 'Resend Review Request', exact: true})).toBeVisible();
+        await expect(fcDeclinedPopover.getByRole('button', {name: 'View details', exact: true})).toBeVisible();
+        await expect(fcDeclinedPopover.getByRole('button', {name: 'Cancel Reviewer', exact: true})).toBeVisible();
+        await expect(fcDeclinedPopover.getByRole('button', {name: 'Unassign', exact: true})).toHaveCount(0);
+        await fcDash.closeActivityPopover(fcTwoRev);
+        await fcPage.close();
 
         // "View details": the window the workflow's Reviewers panel opens
         // for that reviewer ("Review Details: {title}") appears; closing it

@@ -607,7 +607,7 @@ scenario's starting state are in its footnote.
    no reviewers yet, one whose round has two review requests out,
    unanswered, and a third reviewer who declined, one whose author was
    asked for revisions this round, and one asked for revisions to be taken
-   to a new review round.
+   to a new review round; a Funding Coordinator assigned to the second.
 
    - **No reviewers yet**: the first row's cell offers "Assign Reviewers";
      press it: the Add Reviewer window opens; close it.
@@ -620,8 +620,13 @@ scenario's starting state are in its footnote.
    - **The declined reviewer's popover**: click the icon: "Review Request
      declined on {date}", with "Resend Review Request", "View details" and
      "Cancel Reviewer".
-   - **"View details"**: press it: the window the workflow's Reviewers
-     panel opens for that reviewer appears; close it.
+   - **Funding Coordinator**: signed in as the Funding Coordinator, on
+     "Assigned to me", click the second row's declined reviewer's icon:
+     "Review Request declined on {date}", with "Resend Review Request",
+     "View details" and "Cancel Reviewer", as the Journal Manager's.
+   - **"View details"**: Journal Manager: back on the list, press it: the
+     window the workflow's Reviewers panel opens for that reviewer appears;
+     close it.
    - **Reviewer**: one of the two accepts the request.
    - **The accepted request**: back on the list, that reviewer's indicator
      is still a countdown ring; its popover reads "Ongoing review - request
@@ -811,8 +816,6 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - an assigned assistant's row (a Funding Coordinator) carrying "Review Request declined on {date}" and "Review request cancelled by editor" for a round's declined and cancelled reviewers, as the Journal Manager's does (Rule 10) [upstream 2026-12-14]
 - **Nothing new to test**:
   - the "Showing {first} to {last} of {total}" line under the list, and "Previous" and "Next" that cannot be pressed at the ends of the pager (Rule 5)
   - Site Administrator holding Journal Manager in the journal, journal-wide like the Journal Manager (Actors row 2; the Journal Manager's views, scenario 2)
@@ -1724,6 +1727,15 @@ request accepted" popover instead, which is what the "accepted request"
 bullet reads after the reviewer's on-screen accept. The declined
 reviewer's icon and popover are the declined row of the Rule 10 table
 (fn-k). "View details" opens the "Review Details: {title}" window (fn-k).
+The Funding Coordinator rides on the second submission as
+`participants: [{username: <fc>, role: 'funding'}]`, the default Funding
+coordinator group, which has the review stage (OJS: `assistant.rita`;
+OMP: a throwaway account with the `funding` role on the scratch press).
+It signs in in its own session after the Journal Manager's declined
+popover, reads the declined icon's popover on "Assigned to me" by the
+tag's search (the first submission, which it is not on, stays unlisted),
+and the Journal Manager's list carries on; the evidence is note k's
+(pkp/pkp-lib#14028 on `ore`).
 The reviewer accepts and later completes through their own wizard
 ([reviewer flows](U28-reviewers-review.md)), the list reloaded after
 each.

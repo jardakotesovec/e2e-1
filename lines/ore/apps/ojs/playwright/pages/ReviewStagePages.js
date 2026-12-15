@@ -1340,6 +1340,36 @@ exports.saveEditReview = async function saveEditReview(page, modal) {
 };
 
 /**
+ * Cancel an answered assignment through the row's "More Actions" ›
+ * "Cancel Reviewer" with the window's message as it opens: the press is
+ * bounded by the grid's answer (…/reviewer-grid/update-cancel-review) and
+ * the form going, never by the "Reviewer cancelled." toast, so it serves a
+ * roster editor on `publicknowledge` too (patterns.md parallel lesson 2).
+ * Used to reach a cancelled assignment, which no scenario key seeds
+ * (scenarios.md "Field shapes not built yet").
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} row the reviewer's panel row
+ */
+exports.cancelReviewer = async function cancelReviewer(page, row) {
+    await exports.clickRowAction(page, row, 'Cancel Reviewer');
+    const modal = exports.legacyModal(page, 'cancelReviewForm');
+    await expect(modal.locator('.tox-tinymce')).toHaveCount(1, {timeout: 30_000});
+    await waitForLegacyFormSettled(page, modal);
+    const answered = page.waitForResponse(
+        (r) => r.url().includes('update-cancel-review') && r.request().method() === 'POST',
+        {timeout: 30_000}
+    );
+    await modal
+        .locator('form#cancelReviewForm')
+        .getByRole('button', {name: 'Cancel Reviewer', exact: true})
+        .click();
+    expect((await answered).ok()).toBeTruthy();
+    await expect(modal.locator('form#cancelReviewForm')).toBeHidden({timeout: 30_000});
+    await waitForJQueryIdle(page);
+};
+
+/**
  * The Edit Review window's "Files To Be Reviewed" checkbox of one file.
  *
  * @param {import('@playwright/test').Locator} modal from openEditReview
