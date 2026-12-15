@@ -24,6 +24,10 @@
 //            missing, doc missing / a string / a list / not a doc, citationStyle null / a number / unknown,
 //            spaces and empty attrs kept, the GET of an unwritten language (doc null), then the page opened
 //   nostyle  journal K, CSL plugin disabled: a new body text's style select and save
+//   label    (round 4, savedCitationStyleLabel) journal K, CSL plugin disabled: the stored style set on disk to
+//            Vancouver, ABNT, an unknown ID: the select and the GET; a save with the greyed style kept; French
+//            (unwritten) chosen and back; IEEE chosen and saved; then the plugin on with the style not enabled
+// Every plugin_settings write goes through sqlw(), which empties the fleet's Laravel cache so the app reads it.
 // No assertions: facts per leg go to result files; the reader judges.
 const fs = require('fs');
 const path = require('path');
@@ -72,6 +76,14 @@ forEachApp(async (app) => {
         fact('seed', S);
     }
     const ctxId = (C) => sql(app, `select journal_id from journals where path = '${C.path}'`);
+    // A plugin_settings row written by SQL is read only once the fleet's Laravel cache is emptied (patterns.md "sql").
+    const flushCache = () => {
+        for (const d of ['opcache', `opcache-ds${app.dataset}`, '_db']) {
+            const dir = path.join(path.resolve(app.root), 'cache', d);
+            if (fs.existsSync(dir)) for (const e of fs.readdirSync(dir)) if (!e.startsWith('.')) fs.rmSync(path.join(dir, e), {recursive: true, force: true});
+        }
+    };
+    const sqlw = (q) => { const r = sql(app, q); flushCache(); return r; };
     const cslRows = (C) => sql(app, `select setting_name || '=' || coalesce(setting_value, '<NULL>') from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${ctxId(C)} order by 1`).split('\n').filter(Boolean);
 
     const {page, close} = await launch(app);
@@ -164,7 +176,7 @@ forEachApp(async (app) => {
         const r = await apiAs(page, 'GET', `submissions/${s.id}/publications/${s.pub}/bodyText${loc ? `?contentLocale=${loc}` : ''}`);
         const txt = await r.text();
         let j = null; try { j = JSON.parse(txt); } catch (e) { /* */ }
-        return {status: r.status(), citationStyleIds: j && j.citationStyleIds, citationStyles: j && j.citationStyles, contentLocales: j && j.contentLocales, bodyTextContent: flat(j ? j.bodyTextContent : txt, 700), errors: j && !j.bodyTextContent ? flat(txt, 400) : undefined};
+        return {status: r.status(), citationStyleIds: j && j.citationStyleIds, citationStyles: j && j.citationStyles, savedCitationStyleLabel: j && j.savedCitationStyleLabel, contentLocales: j && j.contentLocales, bodyTextContent: flat(j ? j.bodyTextContent : txt, 700), errors: j && !j.bodyTextContent ? flat(txt, 400) : undefined};
     };
     const filesDir = () => {
         const cfg = fs.readFileSync(path.isAbsolute(app.configFile) ? app.configFile : path.join(__dirname, '../../../../..', app.configFile), 'utf8');
@@ -313,8 +325,8 @@ forEachApp(async (app) => {
         // The CSL plugin switched on in J with nothing configured (a journal that enabled it and kept its defaults).
         const s = S.s.apa;
         const cid = ctxId(S.J);
-        sql(app, `delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid}`);
-        sql(app, `insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${cid}, 'enabled', '1', 'bool')`);
+        sqlw(`delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid}`);
+        sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${cid}, 'enabled', '1', 'bool')`);
         fact('apa.cslOn', cslRows(S.J));
         await open(s);
         await state('apa.newDocCslOn');
@@ -335,25 +347,25 @@ forEachApp(async (app) => {
             S.s.apa2 = {id: r.submissionId, pub: r.publicationId};
             save();
         }
-        sql(app, `insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${cid}, 'primaryCitationStyle', 'ieee', 'string')`);
+        sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${cid}, 'primaryCitationStyle', 'ieee', 'string')`);
         await open(S.s.apa2);
         await state('apa.newDocPrimaryIeee');
         // The saved style taken out of the plugin's enabled list: the page, then a save.
-        sql(app, `insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${cid}, 'enabledCitationStyles', '["ieee","apa"]', 'object')`);
+        sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${cid}, 'enabledCitationStyles', '["ieee","apa"]', 'object')`);
         await open(s);
         await state('apa.cutToIeeeApa');
         fact('apa.cslRows', cslRows(S.J));
         // Round 3: the saved APA taken out of the enabled list altogether: how the select names it.
-        sql(app, `update plugin_settings set setting_value = '["ieee"]' where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid} and setting_name = 'enabledCitationStyles'`);
+        sqlw(`update plugin_settings set setting_value = '["ieee"]' where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid} and setting_name = 'enabledCitationStyles'`);
         await open(s);
         await state('apa.cutToIeee');
         fact('apa.apiCutToIeee', await apiGet(s));
         // And the plugin disabled: only IEEE offered.
-        sql(app, `update plugin_settings set setting_value = '0' where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid} and setting_name = 'enabled'`);
+        sqlw(`update plugin_settings set setting_value = '0' where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid} and setting_name = 'enabled'`);
         await open(s);
         await state('apa.pluginOff');
         // Put J back as it was (no plugin rows).
-        sql(app, `delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid}`);
+        sqlw(`delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${cid}`);
     }
 
     // ------------------------------------------------------------------ badloc
@@ -438,6 +450,73 @@ forEachApp(async (app) => {
         await typeAtEnd('Text with the plugin off.');
         fact('nostyle.save', await saveDoc());
         fact('nostyle.stored', stored(s));
+    }
+
+    // ------------------------------------------------------------------ label
+    if (want('label')) {
+        if (!S.s.label) {
+            const t = tag('u48l');
+            const r = await app.api.createSubmission({tag: `${t}label`, context: S.K.path, submitter: S.K.au, title: `PR13924 label ${t}`,
+                decisions: ['skipExternalReview', 'sendToProduction'], citationsRaw: REFS});
+            S.s.label = {id: r.submissionId, pub: r.publicationId, K: true};
+            save();
+        }
+        const s = S.s.label;
+        const kid = ctxId(S.K);
+        sqlw(`delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${kid}`);
+        sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${kid}, 'enabled', '0', 'bool')`);
+        fact('label.csl.K', cslRows(S.K));
+        await open(s);
+        await typeAtEnd('Label seed.');
+        await saveDoc();
+        fact('label.storedSeed', stored(s));
+        // Every "citationStyle" key in the stored file set to `id`, whatever the file's shape.
+        const setStyle = (id) => {
+            const f = path.join(filesDir(), storedPath(s));
+            const walk = (o) => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'citationStyle') o[k] = id; else walk(o[k]); } };
+            const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+            walk(j);
+            fs.writeFileSync(f, JSON.stringify(j));
+            return flat(JSON.stringify(j), 400);
+        };
+        for (const id of ['nlm-citation-sequence', 'associacao-brasileira-de-normas-tecnicas', 'apa', 'not-a-style']) {
+            fact(`label.written.${id}`, setStyle(id));
+            await open(s);
+            await state(`label.opened.${id}`);
+            fact(`label.api.${id}`, await apiGet(s, 'en'));
+        }
+        // Vancouver again: a save with the greyed style left selected.
+        setStyle('nlm-citation-sequence');
+        await open(s);
+        await typeAtEnd(' Saved with Vancouver greyed.');
+        fact('label.saveGreyed', await saveDoc());
+        await state('label.afterSaveGreyed');
+        fact('label.storedAfterSaveGreyed', stored(s));
+        await open(s);
+        await state('label.reopenedAfterSaveGreyed');
+        // French (unwritten) chosen, then English back.
+        await pick('French (Canada)', 'label.toFrench');
+        await state('label.french');
+        fact('label.api.fr', await apiGet(s, 'fr_CA'));
+        await pick('English', 'label.backToEnglish');
+        await state('label.englishBack');
+        // IEEE chosen and saved: the greyed option gone? a reload.
+        await page.locator('#sciflow-citation-style').selectOption('ieee').catch((e) => fact('label.selectErr', String(e.message)));
+        await sleep(1500);
+        await state('label.ieeeChosen');
+        fact('label.saveIeee', await saveDoc());
+        fact('label.storedIeee', stored(s));
+        await open(s);
+        await state('label.reopenedIeee');
+        // The plugin on in K, Vancouver saved but not among its enabled styles.
+        setStyle('nlm-citation-sequence');
+        sqlw(`update plugin_settings set setting_value = '1' where plugin_name = 'citationstylelanguageplugin' and context_id = ${kid} and setting_name = 'enabled'`);
+        sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${kid}, 'enabledCitationStyles', '["ieee","apa"]', 'object')`);
+        await open(s);
+        await state('label.pluginOnNotEnabled');
+        fact('label.api.pluginOnNotEnabled', await apiGet(s, 'en'));
+        sqlw(`delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${kid}`);
+        sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${kid}, 'enabled', '0', 'bool')`);
     }
 
     fact('consoleErrors', consoleErrors.slice(0, 30));
