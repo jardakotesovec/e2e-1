@@ -1379,7 +1379,7 @@ an entry notes otherwise; the team settles them on spec review.
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A2](#a2) | A Section or Guest Editor's "Dashboard" on the journal's public pages opens the Profile page, with no task count | 🐞 | low | issues (claude), 2026-10-29 — re-verified |
-| [A3](#a3) | The access-denied page a signed-in user gets has an empty heading and an unnamed browser tab | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A3](#a3) | The access-denied page a signed-in user gets has an empty heading and an unnamed browser tab | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
 | [A6](#a6) | The "Privacy Statement" and "Contact" notices send the manager to the wrong Settings tab | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A7](#a7) | In a narrow window the public header's menu button is named "Open Menu" in every language | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | In the menu item window, a chosen type's description replaces the "Navigation Menu Type" heading and stays after "Choose a type..." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1438,11 +1438,12 @@ reads "The current role does not have access to this operation.".
 The page has no name anywhere, so a screen reader announces a heading
 with no text and a list of tabs shows a tab without a name.
 
-Most pages that refuse a signed-in user send them here: a settings or
-administration address opened by a role without access, an old
-bookmark, a link a colleague sent, a role that has since been removed.
+A page refuses a signed-in user this way whenever their role may not
+open it: a settings or administration address opened by a role without
+access, an old bookmark, a link a colleague sent, a role that has since
+been removed. A refused file download answers a bare "403 Forbidden"
+instead, and a signed-out visitor is sent to Login.
 Basis: probe, 2026-10-03. <sup>f-a3</sup>
-Report: refresh owed — pkp/pkp-lib#13242 (lib/pkp `7c9ea6c85a`, 2026-12-01, the Eidos theme) renamed `templates/frontend/pages/message.tpl` to `system-message.tpl` and added `PKPTemplateManager::displaySystemMessage()`, through which the PayPal error page now reads "Error" (retired in Payments & APCs 2026-12-09, pkp-e2e#352 closed); walk whether the access-denied page has its heading and tab name now on `main` (3.5 unchanged) (2026-12-09)
 
 <a id="a5"></a>
 **A5 — The "About" notice describes a condition that never applies** · ❓ · minor.
