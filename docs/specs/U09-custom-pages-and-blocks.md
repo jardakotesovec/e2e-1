@@ -974,7 +974,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A16](#a16) | An SVG, a PDF or any file but a JPEG, PNG, GIF, BMP or WEBP is ignored in "Insert/Edit Image", with no message | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A17](#a17) | A dropped or pasted picture the site refuses stays in the text, embedded, and is saved | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | A picture over the upload limit gets a server error or a vague refusal, never "Files larger than {size} can not be uploaded." | 🐞 | medium · crash: server | issues (claude), 2026-11-02 — re-verified |
-| [A19](#a19) | A reviewer's typed review, a profile's signature or bio, or a static page's text is lost without asking on leaving the form | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
+| [A19](#a19) | A reviewer's typed review, a profile's signature or bio, or a static page's text is lost without asking on leaving the form | 🐞 | medium | issues (claude), 2026-12-15 — re-verified |
 | [A21](#a21) | A press beside the block window, or Escape, right after typing its name closes it without asking, and the name is lost | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A2](#a2) | A deleted custom block would keep its place in the sidebar, so a later block of the same name appears unplaced | ❓ | minor | — |
 | [A5](#a5) | Pictures named ".jpeg" are refused while ".jpg" is accepted | ❓ | user-visible | — |
@@ -1250,17 +1250,18 @@ shared script decides that for all of them. Among the windows:
 
 - a static page's (journals and presses) and a custom block's "Content"
   (two plugins that are off until a manager turns them on);
-- an editor's emails to a reviewer: "Thank Reviewer", "Unassign
-  Reviewer", "Send Reminder", "Resend Request", "Cancel Reviewer",
-  "Reinstate";
-- an issue's "Description" on "Issue Data".
+- an editor's emails to a reviewer (journals and presses): "Thank
+  Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Request",
+  "Cancel Reviewer", "Reinstate";
+- a journal issue's "Description" on "Issue Data";
+- on 3.5, a discussion's first message ("Add discussion") and a reply
+  to it ("Add Message").
 
 A side window is also closed by a click on the page beside it, and by
 Escape when the cursor is outside the box, so a stray click or key loses
 its text too. The lost text cannot be brought back; the only way round
 is to press "Save for Later", "Save" or send before leaving.
-Basis: probe, 2026-10-12. <sup>f-a19</sup>
-Report: refresh owed — the pkp-lib session's two reads of pkp/pkp-lib#7208 (2026-12-11) found the same cause in 3.5's "Add discussion" window, still a legacy form there (its message box a TinyMCE editor under `FormHandler`; main's discussions are Vue since pkp-lib `1b200a5549`): the report's Reach says the discussions are Vue forms and not affected, which holds for main only; widen its 3.5 reach and Upstream after a walk of the discussion window on 3.5 (2026-12-11)
+Basis: probe, 2026-12-15. <sup>f-a19</sup>
 
 <a id="a21"></a>
 **A21 — A press beside the block window, or Escape, right after typing its name closes it without asking, and the name is lost** · 🐞 · low.
