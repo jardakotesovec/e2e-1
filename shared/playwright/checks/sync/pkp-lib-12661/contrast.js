@@ -7,10 +7,13 @@
 // rules for the carousel arrows and the PDF viewer's notice are kept too. Walked at the PR heads and at
 // their base (the app tips); the theme's compiled CSS cache is cleared before each walk.
 //   rm -f checkouts/{ojs,omp,ops}/cache/*-stylesheet-*.css
+//   (3.5: PKP_E2E_LINE=stable-3_5_0 CATEGORY=comp-sci CATEGORY_OPS=cultural-history in front)
 //   PKP_E2E_DATASET=1 PROBE_FEATURE=pr12661 PROBE_AGENT=c1 PROBE_RUN=head node bin/probe.js all shared/playwright/checks/sync/pkp-lib-12661/contrast.js
 const {forEachApp, launch, record, idle, sql} = require('../../../probe');
 
 const CATEGORY_PAGE = {ojs: 'catalog/category', omp: 'catalog/category', ops: 'preprints/category'};
+// A nested category of the dataset: 3.5's has no "computer-vision" (CATEGORY=comp-sci there).
+const CATEGORY = process.env.CATEGORY || 'computer-vision';
 
 /** In the page: each element's colour, composited over the first opaque background up the tree. */
 function readStyles(selectors) {
@@ -83,7 +86,7 @@ forEachApp(async (app) => {
     const {page, close} = await launch(app);
     try {
         // A nested category's page: the block's current entry and the breadcrumb's last step.
-        await page.goto(`${base}/${CATEGORY_PAGE[app.name]}/computer-vision`);
+        await page.goto(`${base}/${CATEGORY_PAGE[app.name]}/${process.env[`CATEGORY_${app.name.toUpperCase()}`] || CATEGORY}`);
         await idle(page);
         facts.category = await page.evaluate(readStyles, {
             blockCurrent: '.block_browse .current a, .block_browse a.current',
