@@ -12,7 +12,10 @@
  * "DOAJ Plugin" bullet are the journal's and the press's (a preprint
  * server has no Editor role and no DOAJ tool), S3's "Export Issues" and
  * ONIX bullets the journal's and the press's (the ONIX reminder is read
- * absent), S4's unknown-issue and unknown-series bullets likewise.
+ * absent), S4's unknown-issue and unknown-series bullets likewise. S11–S13
+ * are {OJS OMP} and {OJS}. S14 (sections in a Native XML file, Rules 12a,
+ * 16b, 20) runs without its {OJS} bullets: the issue export and the four
+ * issue files are the journal's (a preprint server has no issues).
  * Everything runs in the parallel `ops` project: every scenario reads its
  * own scratch server or the seeded one, and nothing here scans globally.
  * Spec: docs/specs/U63-import-export.md
@@ -20,8 +23,9 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A8: S4's "Errors occured:" lines are left unread, the no-Country and
- *   no-email lines among them aside.
+ * - A8: S4's and S14's "Errors occured:" lines are left unread, S4's
+ *   no-Country and no-email lines and S14's refusal and no-Country lines
+ *   aside.
  * - A10: S3 reads the posted preprint's absence under "Production" only.
  * - A1, A4, A6, A7, A11–A16, A19–A26, A29: not on these scenarios' paths.
  * - OJS1, OJS2, OJS4–OJS15: the journal's. OMP1–OMP6: the press's.
@@ -45,6 +49,17 @@
  * `contributors[]` makes a Person alone (`addContributor`; footnote sc).
  * The files S4 imports are written by the test into its own output
  * folder from the exports it made on screen, "Kea notes" included.
+ * S14 seeds A with `sections[]` ("Preprints" as `PRE`, the default
+ * section renamed to itself, and "Nabbed Notes" as `NAB`), "Numbat notes"
+ * `published` in `NAB` and a throwaway "Gecko notes" in "Preprints" by
+ * Ada Lovelace (no Country); then NAB's `abbrev` rows are deleted from
+ * `section_settings`, the state no screen makes (Rule 16b; footnote sc),
+ * through the app's own query builder in the PHP CLI (`tools/bootstrap.php`,
+ * PRINCIPLES D8, as the U62 suites read `versions`), since no scenario key
+ * or test fixture does it. Its "Gecko notes"/"Mink notes" file is written
+ * from A's export of "Gecko notes": the `<preprint>` twice under one
+ * `<preprints>` root, the second titled "Mink notes" with `section_ref`
+ * "ZZZ" (footnote sc).
  * Scratch names carry the test's tag.
  *
  * Every absence is read settled (the list's own fetch, the landing after
@@ -55,6 +70,7 @@
  * screen's own answer (A5).
  */
 const fs = require('fs');
+const {execFileSync} = require('child_process');
 const {test, expect} = require('../support/fixtures.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
@@ -62,6 +78,7 @@ const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
 const {GalleyFilesPage} = require('../pages/SubmissionFilesPages.js');
 const {PublicationScreen} = require('../pages/PublicationPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
+const {SectionsTab} = require('../../../../shared/playwright/pages/SectionsPages.js');
 const {
     ToolsPage,
     NativeXmlPage,
@@ -75,6 +92,8 @@ const {
     nativeWithContributorsEdited,
     authorsInFile,
     whole,
+    loose,
+    nativeWithUnknownSection,
 } = require('../../../../shared/playwright/pages/ImportExportPages.js');
 
 const T = 30_000;
@@ -181,6 +200,53 @@ async function dashboardSearch(dashboard, phrase) {
     );
     await dashboard.globalSearch(phrase);
     await answered;
+}
+
+// ---- S14: sections in a Native XML file ----------------------------------------------
+const NUMBAT = 'Numbat notes';
+const GECKO = 'Gecko notes';
+const MINK = 'Mink notes';
+const NABBED = 'Nabbed Notes';
+/** Rule 16b's line on a preprint server (heading "Preprint"). */
+const NO_ABBREV_LINE = (title, section) =>
+    `The preprint "${title}" was exported without a section because its section "${section}" does not have an abbreviation. Add an abbreviation to the section and export the preprint again.`;
+/** Rule 12a's two refusals on a preprint server. */
+const NO_SECTION_LINE = (title) => `Nothing was imported because the preprint "${title}" does not have a section.`;
+const UNKNOWN_SECTION_LINE = (abbrev, title) => `Nothing was imported because the section "${abbrev}" of the preprint "${title}" does not exist.`;
+
+/**
+ * Delete a section's `abbrev` rows (every locale) on a scratch server,
+ * found by its abbreviation, through the app's own query builder in the
+ * PHP CLI (PRINCIPLES D8; the same bootstrap the U62 suites read
+ * `versions` through). The state no screen makes (Rule 16b: the section
+ * window refuses "Save" with the box empty). Returns the rows deleted.
+ *
+ * @param {number} serverId
+ * @param {string} abbrev letters only
+ */
+function deleteSectionAbbrev(serverId, abbrev) {
+    if (!Number.isInteger(serverId) || !/^[A-Z]+$/.test(abbrev)) throw new Error(`deleteSectionAbbrev: unexpected ${serverId} ${abbrev}`);
+    const out = execFileSync(
+        'php',
+        [
+            '-r',
+            `require 'tools/bootstrap.php'; $db = \\Illuminate\\Support\\Facades\\DB::class; ` +
+                `$ids = $db::table('sections')->join('section_settings', 'section_settings.section_id', '=', 'sections.section_id')` +
+                `->where('sections.server_id', ${serverId})->where('section_settings.setting_name', 'abbrev')->where('section_settings.setting_value', '${abbrev}')` +
+                `->pluck('sections.section_id')->unique()->values()->all(); ` +
+                `$n = count($ids) === 1 ? $db::table('section_settings')->where('section_id', $ids[0])->where('setting_name', 'abbrev')->delete() : 0; ` +
+                `echo "\\n" . json_encode(['sections' => $ids, 'deleted' => $n]);`,
+        ],
+        {cwd: process.env.PKP_APP_ROOT, env: process.env, encoding: 'utf8', timeout: 60_000}
+    );
+    const result = JSON.parse(out.trim().split('\n').pop() || 'null');
+    if (!result || result.sections.length !== 1) throw new Error(`deleteSectionAbbrev(${serverId}, ${abbrev}): ${out}`);
+    return result.deleted;
+}
+
+/** A results panel's text from `lines` in order, any space between words. */
+function inOrder(...lines) {
+    return new RegExp(lines.map(loose).join('[\\s\\S]*?'));
 }
 
 test.describe('Import & export', () => {
@@ -662,5 +728,175 @@ test.describe('Import & export', () => {
         await expect(rowA.getByRole('cell').first()).toHaveText(new RegExp(`^\\s*${okapi.submissionId}\\s*$`));
         await expect(dashA.stageCell(rowA)).toContainText('Production');
         await expectNoMailBesidesControl(browser, baseURL, pkpMail, a, manager, [ada]);
+    });
+
+    test('S14: sections in a Native XML file', async ({asUser, opsApi}, testInfo) => {
+        test.setTimeout(300_000);
+        const tag = makeTag('s14', testInfo);
+        const a = `${tag}a`;
+        const b = `${tag}b`;
+        const manager = `${tag}mg`;
+        const ada = `${tag}al`;
+        // Given: A with "Preprints" and "Nabbed Notes", "Numbat notes"
+        // posted in the second; B a new server's state; the "Gecko notes"
+        // source by Ada Lovelace, no Country (footnote sc).
+        const created = await opsApi.createContext({
+            tag: a,
+            context: contact(a),
+            sections: [
+                {abbrev: 'PRE', title: 'Preprints'},
+                {abbrev: 'NAB', title: NABBED},
+            ],
+            users: [user(manager, 'Mona', 'Manager', ['manager']), user(ada, 'Ada', 'Lovelace', ['author'])],
+        });
+        await opsApi.createContext({tag: b, context: contact(b), users: [{username: manager, roles: ['manager']}]});
+        await opsApi.createSubmission({
+            tag: `${a}nb`,
+            context: a,
+            submitter: ada,
+            title: NUMBAT,
+            section: 'NAB',
+            galleys: [{label: GALLEY, file: PREPRINT_FILE}],
+            published: true,
+        });
+        await opsApi.createSubmission({tag: `${a}gk`, context: a, submitter: ada, title: GECKO, galleys: [{label: GALLEY, file: PREPRINT_FILE}]});
+        expect(deleteSectionAbbrev(Number(created.contextId), 'NAB'), "NAB's abbrev rows deleted").toBeGreaterThan(0);
+
+        const page = await pageAs(asUser, manager);
+        // A's screens, the Dashboards and the export lists go through a second
+        // page, so B's upload box keeps its file between the imports (Rule 8).
+        const side = await page.context().newPage();
+        const nativeA = new NativeXmlPage(side, a, NATIVE);
+        const nativeB = new NativeXmlPage(page, b, NATIVE);
+
+        // The "Gecko notes"/"Mink notes" file, written from A's export of
+        // "Gecko notes" (footnote sc).
+        await nativeA.goto();
+        await nativeA.openExportTab();
+        await nativeA.list.box(GECKO).check();
+        const geckoExport = await nativeA.download(await nativeA.list.pressExport(nativeA));
+        const geckoFile = testInfo.outputPath('gecko-mink.xml');
+        fs.writeFileSync(geckoFile, nativeWithUnknownSection(geckoExport.text, {element: 'preprint', from: GECKO, first: GECKO, second: MINK, sectionRef: 'ZZZ'}));
+
+        // The export's warning: "Numbat notes" ticked alone and exported:
+        // the success sentence, then "Warnings encountered:", "Preprint" and
+        // the line naming "Nabbed Notes"; "Download Exported File" gives an
+        // .xml file (Rules 16, 16b).
+        await nativeA.goto();
+        await nativeA.openExportTab();
+        await nativeA.list.box(NUMBAT).check();
+        const warned = await nativeA.list.pressExport(nativeA);
+        await expect(warned).toContainText(EXPORTED);
+        await expect(warned).toHaveText(inOrder(EXPORTED, 'Warnings encountered:', 'Preprint', NO_ABBREV_LINE(NUMBAT, NABBED)));
+        await expect(resultLines(warned).filter({hasText: whole(NO_ABBREV_LINE(NUMBAT, NABBED))})).toHaveCount(1);
+        await expect(nativeA.downloadButton(warned)).toBeVisible();
+        const numbatExport = await nativeA.download(warned);
+        expect(numbatExport.name).toMatch(/\.xml$/);
+        expect(numbatExport.text).toContain(NUMBAT);
+        const numbatFile = testInfo.outputPath('numbat-no-section.xml');
+        fs.writeFileSync(numbatFile, numbatExport.text);
+
+        // Imported with no section: on B's "Import", the file chosen and
+        // imported: "The process failed…", then under "Errors occured:" and
+        // "Generic Items" the article's refusal (Rules 11, 12a, 20).
+        await nativeB.goto();
+        await nativeB.expectSelected('Import');
+        await nativeB.upload(numbatFile);
+        const noSection = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(1);
+        await expect(noSection).toContainText(FAILED);
+        await expect(noSection).toHaveText(inOrder(FAILED, 'Errors occured:', 'Generic Items', NO_SECTION_LINE(NUMBAT)));
+        await expect(resultLines(noSection).filter({hasText: whole(NO_SECTION_LINE(NUMBAT))})).toHaveCount(1);
+
+        // A section B lacks, after a good submission: "Change File", the
+        // "Gecko notes" file imported: another "Import Results" tab, "The
+        // process failed…", the "ZZZ" refusal for "Mink notes" under
+        // "Errors occured:" and "Generic Items", and under it "The author Ada
+        // does not have a country." for "Gecko notes"; its other lines are
+        // left unread (A8) (Rules 12, 12a).
+        await nativeB.openTab('Import');
+        await expect(nativeB.changeFileButton()).toBeVisible();
+        await nativeB.upload(geckoFile);
+        const unknown = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(2);
+        await expect(unknown).toContainText(FAILED);
+        await expect(unknown).toHaveText(
+            inOrder(FAILED, 'Errors occured:', 'Generic Items', UNKNOWN_SECTION_LINE('ZZZ', MINK), NO_COUNTRY('Ada'))
+        );
+        await expect(resultLines(unknown).filter({hasText: whole(UNKNOWN_SECTION_LINE('ZZZ', MINK))})).toHaveCount(1);
+        await expect(resultLines(unknown).filter({hasText: whole(NO_COUNTRY('Ada'))}).first()).toBeVisible();
+
+        // B's Dashboard lists no submission: "No Items" for "Numbat", "Gecko"
+        // and "Mink"; the positive control, A's Dashboard searched the same
+        // way, lists "Numbat notes" and "Gecko notes" (Rules 11, 12a).
+        const dashA = new EditorialDashboardPage(side, a);
+        await dashA.goto();
+        for (const [phrase, title] of [['Numbat', NUMBAT], ['Gecko', GECKO]]) {
+            await dashboardSearch(dashA, phrase);
+            await expect(dashA.row(title), `A lists ${title}`).toHaveCount(1);
+        }
+        const dashB = new EditorialDashboardPage(side, b);
+        await dashB.goto();
+        for (const [phrase, title] of [['Numbat', NUMBAT], ['Gecko', GECKO], ['Mink', MINK]]) {
+            await dashboardSearch(dashB, phrase);
+            await expect(dashB.noItemsRow(), `B: ${phrase}`).toHaveCount(1);
+            await expect(dashB.dataRows(), `B: ${phrase}`).toHaveCount(1);
+            await expect(dashB.row(title), `B: ${phrase}`).toHaveCount(0);
+        }
+
+        // B's "Export Preprints" lists no submission, read after the list's
+        // own fetch: its empty line and no lines; the positive control, A's
+        // list read the same way, lists "Numbat notes" (Rules 12a, 14).
+        await nativeA.gotoExportList();
+        await expect(nativeA.list.item(NUMBAT)).toHaveCount(1);
+        const nativeBList = new NativeXmlPage(side, b, NATIVE);
+        await nativeBList.gotoExportList();
+        await expect(nativeBList.list.title()).toHaveText('Preprints');
+        await expect(nativeBList.list.emptyLine()).toHaveText(/^\s*No submissions found\.\s*$/);
+        await expect(nativeBList.list.items()).toHaveCount(0);
+
+        // The abbreviation added: Settings › Server › "Sections", "Edit" on
+        // "Nabbed Notes" (its box empty), NAB typed and saved (Rule 16b).
+        const sections = new SectionsTab(side, a);
+        await sections.goto();
+        const win = await sections.openEdit(NABBED);
+        await expect(win.box('abbrev[en]')).toHaveValue('');
+        await win.type('abbrev[en]', 'NAB');
+        const saved = await win.saveAndClose();
+        expect(saved.ok(), 'the section saved').toBe(true);
+
+        // Exported again: the new results tab has no "exported without a
+        // section" line, read beside its success sentence and button (Rule
+        // 16b).
+        await nativeA.goto();
+        await nativeA.openExportTab();
+        await nativeA.list.box(NUMBAT).check();
+        const clean = await nativeA.list.pressExport(nativeA);
+        await expect(clean).toContainText(EXPORTED);
+        await expect(nativeA.downloadButton(clean)).toBeVisible();
+        await expect(clean).not.toContainText('was exported without a section');
+        await expect(resultLines(clean).filter({hasText: /was exported without a section/})).toHaveCount(0);
+        const nabExport = await nativeA.download(clean);
+        expect(nabExport.name).toMatch(/\.xml$/);
+        const nabFile = testInfo.outputPath('numbat-nab.xml');
+        fs.writeFileSync(nabFile, nabExport.text);
+
+        // That file on B's "Import" ("Change File"): another "Import Results"
+        // tab, "The process failed…", then under "Errors occured:" and
+        // "Generic Items" the "NAB" refusal for "Numbat notes" (Rules 12a, 20).
+        await nativeB.openTab('Import');
+        await expect(nativeB.changeFileButton()).toBeVisible();
+        await nativeB.upload(nabFile);
+        const nab = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(3);
+        await expect(nab).toContainText(FAILED);
+        await expect(nab).toHaveText(inOrder(FAILED, 'Errors occured:', 'Generic Items', UNKNOWN_SECTION_LINE('NAB', NUMBAT)));
+        await expect(resultLines(nab).filter({hasText: whole(UNKNOWN_SECTION_LINE('NAB', NUMBAT))})).toHaveCount(1);
+
+        // Control: A's "Export Preprints" still lists "Numbat notes" (Rule 14;
+        // Side effects bullet 3).
+        await nativeA.gotoExportList();
+        await expect(nativeA.list.item(NUMBAT)).toHaveCount(1);
+        await expect(nativeA.list.box(NUMBAT)).toBeVisible();
     });
 });

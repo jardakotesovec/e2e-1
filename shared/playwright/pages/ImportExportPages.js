@@ -19,7 +19,12 @@
  * - NativeXmlPage (a ToolPage) — "Native XML Plugin": the "Import" upload
  *   box and "Import", the export list (`SubmissionExportList`), the
  *   "Export Issues" list (`IssueExportList`), the results tabs and
- *   "Download Exported File".
+ *   "Download Exported File"; `gotoExportList()` opens the export list
+ *   settled (its own fetch answered), an empty one's line included.
+ * - nativeWithUnknownSection() / nativeIssueFile() — the crafted Native
+ *   XML files of U63 S14: two submissions under one root, the second
+ *   naming a section the journal lacks; an issue file of one section
+ *   {OJS}.
  * - UsersXmlPage (a ToolPage) — "Users XML Plugin" {OJS OMP}: "Import
  *   Users", the "Current Users" grid with its header links, filter form,
  *   row boxes, "Export Users", and the "Export All Users" "Confirm" window.
@@ -522,6 +527,11 @@ class SubmissionExportList extends BasePage {
         await expect(this.items()).toHaveCount(titles.length);
     }
 
+    /** The empty list's line (no item listed). */
+    emptyLine() {
+        return this.panel.locator('.listPanel__empty');
+    }
+
     /** "Select All" / "Select None" (one button; its label flips). */
     selectButton() {
         return this.panel.getByRole('button', {name: /^Select (All|None)$/});
@@ -700,6 +710,18 @@ class NativeXmlPage extends ToolPage {
     async openExportTab() {
         await this.openTab(this.labels.exportTab);
         await this.list.expectLoaded();
+    }
+
+    /**
+     * Open the page by address on the export tab, once the list's own
+     * fetch (it loads lazily, when the page opens) has answered: a settled
+     * read, of an empty list too (U63 S14).
+     */
+    async gotoExportList() {
+        const fetched = this.page.waitForResponse(isSubmissionsFetch, {timeout: T});
+        await this.goto();
+        await fetched;
+        await this.openExportTab();
     }
 
     /** Open "Export Issues" and wait for its list. */
@@ -1589,6 +1611,67 @@ function nativeWithContributorsEdited(xml, {from, to, edits}) {
         });
 }
 exports.nativeWithContributorsEdited = nativeWithContributorsEdited;
+
+/**
+ * A Native XML file of two submissions under one root (U63 footnote sc,
+ * S14's "Gecko notes" file, the way `checks/U63/S13144/s13144.js` writes
+ * its `unknownSecond` file): the export's one submission (`element`:
+ * `article`, `preprint`) copied twice, the first titled `first`, the second
+ * titled `second` with its `section_ref` set to `sectionRef`.
+ *
+ * @param {string} xml a one-submission export (its root the submission element)
+ * @param {{element: string, from: string, first: string, second: string, sectionRef: string}} what
+ */
+function nativeWithUnknownSection(xml, {element, from, first, second, sectionRef}) {
+    const m = xml.match(new RegExp(`<${element}[\\s>][\\s\\S]*</${element}>`));
+    if (!m) throw new Error(`no <${element}> in the export`);
+    const open = (m[0].match(new RegExp(`<${element}[^>]*>`)) || [''])[0];
+    const nsAttrs = (open.match(/\sxmlns(:\w+)?="[^"]*"|\sxsi:schemaLocation="[^"]*"/g) || []).join('');
+    const body = m[0].replace(/\sxmlns(:\w+)?="[^"]*"|\sxsi:schemaLocation="[^"]*"/g, '');
+    const kept = body.split(from).join(first);
+    const unknown = body
+        .split(from)
+        .join(second)
+        .replace(/section_ref="[^"]*"/g, `section_ref="${sectionRef}"`);
+    return `<?xml version="1.0" encoding="utf-8"?>\n<${element}s${nsAttrs}>\n${kept}\n${unknown}\n</${element}s>\n`;
+}
+exports.nativeWithUnknownSection = nativeWithUnknownSection;
+
+/**
+ * A Native XML issue file {OJS} (U63 footnote sc, S14's four issue files,
+ * the way `checks/U63/S13144/s13144.js` `issueXml()` writes them): one
+ * unpublished `<issue>` of `volume`, `number`, `year`, holding one
+ * `<section>` with the `abbrev` and `title` given (either left out when
+ * not given) and no article.
+ *
+ * @param {{volume: number, number: number, year: number, abbrev?: string, title?: string}} issue
+ */
+function nativeIssueFile({volume, number, year, abbrev, title}) {
+    const inner = [
+        abbrev === undefined ? null : `<abbrev locale="en">${abbrev}</abbrev>`,
+        title === undefined ? null : `<title locale="en">${title}</title>`,
+    ]
+        .filter(Boolean)
+        .join('\n        ');
+    return `<?xml version="1.0" encoding="utf-8"?>
+<issues xmlns="http://pkp.sfu.ca" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <issue published="0" current="0" access_status="1">
+    <issue_identification>
+      <volume>${volume}</volume>
+      <number>${number}</number>
+      <year>${year}</year>
+    </issue_identification>
+    <sections>
+      <section seq="3" editor_restricted="0" meta_indexed="1" meta_reviewed="1" abstracts_not_required="0" hide_title="0" hide_author="0" abstract_word_count="0">
+        ${inner}
+      </section>
+    </sections>
+    <articles/>
+  </issue>
+</issues>
+`;
+}
+exports.nativeIssueFile = nativeIssueFile;
 
 /**
  * The `<author>` elements of an exported file, each as its text, its

@@ -1595,6 +1595,115 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
     A press and a preprint server have no PubMed tool (scenario 1).
 
+14. **Sections in a Native XML file** {OJS OPS}
+
+    Given: Journal Manager of two scratch journals A and B, A holding,
+    beside its "Articles" section ("Preprints" on a preprint server), a
+    section "Nabbed Notes" with no abbreviation (one made in an earlier
+    version of the application, Rule 16b), and in it "Numbat notes",
+    published (on a journal, in A's one issue, a published issue of
+    volume 7, number 1, year 2026), B in a new journal's state, with
+    its one section "Articles" ("Preprints") and no submission,
+    and, as files on the computer, one holding a submission "Gecko
+    notes" in the section "Articles" ("Preprints"), whose one
+    contributor, Ada Lovelace, has no Country, followed by a
+    submission "Mink notes" naming a section abbreviated "ZZZ", which
+    neither journal has, and, on a journal, four issue files of number
+    1, year 2026, each holding one section and no article: volume 93
+    a section "New Notes" abbreviated "NEW", volume 91 a section "Field
+    Notes" with no abbreviation, volume 94 a section with the
+    abbreviation "NOT" and no title, and volume 95 a section "Articles"
+    with no abbreviation.
+
+    - **The export's warning**: on A's "Native XML Plugin" page press
+      "Export Articles" ("Export Preprints" on a preprint server), tick
+      "Numbat notes" alone and press "Export Articles" ("Export
+      Preprints"): the "Export Submissions Results" tab reads "The
+      export completed successfully. Download the exported file from
+      the button below.", then "Warnings encountered:", "Publication"
+      and "The article "Numbat notes" was exported without a section
+      because its section "Nabbed Notes" does not have an abbreviation.
+      Add an abbreviation to the section and export the article
+      again." (on a preprint server "Preprint" and "The preprint
+      "Numbat notes" was exported without a section because its
+      section "Nabbed Notes" does not have an abbreviation. Add an
+      abbreviation to the section and export the preprint again.").
+      Press "Download Exported File": an .xml file downloads (Rules 16,
+      16b).
+    - **Imported with no section**: on B's "Native XML Plugin" page, on
+      "Import", press "Upload File", choose that file and press
+      "Import": the "Import Results" tab reads "The process failed.
+      Check below for errors/warnings.", then, under "Errors occured:"
+      and "Generic Items", "Nothing was imported because the article
+      "Numbat notes" does not have a section." ("the preprint" on a
+      preprint server) (Rules 11, 12a, 20).
+    - **A section B lacks, after a good submission**: press "Change
+      File", choose the "Gecko notes" file and press "Import": another
+      "Import Results" tab reads "The process failed. Check below for
+      errors/warnings.", then, under "Errors occured:" and "Generic
+      Items", "Nothing was imported because the section "ZZZ" of the
+      article "Mink notes" does not exist." ("the preprint" on a
+      preprint server), and under that line, for "Gecko notes", "The
+      author Ada does not have a country."; the tab's other lines are
+      left unread [A8](#a8). B's Dashboard and its "Export Articles"
+      tab ("Export Preprints") still list no submission (Rules 12,
+      12a).
+    - **The issue's export** {OJS}: on A's "Export Issues" tab tick
+      the issue and press "Export Issues": the "Export Issues Results"
+      tab reads the success sentence of "The export's warning" and
+      lists the same "Numbat notes" line under it. Press "Download
+      Exported File", then, on B's "Import", press "Change File", choose that
+      file and press "Import": another "Import Results" tab reads "The
+      process failed. Check below for errors/warnings.", then, under
+      "Errors occured:", "Nothing was imported because the section
+      "Nabbed Notes" in the issue "Vol. 7 No. 1 (2026)" does not have
+      both a title and an abbreviation." B's issues
+      ([Issues](U50-issues.md)) hold none, and its Settings › Journal
+      › "Sections" lists "Articles" alone (Rules 18, 18a).
+    - **The abbreviation added**: on A's Settings › Journal ›
+      "Sections" (Settings › Server › "Sections" on a preprint server)
+      press "Edit" on "Nabbed Notes", type NAB as its abbreviation and
+      press "Save" ([Sections](U17-sections.md)). Export "Numbat notes"
+      again as under "The export's warning": the new "Export
+      Submissions Results" tab has no line saying it "was exported
+      without a section". Download the file, and on B's "Import" press
+      "Change File", choose it and press "Import": another "Import
+      Results" tab reads "The process failed. Check below for
+      errors/warnings.", then, under "Errors occured:" and "Generic
+      Items", "Nothing was imported because the section "NAB" of the
+      article "Numbat notes" does not exist." ("the preprint" on a
+      preprint server) (Rules 12a, 16b, 20).
+    - **A new section with a title and an abbreviation** {OJS}: on B's
+      "Import" press "Change File", choose the volume 93 file and press
+      "Import": another "Import Results" tab reads "The import
+      completed successfully. The following items were imported:". B's
+      Settings › Journal › "Sections" now lists "New Notes", and B's
+      issues include volume 93 (Rule 18a; Side effects bullet 1).
+    - **A new section with no abbreviation** {OJS}: press "Change
+      File", choose the volume 91 file and press "Import": another
+      "Import Results" tab reads "The process failed. Check below for
+      errors/warnings.", then, under "Errors occured:", "Nothing was
+      imported because the section "Field Notes" in the issue "…" does
+      not have both a title and an abbreviation.", the file's issue
+      inside the second quotes (Rule 18a).
+    - **A new section with no title** {OJS}: press "Change File",
+      choose the volume 94 file and press "Import": another "Import
+      Results" tab reads the same, its line naming the section by its
+      abbreviation, "NOT" (Rule 18a).
+    - **No abbreviation, the title of B's section** {OJS}: press
+      "Change File", choose the volume 95 file and press "Import":
+      another "Import Results" tab reads "The
+      import completed successfully. The following items were
+      imported:". B's "Sections" still lists "Articles" and "New Notes"
+      alone, and B's issues are those of volumes 93 and 95 alone (Rule
+      18a).
+    - **Control**: A's "Export Articles" tab ("Export Preprints") still
+      lists "Numbat notes" (Rule 14; Side effects bullet 3).
+      <sup>sc</sup>
+
+    A press's file names a series by its path, and one the press lacks
+    is imported, as scenario 4's "An unknown series" shows (Rule 12a).
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1617,26 +1726,6 @@ Left out of the scenarios above, by reason:
     ([OMP6](#omp6)): the guard the issue report
     (`docs/issues/U63-OMP6-command-line-native-import-export-formats-fail.md`)
     proposes, once fixed [report 2026-10-21]
-  - a file of an article (a preprint) naming a section the journal
-    (server) lacks, alone and after a good article, imported: refused
-    whole with "Nothing was imported because the section "…" of the
-    article "…" does not exist.", the good article's lines still
-    listed, no submission added, the Dashboard and the export list
-    unchanged {OJS OPS} (Rule 12a; A9 retired) [report 2026-12-16]
-  - an article (a preprint) whose section has no abbreviation,
-    exported: the line of Rule 16b, and the file refused on import
-    with "…does not have a section."; the abbreviation then saved and
-    the export listing no such line {OJS OPS} (Rules 16b, 12a, 20)
-    [upstream 2026-12-16]
-  - an issue file whose new section has a title and an abbreviation,
-    imported: the section created; one with no abbreviation, and one
-    with no title, refused whole with "Nothing was imported because the
-    section "…" in the issue "…" does not have both a title and an
-    abbreviation.", no issue and no section added; one with no
-    abbreviation titled as one of the journal's sections, imported
-    into that section; and an issue holding an article whose section
-    has no abbreviation, exported with Rule 16b's line {OJS} (Rules
-    18, 18a) [upstream 2026-12-16]
   - the guard A29 and OJS15's issue report names, once fixed: an
     article (a preprint) of a section abbreviated "0" exported with no
     section line and its file imported into that section {OJS OPS};
@@ -3571,7 +3660,7 @@ window lists an ORCID iD field. Kept scripts:
 
 <a id="fn-sc"></a>
 **sc** — Scenarios. Scenarios 1 to 4 run on OJS, OMP and OPS, 5, 6,
-11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS. Scenario 2 reads
+11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS, 14 on OJS and OPS. Scenario 2 reads
 `publicknowledge` with the roster: `sectioneditor.ana`, `copyeditor.carla` (OPS
 `assistant.rita`, Editorial Board Member), `reviewer.julia` (OJS, OMP),
 `author.alex`, `reader.rosa`, and `manager.maya` for its control, each
@@ -3657,7 +3746,26 @@ published one and "Caracal den survey" `published` with `issue` the
 unpublished one and no `datePublished`, which makes it a scheduled
 article with an empty "Publication Date" (`scenarios.md`, "OJS:
 `section`, `issue`"), the state the kept check
-`shared/playwright/checks/U63/I1/i1.js` seeds. Scenario 10 ends with
+`shared/playwright/checks/U63/I1/i1.js` seeds. Scenario 14, as the
+kept check `shared/playwright/checks/U63/S13144/s13144.js` seeds it:
+A with `sections[]` `{abbrev: 'ART', title: 'Articles'}` (OPS `PRE`
+"Preprints", the default section renamed to itself) and `{abbrev:
+'NAB', title: 'Nabbed Notes'}`, on OJS `issues[]` with volume 7,
+number 1, year 2026 `published`; "Numbat notes" a `POST
+scenarios/submission` `published` with `section: 'NAB'` (on OJS `issue`
+that issue); then NAB's `abbrev` rows deleted from `section_settings`
+through the app's query builder (PHP CLI), the state no screen makes
+(the section window refuses "Save" with the box empty). B as created.
+The "Gecko notes" file is written by the test from A's export of a
+throwaway submission in "Articles" ("Preprints"), submitted by a
+throwaway `author` named Ada Lovelace whose contributor record has no
+country, as scenario 4's, the way that script writes its
+`unknownSecond` file: the `<article>` (`<preprint>`) copied twice
+under one root, titled "Gecko notes" and "Mink notes", the second's
+`section_ref` set to "ZZZ"; the four issue files the way its
+`issueXml()` writes them (one `<issue>` with `published="0"`, its
+`<issue_identification>`, one `<section>` with the `<abbrev>` and
+`<title>` the scenario names, and `<articles/>`). Scenario 10 ends with
 "DOI Versioning" back on "No", a step of its own, which a test also
 restores when it fails part-way. Since
 pkp/ojs#5947 (merged 2026-10-16 as ojs `2815f33e65`;

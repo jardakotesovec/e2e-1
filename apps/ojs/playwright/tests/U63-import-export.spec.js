@@ -4,7 +4,7 @@
  *
  * Import & export — OJS suite, one test per canonical scenario the spec
  * runs on OJS in the parallel `ojs` project: S1–S4 (common), S5–S6 and
- * S11–S12 {OJS OMP}, S7–S9 and S13 {OJS}. S10 puts a journal on "DOI Versioning"
+ * S11–S12 {OJS OMP}, S7–S9 and S13 {OJS}, S14 {OJS OPS}. S10 puts a journal on "DOI Versioning"
  * "Yes", which on an OJS head older than the U19 A22 fix (pkp/ojs#5947,
  * which most open app PRs predate) makes every OJS OAI list request of the
  * install answer 500 while it lasts, so it runs in the `ojs-serial`
@@ -14,8 +14,8 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A8: S4's "Errors occured:" lines are left unread, the no-Country and
- *   no-email lines among them aside.
+ * - A8: S4's and S14's "Errors occured:" lines are left unread, the
+ *   no-Country, no-email and refusal lines among them aside.
  * - A10: S3 reads the stage filters' lists as the set they give.
  * - A15, A16: S6 and S12 accept either form of a users import's results
  *   (the success sentence, or the new-password line for each account).
@@ -27,8 +27,9 @@
  * - OJS12: S8 reads only the "Articles" list after an unpublish.
  * - OJS14: S13 reads the "Validation errors:" page and the absent
  *   download, never the server's status behind the page.
- * - A1, A4, A6, A7, A11–A14, A19–A21, A23–A26, A29, OJS1, OJS2, OJS5–OJS7,
- *   OJS10, OJS11, OJS13, OJS15: not on these scenarios' paths. OMP1–OMP6: the press's.
+ * - A29, OJS15: S14 seeds no section abbreviated "0".
+ * - A1, A4, A6, A7, A11–A14, A19–A21, A23–A26, OJS1, OJS2, OJS5–OJS7,
+ *   OJS10, OJS11, OJS13: not on these scenarios' paths. OMP1–OMP6: the press's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the roster; every
  * other scenario seeds its own scratch journals with `POST
@@ -37,15 +38,20 @@
  * `masthead`, S7's and S13's `onlineIssn`) and `POST scenarios/submission` (`files[]`, `reviewRounds[]`,
  * `decisions[]`, `published`, `issue`, `author`; S13's "Caracal den survey"
  * `published` into the unpublished issue with no `datePublished`, a
- * scheduled article with an empty "Publication Date"). Three test-side workarounds the
- * footnote names: S4's three statements put through the publications API
+ * scheduled article with an empty "Publication Date"; S14's `sections[]`,
+ * its "Numbat notes" `section`). Four test-side workarounds the footnote
+ * names: S4's three statements put through the publications API
  * (`putPublication`), S4's "Organization or group" and "Anonymous"
  * contributors of "Puffin colony notes" added through the contributors API
- * (`addContributor`), and S6's moss made by a users import into A. The
+ * (`addContributor`), S6's moss made by a users import into A, and S14's
+ * "Nabbed Notes" stripped of its abbreviation (`deleteSectionAbbrev`, the
+ * app's query builder in the PHP CLI, since the footnote's `db` fixture
+ * does not exist). The
  * files a test imports are written by the test into its own output folder,
- * from an export it made on screen (S4, its "Kea notes" included, S12) or
- * by the builders of
- * `shared/playwright/pages/ImportExportPages.js` (S5, S6, S11, S12).
+ * from an export it made on screen (S4, its "Kea notes" included, S12,
+ * S14's "Gecko notes") or by the builders of
+ * `shared/playwright/pages/ImportExportPages.js` (S5, S6, S11, S12, S14's
+ * issue files).
  * Scratch names ("kiwi", "moss") carry the test's tag.
  *
  * Every absence is read settled (the list's own fetch, the landing after
@@ -56,12 +62,14 @@
  * screen's own answer (A5).
  */
 const fs = require('fs');
+const {execFileSync} = require('child_process');
 const {test, expect} = require('../support/fixtures.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {UsersListPage} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 const {IssuesAdmin} = require('../../../../shared/playwright/pages/IssuesPages.js');
+const {SectionsTab} = require('../../../../shared/playwright/pages/SectionsPages.js');
 const {
     ToolsPage,
     NativeXmlPage,
@@ -88,6 +96,8 @@ const {
     addContributor,
     nativeWithContributorsEdited,
     authorsInFile,
+    nativeWithUnknownSection,
+    nativeIssueFile,
     whole,
     loose,
 } = require('../../../../shared/playwright/pages/ImportExportPages.js');
@@ -157,6 +167,22 @@ const ISSUE_1 = 'Vol. 1 No. 1 (2025)';
 const ISSUE_2 = 'Vol. 1 No. 2 (2026)';
 const PUBLISHED_ISSUE = {volume: 1, number: 1, year: 2025};
 const UNPUBLISHED_ISSUE = {volume: 1, number: 2, year: 2026};
+
+const NUMBAT = 'Numbat notes';
+const GECKO = 'Gecko notes';
+const MINK = 'Mink notes';
+/** S14's throwaway in "Articles", the source of the "Gecko notes" file (footnote sc). */
+const HERON = 'Heron notes';
+const ISSUE_7 = {volume: 7, number: 1, year: 2026};
+const ISSUE_7_NAME = 'Vol. 7 No. 1 (2026)';
+/** The export's warning for an article of a section with no abbreviation (Rule 16b). */
+const NO_ABBREV_EXPORTED = (title, section) =>
+    `The article "${title}" was exported without a section because its section "${section}" does not have an abbreviation. Add an abbreviation to the section and export the article again.`;
+/** The refusals of Rules 12a and 18a. */
+const NO_SECTION = (title) => `Nothing was imported because the article "${title}" does not have a section.`;
+const SECTION_MISSING = (section, title) => `Nothing was imported because the section "${section}" of the article "${title}" does not exist.`;
+const ISSUE_SECTION_REFUSED = (section, issue) =>
+    `Nothing was imported because the section "${section}" in the issue "${issue}" does not have both a title and an abbreviation.`;
 
 /** The three statements of S4, each as A holds it (Rule 20a). */
 const STATEMENT = '<p>Okapi <strong>notes</strong> <em>in the field</em>, see <a href="https://pkp.sfu.ca">PKP</a> &amp; more</p>';
@@ -273,6 +299,81 @@ async function dashboardSearch(dashboard, phrase) {
     );
     await dashboard.globalSearch(phrase);
     await answered;
+}
+
+/**
+ * Delete a section's abbreviation (every locale) on a scratch journal: the
+ * state an earlier version of the application left (S14, Rule 16b), which
+ * no screen and no scenario key makes (footnote sc names a `db` fixture the
+ * harness does not have). It runs through the app's own query builder in
+ * the PHP CLI, on the fleet's config (PKP_CONFIG_FILE), so it holds on
+ * every database the suites run on (PRINCIPLES D8). Returns the rows
+ * deleted.
+ */
+function deleteSectionAbbrev(contextPath, abbrev) {
+    const code = `
+        define('INDEX_FILE_LOCATION', getcwd() . '/index.php');
+        require 'lib/pkp/classes/cliTool/CommandLineTool.php';
+        \\APP\\core\\Application::get();
+        [$path, $abbrev] = json_decode($argv[1], true);
+        $db = '\\Illuminate\\Support\\Facades\\DB';
+        $journalId = $db::table('journals')->where('path', $path)->value('journal_id');
+        $sectionId = $db::table('section_settings as s')
+            ->join('sections as x', 'x.section_id', '=', 's.section_id')
+            ->where('x.journal_id', $journalId)->where('s.setting_name', 'abbrev')->where('s.setting_value', $abbrev)
+            ->value('s.section_id');
+        echo $sectionId ? $db::table('section_settings')->where('section_id', $sectionId)->where('setting_name', 'abbrev')->delete() : 0;
+    `;
+    const out = execFileSync('php', ['-r', code, '--', JSON.stringify([contextPath, abbrev])], {
+        cwd: process.env.PKP_APP_ROOT,
+        env: process.env, // PKP_CONFIG_FILE points the CLI at the fleet's config
+        encoding: 'utf8',
+        timeout: 60_000,
+    });
+    return Number(out.trim().split('\n').pop());
+}
+
+/** A Dashboard's "Active submissions" view, once its list has answered. */
+async function gotoActiveView(dashboard) {
+    const answered = dashboard.page.waitForResponse((r) => r.request().method() === 'GET' && /\/api\/v1\/_submissions\?/.test(r.url()), {
+        timeout: T,
+    });
+    await dashboard.gotoView('active');
+    await answered;
+}
+
+/**
+ * A refused import's results panel (Rules 11, 12a, 18a): "The process
+ * failed…", "Errors occured:" (with "Generic Items" when `generic`) and
+ * `line`, listed once.
+ */
+async function expectRefused(panel, line, {generic = false} = {}) {
+    await expect(panel).toContainText(FAILED);
+    const between = generic ? '\\s*Generic Items\\s*' : '[\\s\\S]*';
+    await expect(panel).toHaveText(new RegExp(`${loose(FAILED)}\\s*Errors occured:${between}${loose(line)}`));
+    await expect(resultLines(panel).filter({hasText: whole(line)})).toHaveCount(1);
+}
+
+/**
+ * A journal's issues are `names` alone (S14): "Future Issues" lists them,
+ * as a set, or "No Items"; "Back Issues" lists none.
+ */
+async function expectIssues(issues, names) {
+    await issues.goto('Future Issues');
+    if (names.length) {
+        await expect.poll(async () => (await issues.names('Future Issues').allInnerTexts()).map((t) => t.trim()).sort(), {timeout: T}).toEqual([...names].sort());
+    } else {
+        await expect(issues.noItems('Future Issues')).toBeVisible();
+        await expect(issues.rows('Future Issues')).toHaveCount(0);
+    }
+    await issues.showTab('Back Issues');
+    await expect(issues.noItems('Back Issues')).toBeVisible();
+    await expect(issues.rows('Back Issues')).toHaveCount(0);
+}
+
+/** The "Sections" table lists `titles` alone, as a set. */
+async function expectSectionTitles(sections, titles) {
+    await expect.poll(async () => (await sections.titleCells().allInnerTexts()).map((t) => t.trim()).sort(), {timeout: T}).toEqual([...titles].sort());
 }
 
 /** "Create New Version" on the version open ('true' "Minor Revision", 'false' "Major"); returns its publication id. */
@@ -1767,5 +1868,213 @@ test.describe('Import & export', () => {
         await pubmed.expectTabs(['Settings', 'Export Articles', 'Export Issues']);
         await pubmed.expectSelected('Export Articles');
         await expect(pubmed.validationErrorsHeading()).toHaveCount(0);
+    });
+
+    test('S14: sections in a Native XML file', async ({asUser, ojsApi}, testInfo) => {
+        test.setTimeout(300_000);
+        const tag = makeTag('s14', testInfo);
+        const a = `${tag}a`;
+        const b = `${tag}b`;
+        const manager = `${tag}mg`;
+        const ada = `${tag}al`;
+        // A: "Articles" and "Nabbed Notes" (NAB), one published issue of
+        // volume 7; B as created, its one section "Articles" (footnote sc).
+        await ojsApi.createContext({
+            tag: a,
+            context: contact(a),
+            sections: [
+                {abbrev: 'ART', title: 'Articles'},
+                {abbrev: 'NAB', title: 'Nabbed Notes'},
+            ],
+            issues: [{...ISSUE_7, published: true}],
+            users: [user(manager, 'Mona', 'Manager', ['manager']), user(ada, 'Ada', 'Lovelace', ['author'])],
+        });
+        await ojsApi.createContext({tag: b, context: contact(b), users: [{username: manager, roles: ['manager']}]});
+        await ojsApi.createSubmission({tag: `${a}nb`, context: a, submitter: ada, title: NUMBAT, published: true, issue: ISSUE_7, section: 'NAB'});
+        // The throwaway in "Articles" the "Gecko notes" file is written
+        // from; its submitter's contributor record has no Country.
+        await ojsApi.createSubmission({tag: `${a}hr`, context: a, submitter: ada, title: HERON});
+        // "Nabbed Notes" loses its abbreviation, the state no screen makes
+        // (Rule 16b; footnote sc).
+        expect(deleteSectionAbbrev(a, 'NAB'), 'the abbreviation rows of "Nabbed Notes" deleted').toBeGreaterThan(0);
+
+        // `page` holds B's "Import" for the whole test, so its upload box
+        // keeps its file between the imports (Rule 8); A's pages and every
+        // read go through `side`.
+        const page = await pageAs(asUser, manager);
+        const side = await page.context().newPage();
+        const nativeA = new NativeXmlPage(side, a, NATIVE);
+
+        // The files on the computer (footnote sc): "Gecko notes" and "Mink
+        // notes" written from A's export of the throwaway; the four issue
+        // files.
+        await nativeA.goto();
+        await nativeA.openExportTab();
+        await nativeA.list.box(HERON).check();
+        const heronXml = (await nativeA.download(await nativeA.list.pressExport(nativeA))).text;
+        const geckoFile = testInfo.outputPath('gecko-mink.xml');
+        fs.writeFileSync(geckoFile, nativeWithUnknownSection(heronXml, {element: 'article', from: HERON, first: GECKO, second: MINK, sectionRef: 'ZZZ'}));
+        const issueFile = (volume, section) => {
+            const file = testInfo.outputPath(`issue-${volume}.xml`);
+            fs.writeFileSync(file, nativeIssueFile({volume, number: 1, year: 2026, ...section}));
+            return file;
+        };
+        const issue93 = issueFile(93, {abbrev: 'NEW', title: 'New Notes'});
+        const issue91 = issueFile(91, {title: 'Field Notes'});
+        const issue94 = issueFile(94, {abbrev: 'NOT'});
+        const issue95 = issueFile(95, {title: 'Articles'});
+
+        // The export's warning: "Numbat notes" ticked alone and exported:
+        // the success sentence, then "Warnings encountered:", "Publication"
+        // and the no-abbreviation line; the file downloads (Rules 16, 16b).
+        await nativeA.goto();
+        await nativeA.openExportTab();
+        await nativeA.list.box(NUMBAT).check();
+        await expect(nativeA.list.box(HERON)).not.toBeChecked();
+        const warned = await nativeA.list.pressExport(nativeA);
+        await expect(warned).toContainText(EXPORTED);
+        await expect(warned).toHaveText(
+            new RegExp(`${loose(EXPORTED)}[\\s\\S]*Warnings encountered:\\s*Publication\\s*${loose(NO_ABBREV_EXPORTED(NUMBAT, 'Nabbed Notes'))}`)
+        );
+        await expect(resultLines(warned).filter({hasText: whole(NO_ABBREV_EXPORTED(NUMBAT, 'Nabbed Notes'))})).toHaveCount(1);
+        const numbat = await nativeA.download(warned);
+        expect(numbat.name).toMatch(/\.xml$/);
+        const numbatFile = testInfo.outputPath('numbat-no-section.xml');
+        fs.writeFileSync(numbatFile, numbat.text);
+
+        // Imported with no section: "The process failed…", "Errors
+        // occured:", "Generic Items" and the no-section line (Rules 11, 12a,
+        // 20).
+        const nativeB = new NativeXmlPage(page, b, NATIVE);
+        await nativeB.goto();
+        await nativeB.expectSelected('Import');
+        await nativeB.upload(numbatFile);
+        const noSection = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(1);
+        await expectRefused(noSection, NO_SECTION(NUMBAT), {generic: true});
+
+        // A section B lacks, after a good submission: refused whole, the
+        // refusal line, and under it Gecko's no-Country line; the other
+        // lines are left unread (A8). B's Dashboard and export list hold no
+        // submission (Rules 12, 12a); A's Dashboard, read the same way,
+        // lists its throwaway (the positive control).
+        await nativeB.openTab('Import');
+        await nativeB.upload(geckoFile);
+        const unknown = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(2);
+        await expectRefused(unknown, SECTION_MISSING('ZZZ', MINK), {generic: true});
+        await expect(unknown).toHaveText(new RegExp(`${loose(SECTION_MISSING('ZZZ', MINK))}[\\s\\S]*${loose(NO_COUNTRY('Ada'))}`));
+        await expect(resultLines(unknown).filter({hasText: whole(NO_COUNTRY('Ada'))})).toHaveCount(1);
+        const dashA = new EditorialDashboardPage(side, a);
+        await gotoActiveView(dashA);
+        await dashA.expectViewHeading('Active submissions', 1);
+        await expect(dashA.row(HERON)).toHaveCount(1);
+        const dashB = new EditorialDashboardPage(side, b);
+        await gotoActiveView(dashB);
+        await dashB.expectViewHeading('Active submissions', 0);
+        await expect(dashB.noItemsRow()).toHaveCount(1);
+        const nativeBList = new NativeXmlPage(side, b, NATIVE);
+        await nativeBList.gotoExportList();
+        await expect(nativeBList.list.emptyLine()).toBeVisible();
+        await expect(nativeBList.list.items()).toHaveCount(0);
+
+        // The issue's export {OJS}: the success sentence and the same
+        // "Numbat notes" line; the file refused by B with the issue's
+        // section line. B holds no issue, and its "Sections" lists
+        // "Articles" alone (Rules 18, 18a); the positive controls are the
+        // same reads after the volume 93 file below.
+        await nativeA.goto();
+        await nativeA.openIssuesTab();
+        await nativeA.issues.box(ISSUE_7_NAME).check();
+        const issueExported = await nativeA.issues.pressExport(nativeA);
+        await expect(issueExported).toContainText(EXPORTED);
+        await expect(issueExported).toHaveText(new RegExp(`${loose(EXPORTED)}[\\s\\S]*${loose(NO_ABBREV_EXPORTED(NUMBAT, 'Nabbed Notes'))}`));
+        await expect(resultLines(issueExported).filter({hasText: whole(NO_ABBREV_EXPORTED(NUMBAT, 'Nabbed Notes'))})).toHaveCount(1);
+        const issue7 = await nativeA.download(issueExported);
+        expect(issue7.name).toMatch(/\.xml$/);
+        const issue7File = testInfo.outputPath('issue-7.xml');
+        fs.writeFileSync(issue7File, issue7.text);
+        await nativeB.openTab('Import');
+        await nativeB.upload(issue7File);
+        const issueRefused = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(3);
+        await expectRefused(issueRefused, ISSUE_SECTION_REFUSED('Nabbed Notes', ISSUE_7_NAME));
+        const issuesB = new IssuesAdmin(side, b);
+        await expectIssues(issuesB, []);
+        const sectionsB = new SectionsTab(side, b);
+        await sectionsB.goto();
+        await expectSectionTitles(sectionsB, ['Articles']);
+
+        // The abbreviation added: "Edit" on "Nabbed Notes" (its box empty),
+        // NAB typed and saved; "Numbat notes" exported again: no
+        // "exported without a section" line beside the success sentence;
+        // that file refused by B, its section "NAB" missing (Rules 12a,
+        // 16b, 20).
+        const sectionsA = new SectionsTab(side, a);
+        await sectionsA.goto();
+        const win = await sectionsA.openEdit('Nabbed Notes');
+        await expect(win.box('abbrev[en]')).toHaveValue('');
+        await win.type('abbrev[en]', 'NAB');
+        const saved = await win.saveAndClose();
+        expect(saved.ok(), 'the section saved').toBe(true);
+        await nativeA.goto();
+        await nativeA.openExportTab();
+        await nativeA.list.box(NUMBAT).check();
+        const clean = await nativeA.list.pressExport(nativeA);
+        await expect(clean).toContainText(EXPORTED);
+        await expect(nativeA.downloadButton(clean)).toBeVisible();
+        await expect(resultLines(clean).filter({hasText: /was exported without a section/})).toHaveCount(0);
+        await expect(clean).not.toContainText('was exported without a section');
+        const nab = await nativeA.download(clean);
+        const nabFile = testInfo.outputPath('numbat-nab.xml');
+        fs.writeFileSync(nabFile, nab.text);
+        await nativeB.openTab('Import');
+        await nativeB.upload(nabFile);
+        const nabRefused = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(4);
+        await expectRefused(nabRefused, SECTION_MISSING('NAB', NUMBAT), {generic: true});
+
+        // A new section with a title and an abbreviation {OJS}: imported;
+        // B's "Sections" lists "New Notes", its issues volume 93 (Rule 18a;
+        // Side effects bullet 1).
+        await nativeB.openTab('Import');
+        await nativeB.upload(issue93);
+        const imported93 = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(5);
+        await expect(imported93).toContainText(IMPORTED);
+        await sectionsB.goto();
+        await expectSectionTitles(sectionsB, ['Articles', 'New Notes']);
+        await expectIssues(issuesB, ['Vol. 93 No. 1 (2026)']);
+
+        // A new section with no abbreviation, and one with no title {OJS}:
+        // each refused with the issue's section line, naming the section by
+        // its title, then by its abbreviation (Rule 18a).
+        await nativeB.openTab('Import');
+        await nativeB.upload(issue91);
+        const refused91 = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(6);
+        await expectRefused(refused91, ISSUE_SECTION_REFUSED('Field Notes', 'Vol. 91 No. 1 (2026)'));
+        await nativeB.openTab('Import');
+        await nativeB.upload(issue94);
+        const refused94 = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(7);
+        await expectRefused(refused94, ISSUE_SECTION_REFUSED('NOT', 'Vol. 94 No. 1 (2026)'));
+
+        // No abbreviation, the title of B's section {OJS}: imported; B's
+        // "Sections" still "Articles" and "New Notes" alone, its issues
+        // those of volumes 93 and 95 alone (Rule 18a).
+        await nativeB.openTab('Import');
+        await nativeB.upload(issue95);
+        const imported95 = await nativeB.pressImport();
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(8);
+        await expect(imported95).toContainText(IMPORTED);
+        await sectionsB.goto();
+        await expectSectionTitles(sectionsB, ['Articles', 'New Notes']);
+        await expectIssues(issuesB, ['Vol. 93 No. 1 (2026)', 'Vol. 95 No. 1 (2026)']);
+
+        // Control: A's export list still lists "Numbat notes" (Rule 14;
+        // Side effects bullet 3).
+        await nativeA.gotoExportList();
+        await nativeA.list.expectTitles([NUMBAT, HERON]);
     });
 });
