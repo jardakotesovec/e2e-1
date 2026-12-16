@@ -33,7 +33,7 @@ tags and the exports list each affiliation on its own.
   each app's default theme, and in any theme that does not ship its own
   copy of the page template. On a press, a book or chapter with five or
   more contributors shows no affiliations in its credits at all,
-  [a separate fault](https://github.com/pkp/e2e/blob/main/docs/issues/U41-A1-book-page-long-credits-dangling-comma.md),
+  [a separate fault](https://github.com/pkp/e2e/issues/758),
   so there only those with fewer show this one.
 - **Way round**: none in the settings. A site can override the page
   template in a child theme, which needs a developer.

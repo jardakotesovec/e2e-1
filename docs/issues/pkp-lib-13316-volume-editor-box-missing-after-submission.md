@@ -283,4 +283,4 @@ ui-library) that must land together, with a JavaScript build.
   schema as step 7).
 - Seen and not followed: the book page's contributor line reads
   "Alvin Finkel, ; Sarah Carter; …", the dangling comma of
-  [a report of its own](https://github.com/pkp/e2e/blob/main/docs/issues/U41-A1-book-page-long-credits-dangling-comma.md).
+  [a report of its own](https://github.com/pkp/e2e/issues/758).
