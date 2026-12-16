@@ -1,0 +1,29 @@
+--- a/classes/oai/ojs/OAIDAO.php
++++ b/classes/oai/ojs/OAIDAO.php
+@@ -338,7 +338,7 @@
+                 return $query->where(DB::raw($lastModified), '>=', date('Y-m-d H:i:s', $from));
+             })
+             ->when($until, function ($query, $until) use ($lastModified) {
+-                return $query->where(DB::raw($lastModified), '<=', date('Y-m-d H:i:s', $until));
++                return $query->where(DB::raw($lastModified), '<', date('Y-m-d H:i:s', $until + 1));
+             })
+             ->when($submissionId, function ($query, $submissionId) {
+                 return $query->where('a.submission_id', '=', (int) $submissionId);
+@@ -396,7 +396,7 @@
+                     return $query->where(DB::raw($lastModified), '>=', date('Y-m-d H:i:s', $from));
+                 })
+                 ->when($until, function ($query, $until) use ($lastModified) {
+-                    return $query->where(DB::raw($lastModified), '<=', date('Y-m-d H:i:s', $until));
++                    return $query->where(DB::raw($lastModified), '<', date('Y-m-d H:i:s', $until + 1));
+                 })
+                 ->when($submissionId, function ($query, $submissionId) {
+                     return $query->where('a.submission_id', '=', (int) $submissionId);
+@@ -454,7 +454,7 @@
+                 return $query->where('dot.date_deleted', '>=', date('Y-m-d H:i:s', $from));
+             })
+             ->when($until, function ($query, $until) {
+-                return $query->where('dot.date_deleted', '<=', date('Y-m-d H:i:s', $until));
++                return $query->where('dot.date_deleted', '<', date('Y-m-d H:i:s', $until + 1));
+             })
+             ->when($submissionId, function ($query, $submissionId) {
+                 return $query->where('dot.data_object_id', '=', (int) $submissionId);
