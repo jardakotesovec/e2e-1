@@ -3,7 +3,7 @@
  * @file playwright/tests/U36-submission-files.spec.js
  *
  * Submission files — OJS suite, one test per canonical scenario the spec
- * runs on OJS (S1–S10; scenario 11 is OPS-only).
+ * runs on OJS (S1–S10 and S12; scenario 11 is OPS-only).
  * Spec: docs/specs/U36-submission-files.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
@@ -39,11 +39,19 @@
  * the test's own note, since the seeded note and the upload share one
  * second and tie (`.reports/U36/test-ojs-findings.md` T-ojs-1); S9 does not
  * read the spinner a component link shows for the length of one request.
+ * S12 checks Rule 10a's download, an API no screen calls, directly (the
+ * Frame's one exception): a scratch journal with throwaway Journal editor,
+ * Author and Subscription Manager accounts (the roster has no Subscription
+ * Manager and is never given a key), each key made on its own Profile "API
+ * Key" tab; every request goes from a cookie-less request context, and an
+ * answer "with" a file is a body equal to the fixture's bytes.
  * Waits are web-first (A5). Everything runs in the parallel `ojs` project.
  */
+const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 const {
@@ -148,6 +156,41 @@ async function openWorkflow(asUser, username, submissionId, {contextPath = JOURN
 async function reland(page, frame, submissionId) {
     await page.goto(page.url());
     await frame.expectOpen(submissionId);
+}
+
+/**
+ * An account's API token (S12): its own Profile "API Key" tab, "Create API
+ * Key", the key read from the box (as U03 S9 makes one).
+ */
+async function createApiToken(asUser, username, contextPath) {
+    const page = await (await asUser(username)).newPage();
+    const profile = new ProfilePage(page, contextPath);
+    await profile.goto('apiKey');
+    await profile.createApiKey();
+    await expect(profile.apiKeyBox()).toHaveValue(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/);
+    const token = await profile.apiKeyBox().inputValue();
+    await page.close();
+    return token;
+}
+
+/**
+ * Rule 10a's download sent by "a program, not the signed-in browser" (S12):
+ * a cookie-less request context (the shape of U03's `applicationRequest`),
+ * the token as `Authorization: Bearer` when `bearer` is given. Returns the
+ * status, the body's bytes and its text (for a failure message).
+ */
+async function applicationDownload(playwright, baseURL, address, {bearer = null} = {}) {
+    const application = await playwright.request.newContext({baseURL, storageState: {cookies: [], origins: []}});
+    try {
+        const response = await application.get(address, {
+            headers: bearer ? {Authorization: `Bearer ${bearer}`} : {},
+            maxRedirects: 0,
+        });
+        const body = await response.body();
+        return {status: response.status(), body, text: body.subarray(0, 300).toString('utf8')};
+    } finally {
+        await application.dispose();
+    }
 }
 
 /** A notice the app shows after a legacy save ("Removed file.", "Note posted."). */
@@ -997,5 +1040,120 @@ test.describe('submission files', () => {
         expect(readyComponents).not.toContain('Transcripts');
         await expect(readyWizard.componentSelect()).toBeVisible();
         await expect(readyWizard.ensuringLink()).toHaveCount(0);
+    });
+
+    test('S12: a file downloaded with an API token', async ({asUser, ojsApi, playwright, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s12', testInfo);
+        const users = await seedScratchJournal(ojsApi, tag, ['editor', 'author', 'subscriptionManager']);
+        const decisions = ['skipExternalReview', 'sendToProduction'];
+        const {submissionId, files} = await seed(ojsApi, tag, {
+            context: tag,
+            submitter: users.author,
+            decisions,
+            published: true,
+            files: [{file: 'article.pdf'}, {file: 'article.docx', list: 'productionReady'}],
+        });
+        const {submissionId: unpublishedId, files: unpublishedFiles} = await seed(ojsApi, `${tag}u`, {
+            context: tag,
+            submitter: users.author,
+            decisions,
+            files: [{file: 'article.docx', list: 'productionReady'}],
+        });
+        const seeded = (list, file) => String(list.find((f) => f.file === file).submissionFileId);
+        const notesBytes = fs.readFileSync(fx('notes.md'));
+        const pdfBytes = fs.readFileSync(fx('article.pdf'));
+        const docxBytes = fs.readFileSync(fx('article.docx'));
+
+        // Each account's API token, made on its own Profile "API Key" tab.
+        const editorToken = await createApiToken(asUser, users.editor, tag);
+        const managerToken = await createApiToken(asUser, users.subscriptionManager, tag);
+
+        // The files' numbers: "Production" in the workflow menu, the address
+        // carrying the submission's id, "article.docx" under a "No" of its
+        // own; then "Submission", "article.pdf" under its "No" (Rule 1).
+        const page = await (await asUser(users.editor)).newPage();
+        const frame = new WorkflowPage(page, tag);
+        await frame.gotoEditorial(submissionId);
+        await frame.selectStage('Production');
+        expect(frame.submissionIdFromUrl()).toBe(String(submissionId));
+        const ready = new FileList(page, frame, PRODUCTION_READY_FILES);
+        await ready.expectNames(['article.docx']);
+        const docxId = await ready.rowNumber(ready.row('article.docx'));
+        expect(docxId).toBe(seeded(files, 'article.docx'));
+        await frame.selectStage('Submission');
+        const list = new FileList(page, frame, SUBMISSION_FILES);
+        await list.expectNames(['article.pdf']);
+        const fileId = await list.rowNumber(await list.expectRow('article.pdf', {type: MAIN}));
+        expect(fileId).toBe(seeded(files, 'article.pdf'));
+        expect(fileId, 'each list\'s file has a number of its own').not.toBe(docxId);
+
+        // The second submission's numbers, from its own address and list.
+        const second = new WorkflowPage(page, tag);
+        await second.gotoEditorial(unpublishedId);
+        await second.selectStage('Production');
+        expect(second.submissionIdFromUrl()).toBe(String(unpublishedId));
+        const secondReady = new FileList(page, second, PRODUCTION_READY_FILES);
+        await secondReady.expectNames(['article.docx']);
+        const secondDocxId = await secondReady.rowNumber(secondReady.row('article.docx'));
+        expect(secondDocxId).toBe(seeded(unpublishedFiles, 'article.docx'));
+
+        // A revision first: "notes.md" over "article.pdf", one row under the
+        // same number (Rule 8).
+        await frame.gotoEditorial(submissionId);
+        await frame.selectStage('Submission');
+        await list.expectNames(['article.pdf']);
+        await list.uploadButton().click();
+        const wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
+        await wizard.expectOpen();
+        await wizard.uploadOne({revise: 'article.pdf', file: fx('notes.md'), name: 'notes.md'});
+        await list.expectNames(['notes.md']);
+        await expect(list.numberCell(list.row('notes.md'))).toHaveText(fileId);
+
+        const download = (id, fid, query = '') => `/index.php/${tag}/api/v1/submissions/${id}/files/${fid}/download${query}`;
+        const editorsFile = download(submissionId, fileId, '?stageId=1');
+
+        // The Editor's download: the current revision, "notes.md", not the PDF
+        // first uploaded (Rule 10a).
+        const byBearer = await applicationDownload(playwright, baseURL, editorsFile, {bearer: editorToken});
+        expect(byBearer.status, `the Editor's download answers ${byBearer.status} ${byBearer.text}`).toBe(200);
+        expect(byBearer.body.equals(notesBytes), 'the body is notes.md').toBe(true);
+        expect(byBearer.body.equals(pdfBytes), 'not the PDF first uploaded').toBe(false);
+
+        // The token as `apiToken`: "notes.md" again.
+        const byParam = await applicationDownload(playwright, baseURL, `${editorsFile}&apiToken=${editorToken}`);
+        expect(byParam.status, `the apiToken download answers ${byParam.status} ${byParam.text}`).toBe(200);
+        expect(byParam.body.equals(notesBytes), 'the body is notes.md').toBe(true);
+
+        // No `stageId`: 401 "The current role does not have access to this operation."
+        const noStage = await applicationDownload(playwright, baseURL, download(submissionId, fileId), {bearer: editorToken});
+        expect(noStage.status, `without stageId: ${noStage.text}`).toBe(401);
+        expect(JSON.parse(noStage.text).errorMessage).toBe('The current role does not have access to this operation.');
+
+        // The Subscription Manager's file: the published submission's
+        // production-ready "article.docx", without and with a `stageId`.
+        const managersFile = download(submissionId, docxId);
+        for (const query of ['', '?stageId=1']) {
+            const got = await applicationDownload(playwright, baseURL, `${managersFile}${query}`, {bearer: managerToken});
+            expect(got.status, `the Subscription Manager's "article.docx"${query} answers ${got.status} ${got.text}`).toBe(200);
+            expect(got.body.equals(docxBytes), `the body${query} is article.docx`).toBe(true);
+        }
+
+        // What the Subscription Manager is refused: the Editor's file with
+        // `stageId=1`, and the unpublished submission's "article.docx".
+        const refusedNotes = await applicationDownload(playwright, baseURL, editorsFile, {bearer: managerToken});
+        expect(refusedNotes.status, `the Subscription Manager's "notes.md": ${refusedNotes.text}`).toBe(401);
+        expect(refusedNotes.body.equals(notesBytes)).toBe(false);
+        const refusedUnpublished = await applicationDownload(playwright, baseURL, download(unpublishedId, secondDocxId), {
+            bearer: managerToken,
+        });
+        expect(refusedUnpublished.status, `the unpublished "article.docx": ${refusedUnpublished.text}`).toBe(401);
+        expect(refusedUnpublished.body.equals(docxBytes)).toBe(false);
+
+        // Control: the Editor's request with no token at all answers 401,
+        // where with the token it answered with "notes.md".
+        const anonymous = await applicationDownload(playwright, baseURL, editorsFile);
+        expect(anonymous.status, `with no token: ${anonymous.text}`).toBe(401);
+        expect(anonymous.body.equals(notesBytes)).toBe(false);
     });
 });

@@ -266,6 +266,18 @@ record what each role is offered once the list is on screen. <sup>b</sup>
     changed, and keep nothing: the list shows the old name, after a
     reload too, and "Update File Details" reopens the window on it.
     <sup>t</sup> <sup>d11</sup>
+    - 10a. **Downloading through the REST API.** A program holding an
+      API token (sent as `Authorization: Bearer` or as `apiToken`)
+      downloads a file's current revision with
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=…`,
+      on the terms of the file's own details: those who may open the
+      file in that stage get it, the `stageId` of the file's stage
+      required; anyone else, and a request without the `stageId`, gets
+      401 "The current role does not have access to this operation.".
+      A Subscription Manager {OJS} gets the production-ready files of a
+      published submission, with or without a `stageId`, and nothing
+      else. The JATS record's file links use it (*JATS & Body Text*
+      Settings bullet 1). <sup>d23</sup>
 <a id="dependent-files"></a>
 11. **Dependent files.** An HTML or XML file carries its own "Dependent
     Files" list (images, style sheets, media the page needs), shown under
@@ -573,8 +585,9 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 
 Scenario 10, and the "Open" review of scenario 8, run on a scratch
 journal with throwaway accounts, since each needs a setting away from its
-install default; every other scenario runs on the seeded journal with
-ready accounts and scratch submissions. The accounts, the files and the
+install default, and so does scenario 12, whose accounts hold API tokens;
+every other scenario runs on the seeded journal with ready accounts and
+scratch submissions. The accounts, the files and the
 tooling recipe are in the footnote. <sup>s0</sup>
 
 1. **Upload a new file** {OJS OMP}
@@ -962,6 +975,58 @@ App-specific:
       panels are on screen, so the missing file list is not a page that
       failed to load [OPS1](#ops1) (Purpose).
 
+12. **A file downloaded with an API token** {OJS OMP}
+
+    Given: Editor, holding an API token, on a scratch journal with a
+    published submission whose "Submission Files" list holds "article.pdf"
+    as "Article Text" and whose "Production Ready Files" list holds
+    "article.docx", and, on a journal {OJS}, a Subscription Manager also
+    holding an API token and a second submission at Production, not
+    published, whose "Production Ready Files" list holds "article.docx".
+
+    - **The files' numbers**: Editor: open the published submission and
+      select "Production" in the workflow menu: the address carries its
+      `workflowSubmissionId` ({id} below), and "Production Ready Files"
+      lists "article.docx" under a "No" of its own; select "Submission":
+      "Submission Files" lists "article.pdf" under its "No" ({fileId}
+      below); {OJS} open the second submission at "Production": its
+      address and "Production Ready Files" give its own
+      `workflowSubmissionId` and the "No" of its "article.docx" (Rule 1).
+    - **A revision first**: press "Upload" above "Submission Files", choose
+      "article.pdf" in "If you are uploading a revision of an existing
+      file, please indicate which file.", attach "notes.md", press
+      "Continue", "Continue", then "Complete": the list shows one row with
+      the same number under "No", "notes.md" under "File Name" (Rule 8).
+    - **The Editor's download**: from a program, not the signed-in
+      browser, send
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=1`
+      (1 the Submission stage) with the header
+      `Authorization: Bearer {token}`, {token} the Editor's API token: it
+      answers with the file's current revision, the content of "notes.md",
+      not the PDF first uploaded (Rule 10a).
+    - **The token as `apiToken`**: send the same address with
+      `&apiToken={token}` added and no header: it answers with "notes.md"
+      again (Rule 10a).
+    - **No `stageId`**: send it with the header and without `?stageId=1`:
+      it answers 401 "The current role does not have access to this
+      operation." (Rule 10a).
+    - **The Subscription Manager's file** {OJS}: Subscription Manager:
+      from a program, with their API token as `Authorization: Bearer`, send
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download`
+      with {fileId} the "No" of "article.docx" on "Production Ready
+      Files" and no `stageId`: it answers with "article.docx"; send it
+      again with `?stageId=1` added: it answers with "article.docx" again
+      (Rule 10a).
+    - **What the Subscription Manager is refused** {OJS}: with the same
+      token, send the Editor's download request for "notes.md", with
+      `?stageId=1`: it answers 401; send the request for the second
+      submission's "article.docx", with that submission's own numbers and
+      no `stageId`: it answers 401 (Rule 10a).
+    - **Control**: the Editor's download request sent with no token at all,
+      no header and no `apiToken`, answers 401, where with the token it
+      answered with "notes.md" (Rule 10a).
+
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -979,6 +1044,7 @@ Left out of the scenarios above, by reason:
   - the "Dependent Files" list keeping only "More Information" on a galley whose version is published (Rule 11)
   - the "Search" control of an older file list narrowing it by name (Rule 16)
   - the Author deleting their own file on "Revisions Uploaded" (Actors row 5): the "Delete" dialog and "Removed file." scenario 5 reads as the Journal Manager
+  - the download with an API token on a preprint server, of a galley's file: the same request on the same terms as on a journal or press, scenario 12's (Rule 10a; Purpose)
 - **Register carries it**:
   - A2 (the Author offered "Update File Details" on a file an editor uploaded, and refused; Actors row 3; scenario 7 marks it)
   - A3 ("History" keeps showing "Loading" for the assistant roles; Actors row 4; scenario 6 marks it)
@@ -2190,6 +2256,9 @@ reopened on "article.pdf". "Cancel" with a changed name likewise raised no
 question and kept the old name (f-a18). A preprint server's workflow shows no
 file list and no "Update File Details".
 
+<a id="fn-d23"></a>
+**d23** — Rule 10a. At the PR heads pkp-lib `d6eb7a15ab` (pkp/pkp-lib#14038) and ojs `05fe522ed7` (pkp/ojs#6260), into `ore` and before their merge, the cherry-picks of pkp/pkp-lib#13996 and pkp/ojs#6207 (`git range-diff` all `=`; the four changed pkp-lib files byte for byte `main`'s): `PKPSubmissionFileController` routes `GET {submissionFileId}/download` to `download()`, which streams the file through `PKPFileService::download()` (`Content-Disposition: attachment`), for Manager, Site admin, Sub editor, Assistant, Author and Subscription Manager, behind `SubmissionAccessPolicy` and `SubmissionFileAccessPolicy` in read mode (the stage policies read `stageId`); the Subscription Manager's branch in both is `SubmissionPublishedPolicy` (a published publication) and, for the file, `SubmissionFileStageRequiredPolicy` on `SUBMISSION_FILE_PRODUCTION_READY`, read mode only. No other route or handler gives the Subscription Manager role to a request that runs either policy. Live-probed 2026-12-16 on the `ore` OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh` (`OJS_APP` the `ore` checkout): `dbarnes`, `dbuskins` and `rvaca` get article 1's submission file with `stageId=1` (200, `application/pdf`), `dbarnes` 401 `user.authorization.roleBasedAccessDenied` without it; `rsharif` (Subscription Manager) gets article 1's production-ready file with any `stageId` or none, and 401 for article 2's (in Review), for article 1's submission and galley files, the file's metadata, the list, `PUT`, `DELETE` (the file unchanged), the submission and its publication; signed out 401; a missing submission 404. Every case as on `main` (2026-12-15).
+
 <a id="fn-u"></a>
 **u** — `Repository::supportsDependentFiles()`: mimetype `text/html`,
 `application/xml` or `text/xml`, not itself a dependent or discussion file.
@@ -2427,7 +2496,7 @@ file in a scenario is uploaded on screen. Where each scenario runs: 1–7 and 9
 and the first half of 8 on the seeded journal or press `publicknowledge`,
 submissions from `POST scenarios/submission` with submitter `author.alex`
 (on the press `series: 'monographs'`, so the series' editors are assigned
-automatically as on the journal's section ART); 10 and the "Open" review of 8
+automatically as on the journal's section ART); 10, 12 and the "Open" review of 8
 on scratch contexts from `POST scenarios/context`; 11 on the seeded preprint
 server. The Journal Manager is `manager.maya`, the Section Editor
 `sectioneditor.ana` (assigned automatically), the Copyeditor
@@ -2464,7 +2533,25 @@ throttled upload. 10 — a scratch journal or press created with `review:
 a throwaway `manager` and `author`; one submitted seed and one with
 `decisions: ['skipExternalReview', 'sendToProduction']`. 11 — a submitted
 preprint with `galleys: [{label: 'PDF', file: 'preprint.pdf'}]`, read as
-`manager.maya`. The recipe is the tooling's: no screen shows it.
+`manager.maya`. 12 — a scratch
+journal or press with throwaway `editor` and `author` users and, on the
+journal, a throwaway `subscriptionManager` (the roster has none, and its
+accounts are never changed, so none of them is given a key); each throwaway
+that sends a request signs in once and presses "Create API Key" on its
+Profile › "API Key" tab, as *User profile* scenario 9 does, the key read from
+the box (the fleets' config sets `api_key_secret`); the published seed with
+the throwaway author as submitter,
+`decisions: ['skipExternalReview', 'sendToProduction']`, `published: true`
+and
+`files: [{file: 'article.pdf'}, {file: 'article.docx', list: 'productionReady'}]`;
+on the journal a second seed with the same `decisions`, no `published` and
+`files: [{file: 'article.docx', list: 'productionReady'}]`; the revision
+uploaded on screen as the throwaway editor; {id} and {fileId} may be read from the seed's response
+(`submissionId`, `files[].submissionFileId`, the numbers the screen shows);
+each request is sent from a new request context that carries no cookie (as
+*User profile* scenario 9's application request), and an answer "with" a file
+is a body equal to the fixture's bytes; the shape of the requests is note
+d23's. The OMP suite runs the bullets not marked {OJS}. The recipe is the tooling's: no screen shows it.
 Live-probed 2026-09-23: the claim check seeded its submissions through these
 keys on all three apps, OPS refusing `files[]`.
 
@@ -2817,7 +2904,7 @@ live.
 | "More Information" window (History, Notes) | row › "More Information"; a galley's row | AFFW-481 (window: legacy information center) |
 | Downloads (one file, all files) | a file's name; "Download All Files" | GRID-001 |
 | Submission wizard "Files" panel | `{journal}/submission?id={id}` › "Upload Files" | AFFW-133 · AFFW-134 · AFFW-135 · AFFW-136 · AFFW-137 · AFFW-138 · AFFW-139 · AFFW-140 · AFFW-141 · AFFW-142 · AFFW-143 · AFFW-144 · VUE-100 |
-| Submission files API (the lists, the panel) | `{journal}/api/v1/submissions/{id}/files` | API-043 |
+| Submission files API (the lists, the panel, the download by API token) | `{journal}/api/v1/submissions/{id}/files` | API-043 |
 | Temporary-file upload (other features' upload boxes: the composer, discussions, settings images) | `{journal}/api/v1/temporaryFiles` | API-045 (waived: no submission-file surface of this feature uses it) |
 | "Edit Metadata" tab of a proof file | no screen on a journal or preprint server; OMP publication formats only (UNASSIGNED) | AFFW-599 |
 | "Select proof files" window | OMP publication formats only (UNASSIGNED, the production-stage entry) | AFFW-612 |
@@ -2831,6 +2918,6 @@ live.
 - File operations: `lib/pkp/controllers/api/file/PKPManageFileApiHandler.php` (`deleteFile`, `cancelFileUpload`, `editMetadata`, `editMetadataTab`, `saveMetadata`) and each app's `controllers/api/file/ManageFileApiHandler.php` (OJS, OPS: identifiers ops only; OMP: also `editMetadata` for proof files and `getUpdateNotifications()` adding internal revisions); `lib/pkp/controllers/api/file/FileApiHandler.php`; link actions under `lib/pkp/controllers/api/file/linkAction/`.
 - More Information: `lib/pkp/controllers/informationCenter/{InformationCenterHandler,FileInformationCenterHandler}.php`, `form/{NewNoteForm,NewFileNoteForm}.php`; `lib/pkp/controllers/grid/eventLog/{SubmissionEventLogGridHandler,SubmissionFileEventLogGridHandler,EventLogGridRow,EventLogGridCellProvider}.php`; templates `lib/pkp/templates/controllers/informationCenter/*.tpl`, `controllers/grid/eventLog/eventLogGridFilter.tpl`.
 - Legacy grids: `lib/pkp/controllers/grid/files/` (`SubmissionFilesGridHandler`, `SelectableSubmissionFileListCategoryGridHandler`, `SubmissionFilesGridRow`, `FileNameGridColumn`, `dependent/`, `fileList/`, `review/ManageReviewFilesGridHandler`, `final/ManageFinalDraftFilesGridHandler`, `copyedit/ManageCopyeditFilesGridHandler`, `form/ManageSubmissionFilesForm`), `lib/pkp/templates/controllers/grid/files/*.tpl`.
-- Model, access and API: `lib/pkp/classes/submissionFile/Repository.php` (`add`, `edit`, `copy`, `delete`, `deleteRevisionLogEntries`, `getAssignedFileStages`, `supportsDependentFiles`, `getRevisions`), `lib/pkp/classes/security/authorization/SubmissionFileAccessPolicy.php`, `internal/SubmissionFileStageAccessPolicy.php`, `lib/pkp/api/v1/submissions/PKPSubmissionFileController.php`, `lib/pkp/api/v1/temporaryFiles/PKPTemporaryFilesController.php`, `lib/pkp/schemas/submissionFile.json` (OMP overlay `schemas/submissionFile.json`, `chapterId`).
+- Model, access and API: `lib/pkp/classes/submissionFile/Repository.php` (`add`, `edit`, `copy`, `delete`, `deleteRevisionLogEntries`, `getAssignedFileStages`, `supportsDependentFiles`, `getRevisions`), `lib/pkp/classes/security/authorization/SubmissionFileAccessPolicy.php`, `internal/SubmissionFileStageAccessPolicy.php`, `internal/SubmissionPublishedPolicy.php`, `lib/pkp/api/v1/submissions/PKPSubmissionFileController.php` (`download()`), `lib/pkp/api/v1/temporaryFiles/PKPTemporaryFilesController.php`, `lib/pkp/schemas/submissionFile.json` (OMP overlay `schemas/submissionFile.json`, `chapterId`).
 - Components: `registry/genres.xml` per app, `lib/pkp/classes/submission/GenreDAO.php`, `lib/pkp/controllers/grid/settings/genre/`.
 - Galleys' entries: `lib/ui-library/src/managers/GalleyManager/useGalleyManager{Config,Actions}.js`.
