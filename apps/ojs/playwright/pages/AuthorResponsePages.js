@@ -390,6 +390,23 @@ exports.AuthorResponseWindow = class AuthorResponseWindow extends BasePage {
         await body.pressSequentially(text);
     }
 
+    /**
+     * Choose the form's language tab `language` ("French"; shown when the
+     * journal has more than one form language) and type `text` at the
+     * caret of that language's box, once its editor is ready. The tab sets
+     * the language's box, headed with its name, beside the primary
+     * language's "Author Response" box: the window's last editor.
+     */
+    async typeInLanguage(language, text) {
+        await this.modal().getByRole('button', {name: language, exact: true}).click();
+        const frame = this.editors().last();
+        await expect(this.editors()).toHaveCount(2, {timeout: 30_000});
+        await waitForEditorReady(this.page, await editorIdOf(frame));
+        const body = frame.contentFrame().locator('body');
+        await body.click();
+        await body.pressSequentially(text);
+    }
+
     /** Replace the body text cleanly (Meta/Ctrl+A then type — Rule 8, pB note). */
     async fillBody(text) {
         await this.bodyReady();

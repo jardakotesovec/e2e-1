@@ -376,6 +376,33 @@ async function readRoundAsAdmin(adminPage, contextPath, submissionId) {
     };
 }
 
+/**
+ * Press a History line's arrow, then "View changes", and return the text of
+ * the window "View Review" (whitespace folded), closing it again. The line
+ * must be the only one it matches.
+ */
+async function viewChanges(page, line) {
+    await expect(line).toHaveCount(1, {timeout: 30_000});
+    await line.locator('a.show_extras').click();
+    await line.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'View changes', exact: true}).click();
+    const win = page.getByRole('dialog', {name: 'View Review', exact: true});
+    await expect(win).toContainText(/Author Response|Associated Authors/, {timeout: 30_000});
+    const text = (await win.innerText()).replace(/\s+/g, ' ');
+    await win.getByRole('button', {name: 'Close'}).last().click();
+    await expect(win).toHaveCount(0, {timeout: 15_000});
+    return text;
+}
+
+/** Each of `parts` appears in `text` after the one before it. */
+function inOrder(text, parts) {
+    let at = -1;
+    for (const part of parts) {
+        const next = text.indexOf(part, at + 1);
+        expect(next, `"${part}" after the text before it in "View Review"`).toBeGreaterThan(at);
+        at = next;
+    }
+}
+
 /** Open the workflow "Activity Log & Notes" modal and wait for its grid. */
 async function openActivityLog(page) {
     await page.getByRole('button', {name: 'Activity Log', exact: true}).click();
@@ -1581,8 +1608,10 @@ test.describe('author response to reviews', () => {
         const manager = `${journal}mgr`;
         const author = `${journal}au`;
         const AUTHOR_NAME = 'Pia Public';
+        const FRENCH_ANSWER = 'Notre réponse publique.';
         await ojsApi.createContext({
             tag: journal,
+            context: {primaryLocale: 'en', supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']},
             review: {defaultReviewPublicVisibility: true},
             users: [
                 {username: manager, roles: ['manager'], givenName: 'Max', familyName: 'Scratch'},
@@ -1713,15 +1742,32 @@ test.describe('author response to reviews', () => {
         await expect(controlView.modal()).toContainText('Our public answer, revised.', {timeout: 30_000});
         await controlView.cancel();
 
+        // A French text alone: the form's "French" tab, the text, "Save
+        // Changes".
+        const frenchView = await openEditorViewByButton(managerPage, table, AUTHOR_NAME);
+        const frenchForm = await frenchView.openModify();
+        await frenchForm.typeInLanguage('French', FRENCH_ANSWER);
+        expect(await frenchForm.saveChanges()).toBe(200);
+        // The Control's notice may still show beside this one: the newest.
+        await expect(pageNotice(managerPage, 'Your changes have been saved.').last()).toBeVisible({timeout: 10_000});
+        await frenchView.cancel();
+
         // The activity log: a History line for each completion, each revert
-        // and the saved modification; the save abandoned at the question
-        // wrote none (Side effects; note p).
+        // and each saved modification; the save abandoned at the question
+        // wrote none. The French save's "View changes" shows both languages
+        // under their names over the English alone (Side effects; note p).
         await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
         const log = await openActivityLog(managerPage);
         const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
         await expect(historyLine('The author response for review round 1 was confirmed by an editor.')).toHaveCount(2, {timeout: 30_000});
         await expect(historyLine('The author response confirmation was reverted for review round 1.')).toHaveCount(2);
-        await expect(historyLine('The author response was modified for review round 1.')).toHaveCount(1);
+        const modifiedLines = historyLine('The author response was modified for review round 1.');
+        await expect(modifiedLines).toHaveCount(2);
+        // Lines logged in the same second are listed in no fixed order.
+        const first = await viewChanges(managerPage, modifiedLines.nth(0));
+        const french = first.includes(FRENCH_ANSWER) ? first : await viewChanges(managerPage, modifiedLines.nth(1));
+        inOrder(french, ['Updated Value', 'Author Response', 'English', 'Our public answer, revised.', 'French', FRENCH_ANSWER, 'Previous Value', 'Author Response', 'Our public answer, revised.']);
+        expect(french.slice(french.indexOf('Previous Value'))).not.toContain('French');
     });
 
     test('S10: two assigned authors on the Contributors list', async ({asUser, ojsApi}, testInfo) => {
@@ -1855,6 +1901,19 @@ test.describe('author response to reviews', () => {
         // The Author's line back in the status box.
         await gotoReady(alexPage, () => alexWorkflow.gotoAuthor(submissionId));
         await expect(alexWorkflow.statusBox(ROUND_1_STATUS)).toContainText(submittedByYou(), {timeout: 30_000});
+
+        // "View changes" on the submitted line and on the modified line
+        // (Side effects; note p): the response as submitted; the authors'
+        // swap alone.
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        const log = await openActivityLog(managerPage);
+        const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
+        const submitted = await viewChanges(managerPage, historyLine('An author response was submitted for review round 1.'));
+        inOrder(submitted, ['Author Response', JOINT_ANSWER, 'Associated Authors', BEA]);
+        expect(submitted).not.toContain('Updated Value');
+        const authors = await viewChanges(managerPage, historyLine('The author response was modified for review round 1.'));
+        inOrder(authors, ['Updated Value', 'Associated Authors', ALEX, 'Previous Value', 'Associated Authors', BEA]);
+        expect(authors).not.toContain('Author Response');
 
         // Control: changing whom the response speaks for did not change who
         // submitted it: the card still names the co-author, with "View
