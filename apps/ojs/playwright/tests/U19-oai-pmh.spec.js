@@ -5,7 +5,9 @@
  * OAI-PMH — OJS suite, one test per canonical scenario: S1–S6 common to the
  * three apps (with their {OJS} bullets inline: "Future Tides" scheduled in
  * an unpublished issue, three formats, the article records, S3's empty
- * journal), S7 {OJS OPS} ("Enable OAI"), S8–S11 {OJS} (MARC, JATS, DRIVER
+ * journal; and {OJS OPS} S5's "Odd Notes", whose sections "+", "0" and
+ * none are sets by their number, Rule 7e), S7 {OJS OPS} ("Enable OAI"),
+ * S8–S11 {OJS} (MARC, JATS, DRIVER
  * and the journal that does not publish online, the per-version records).
  * Spec: docs/specs/U19-oai-pmh.md
  *
@@ -28,19 +30,27 @@
  * - A18 🐞, OMP*, OPS*: the press's and the preprint server's, in those suites.
  * - A19 🐞: no section is deleted.
  * - A27 ❓: S11 does not read the earlier version's "Resource Identifier".
+ * - A28 🐞: no two sections share a set name ("Odd Notes"' sets by
+ *   number are read as three different ones).
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
  * journals, each path the test's unique tag (plus a letter), one language,
  * with throwaway accounts (the username twice as password): an Author "Ada
- * Author" who submits every article, a Journal Manager in S3, S7, S9 and S11; S6's
- * Site Administrator is `admin`. Articles are published by the submission
- * scenario (`published`, no `datePublished`), so every datestamp and "Date"
+ * Author" who submits every article, a Journal Manager in S3, S7, S9, S11
+ * and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Articles
+ * are published by the submission scenario (`published`, no `datePublished`), so every datestamp and "Date"
  * is today, UTC. The first section's `abbrev` is a bare string (a locale map
  * stores "Array", scenarios.md). S6 passes `restrictSiteAccess`, S10
- * `publishingMode` and `plugins`, S11 `doiPrefix` and `doiVersioning`;
+ * `publishingMode` and `plugins`, S11 `doiPrefix` and `doiVersioning`.
+ * S5's "Odd Notes" seeds the abbreviations "+" and "0" as typed (the
+ * submission's `section` resolves them) and "Bare Notes" as "BAR", whose
+ * abbreviation rows are then deleted through the app's query builder in
+ * the PHP CLI (`deleteSectionAbbrev`, as U63 does: no screen saves an
+ * empty one, and there is no test-side database helper);
  * "Enable OAI" (S7), the plugin ticks and the JATS window (S9), the
- * unpublish and second publish (S3, S7), the second version (S11) and the
+ * unpublishes (S3, S5, S7), the second publish (S3, S7), the second
+ * version (S11) and the
  * Hosted Journals window (S6) are the screens'. S6 seeds "Sea Letters" with
  * `context.country` and `acronym`: the Hosted Journals "Edit" refuses its
  * first "Save" on a journal without a Country (scenarios.md).
@@ -51,7 +61,8 @@
  * and the browser view ("OAI 2.0 Request Results") is opened in the
  * visitor's page where a scenario reads the page itself (S1, the refusals
  * of S4, the Login pages of S6, the deleted record of S3, the Identify
- * pages of S11, the "Unknown Metadata Format" pages). A journal's unfiltered
+ * pages of S11, the "Unknown Metadata Format" pages, S5's ListSets and
+ * ListRecords of "Odd Notes"). A journal's unfiltered
  * list is walked through every part ("Resume"); since A1's fix it holds the
  * journal's own records alone. The site-wide address lists every
  * context on the install: its reads are GetRecord and `set`-filtered lists
@@ -60,6 +71,7 @@
  * (M4, M6). Everything here runs in the parallel `ojs` project: every
  * setting changed is a scratch journal's own.
  */
+const {execFileSync} = require('child_process');
 const {test, expect} = require('../support/fixtures.js');
 const {
     SITE_PATH,
@@ -216,6 +228,39 @@ async function unpublishOnScreen(pub, submissionId) {
     await pub.openEntry('Title & Abstract');
     await pub.expectStatus('Published');
     await pub.unpublish();
+}
+
+/**
+ * Delete a section's abbreviation (every locale) on a scratch journal: the
+ * state an earlier version of the application left ("Bare Notes", S5,
+ * Rule 7e), which no screen and no scenario key makes (the section window
+ * refuses "Save" with the box empty). It runs through the app's own query
+ * builder in the PHP CLI, on the fleet's config (PKP_CONFIG_FILE), so it
+ * holds on every database the suites run on (PRINCIPLES D8); copied from
+ * U63's suite, there being no test-side database helper. Returns the rows
+ * deleted.
+ */
+function deleteSectionAbbrev(contextPath, abbrev) {
+    const code = `
+        define('INDEX_FILE_LOCATION', getcwd() . '/index.php');
+        require 'lib/pkp/classes/cliTool/CommandLineTool.php';
+        \\APP\\core\\Application::get();
+        [$path, $abbrev] = json_decode($argv[1], true);
+        $db = '\\Illuminate\\Support\\Facades\\DB';
+        $journalId = $db::table('journals')->where('path', $path)->value('journal_id');
+        $sectionId = $db::table('section_settings as s')
+            ->join('sections as x', 'x.section_id', '=', 's.section_id')
+            ->where('x.journal_id', $journalId)->where('s.setting_name', 'abbrev')->where('s.setting_value', $abbrev)
+            ->value('s.section_id');
+        echo $sectionId ? $db::table('section_settings')->where('section_id', $sectionId)->where('setting_name', 'abbrev')->delete() : 0;
+    `;
+    const out = execFileSync('php', ['-r', code, '--', JSON.stringify([contextPath, abbrev])], {
+        cwd: process.env.PKP_APP_ROOT,
+        env: process.env, // PKP_CONFIG_FILE points the CLI at the fleet's config
+        encoding: 'utf8',
+        timeout: 60_000,
+    });
+    return Number(out.trim().split('\n').pop());
 }
 
 test.describe('OAI-PMH', () => {
@@ -570,14 +615,38 @@ test.describe('OAI-PMH', () => {
         await expect(view.errorHeading()).toHaveCount(0);
     });
 
-    test('S5: Asking by set and by date', async ({ojsApi, baseURL}, testInfo) => {
+    test('S5: Asking by set and by date', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag(5, testInfo);
+        const odd = `${tag}o`;
         await seedJournal(ojsApi, tag, {
             sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews'}],
         });
         await seedArticle(ojsApi, tag, 'Tidal Patterns', {section: 'ART', published: true});
         await seedArticle(ojsApi, tag, 'Hill Review', {section: 'REV', published: true});
+
+        // "Odd Notes" (footnote s): "+" and "0" stored as typed; "Bare
+        // Notes" seeded "BAR", then its abbreviation rows deleted (no
+        // screen saves an empty one); "Lost Tides" unpublished on the
+        // workflow screen by the journal's manager.
+        await seedJournal(ojsApi, odd, {
+            manager: true,
+            context: {name: 'Odd Notes'},
+            sections: [
+                {abbrev: 'ART', title: 'Articles'},
+                {abbrev: '+', title: 'Plus Notes'},
+                {abbrev: '0', title: 'Zero Notes'},
+                {abbrev: 'BAR', title: 'Bare Notes'},
+            ],
+        });
+        const plus = await seedArticle(ojsApi, odd, 'Plus Tides', {section: '+', published: true});
+        const lost = await seedArticle(ojsApi, odd, 'Lost Tides', {section: '+', published: true});
+        const zero = await seedArticle(ojsApi, odd, 'Zero Tides', {section: '0', published: true});
+        const bare = await seedArticle(ojsApi, odd, 'Bare Tides', {section: 'BAR', published: true});
+        expect(deleteSectionAbbrev(odd, 'BAR'), 'the abbreviation rows of "Bare Notes" deleted').toBeGreaterThan(0);
+        await unpublishOnScreen(new PublishScreen(await actorPage(asUser, `${odd}mg`), odd), lost.submissionId);
+
         const oai = new OaiRepository(String(baseURL), tag);
         const today = utcDate();
         const tomorrow = utcDate(1);
@@ -585,6 +654,67 @@ test.describe('OAI-PMH', () => {
         const both = ['Tidal Patterns', 'Hill Review'];
         const list = (args) => oai.listAll('ListRecords', args);
         const none = async (args, what) => expectRefusal(await oai.listRecords(args), 'noRecordsMatch', M.noRecords, what);
+
+        // Sections named by their number: ListSets at "Odd Notes" gives
+        // "Plus Notes", "Zero Notes" and "Bare Notes" each
+        // "{path}:section-{section ID}", three different numbers; "Articles"
+        // keeps its abbreviation, the control (Rule 7e).
+        const oddOai = new OaiRepository(String(baseURL), odd);
+        const site = new OaiRepository(String(baseURL), SITE_PATH);
+        const view = new OaiView(page);
+        const repo = await repositoryIdentifierOf(oddOai);
+        const [plusId, lostId, zeroId, bareId] = [plus, lost, zero, bare].map((s) => oaiIdentifier(repo, KIND, s.submissionId));
+        const bySection = new RegExp(`^${odd}:section-(\\d+)$`);
+        const rawSets = await oddOai.listSets();
+        expect(rawSets.error).toBeNull();
+        expect(rawSets.token ? rawSets.token.value : '', 'ListSets in one part').toBe('');
+        await view.open(odd, {verb: 'ListSets'});
+        await expect(view.requestType()).toHaveText('Request was of type ListSets.');
+        expect(await view.setSpecOf('Articles'), 'Control: "Articles" by its abbreviation').toBe(`${odd}:ART`);
+        const plusSet = await view.setSpecOf('Plus Notes');
+        const zeroSet = await view.setSpecOf('Zero Notes');
+        const bareSet = await view.setSpecOf('Bare Notes');
+        for (const [name, spec] of [['Plus Notes', plusSet], ['Zero Notes', zeroSet], ['Bare Notes', bareSet]]) {
+            expect(spec, `the set of ${name}`).toMatch(bySection);
+            expect(rawSets.sets.filter((s) => s.name === name).map((s) => s.spec), `the set of ${name} in the XML`).toEqual([spec]);
+        }
+        expect(new Set([plusSet, zeroSet, bareSet]).size, 'three different numbers').toBe(3);
+
+        // "ListRecords" at the top of the page: each header's one "setSpec"
+        // row is its section's set; "Lost Tides" a deleted record under the
+        // set of "Plus Notes" (Rules 4, 4b, 7d, 7e).
+        await view.pressQuickLink('ListRecords');
+        await expect(view.requestType()).toHaveText('Request was of type ListRecords.');
+        for (const [title, id, set] of [['Plus Tides', plusId, plusSet], ['Zero Tides', zeroId, zeroSet], ['Bare Tides', bareId, bareSet]]) {
+            const block = await view.findRecord(id);
+            expect(await view.setSpecs(block), `the header of ${title}`).toEqual([set]);
+            await expect(block.getByRole('heading', {name: O.dcHeading, exact: true}), `${title} live`).toBeVisible();
+            await expect(block.getByText(O.deleted, {exact: true}), `${title} not deleted`).toHaveCount(0);
+        }
+        const lostBlock = await view.findRecord(lostId);
+        await expect(lostBlock.getByText(O.deleted, {exact: true})).toBeVisible();
+        await expect(lostBlock.getByRole('heading', {name: O.dcHeading, exact: true})).toHaveCount(0);
+        expect(await view.setSpecs(lostBlock), 'the deleted header of Lost Tides').toEqual([plusSet]);
+
+        // Their sets, at "Odd Notes" and site-wide: each lists its own
+        // records and no other (Rules 4b, 7e, 8).
+        const expectSetHolds = (answer, live, ids, what) => {
+            expect(answer.error, `${what}: no error`).toBeNull();
+            expect(liveTitles(answer), `${what}: live records`).toEqual(live);
+            expect(sorted(answer.headers.map((h) => h.identifier)), `${what}: every record`).toEqual(sorted(ids));
+        };
+        const plusList = await oddOai.listAll('ListRecords', {set: plusSet});
+        expectSetHolds(plusList, ['Plus Tides'], [plusId, lostId], 'set of Plus Notes');
+        expect(recordOf(plusList, lostId)?.header.deleted, 'Lost Tides deleted').toBe(true);
+        expectSetHolds(await oddOai.listAll('ListRecords', {set: zeroSet}), ['Zero Tides'], [zeroId], 'set of Zero Notes');
+        expectSetHolds(await oddOai.listAll('ListRecords', {set: bareSet}), ['Bare Tides'], [bareId], 'set of Bare Notes');
+        const sitePlus = await site.listAll('ListRecords', {set: plusSet});
+        expectSetHolds(sitePlus, ['Plus Tides'], [plusId, lostId], 'site-wide, set of Plus Notes');
+        expect(recordOf(sitePlus, lostId)?.header.deleted, 'Lost Tides deleted, site-wide').toBe(true);
+
+        // The abbreviation as typed: `{path}:0` matches nothing; the set of
+        // "Zero Notes" above is the control (Rule 7e).
+        expectRefusal(await oddOai.listRecords({set: `${odd}:0`}), 'noRecordsMatch', M.noRecords, `set=${odd}:0`);
 
         // The journal's set: both, in order, each datestamp today (Rules 4b, 5, 6, 8).
         const journalSet = await list({set: tag});

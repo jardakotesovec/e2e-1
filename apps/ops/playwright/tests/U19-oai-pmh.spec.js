@@ -25,28 +25,36 @@
  * - A16 🐞, A17 🐞: no argument is given twice; S4's malformed identifier
  *   lacks the `…:preprint/` start, the one shape the server refuses.
  * - A18 🐞: no datestamp is read after an edit or a second "Post".
- * - A19 🐞: no section is deleted.
+ * - A19 🐞: no section is deleted or given another abbreviation.
  * - A21 ❓: nothing is read in French.
+ * - A28 🐞: no two sections share a set name.
  * - OPS1 🐞: no list carries `until` (S5's `until` bullets are {OJS OMP}).
  * - OPS3 ❓: S1 reads the two eu-repo types, as the scenario says.
  * - OPS4 🐞: no server is removed.
+ * - OPS5 🐞: no preprint is returned to the workflow.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
  * preprint servers, each path the test's unique tag (plus a letter), one
  * language, with throwaway accounts (the username twice as password): an
  * Author "Ada Author" who submits every preprint, a Preprint Server Manager
- * in S1, S3 and S7; S6's Site Administrator is `admin`. Preprints are posted
+ * in S1, S3, S7 and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Preprints are posted
  * by the submission scenario (`published`, no `datePublished`), so every
  * datestamp and "Date" is today, UTC, each with the default abstract unless
  * the scenario names one; S1's "Still Water" has its abstract saved empty
  * on its "Title & Abstract" page by the manager, its section "Preprints"
  * seeded `abstractsNotRequired` (the default section refuses an emptied
  * abstract). The first section's `abbrev` is a bare
- * string (a locale map stores "Array", scenarios.md). S6 passes
+ * string (a locale map stores "Array", scenarios.md). S5's second server
+ * "Odd Notes" seeds sections "+" and "0" as typed (each also a
+ * submission's `section` key) and "Bare Notes" as "BAR", whose `abbrev`
+ * rows are then deleted through the app's query builder from the PHP CLI
+ * (deleteSectionAbbrev, as in U63: the state no screen makes); its "Lost
+ * Tides" is unposted on the workflow by the manager before the reads, and
+ * the sections' IDs are read from ListSets. S6 passes
  * `restrictSiteAccess` and `context.country` (the Hosted Servers "Edit"
  * refuses to save a server with no Country, seed-facts); "Enable OAI" (S7),
- * the "Unpost" and second "Post" (S3, S7) and the Hosted Servers window
+ * the "Unpost" (S3, S5, S7), the second "Post" (S3) and the Hosted Servers window
  * (S6) are the screens'.
  *
  * Reading: the visitor is the fixture `page` (no user: signed out). The OAI
@@ -54,7 +62,7 @@
  * context per read (no session, no language cookie, redirects followed),
  * and the browser view ("OAI 2.0 Request Results") is opened in the
  * visitor's page where a scenario reads the page itself (S1, the refusals
- * of S4, the Login pages of S6). A server's unfiltered list is walked
+ * of S4, Odd Notes' ListSets and ListRecords in S5, the Login pages of S6). A server's unfiltered list is walked
  * through every part ("Resume"). The site-wide address lists every context
  * on the install: its reads are GetRecord and `set`-filtered lists of the
  * scenario's own servers. Every absence is read on a settled answer (a
@@ -62,6 +70,7 @@
  * (M4, M6). Everything here runs in the parallel `ops` project: every
  * setting changed is a scratch server's own.
  */
+const {execFileSync} = require('child_process');
 const {test, expect} = require('../support/fixtures.js');
 const {
     SITE_PATH,
@@ -205,6 +214,36 @@ async function emptyAbstractOnScreen(page, tag, item) {
     const saved = await screen.save();
     const json = await saved.json();
     expect(String((json.abstract && json.abstract.en) || '').replace(/<[^>]+>|\s|&nbsp;/g, ''), 'the saved abstract').toBe('');
+}
+
+/**
+ * Delete a section's `abbrev` rows (every locale) on a scratch server,
+ * found by its abbreviation, through the app's own query builder in the
+ * PHP CLI (PRINCIPLES D8; copied from the U63 suite): the state no screen
+ * makes (the section window refuses "Save" with the box empty). Returns the
+ * section's ID and the rows deleted.
+ *
+ * @param {number} serverId
+ * @param {string} abbrev letters only
+ */
+function deleteSectionAbbrev(serverId, abbrev) {
+    if (!Number.isInteger(serverId) || !/^[A-Z]+$/.test(abbrev)) throw new Error(`deleteSectionAbbrev: unexpected ${serverId} ${abbrev}`);
+    const out = execFileSync(
+        'php',
+        [
+            '-r',
+            `require 'tools/bootstrap.php'; $db = \\Illuminate\\Support\\Facades\\DB::class; ` +
+                `$ids = $db::table('sections')->join('section_settings', 'section_settings.section_id', '=', 'sections.section_id')` +
+                `->where('sections.server_id', ${serverId})->where('section_settings.setting_name', 'abbrev')->where('section_settings.setting_value', '${abbrev}')` +
+                `->pluck('sections.section_id')->unique()->values()->all(); ` +
+                `$n = count($ids) === 1 ? $db::table('section_settings')->where('section_id', $ids[0])->where('setting_name', 'abbrev')->delete() : 0; ` +
+                `echo "\\n" . json_encode(['sections' => $ids, 'deleted' => $n]);`,
+        ],
+        {cwd: process.env.PKP_APP_ROOT, env: process.env, encoding: 'utf8', timeout: 60_000}
+    );
+    const result = JSON.parse(out.trim().split('\n').pop() || 'null');
+    if (!result || result.sections.length !== 1) throw new Error(`deleteSectionAbbrev(${serverId}, ${abbrev}): ${out}`);
+    return {sectionId: Number(result.sections[0]), deleted: result.deleted};
 }
 
 /** "Unpost" a posted preprint on its workflow (U49 scenario 3's way, the server's words). */
@@ -583,8 +622,9 @@ test.describe('OAI-PMH', () => {
         await expect(view.errorHeading()).toHaveCount(0);
     });
 
-    test('S5: Asking by set and by date', async ({opsApi, baseURL}, testInfo) => {
+    test('S5: Asking by set and by date', async ({asUser, opsApi, page, baseURL}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag(5, testInfo);
         await seedServer(opsApi, tag, {
             sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews'}],
@@ -621,6 +661,113 @@ test.describe('OAI-PMH', () => {
 
         // Control: a date written right lists both (Rule 9).
         expect(liveTitles(await list({set: tag, from: '2000-01-01'}))).toEqual(both);
+
+        // "Odd Notes" (footnote s): "+" and "0" stored as typed; "Bare
+        // Notes" seeded "BAR", then its abbreviation rows deleted (the state
+        // no screen makes); "Lost Tides" unposted by the manager on the
+        // workflow screen, all before the visitor's reads.
+        const odd = `${tag}o`;
+        const oddServer = await seedServer(opsApi, odd, {
+            manager: true,
+            context: {name: 'Odd Notes'},
+            sections: [
+                {abbrev: 'ART', title: 'Articles'},
+                {abbrev: '+', title: 'Plus Notes'},
+                {abbrev: '0', title: 'Zero Notes'},
+                {abbrev: 'BAR', title: 'Bare Notes'},
+            ],
+        });
+        const plusTides = await seedPreprint(opsApi, odd, 'Plus Tides', {section: '+', published: true});
+        const lostTides = await seedPreprint(opsApi, odd, 'Lost Tides', {section: '+', published: true});
+        const zeroTides = await seedPreprint(opsApi, odd, 'Zero Tides', {section: '0', published: true});
+        const bareTides = await seedPreprint(opsApi, odd, 'Bare Tides', {section: 'BAR', published: true});
+        const bare = deleteSectionAbbrev(Number(oddServer.contextId), 'BAR');
+        expect(bare.deleted, 'the abbreviation rows of "Bare Notes" deleted').toBeGreaterThan(0);
+        await unpostOnScreen(await actorPage(asUser, `${odd}mg`), odd, lostTides.submissionId);
+        const oddOai = new OaiRepository(String(baseURL), odd);
+        const site = new OaiRepository(String(baseURL), SITE_PATH);
+        const view = new OaiView(page);
+        const repo = await repositoryIdentifierOf(oddOai);
+        const idOf = (item) => oaiIdentifier(repo, KIND, item.submissionId);
+        const [plusId, lostId, zeroId, bareId] = [plusTides, lostTides, zeroTides, bareTides].map(idOf);
+
+        // Sections named by their number: on the ListSets page, "Plus
+        // Notes", "Zero Notes" and "Bare Notes" each have one setSpec
+        // "{path}:section-{section ID}", each a different number; "Bare
+        // Notes"'s is the number the application gave it (Rule 7e).
+        // Control: "Articles" keeps "{path}:ART" (Rule 7).
+        await view.open(odd, 'verb=ListSets');
+        await expect(view.requestType()).toHaveText('Request was of type ListSets.');
+        const numbered = new RegExp(`^${odd}:section-(\\d+)$`);
+        /** @type {Record<string, string>} */
+        const setOf = {};
+        for (const name of ['Plus Notes', 'Zero Notes', 'Bare Notes']) {
+            await expect(view.setBlock(name), name).toHaveCount(1);
+            const specs = await view.setSpecs(view.setBlock(name));
+            expect(specs, `${name}: one setSpec`).toHaveLength(1);
+            expect(specs[0], `${name}'s setSpec`).toMatch(numbered);
+            setOf[name] = specs[0];
+        }
+        expect(new Set(Object.values(setOf)).size, 'three different numbers').toBe(3);
+        expect(setOf['Bare Notes']).toBe(`${odd}:section-${bare.sectionId}`);
+        expect(await view.setSpecs(view.setBlock('Articles'))).toEqual([`${odd}:ART`]);
+        const listedSets = (await oddOai.listSets()).sets;
+        for (const [name, spec] of Object.entries(setOf)) {
+            expect(listedSets, `${name} in the ListSets XML`).toContainEqual({spec, name});
+        }
+        const plusSet = setOf['Plus Notes'];
+        const zeroSet = setOf['Zero Notes'];
+        const bareSet = setOf['Bare Notes'];
+
+        // "ListRecords" at the top: each header's setSpec is its section's
+        // set; "Lost Tides" is a deleted record, "This record has been
+        // deleted." under its header, in the set of "Plus Notes" (Rules 4,
+        // 4b, 7d, 7e).
+        await view.pressQuickLink('ListRecords');
+        await expect(view.requestType()).toHaveText('Request was of type ListRecords.');
+        for (const [id, set, title] of [[plusId, plusSet, 'Plus Tides'], [zeroId, zeroSet, 'Zero Tides'], [bareId, bareSet, 'Bare Tides']]) {
+            const block = await view.findRecord(id);
+            expect(await view.identifierIn(block), title).toBe(id);
+            expect(await view.setSpecs(block), `${title}'s setSpec`).toEqual([set]);
+            await expect(block.getByRole('heading', {name: O.dcHeading, exact: true}), `${title} is live`).toBeVisible();
+            await expect(block.getByText(O.deleted, {exact: true}), `${title} is live`).toHaveCount(0);
+        }
+        const lostBlock = await view.findRecord(lostId);
+        expect(await view.identifierIn(lostBlock)).toBe(lostId);
+        await expect(lostBlock.getByText(O.deleted, {exact: true})).toBeVisible();
+        await expect(lostBlock.getByRole('heading', {name: O.dcHeading, exact: true})).toHaveCount(0);
+        expect(await view.setSpecs(lostBlock), 'Lost Tides\'s setSpec').toEqual([plusSet]);
+
+        // Their sets at Odd Notes' address: "Plus Notes" lists "Plus Tides"
+        // and the deleted record of "Lost Tides", and no other; "Zero
+        // Notes" "Zero Tides" alone, "Bare Notes" "Bare Tides" alone (Rules
+        // 4b, 7e, 8). Control: the whole list holds every one of them.
+        const everything = await oddOai.listAll('ListRecords');
+        expect(everything.error).toBeNull();
+        expect(sorted(liveTitles(everything))).toEqual(sorted(['Plus Tides', 'Zero Tides', 'Bare Tides']));
+        expectDeletedRecord(everything, lostId, 'Odd Notes\' ListRecords');
+        const plusList = await oddOai.listAll('ListRecords', {set: plusSet});
+        expect(plusList.error).toBeNull();
+        expect(liveTitles(plusList)).toEqual(['Plus Tides']);
+        expect(sorted(plusList.headers.map((h) => h.identifier))).toEqual(sorted([plusId, lostId]));
+        expect(expectDeletedRecord(plusList, lostId, 'the set of Plus Notes').setSpecs).toEqual([plusSet]);
+        for (const [set, title, id] of [[zeroSet, 'Zero Tides', zeroId], [bareSet, 'Bare Tides', bareId]]) {
+            const one = await oddOai.listAll('ListRecords', {set});
+            expect(one.error, set).toBeNull();
+            expect(liveTitles(one), set).toEqual([title]);
+            expect(one.headers.map((h) => h.identifier), set).toEqual([id]);
+        }
+        // The same set at the site-wide address (Rules 4b, 7e, 8, 16).
+        const sitePlus = await site.listAll('ListRecords', {set: plusSet});
+        expect(sitePlus.error).toBeNull();
+        expect(liveTitles(sitePlus)).toEqual(['Plus Tides']);
+        expect(sorted(sitePlus.headers.map((h) => h.identifier))).toEqual(sorted([plusId, lostId]));
+        expectDeletedRecord(sitePlus, lostId, 'the site-wide set of Plus Notes');
+
+        // The abbreviation as typed: `set={path}:0` answers "noRecordsMatch"
+        // (Rule 7e); the control is the set of "Zero Notes" above, read the
+        // same way.
+        expectRefusal(await oddOai.listRecords({set: `${odd}:0`}), 'noRecordsMatch', M.noRecords, `set=${odd}:0`);
     });
 
     test('S6: A journal closed to visitors, or taken off the site', async ({asUser, opsApi, page, baseURL}, testInfo) => {

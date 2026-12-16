@@ -24,8 +24,8 @@
  * - OaiView — the browser view of an answer (the XSLT page "OAI 2.0
  *   Request Results"): its heading, the two rows of request links, the
  *   key/value rows, the error block, the "Set" and "Metadata Format"
- *   blocks, a record's block by its identifier and the links in it, the
- *   "Resume" walk.
+ *   blocks (a set's "setSpec" by its name), a record's block by its
+ *   identifier and the links in it, the "Resume" walk.
  * - EnableOaiField — Settings › Distribution › "Access": the "Enable OAI"
  *   group (its help text, "Enable" / "Disable"), saved through the
  *   SubscriptionsPages AccessSettings "Save".
@@ -509,6 +509,20 @@ class OaiView extends BasePage {
     /** The "Set" block whose setName is `name`. */
     setBlock(name) {
         return this.setBlocks().filter({has: this.page.locator('td.value', {hasText: whole(name)})});
+    }
+
+    /**
+     * The "setSpec" of the one "Set" block whose setName is `name` (fails
+     * when no block or several carry that name). A section whose
+     * abbreviation reads empty is `{path}:section-{section ID}` here, the
+     * one screen that shows the number (U19 Rule 7e).
+     */
+    async setSpecOf(name) {
+        const block = this.setBlock(name);
+        await expect(block, `one "Set" block named ${name}`).toHaveCount(1, {timeout: T});
+        const specs = await this.setSpecs(block);
+        expect(specs, `the "setSpec" of ${name}`).toHaveLength(1);
+        return specs[0];
     }
 
     /** The "Metadata Format" blocks' tables. */
