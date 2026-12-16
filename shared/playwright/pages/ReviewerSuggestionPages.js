@@ -88,8 +88,9 @@ exports.ReviewerSuggestionStep = class ReviewerSuggestionStep {
         return this.page.locator('.listPanel').filter({hasText: 'Add Reviewer Suggestion'});
     }
 
+    /** Its own heading, "List of Reviewer Suggestions" (an h3 under the step's h2). */
     panelHeading() {
-        return this.panel().getByRole('heading', {name: 'Reviewer Suggestions', exact: true});
+        return this.panel().getByRole('heading', {name: 'List of Reviewer Suggestions', exact: true});
     }
 
     addButton() {

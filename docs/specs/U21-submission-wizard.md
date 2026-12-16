@@ -284,9 +284,9 @@ itself enforces before submission is Rule 13.
     a step's headings under the page's level-1 "Make a Submission:
     {step}", the step's sections at level 2 ("Upload Files", "Submission
     Details", "Contributors"). A list inside a section has its heading
-    one level below, at level 3 ("Files" under "Upload Files",
-    "Contributors" under "Contributors", "Reviewer Suggestions" under
-    "Reviewer Suggestions"). A section with no name of its own, such as
+    one level below, at level 3 ("Files" under "Upload Files", "List of
+    Contributors" under "Contributors", "List of Reviewer Suggestions"
+    under "Reviewer Suggestions"). A section with no name of its own, such as
     the references box on "Details", or a data availability statement
     or funding statement that follows data citations or Funders
     (Rule 7), has no heading and sits under the heading before it. On
@@ -3418,7 +3418,15 @@ to be filed on its own. Driven at the PR heads `6c0fd0d989`
 on OJS, OMP and OPS: "Details" read h2 "Submission Details", h2
 "Funding", h3 "Funders" (OMP then h2 "Chapters", h4 "Chapters"),
 "Contributors" h2, h3 "Contributors", "Upload Files" h2, h3 "Files" on
-OJS and OMP and h2, h4 "Files" on OPS. A31's `<h4>` is
+OJS and OMP and h2, h4 "Files" on OPS. Merged 2026-12-16 (pkp-lib
+`10aceffeb4`, ui-library `fcbbc4f834`; 3.5 pkp-lib `6e1d2ebaa0`,
+ui-library `59b506c784`) with one commit more, which titles the two
+wizard panels `submission.contributors` "List of Contributors" (OMP's
+`SubmissionHandler` too) and `submission.reviewerSuggestions.list` "List
+of Reviewer Suggestions": the same script at the merged tips, `main`
+and 3.5, read "Contributors" h2, h3 "List of Contributors" and
+"Reviewer Suggestions" h2, h3 "List of Reviewer Suggestions", the rest
+as at the heads. A31's `<h4>` is
 `lib/pkp/templates/controllers/grid/gridHeader.tpl`'s, the header every
 legacy grid writes whatever page it sits on. Live-probed
 2026-12-09, two runs per app on OJS, OMP and OPS `main` (OPS
