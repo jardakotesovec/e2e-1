@@ -185,6 +185,9 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
     let deposits = fs.readdirSync(depositDir).length;
     let current = answer;
     let schemas = true;
+    // hosts whose schema files answer 503 while the rest are served (pkp-lib-14039: w3.org's imports refused, as
+    // pkp/pkp-lib#13842's 429s, while crossref.org answers)
+    let blocked = new Set();
     const log = (line) => {
         const stamped = `${new Date().toISOString()} ${line}`;
         lines.push(stamped);
@@ -208,7 +211,10 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
             const {pathname} = new URL(address);
             let said = {status: 404, type: 'text/plain', body: 'the Crossref stand-in answers GET /schemas/… and POST /v2/deposits only\n'};
             let note = '';
-            if (req.method === 'GET' && pathname.startsWith('/schemas/') && !schemas) {
+            if (req.method === 'GET' && blocked.has(new URL(address).host)) {
+                said = {status: 503, type: 'text/plain', body: 'Service Unavailable\n'};
+                note = ' (host blocked)';
+            } else if (req.method === 'GET' && pathname.startsWith('/schemas/') && !schemas) {
                 said = {status: 503, type: 'text/plain', body: 'Service Unavailable\n'};
                 note = ' (schemas switched off)';
             } else if (req.method === 'GET' && pathname.startsWith('/schemas/')) {
@@ -249,7 +255,20 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
             res.end(`${lines.join('\n')}\n`);
             return;
         }
-        // a plain (http://) request through the proxy: a schema file from the copy (xml.xsd, MathML …)
+        // a plain (http://) request through the proxy: a schema file from the copy (xml.xsd, MathML …, and the
+        // DataCite and mEDRA schemas pkp-lib-14039 adds), 503 while the schemas are switched off
+        if (req.method === 'GET' && /^http:\/\//i.test(req.url) && blocked.has(new URL(req.url).host)) {
+            log(`GET ${req.url} -> 503 (plain, host blocked)`);
+            res.writeHead(503, {'Content-Type': 'text/plain', Connection: 'close'});
+            res.end('Service Unavailable\n');
+            return;
+        }
+        if (req.method === 'GET' && /^http:\/\//i.test(req.url) && !schemas) {
+            log(`GET ${req.url} -> 503 (plain, schemas switched off)`);
+            res.writeHead(503, {'Content-Type': 'text/plain', Connection: 'close'});
+            res.end('Service Unavailable\n');
+            return;
+        }
         if (req.method === 'GET' && /^http:\/\//i.test(req.url) && fs.existsSync(cachePath(dir, req.url))) {
             const body = fs.readFileSync(cachePath(dir, req.url));
             log(`GET ${req.url} -> 200 (plain, from the schema copy)`);
@@ -304,6 +323,11 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
         setSchemas: (on) => {
             schemas = !!on;
             log(`[stub] schemas ${schemas ? 'served' : 'switched off (503)'}`);
+        },
+        /** Answer 503 for every schema file from these hosts (the others stay served). */
+        setBlocked: (hosts) => {
+            blocked = new Set(hosts || []);
+            log(`[stub] blocked hosts: ${[...blocked].join(', ') || 'none'}`);
         },
         mark: () => lines.length,
         since: (from = 0) => lines.slice(from),
