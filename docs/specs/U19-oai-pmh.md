@@ -141,7 +141,7 @@ does not show. <sup>d</sup>
 |------|---------|
 | OAI Identifier | on a journal "oai:{repository identifier}:article/{ID}", `{ID}` being the submission's ID (the number the Dashboard lists it under); on a press "oai:{repository identifier}:publicationFormat/{format number}" [OMP1](#omp1); on a preprint server "oai:{repository identifier}:preprint/{ID}". An earlier version has an identifier of its own on a journal that versions its DOIs (Rule 20) <sup>e</sup> |
 | Datestamp | the record's last change, such as "2026-09-26T10:15:00Z" (Rule 5) <sup>e</sup> |
-| setSpec | the set of the article's section, "{journal path}:{section abbreviation}" (Rule 7); on a press the book's series, or the press alone for a book in no series; with "DRIVER" on, a second row "driver" (Rule 23) <sup>e</sup> |
+| setSpec | the set of the article's section, "{journal path}:{section abbreviation}" (Rule 7), or "{journal path}:section-{section ID}" for a section whose abbreviation leaves nothing (Rule 7e); on a press the book's series, or the press alone for a book in no series; with "DRIVER" on, a second row "driver" (Rule 23) <sup>e</sup> |
 
 <a id="formats"></a>
 **The formats** a journal can offer, as the "Installed Plugins" list
@@ -325,8 +325,8 @@ message. <sup>m</sup>
    journal, then every journal's deleted records together at the end. <sup>e</sup> <sup>q8</sup> <sup>q9</sup>
 7. **Sets.** ListSets names the journal as a set, its `setSpec` the
    journal's path and its `setName` the journal's name, then each of its
-   sections: `setSpec` "{journal path}:{abbreviation}", `setName` the
-   section's title. <sup>j</sup> <sup>q10</sup>
+   sections: `setSpec` "{journal path}:{abbreviation}" (7a, 7e, 7f),
+   `setName` the section's title. <sup>j</sup> <sup>q10</sup>
    - 7a. A section "Abbreviation" keeps only letters, digits and
      `-_.!~*'()` in its `setSpec`: accents are dropped from letters and
      spaces and other signs removed ("É D" becomes "ED").
@@ -341,10 +341,29 @@ message. <sup>m</sup>
      address and the site-wide one ⚠ [A19](#a19).
    - 7d. Each record's header names one set, its section's (on a press,
      its series', or the press's for a book in no series).
+   - 7e. {OJS OPS} A section whose "Abbreviation" 7a leaves with no
+     character, such as "+" or "@", or that reads as empty ("0", or none
+     saved, as on a section from an older version), is the set
+     "{journal path}:section-{section ID}", named by its title, where
+     `{section ID}` is the section's number in the app. Its records'
+     headers, its deleted records, `set` (Rule 8) and the site-wide
+     address use the same name; asking for the abbreviation as typed,
+     such as `{journal path}:0`, answers "No matching records in this
+     repository". <sup>j</sup> <sup>q10</sup>
+   - 7f. {OJS OPS} On a journal with more than one language, an
+     "Abbreviation" "0" gives way to the section's abbreviation in
+     another language when it has one: "0" in English and "ZF" in French
+     name the set "{journal path}:ZF" at `…/en/oai` and `…/fr_CA/oai`
+     alike. "+" in English and "PF" in French give
+     "{journal path}:section-{section ID}" at `…/en/oai` and
+     "{journal path}:PF" at `…/fr_CA/oai` ([A21](#a21)). <sup>j</sup>
+     <sup>q10</sup>
 8. **Asking for a set.** `set` with the journal's path lists all its
-   records; with "{journal path}:{abbreviation}" the records of that
-   section. A set of another journal, or one the journal does not have,
-   answers "No matching records in this repository". A press given a
+   records; with a section's set (Rule 7) the records of that section.
+   When two sections' sets have the same name, asking for it lists only
+   the records of the section ListSets names first ⚠ [A28](#a28). A set
+   of another journal, or one the journal does not have, answers "No
+   matching records in this repository". A press given a
    set it does not have lists other records instead ⚠ [OMP3](#omp3).
    {OMP} `set` with the press's path leaves out the deleted records of
    books in a series while listing those of books in no series ⚠
@@ -604,9 +623,12 @@ message. <sup>m</sup>
 11. **A section's "Abbreviation" and "Identify items published in this
     section as a(n)"** (Settings › Journal › "Sections"; OPS: "Identify
     items posted in this section as a(n)"). The abbreviation names the
-    section's set (Rule 7), in each language its own [A21](#a21); the
-    words, when filled, are the records' type {OJS} (the Dublin Core and
-    MARC tables).
+    section's set (Rule 7), in each language its own [A21](#a21); an
+    abbreviation of signs only, or "0", names the set by the section's
+    number {OJS OPS} (Rules 7e, 7f), and changing it later leaves the earlier
+    deleted records under the old name [A19](#a19). The words, when
+    filled, are the records' type {OJS} (the Dublin Core and MARC
+    tables).
     [Sections](U17-sections.md) owns the fields. <sup>j</sup>
 12. **The journal's own texts**: its name, "Publisher" {OJS} ("Press
     Publisher Name" on a press), the ISSNs {OJS} and the Principal
@@ -1324,6 +1346,14 @@ Left out of the scenarios above, by reason:
     a published book and a posted preprint returned with "Return to
     Workflow" still listed with their metadata, and no deleted record
     for either {OMP OPS} (Rule 4c; once fixed) [incidental 2026-10-05]
+  - a section whose "Abbreviation" is "+" or "0", and one with none
+    saved, each listed by ListSets as
+    "{journal path}:section-{section ID}" under its title; the headers
+    of its articles and of its deleted record naming that set; `set`
+    with it listing the section's live and deleted records at the
+    journal's and the site-wide address; the abbreviation as typed
+    (`{journal path}:0`) answering "No matching records in this
+    repository" {OJS OPS} (Rule 7e) [upstream 2026-12-16]
 - **Rarely met**:
   - a journal at "Disable" whose own article was unpublished: whether
     the journal's own address lists that deleted record {OJS} (Rule 17a
@@ -1335,6 +1365,10 @@ Left out of the scenarios above, by reason:
     with "Resume" to its last part (Rule 13): only a harvester pages
     through a list; no editor, author or reviewer meets it in running
     the journal
+  - a journal with more than one language whose section's
+    "Abbreviation" is "0" in one language and a real one in another,
+    the set taking the other language's name at both language addresses
+    {OJS OPS} (Rule 7f)
 - **Nothing new to test**:
   - {OJS} DOIs with a "DOI Prefix": the article's DOI in `marcxml`
     field 024 (Settings bullet 6)
@@ -1400,9 +1434,12 @@ Left out of the scenarios above, by reason:
     and a preprint server; the table "Errors")
   - A18 {OMP OPS} (a datestamp that stays put after an edit or a second
     publish; Rule 5)
-  - A19 (the set of a section that no longer exists; Rule 7c)
+  - A19 (the set of a section that no longer exists, or left behind by
+    a changed abbreviation; Rule 7c)
   - A27 {OJS} (an earlier version's record giving the article's address;
     Rule 20)
+  - A28 {OJS OPS} (two sections with one set name, the set listing only
+    the first's records; Rule 8)
   - A23, A24 {OJS} (a `driver` member with no galley; the set's "Resume"
     repeating records; Rules 23, 23a; scenario 10 passes A24)
   - OMP2 (a press with no "Enable OAI"; Rule 17)
@@ -1458,6 +1495,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A20](#a20) | Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say {OJS OPS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A23](#a23) | A journal's `driver` OAI set lists articles that have no galley {OJS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A24](#a24) | On 3.5 a journal's `driver` OAI list stops after a hundred records; on every version it offers "Resume" when complete {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A28](#a28) | Two sections with the same OAI set name: asking for the set lists only the first section's records {OJS OPS} | 🐞 | minor | — |
 | [OMP3](#omp3) | Asked for a set it does not have, a press's OAI-PMH address lists every record of the press, or of every press | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OMP6](#omp6) | A press's OAI-PMH set list names every series that has no prefix with a leading space | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP8](#omp8) | A published book returned to the workflow leaves the press's OAI records with no deleted record | 🐞 | minor | — |
@@ -1737,13 +1775,18 @@ and the new one. Asking for the old set answers "No matching records in
 this repository", and the new set lists the section's published articles
 without those deleted records. The same happens to the set of a section
 that was deleted after its unpublished article was moved to another
-section: ListSets still names it, and asking for it lists nothing. Both
-show for ListRecords and ListIdentifiers, at the journal's address and
-the site-wide one. A service that harvests by section keeps the
+section: ListSets still names it, and asking for it lists nothing. The
+same happens when a section whose set was named by its number (Rule
+7e) is given an abbreviation: its earlier deleted records stay under
+"{journal path}:section-{section ID}", which ListSets names under the
+section's title beside the new set and which lists nothing. All of
+these show for ListRecords and ListIdentifiers, at the journal's address
+and the site-wide one. A service that harvests by section keeps the
 withdrawn article and is not told. The journal's own set and a list
 without a set do carry the deleted records. A press's series were not
 checked on screen.
 Basis: probe, 2026-10-01. <sup>f-a19</sup>
+Report: refresh owed — pkp/pkp-lib#13144 (ojs `2fa13d285b`, ops `f25ed30cfb`, 2026-12-16) names the set of a section whose abbreviation leaves nothing "{journal path}:section-{section ID}" and makes `OAIDAO::getSetJournalSectionId()` (OJS) and `getSetServerSectionId()` (OPS) match a set through `OAIDAO::setSpec()`; the fold of 2026-12-16 saw a section named that way and then given an abbreviation leave its earlier deleted records in the old set, which lists nothing, a path the report's reach does not list (2026-12-16)
 
 <a id="a20"></a>
 **A20 — Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say** {OJS OPS} · 🐞 · low.
@@ -1805,8 +1848,6 @@ count too low, which ends the list early; a 2026 rewrite on `main` undid
 that.
 Basis: probe, 2026-10-01. <sup>f-a24</sup>
 
-### OMP
-
 <a id="a27"></a>
 **A27 — An earlier version's OAI record gives the article's address, which shows the current version** {OJS} · ❓ · minor.
 A harvester reading a journal that versions its DOIs gets a record of its
@@ -1821,6 +1862,22 @@ Question: should an earlier version's record give that version's own
 address as "Resource Identifier"? Lean: 🐞; the record's other fields
 describe that version, and the address beside them shows another one.
 Basis: probe, 2026-10-16. <sup>f-a27</sup>
+
+<a id="a28"></a>
+**A28 — Two sections with the same OAI set name: asking for the set lists only the first section's records** {OJS OPS} · 🐞 · minor.
+A harvester asking for a section's set expects that section's records.
+When two sections give the same set name, because their "Abbreviation"
+is typed the same ("ART" twice) or because one is typed as the name
+the other's set takes from its number (such as "section-33", Rule 7e),
+ListSets names the set twice, once under each section's title, and each section's records name it in their
+headers. Asking for that set lists only the records of the section
+ListSets names first. The other section's records are harvested by no
+section set; only the journal's set and a list without a set carry
+them. Nothing on the section window stops two sections from sharing an
+abbreviation ([Sections](U17-sections.md)).
+Basis: probe, 2026-12-16. <sup>f-a28</sup>
+
+### OMP
 
 <a id="omp1"></a>
 **OMP1 — A press's record is a publication format** · ✅ · invisible.
@@ -2014,7 +2071,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **i** — `plugins/generic/driver/DRIVERPlugin` ("DRIVER", `plugins.generic.driver.displayName`; description "The DRIVER plugin extends the OAI-PMH interface according to the DRIVER Guidelines 2.0, helping OJS journals to become DRIVER compliant."; no `settings.xml`, so off on a new journal). While enabled it hooks `OAIDAO::getJournalSets` (adds `new OAISet('driver', 'Open Access DRIVERset', '')`), `JournalOAI::records` / `::identifiers` (for `set=driver`, `DRIVERDAO::getDRIVERRecordsOrIdentifiers()` fetches the ordinary page and keeps the rows whose sets include `driver`), `OAIDAO::_returnRecordFromRow` / `_returnIdentifierFromRow` (`addSet()`), and `ArticleTombstoneManager::insertArticleTombstone` (`insertDRIVERArticleTombstone()` stores a `driver` tombstone setting). `isDRIVERRecord()` / `isDRIVERArticle()`: open when `publishingMode == PUBLISHING_MODE_OPEN` (an absent mode reads as 0), or in subscription mode when the issue is open or the article's `accessStatus` is open; restricted when `restrictSiteAccess` or `restrictArticleAccess`; a member only when open and the publication has galleys, tested as `!empty($publication->getData('galleys'))` on a `LazyCollection`, which is never empty (A23); an issue past its open access date counts as `DRIVER_ACCESS_DELAYED`, not open. `getDRIVERRecordsOrIdentifiers()` filters the ordinary page, so the answer keeps that page's `completeListSize` and resumption token (A24); that page is the journal's own record query, deleted records included, whose deleted-record half asks for journal 1's whatever the journal (A1; code). `isDRIVERArticle()` calls `Repo::issue()->get($publication->getData('issueId'))` unconditionally, whose `int $id` refuses null; `Hook::call` catches the TypeError, so the unpublish goes through and only the `driver` tombstone setting is lost (A11). Live-probed 2026-09-26 (Rules 23, 23a; Settings bullets 5, 7–9): note q21.
 
 <a id="fn-j"></a>
-**j** — Sets. OJS `OAIDAO::getJournalSets()`: the journal (`JournalDAO::getAll(true)` site-wide), `setSpec($journal)` = path, name `getLocalizedName()`; each section `setSpec($journal, $section)` = "{path}:" . `OAIUtils::toValidSetSpec($section->getLocalizedAbbrev())`, name `getLocalizedTitle()`; tombstone sets not matching a live section (`DataObjectTombstoneDAO::getSets()`). `toValidSetSpec()`: `Any-Latin; Latin-ASCII; NFD; [:Nonspacing Mark:] Remove; NFC`, then removes `[^A-Za-z0-9\-_\.!~*'()]`. `getSetJournalSectionId()` returns `[0, 0]` for an unknown or foreign journal path and section id 0 for an unknown abbreviation; the query's `isset()` filters then match nothing. OPS `getServerSets()` / `getSetServerSectionId()` likewise. OMP `OAIDAO::getSets()` uses `PressDAO::getAll()` and series `setSpec` "{press path}:{series path}" (`getByPath()`); a book with no series has `series_id` null, so its record's set is the press path; `getSetPressSeriesId()` returns `[0, 0]` / series 0 for unknown values and the query tests them with truthy `when()` (OMP3). `getSetPressSeriesId()` finds the series through `Repo::section()->getByPath()`, the line behind [Sections](U17-sections.md#omp9)' entry for the blank series page (its OMP9, note f-omp9), so asking for a series' set logs `PHP Warning: Undefined property: stdClass::$section_id in …/classes/section/DAO.php on line 71`; the answer is right, and, as Sections settles for its series window, the warning makes no entry of its own. Test run 2026-11-12 (S5), OMP: `set={press path}:coast` listed "Tidal Patterns" alone, the request answered 200, and the server log carried that warning on it. `setOAIData()` puts one set, the section's, in every live record's header. Section fields: [Sections](U17-sections.md) (its Settings bullets 11, 12 and note td16: live-probed 2026-09-25, "each section was a harvesting set '{journal}:{abbreviation}' named by its title", the typed "Identify items…" appeared as an extra resource type on OJS). OMP names a series set by its prefix and title joined by a space (OMP6); the section `setSpec` reads the abbreviation in the request's locale (A21). A deleted section's set is listed from the tombstones, but `getSetJournalSectionId()` finds no live section by its abbreviation, so asking for it matches nothing (A19). Live-probed 2026-09-26 (Rules 7, 7a–7d, 8): note q10.
+**j** — Sets. OJS `OAIDAO::getJournalSets()`: the journal (`JournalDAO::getAll(true)` site-wide), `setSpec($journal)` = path, name `getLocalizedName()`; each section `OAIDAO::setSpec($journal, $section)` = "{path}:" . `OAIUtils::toValidSetSpec($section->getLocalizedAbbrev())`, or "{path}:section-{id}" when that is '' (pkp/pkp-lib#13144: ojs `2fa13d285b`, ops `f25ed30cfb`, 2026-12-16), name `getLocalizedTitle()`; `Section::getLocalizedAbbrev()` returns '' for none, and `getBestLocalizedData()` skips an `empty()` value, so "0" reads as none and falls back to another locale's abbreviation (Rule 7f); `ArticleTombstoneManager` and OPS `PreprintTombstoneManager` store the same `setSpec()` in a deleted record; tombstone sets not matching a live section (`DataObjectTombstoneDAO::getSets()`). `toValidSetSpec()`: `Any-Latin; Latin-ASCII; NFD; [:Nonspacing Mark:] Remove; NFC`, then removes `[^A-Za-z0-9\-_\.!~*'()]`. `getSetJournalSectionId()` returns `[0, 0]` for an unknown or foreign journal path; it compares each live section's `setSpec()` with the asked set and takes the first match in the collector's order (A28), and none matching gives section id 0; the query's `isset()` filters then match nothing. OPS `getServerSets()` / `getSetServerSectionId()` likewise. OMP `OAIDAO::getSets()` uses `PressDAO::getAll()` and series `setSpec` "{press path}:{series path}" (`getByPath()`); a book with no series has `series_id` null, so its record's set is the press path; `getSetPressSeriesId()` returns `[0, 0]` / series 0 for unknown values and the query tests them with truthy `when()` (OMP3). `getSetPressSeriesId()` finds the series through `Repo::section()->getByPath()`, the line behind [Sections](U17-sections.md#omp9)' entry for the blank series page (its OMP9, note f-omp9), so asking for a series' set logs `PHP Warning: Undefined property: stdClass::$section_id in …/classes/section/DAO.php on line 71`; the answer is right, and, as Sections settles for its series window, the warning makes no entry of its own. Test run 2026-11-12 (S5), OMP: `set={press path}:coast` listed "Tidal Patterns" alone, the request answered 200, and the server log carried that warning on it. `setOAIData()` puts one set, the section's, in every live record's header. Section fields: [Sections](U17-sections.md) (its Settings bullets 11, 12 and note td16: live-probed 2026-09-25, "each section was a harvesting set '{journal}:{abbreviation}' named by its title", the typed "Identify items…" appeared as an extra resource type on OJS). OMP names a series set by its prefix and title joined by a space (OMP6); the section `setSpec` reads the abbreviation in the request's locale (A21). A deleted section's set is listed from the tombstones, but `getSetJournalSectionId()` finds no live section by its abbreviation, so asking for it matches nothing (A19). Live-probed 2026-09-26 (Rules 7, 7a–7d, 8) and 2026-12-16 (Rules 7, 7a, 7c–7f, 8, 9, 9d): note q10.
 
 <a id="fn-k"></a>
 **k** — Paging: `listIdentifiers()` / `listRecords()` / `listSets()` return at most `maxIdentifiers` / `maxRecords` / `maxRecords` items; while `offset < total` they save a token (`PKPOAIDAO::insertToken()`, an md5 id, the offset and serialized parameters, `expire = time() + tokenLifetime`) and print `<resumptionToken expirationDate completeListSize cursor>`; the answer that completes a resumed list prints an empty `<resumptionToken completeListSize cursor/>`. `resumptionToken()` first deletes expired tokens (`clearTokens()`), then looks the token up; missing → `badResumptionToken`. The XSLT's `oai:resumptionToken` template prints "There are more results." and the "Resume" link for every token element, the empty one included (A4). Live-probed 2026-09-26 (Rule 13; A4): note q15.
@@ -2077,7 +2134,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **q9** — Live-probed 2026-09-26 (Rules 5, 6; A18), all three apps: a context lists by submission ID (OJS, OPS) or format number (OMP). OJS: an article's datestamp moved when its issue's "Number" was saved on "Issue Data", when "Prefix" was saved on its published version, and to the moment it was published again. OMP and OPS: the datestamp did not move after "Prefix" was saved on the published version, and an item published again came back with its first datestamp, older than its deleted record's (twice on each app). The site-wide ListIdentifiers, walked in full, listed the contexts one after another and every deleted record at the end (OJS 741 headers, the deleted ones at 728–740).
 
 <a id="fn-q10"></a>
-**q10** — Live-probed 2026-09-26 (Rules 7, 7a–7d, 8; OMP3, OMP6, A19), all three apps: ListSets named the context by its name and each section "{path}:{abbreviation}" by its title; "É D" listed as "{path}:ED", and `set={path}:ED` listed its article; each header named one set. OMP: series "{press path}:ser1" named " Series One" (a leading space; no prefix), a book in no series in the press's set only. A section deleted on Settings › Sections while it held a deleted record stayed listed under its old name, and asking for it answered "No matching records in this repository" at both addresses (OJS, OPS); once the record was published again, the set was gone. `set` with another journal's path, `nosuchset` or "{path}:NOPE" answered "No matching records in this repository" on OJS and OPS. OMP: an unknown series after the press's path listed all the press's records; another press's path, an unknown path or another press's series listed the records of every press; at the site-wide address another press's path listed that press's records. Re-walked 2026-10-05 (Rules 7b, 7d, 8), OMP, two runs: a scratch press seeded with a series and a book in it beside a book in none showed the same sets and headers (note f-omp9).
+**q10** — Live-probed 2026-09-26 (Rules 7, 7a–7d, 8; OMP3, OMP6, A19), all three apps: ListSets named the context by its name and each section "{path}:{abbreviation}" by its title; "É D" listed as "{path}:ED", and `set={path}:ED` listed its article; each header named one set. OMP: series "{press path}:ser1" named " Series One" (a leading space; no prefix), a book in no series in the press's set only. A section deleted on Settings › Sections while it held a deleted record stayed listed under its old name, and asking for it answered "No matching records in this repository" at both addresses (OJS, OPS); once the record was published again, the set was gone. `set` with another journal's path, `nosuchset` or "{path}:NOPE" answered "No matching records in this repository" on OJS and OPS. OMP: an unknown series after the press's path listed all the press's records; another press's path, an unknown path or another press's series listed the records of every press; at the site-wide address another press's path listed that press's records. Re-walked 2026-10-05 (Rules 7b, 7d, 8), OMP, two runs: a scratch press seeded with a series and a book in it beside a book in none showed the same sets and headers (note f-omp9). Live-probed 2026-12-16 (Rules 7, 7a, 7c–7f, 8, 9, 9d; the header table; Settings bullet 11; A19, A20, A21, A28), OJS and OPS at the merge of pkp/pkp-lib#13144 (ojs `2fa13d285b`, ops `f25ed30cfb`), three runs, signed out, each answer read raw: a scratch journal (server) whose manager saved on Settings › Journal (Server) › "Sections" the abbreviations "0", "+" and "@", created a section "+", and had one section's abbreviation rows deleted from the database (a section from an older version); each listed as "{path}:section-{id}" by its title, in ListSets, in its live and deleted records' headers, in GetRecord and at the site-wide address, and `set` with that name listed the section's live and deleted records while `{path}:0`, `{path}:%2B` and `{path}:section-999999` answered "No matching records in this repository". "É D" listed as "{path}:ED". Pressing "Records" and "Identifiers" of the "+" section's block opened its `oai_dc` lists. A section at "@" deleted once its unpublished article had moved to another section stayed listed, last, under its "section-{id}" name, and asking for it answered "No matching records in this repository" at both addresses. A section at "0" later given "ZN" listed both "{path}:ZN" and "{path}:section-{id}" under its title; "…:ZN" listed its live article only, the deleted record kept "section-{id}", and that set answered "No matching records in this repository" at both addresses (A19). `from=2030-01-01` and `until=2020-01-01` with a "section-{id}" set listed the section's deleted record only, the journal's set with `from=2030-01-01` nothing (A20); `from` and `until` of today and the date-and-time pair listed the day's records on OJS, and every OPS list with `until` answered 500 (OPS1). On a second journal in English and French, "0" in English with "ZF" in French listed as "{path}:ZF" at `…/en/oai` and `…/fr_CA/oai`, "+" with "PF" as "{path}:section-{id}" and "{path}:PF". Sections typed "ART" twice, and one typed as another's "section-{id}" name, were each listed twice under the two titles; each article's header named the shared set, and `set` with it listed only the first section's records (A28). The section window refused an emptied "Abbreviation" with "This field is required."; "0" and "+" saved and read back after a reload. "Field Note" saved in "Identify items published in this section as a(n)" became the record's third Dublin Core type in place of "Peer-reviewed Article", and MARC 655, on OJS, and changed neither of OPS's two types. Kept script: `shared/playwright/checks/U19/S13144/sets.js` (with `dates.js` and `type.js`).
 
 <a id="fn-q11"></a>
 **q11** — Live-probed 2026-09-26 (Rules 9, 9a–9d; A2, A3, A20, OPS1), all three apps, two runs of the dates: `from` today listed today's records, tomorrow none; `until` yesterday none, today all; `from=…T23:59:59Z` and `until=…T00:00:00Z` listed records changed that day at other times; `from=2026-13-01` listed as with no date and `until=2026-13-01` nothing; `from=…T25:00:00Z` listed as with no date; "2026-09-31" rolled into October; `from=26-09-2026` and `until=2026/09/26` answered the "Illegal" messages; `from` after `until` and mixed granularity answered the two ordering messages. OPS: every list with `until` failed with a server error at the server's and the site-wide address; OJS and OMP answered. `set=publicknowledge:ART` (OPS `:PRE`) with `from=2030-01-01` listed that section's deleted records of the day, at both addresses (OJS, OPS; OMP not reached).
@@ -2189,7 +2246,7 @@ Issue report: [pkp-e2e#290](https://github.com/pkp/e2e/issues/290) ([docs/issues
 Issue report: [pkp-e2e#280](https://github.com/pkp/e2e/issues/280) ([docs/issues/U19-A18-oai-datestamp-stays-after-edit-republish.md](../issues/U19-A18-oai-datestamp-stays-after-edit-republish.md)).
 
 <a id="fn-f-a19"></a>
-**f-a19** — Live-probed 2026-09-26, OJS and OPS: note q10. Code: note j.
+**f-a19** — Live-probed 2026-09-26, OJS and OPS: note q10; re-walked 2026-12-16, OJS and OPS, two runs, for a section named by its number and then given an abbreviation: note q10. Code: note j.
 Issue report: [pkp-e2e#309](https://github.com/pkp/e2e/issues/309) ([docs/issues/U19-A19-oai-deleted-section-set-lists-nothing.md](../issues/U19-A19-oai-deleted-section-set-lists-nothing.md)).
 
 <a id="fn-f-a20"></a>
@@ -2209,6 +2266,9 @@ Issue report: [pkp-e2e#341](https://github.com/pkp/e2e/issues/341) ([docs/issues
 
 <a id="fn-f-a27"></a>
 **f-a27** — Live-probed 2026-10-16 at pkp/ojs#5947's head (note q20a), OJS: the earlier version's record gave `…/article/view/17` as its only "Resource Identifier"; that page showed version 2.0. Code: `APP\oai\ojs\OAIDAO::setOAIData()` points the submission's `currentPublicationId` at the rendered version, while `plugins/metadata/dc11/filter/Dc11SchemaArticleAdapter.php` writes "Resource Identifier" as `article/view/{getBestId()}` (line 172), with no version. Not the PR's: the per-version records came with `pkp/ojs#5674`, and the PR only reorders the UNION.
+
+<a id="fn-f-a28"></a>
+**f-a28** — Live-probed 2026-12-16, OJS and OPS at ojs `2fa13d285b` and ops `f25ed30cfb`, on a scratch journal (server) as its manager: "Twin Notes" saved with the abbreviation "ART" beside "Articles" ("ART"), two runs, and "Collide Notes" saved as "section-{id}" with the id of "Plus Notes" ("+"), three runs; the section window took both and closed on the "Sections" list. ListSets listed `{path}:ART` under "Articles" and under "Twin Notes", and `{path}:section-{id}` under "Plus Notes" and under "Collide Notes"; GetRecord of a "Twin Notes" and of a "Collide Notes" article named the shared set in its header; `set={path}:ART` listed only Articles' live and deleted records, `set={path}:section-{id}` only Plus Notes'. Code: note j (`getSetJournalSectionId()`, OPS `getSetServerSectionId()`, take the first section whose `setSpec()` matches). The "section-{id}" half came with pkp/pkp-lib#13144; the typed-twice half predates it.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Live-probed 2026-09-26: note q7; a format set "Not Available" in its "Format Availability" window left the list and its GetRecord answered "No matching identifier in this repository"; "Available" again brought it back. Code: note e (`publication_formats`, `pf.is_available = 1`); the OMP Dublin Core adapter works on a publication format (note f).
@@ -2275,7 +2335,7 @@ Issue report (the Search spec's OMP3 and OPS4; this half under its "Reach" and "
 
 - Protocol (shared): `lib/pkp/classes/oai/{OAI,OAIConfig,OAIUtils,OAIRecord,OAIIdentifier,OAIRepository,OAIResumptionToken,OAISet,OAIMetadataFormat,PKPOAIDAO}.php` · `lib/pkp/classes/plugins/OAIMetadataFormatPlugin.php` · `lib/pkp/xml/oai2.xsl`
 - Handlers: `ojs|omp|ops/pages/oai/{index,OAIHandler}.php`
-- App repositories and DAOs: `ojs/classes/oai/ojs/{JournalOAI,OAIDAO}.php` · `omp/classes/oai/omp/{PressOAI,OAIDAO}.php` · `ops/classes/oai/ops/{ServerOAI,OAIDAO}.php`
+- App repositories and DAOs: `ojs/classes/oai/ojs/{JournalOAI,OAIDAO}.php` · `omp/classes/oai/omp/{PressOAI,OAIDAO}.php` · `ops/classes/oai/ops/{ServerOAI,OAIDAO}.php` · set names: `ojs|ops/classes/section/Section.php::getLocalizedAbbrev()`, `lib/pkp/classes/core/traits/LocalizedData.php`
 - Deleted records: `ojs/classes/article/ArticleTombstoneManager.php` · `omp/classes/publicationFormat/PublicationFormatTombstoneManager.php` · `ops/classes/preprint/PreprintTombstoneManager.php` · `lib/pkp/classes/tombstone/{DataObjectTombstone,DataObjectTombstoneDAO,DataObjectTombstoneSettingsDAO}.php` · callers `ojs/classes/publication/Repository.php`, `ojs/classes/controllers/grid/issues/IssueGridHandler.php`, `omp/classes/publication/Repository.php`, `omp/controllers/grid/catalogEntry/PublicationFormatGridHandler.php`, `ops/classes/submission/Repository.php`, `*/classes/services/ContextService.php`
 - Dublin Core: `lib/pkp/plugins/oaiMetadataFormats/dc/{PKPOAIMetadataFormatPlugin_DC,PKPOAIMetadataFormat_DC}.php` · `ojs|omp|ops/plugins/oaiMetadataFormats/dc/` · `lib/pkp/plugins/metadata/dc11/` · `ojs/plugins/metadata/dc11/filter/Dc11SchemaArticleAdapter.php` · `omp/plugins/metadata/dc11/filter/Dc11SchemaPublicationFormatAdapter.php` · `ops/plugins/metadata/dc11/filter/Dc11SchemaPreprintAdapter.php`
 - MARC (OJS): `plugins/oaiMetadataFormats/marc/{OAIMetadataFormatPlugin_MARC,OAIMetadataFormat_MARC}.php`, `templates/record.tpl` · `plugins/oaiMetadataFormats/marcxml/{OAIMetadataFormatPlugin_MARC21,OAIMetadataFormat_MARC21}.php`, `templates/record.tpl`

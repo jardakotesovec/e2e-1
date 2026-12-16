@@ -86,6 +86,10 @@ forEachApp(async (app) => {
         await step('S3 ListSets', () => L.ask(page, app, log, 's3-listsets', t, 'verb=ListSets'));
         await step(`S3 ListIdentifiers set=${t}:${secIds.PLS}`, () => L.ask(page, app, log, 's3-set-plus-id', t, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${t}:${secIds.PLS}`));
         await step(`S3 ListIdentifiers set=${t}:${secIds.ZRO}`, () => L.ask(page, app, log, 's3-set-zero-id', t, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${t}:${secIds.ZRO}`));
+        // the merged fallback name is section-{id} (ojs 2fa13d285b; added 2026-12-16, U19 S13144): the two asks above
+        // now read the numeric abbreviation's set and nothing
+        await step(`S3 ListIdentifiers set=${t}:section-${secIds.ZRO}`, () => L.ask(page, app, log, 's3-set-zero-section-id', t, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${t}:section-${secIds.ZRO}`));
+        await step(`S3 ListIdentifiers set=${t}:section-${secIds.PLS}`, () => L.ask(page, app, log, 's3-set-plus-section-id', t, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${t}:section-${secIds.PLS}`));
         await step('S3 ListIdentifiers all', () => L.ask(page, app, log, 's3-all', t, 'verb=ListIdentifiers&metadataPrefix=oai_dc'));
         // S1: control export, control import, two-article file
         const ctl = await step('S1 export control', () => exportOne(T.ART, 'control'));

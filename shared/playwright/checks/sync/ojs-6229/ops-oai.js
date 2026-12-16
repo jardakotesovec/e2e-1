@@ -1,4 +1,6 @@
 // PR review of pkp/pkp-lib#13144 (pkp/ops#1576), rr13144b S3 (tombstones) and S4 (the set-id fallback collision), OPS. Scratch servers only.
+// Since the merge (ojs 2fa13d285b, ops f25ed30cfb) the fallback set is "{path}:section-{id}", so the "{path}:{id}" asks
+// read a numeric abbreviation's set and no longer collide; the section-{id} asks were added 2026-12-16 (U19 S13144).
 // Run: PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js ops shared/playwright/checks/sync/ojs-6229/ops-oai.js
 const {forEachApp, launch, signIn, record, tag, serverLog, sql} = require('../../../probe');
 const L = require('./oai-lib');
@@ -52,6 +54,8 @@ forEachApp(async (app) => {
             f.steps.push({name: 'A after ListSets', ...(await oai(app, A, 'verb=ListSets'))});
             f.steps.push({name: 'A after ListIdentifiers', ...(await oai(app, A, 'verb=ListIdentifiers&metadataPrefix=oai_dc'))});
             f.steps.push({name: 'A after ListIdentifiers set zero', ...(await oai(app, A, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${A}:${zeroA}`))});
+            // the merged fallback name (round 3 on): section-{id}
+            f.steps.push({name: 'A after ListIdentifiers set section-zero', ...(await oai(app, A, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${A}:section-${zeroA}`))});
             f.steps.push({name: 'A after ListIdentifiers set PRE', ...(await oai(app, A, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${A}:PRE`))});
             f.steps.push({name: 'A after ListRecords', ...(await oai(app, A, 'verb=ListRecords&metadataPrefix=oai_dc'))});
 
@@ -72,6 +76,7 @@ forEachApp(async (app) => {
             f.steps.push({name: 'B ListSets', ...(await oai(app, B, 'verb=ListSets'))});
             f.steps.push({name: 'B ListIdentifiers', ...(await oai(app, B, 'verb=ListIdentifiers&metadataPrefix=oai_dc'))});
             f.steps.push({name: `B ListIdentifiers set ${zeroB}`, ...(await oai(app, B, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${B}:${zeroB}`))});
+            f.steps.push({name: `B ListIdentifiers set section-${zeroB}`, ...(await oai(app, B, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${B}:section-${zeroB}`))});
             f.steps.push({name: 'B ListIdentifiers set PRE', ...(await oai(app, B, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${B}:PRE`))});
             f.steps.push({name: 'site ListSets', ...(await oai(app, 'index', 'verb=ListSets'))});
         } finally {
