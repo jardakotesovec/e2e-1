@@ -4310,7 +4310,7 @@ issue report's script
 test dataset, its section "Articles" ("Preprints") given the
 abbreviation "0": the same lines, naming that section, and no request
 answered 400 or more.
-Issue report: [docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md).
+Issue report: [pkp-e2e#1257](https://github.com/pkp/e2e/issues/1257) ([docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `ExportPublishedSubmissionsListGridCellProvider::getCellActions()`
@@ -4512,7 +4512,7 @@ default test dataset: `MODE=issue` on OJS `main` and `stable-3_5_0`,
 the same refusal; `MODE=way` on `main`, with the section "Zero Notes
 u63rr" created first, abbreviated "0", the same file imported with no
 second section added.
-Issue report: [docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md).
+Issue report: [pkp-e2e#1257](https://github.com/pkp/e2e/issues/1257) ([docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Note v. Seen 2026-09-27 on OMP (Plugins management claim
