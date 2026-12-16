@@ -13,14 +13,14 @@
  * of the retired OMP4), S3's empty press (the guard of the retired A1).
  * S4's "Nothing to list" is {OPS} (on a press, S3's empty press). S7 has no
  * press analogue (a press has no "Enable OAI", OMP2); S8–S11 are {OJS}. The
- * {OJS OPS} bullets (keywords, "Publisher", "Relation", a section's set, an
- * unknown set) are not run here.
+ * {OJS OPS} bullets (keywords, "Publisher", "Relation", a section's set,
+ * S5's "Odd Notes") are not run here.
  * Spec: docs/specs/U19-oai-pmh.md
  *
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of the
- * rest): A2 🐞, A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 🐞, A16 🐞, A17 🐞, A18 🐞,
- * OMP2 ❓, OMP3 🐞, OMP6 🐞, OMP7 ❓, OMP8 🐞, OMP9 🐞.
+ * rest): A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 🐞, A16 🐞, A17 🐞, A18 🐞, OMP2 ❓,
+ * OMP6 🐞, OMP7 ❓, OMP8 🐞.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
@@ -718,13 +718,37 @@ test.describe('OAI-PMH', () => {
         expect(liveTitles(coastSet)).toEqual(['Tidal Patterns']);
         expect(coastSet.headers.map((h) => h.identifier)).toEqual([tidalId]);
 
+        // A set the press does not have, and a series it does not have
+        // after its path; the press's and the series' sets above are the
+        // controls (Rules 4b, 8).
+        await none({set: 'nosuchset'}, 'set=nosuchset');
+        await none({set: `${tag}:nosuch`}, `set=${tag}:nosuch`);
+
         // `from` (Rules 4b, 9).
         expect(liveTitles(await list({set: tag, from: today}))).toEqual(both);
         await none({set: tag, from: tomorrow}, 'from tomorrow');
 
-        // `until` (Rules 4b, 9).
+        // `until` (Rules 4b, 9, 9c).
         expect(liveTitles(await list({set: tag, until: today}))).toEqual(both);
         await none({set: tag, until: yesterday}, 'until yesterday');
+
+        // The time of day: `from` the later datestamp holds the records
+        // bearing it, one second later nothing; `until` the earlier
+        // datestamp holds the records bearing it, one second earlier
+        // nothing (Rules 4b, 9, 9a).
+        const shifted = (stamp, seconds) => new Date(Date.parse(stamp) + seconds * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+        const stamps = pressSet.headers.map((h) => h.datestamp);
+        for (const stamp of stamps) expect(stamp, 'a datestamp to the second').toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+        const [earliest, latest] = [sorted(stamps)[0], sorted(stamps)[stamps.length - 1]];
+        const bearing = (stamp) => pressSet.headers.filter((h) => h.datestamp === stamp).map((h) => h.identifier);
+        const fromLatest = await list({set: tag, from: latest});
+        expect(fromLatest.error, `from=${latest}`).toBeNull();
+        expect(sorted(fromLatest.headers.map((h) => h.identifier)), `from=${latest}`).toEqual(sorted(bearing(latest)));
+        await none({set: tag, from: shifted(latest, 1)}, `from=${shifted(latest, 1)}`);
+        const untilEarliest = await list({set: tag, until: earliest});
+        expect(untilEarliest.error, `until=${earliest}`).toBeNull();
+        expect(sorted(untilEarliest.headers.map((h) => h.identifier)), `until=${earliest}`).toEqual(sorted(bearing(earliest)));
+        await none({set: tag, until: shifted(earliest, -1)}, `until=${shifted(earliest, -1)}`);
 
         // Dates written wrong (Rule 9; the table "Errors").
         const [y, m, d] = today.split('-');

@@ -18,7 +18,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A2 🐞, A3 🐞, A20 🐞: S5 gives whole days only, all in the calendar.
+ * - A3 🐞: S5 gives dates in the calendar only.
  * - A4 🐞: no last part's "Resume" is read.
  * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
  * - A6 ❓, A14 ❓: no "Supporting Agencies", "Rights" or "Source" is read; no galley language.
@@ -28,7 +28,6 @@
  * - A19 🐞: no section is deleted or given another abbreviation.
  * - A21 ❓: nothing is read in French.
  * - A28 🐞: no two sections share a set name.
- * - OPS1 🐞: no list carries `until` (S5's `until` bullets are {OJS OMP}).
  * - OPS3 ❓: S1 reads the two eu-repo types, as the scenario says.
  * - OPS4 🐞: no server is removed.
  * - OPS5 🐞: no preprint is returned to the workflow.
@@ -634,6 +633,7 @@ test.describe('OAI-PMH', () => {
         const oai = new OaiRepository(String(baseURL), tag);
         const today = utcDate();
         const tomorrow = utcDate(1);
+        const yesterday = utcDate(-1);
         const both = ['Tidal Patterns', 'Hill Review'];
         const list = (args) => oai.listAll('ListRecords', args);
         const none = async (args, what) => expectRefusal(await oai.listRecords(args), 'noRecordsMatch', M.noRecords, what);
@@ -651,13 +651,38 @@ test.describe('OAI-PMH', () => {
         // A set the server does not have (Rules 4b, 8).
         await none({set: 'nosuchset'}, 'set=nosuchset');
 
-        // `from` (Rules 4b, 9). `until` is not read on a preprint server (OPS1).
+        // `from` (Rules 4b, 9).
         expect(liveTitles(await list({set: tag, from: today}))).toEqual(both);
         await none({set: tag, from: tomorrow}, 'from tomorrow');
+
+        // `until` (Rules 4b, 9, 9c).
+        expect(liveTitles(await list({set: tag, until: today}))).toEqual(both);
+        await none({set: tag, until: yesterday}, 'until yesterday');
+
+        // The time of day: `from` the later datestamp holds the records
+        // bearing it, one second later nothing; `until` the earlier
+        // datestamp holds the records bearing it, one second earlier
+        // nothing (Rules 4b, 9, 9a).
+        const shifted = (stamp, seconds) => new Date(Date.parse(stamp) + seconds * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+        const stamps = serverSet.headers.map((h) => h.datestamp);
+        for (const stamp of stamps) expect(stamp, 'a datestamp to the second').toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+        const [earliest, latest] = [sorted(stamps)[0], sorted(stamps)[stamps.length - 1]];
+        const bearing = (stamp) => serverSet.headers.filter((h) => h.datestamp === stamp).map((h) => h.identifier);
+        const fromLatest = await list({set: tag, from: latest});
+        expect(fromLatest.error, `from=${latest}`).toBeNull();
+        expect(sorted(fromLatest.headers.map((h) => h.identifier)), `from=${latest}`).toEqual(sorted(bearing(latest)));
+        await none({set: tag, from: shifted(latest, 1)}, `from=${shifted(latest, 1)}`);
+        const untilEarliest = await list({set: tag, until: earliest});
+        expect(untilEarliest.error, `until=${earliest}`).toBeNull();
+        expect(sorted(untilEarliest.headers.map((h) => h.identifier)), `until=${earliest}`).toEqual(sorted(bearing(earliest)));
+        await none({set: tag, until: shifted(earliest, -1)}, `until=${shifted(earliest, -1)}`);
 
         // Dates written wrong (Rule 9; the table "Errors").
         const [y, m, d] = today.split('-');
         expectRefusal(await oai.listRecords({set: tag, from: `${d}-${m}-${y}`}), 'badArgument', M.illegalFrom, 'from DD-MM-YYYY');
+        expectRefusal(await oai.listRecords({set: tag, until: `${y}/${m}/${d}`}), 'badArgument', M.illegalUntil, 'until YYYY/MM/DD');
+        expectRefusal(await oai.listRecords({set: tag, from: tomorrow, until: today}), 'badArgument', M.untilBeforeFrom, 'until before from');
+        expectRefusal(await oai.listRecords({set: tag, from: today, until: `${today}T23:59:59Z`}), 'badArgument', M.granularity, 'two granularities');
 
         // Control: a date written right lists both (Rule 9).
         expect(liveTitles(await list({set: tag, from: '2000-01-01'}))).toEqual(both);
@@ -768,6 +793,18 @@ test.describe('OAI-PMH', () => {
         // (Rule 7e); the control is the set of "Zero Notes" above, read the
         // same way.
         expectRefusal(await oddOai.listRecords({set: `${odd}:0`}), 'noRecordsMatch', M.noRecords, `set=${odd}:0`);
+
+        // A section's deleted records by date: the set of "Plus Notes"
+        // with `from` tomorrow and with `until` yesterday lists nothing, the
+        // deleted record of "Lost Tides" included; with `from` today it
+        // lists "Plus Tides" and that deleted record (Rules 4b, 9, 9d).
+        expectRefusal(await oddOai.listRecords({set: plusSet, from: tomorrow}), 'noRecordsMatch', M.noRecords, 'set of Plus Notes, from tomorrow');
+        expectRefusal(await oddOai.listRecords({set: plusSet, until: yesterday}), 'noRecordsMatch', M.noRecords, 'set of Plus Notes, until yesterday');
+        const plusToday = await oddOai.listAll('ListRecords', {set: plusSet, from: today});
+        expect(plusToday.error).toBeNull();
+        expect(liveTitles(plusToday)).toEqual(['Plus Tides']);
+        expect(sorted(plusToday.headers.map((h) => h.identifier))).toEqual(sorted([plusId, lostId]));
+        expectDeletedRecord(plusToday, lostId, 'the set of Plus Notes, from today');
     });
 
     test('S6: A journal closed to visitors, or taken off the site', async ({asUser, opsApi, page, baseURL}, testInfo) => {

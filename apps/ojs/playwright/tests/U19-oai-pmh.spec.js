@@ -14,7 +14,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A2 🐞, A3 🐞, A20 🐞: whole UTC days only, all in the calendar.
+ * - A3 🐞: every date read is in the calendar.
  * - A4 🐞, A24 🐞: no last part's "Resume" is read; S10's `driver` list is
  *   read on its first part, its token neither asserted nor followed.
  * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
@@ -716,6 +716,16 @@ test.describe('OAI-PMH', () => {
         // "Zero Notes" above is the control (Rule 7e).
         expectRefusal(await oddOai.listRecords({set: `${odd}:0`}), 'noRecordsMatch', M.noRecords, `set=${odd}:0`);
 
+        // A section's deleted records by date: the set of "Plus Notes"
+        // with `from` tomorrow and with `until` yesterday lists nothing, the
+        // deleted record of "Lost Tides" included; with `from` today it
+        // lists "Plus Tides" and that deleted record (Rules 4b, 9, 9d).
+        expectRefusal(await oddOai.listRecords({set: plusSet, from: tomorrow}), 'noRecordsMatch', M.noRecords, 'set of Plus Notes, from tomorrow');
+        expectRefusal(await oddOai.listRecords({set: plusSet, until: yesterday}), 'noRecordsMatch', M.noRecords, 'set of Plus Notes, until yesterday');
+        const plusToday = await oddOai.listAll('ListRecords', {set: plusSet, from: today});
+        expectSetHolds(plusToday, ['Plus Tides'], [plusId, lostId], 'set of Plus Notes, from today');
+        expect(recordOf(plusToday, lostId)?.header.deleted, 'Lost Tides deleted, from today').toBe(true);
+
         // The journal's set: both, in order, each datestamp today (Rules 4b, 5, 6, 8).
         const journalSet = await list({set: tag});
         expect(journalSet.error).toBeNull();
@@ -733,9 +743,27 @@ test.describe('OAI-PMH', () => {
         expect(liveTitles(await list({set: tag, from: today}))).toEqual(both);
         await none({set: tag, from: tomorrow}, 'from tomorrow');
 
-        // `until` (Rules 4b, 9).
+        // `until` (Rules 4b, 9, 9c).
         expect(liveTitles(await list({set: tag, until: today}))).toEqual(both);
         await none({set: tag, until: yesterday}, 'until yesterday');
+
+        // The time of day: `from` the later datestamp holds the records
+        // bearing it, one second later nothing; `until` the earlier
+        // datestamp holds the records bearing it, one second earlier
+        // nothing (Rules 4b, 9, 9a).
+        const shifted = (stamp, seconds) => new Date(Date.parse(stamp) + seconds * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+        const stamps = journalSet.headers.map((h) => h.datestamp);
+        for (const stamp of stamps) expect(stamp, 'a datestamp to the second').toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+        const [earliest, latest] = [sorted(stamps)[0], sorted(stamps)[stamps.length - 1]];
+        const bearing = (stamp) => journalSet.headers.filter((h) => h.datestamp === stamp).map((h) => h.identifier);
+        const fromLatest = await list({set: tag, from: latest});
+        expect(fromLatest.error, `from=${latest}`).toBeNull();
+        expect(sorted(fromLatest.headers.map((h) => h.identifier)), `from=${latest}`).toEqual(sorted(bearing(latest)));
+        await none({set: tag, from: shifted(latest, 1)}, `from=${shifted(latest, 1)}`);
+        const untilEarliest = await list({set: tag, until: earliest});
+        expect(untilEarliest.error, `until=${earliest}`).toBeNull();
+        expect(sorted(untilEarliest.headers.map((h) => h.identifier)), `until=${earliest}`).toEqual(sorted(bearing(earliest)));
+        await none({set: tag, until: shifted(earliest, -1)}, `until=${shifted(earliest, -1)}`);
 
         // Dates written wrong (Rule 9; the table "Errors").
         const [y, m, d] = today.split('-');
