@@ -13,8 +13,8 @@
 //   e1  the one-comment article under Eidos, its Comments tab opened                (the comment)
 //   ep0/ep1  Eidos, an article whose only comment is pending: a visitor, then its writer signed in
 //   en1 Eidos, the signed-in reader posts the first comment on an article with none
-// The Eidos legs were also run with a trial fix of PkpCommentsSection's store (the same condition on the
-// per-publication counts), the review's item 1.
+// Round 1 (986694c87b) left Eidos's PkpCommentsSection store requesting on every view (e0, the review's item 1);
+// round 2 (9b63820689) gives it the same condition, and every leg here reads as expected.
 // No assertions: the session judges.
 const path = require('path');
 const ROOT = path.resolve(__dirname, '../../../../..');
