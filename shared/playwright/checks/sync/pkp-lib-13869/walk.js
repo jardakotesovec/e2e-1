@@ -38,7 +38,7 @@ forEachApp(async (app) => {
     });
     const S = await app.api.createSubmission({
         tag: `${t}s`, context: t, submitter: `${t}au`, title: `Log ${t}`, decisions: ['sendExternalReview'],
-        reviewRounds: [{reviewers: [{username: `${t}rv`, status: 'completed', ...(app.name === 'ojs' ? {recommendation: 'pendingRevisions'} : {}), comments: 'Please add a control group.'}]}],
+        reviewRounds: [{reviewers: [{username: `${t}rv`, status: 'completed', confirmed: true, ...(app.name === 'ojs' ? {recommendation: 'pendingRevisions'} : {}), comments: 'Please add a control group.'}]}],
     });
     const sid = S.submissionId;
     const round = S.reviewRounds[0].id;

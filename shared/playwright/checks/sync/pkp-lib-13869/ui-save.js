@@ -1,5 +1,5 @@
-// PR review round 2 — pkp/pkp-lib#13869 (issue pkp/pkp-lib#13526), head 31402fa6a3: the unchanged
-// "Save" driven through the screens rather than the API. The response form sends every form
+// PR review round 2 — pkp/pkp-lib#13869 (issue pkp/pkp-lib#13526), head 31402fa6a3 (round 3: aea276a3da,
+// on the screens of pkp/pkp-lib#13524, run `uisave3`): the unchanged "Save Changes" driven through the screens rather than the API. The response form sends every form
 // language ('' for an empty one) and the rich-text box re-serialises the stored HTML, so an editor
 // who opens "View" and presses "Save" may send a body that differs from the stored one in form only.
 //
@@ -34,7 +34,7 @@ forEachApp(async (app) => {
     });
     const S = await app.api.createSubmission({
         tag: `${t}s`, context: t, submitter: `${t}au`, title: `UiSave ${t}`, decisions: ['sendExternalReview'],
-        reviewRounds: [{reviewers: [{username: `${t}rv`, status: 'completed', recommendation: 'pendingRevisions', comments: 'Please add a control group.'}]}],
+        reviewRounds: [{reviewers: [{username: `${t}rv`, status: 'completed', confirmed: true, recommendation: 'pendingRevisions', comments: 'Please add a control group.'}]}],
     });
     const sid = S.submissionId;
     const round = S.reviewRounds[0].id;
@@ -72,16 +72,22 @@ forEachApp(async (app) => {
             await page.goto(wf); await idle(page);
             const table = new AuthorResponseTable(page);
             await table.expectVisible();
-            await table.openRowMenu('Ada Author');
-            await table.menuItem('View').click();
+            // Since pkp/pkp-lib#13524's screens: "View Response" opens a read-only view; "Modify Response" ›
+            // "Modify Author Response" opens the form, whose "Save Changes" sends the save.
+            await table.viewResponseButton('Ada Author').click();
             const ew = new AuthorResponseWindow(page, {editor: true});
             await ew.expectOpen();
-            await ew.bodyReady();
+            const form = await ew.openModify();
             await idle(page);
             await shot(page, `${name}-${app.name}`);
-            await ew.submitButton().click();
-            await ew.expectClosed(); await idle(page);
-            step(name, {sent: sent.splice(0), stored: stored(), modified: modified()});
+            const enabled = await form.submitButton().isEnabled();
+            if (enabled) {
+                await form.submitButton().click();
+                await form.expectClosed(); await idle(page);
+            } else {
+                await form.cancelButton().click();
+            }
+            step(name, {saveEnabled: enabled, sent: sent.splice(0), stored: stored(), modified: modified()});
         };
         await saveUnchanged('save1');
         await saveUnchanged('save2');
