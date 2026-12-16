@@ -1,5 +1,5 @@
-// Helpers for the Native XML Plugin page (Tools › Import/Export › "Native XML
-// Plugin"), shared by walk.js and neighbour.js. Requiring this file runs
+// Helpers for the Native XML Plugin page (kept as the shared helper after U63 A9's report closed, 2026-12-16; its walk is gone) (Tools › Import/Export › "Native XML
+// Plugin"), required by many reports' walks and kept checks. Requiring this file runs
 // nothing.
 const fs = require('fs');
 const {screen, shot, record, idle} = require('../../../probe');

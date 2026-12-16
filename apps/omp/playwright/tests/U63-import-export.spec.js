@@ -25,8 +25,8 @@
  * - A10 🐞: S3's published monograph in no stage is read only as its
  *   absence from the stage filters' lists.
  * - A16 🐞: S6's and S12's imports take either form the server's PHP gives.
- * - A1, A4, A6, A7, A9, A11–A15, A19–A26, OMP4–OMP6: not on these
- *   scenarios' press paths. OJS1–OJS12: the journal's.
+ * - A1, A4, A6, A7, A11–A15, A19–A26, OMP4–OMP6: not on these
+ *   scenarios' press paths. OJS1–OJS15: the journal's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the roster; every
  * other scenario seeds its own scratch presses with `POST

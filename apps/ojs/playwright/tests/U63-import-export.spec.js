@@ -27,8 +27,8 @@
  * - OJS12: S8 reads only the "Articles" list after an unpublish.
  * - OJS14: S13 reads the "Validation errors:" page and the absent
  *   download, never the server's status behind the page.
- * - A1, A4, A6, A7, A9, A11–A14, A19–A21, A23–A26, OJS1, OJS2, OJS5–OJS7,
- *   OJS10, OJS11, OJS13: not on these scenarios' paths. OMP1–OMP6: the press's.
+ * - A1, A4, A6, A7, A11–A14, A19–A21, A23–A26, A29, OJS1, OJS2, OJS5–OJS7,
+ *   OJS10, OJS11, OJS13, OJS15: not on these scenarios' paths. OMP1–OMP6: the press's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the roster; every
  * other scenario seeds its own scratch journals with `POST

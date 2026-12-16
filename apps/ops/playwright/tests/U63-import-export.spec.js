@@ -23,8 +23,8 @@
  * - A8: S4's "Errors occured:" lines are left unread, the no-Country and
  *   no-email lines among them aside.
  * - A10: S3 reads the posted preprint's absence under "Production" only.
- * - A1, A4, A6, A7, A9, A11–A16, A19–A26: not on these scenarios' paths.
- * - OJS1, OJS2, OJS4–OJS12: the journal's. OMP1–OMP6: the press's.
+ * - A1, A4, A6, A7, A11–A16, A19–A26, A29: not on these scenarios' paths.
+ * - OJS1, OJS2, OJS4–OJS15: the journal's. OMP1–OMP6: the press's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the OPS roster
  * (`assistant.rita` is the Editorial Board Member; a preprint server has

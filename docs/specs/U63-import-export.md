@@ -245,15 +245,27 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     [Contributors and affiliations](U41-contributors-and-affiliations.md#a16)).
     For an organization, {name} is its name; an "Anonymous"
     contributor gets no such line. <sup>f</sup> <sup>td18</sup> <sup>z</sup>
-12a. **An unknown section.** An article or preprint whose section the
-    journal lacks ends in an empty results tab, with no text. The
-    submission is kept with no version: its Dashboard row shows only its
-    number and stage, its "View" opens nothing, and the export list
-    disappears from the export tab ⚠ [A9](#a9). A monograph naming a
-    series the press lacks is imported instead, with "Warnings
-    encountered:" and the line "Unknown series {path}", and the press
-    gains that series with the file's title [OMP3](#omp3).
-    <sup>f</sup> <sup>td18</sup>
+12a. **An unknown section.** On a journal or a preprint server, a file
+    in which an article names a section the journal lacks (the file
+    names it by its abbreviation, Rule 20) is refused whole, as Rule 11
+    says. Under "Errors occured:" and "Generic Items" the tab reads:
+    - "Nothing was imported because the section "{abbreviation}" of
+      the article "{title}" does not exist." for a section the journal
+      lacks;
+    - "Nothing was imported because the article "{title}" does not
+      have a section." for an article the file gives no section (Rule
+      16b).
+
+    On a preprint server both lines say "the preprint" for "the
+    article". Nothing from the file is imported, the articles before
+    that one included, and the Dashboard and the export list read as
+    before. Under the refusal the tab still lists the lines of Rules
+    10a and 12 for the articles that come before it in the file, though
+    none of them was imported. The command line prints the same lines
+    (Rule 20b). A monograph naming a series the press lacks is imported
+    instead, with "Warnings encountered:" and the line "Unknown series
+    {path}", and the press gains that series with the file's title
+    [OMP3](#omp3). <sup>f</sup> <sup>td18</sup>
 12b. **A contributor with no email.** A contributor whose "Contributor
     Type" is "Person" and whose email the file leaves out, or leaves
     empty, is imported without one. The success text is then followed
@@ -318,6 +330,25 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     assignment or discussion.", naming the file by its number alone.
     The exported file still downloads, without those files.
     <sup>h</sup>
+16b. **A section with no abbreviation** {OJS OPS}. When a ticked
+    article's section has no "Abbreviation", the results tab also
+    lists, under "Warnings encountered:" and "Publication", "The
+    article "{title}" was exported without a section because its
+    section "{section}" does not have an abbreviation. Add an
+    abbreviation to the section and export the article again." On a
+    preprint server the heading is "Preprint" and the line reads "The
+    preprint "{title}" was exported without a section because its
+    section "{section}" does not have an abbreviation. Add an
+    abbreviation to the section and export the preprint again." The
+    file still downloads, but names no section for that article, so
+    its import is refused (Rule 12a). Once an abbreviation is typed in
+    the section's "Edit" window (Settings › Journal › "Sections") and
+    saved, the export lists no such line and the file names the section
+    by it. That window refuses "Save" with the box empty
+    ([Sections](U17-sections.md)); such a section can come from an
+    earlier version of the application or from an import. A section
+    abbreviated "0" gets the same line and the same file
+    ⚠ [A29](#a29). <sup>h</sup>
 17. **One download.** Each export's file downloads once: a second press
     of the same "Download Exported File" downloads nothing and opens a
     blank white page (the browser's Back returns to the tool). Choosing
@@ -329,7 +360,24 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     unpublished mixed ⚠ [OJS10](#ojs10). Ticking issues and pressing
     "Export Issues" adds a tab "Export Issues Results" that works as
     Rule 16, its file holding the issues with their articles. Pressed with nothing ticked, the tab opens empty, as
-    in Rule 16 ([A12](#a12)). <sup>i</sup> <sup>td11</sup>
+    in Rule 16 ([A12](#a12)). An issue holding an article whose
+    section has no abbreviation exports with Rule 16b's line for that
+    article, and its file lists that section by its title alone, so a
+    journal with no section of that title refuses the file (Rule 18a).
+    <sup>i</sup> <sup>td11</sup>
+18a. **Importing an issue with a new section** {OJS}. An issue file
+    lists the sections of its articles, each with its title and its
+    abbreviation. A section the journal lacks is created, and the
+    journal gains it, when the file gives it both. One with no
+    abbreviation, or no title, refuses the whole file, as Rule 11 says,
+    with "Nothing was imported because the section "{title}" in the
+    issue "{issue}" does not have both a title and an abbreviation."
+    ({title} is the abbreviation for a section with no title, and
+    {issue} reads like "Vol. 7 No. 1 (2026)"); neither the issue nor
+    the section is created. A section with no abbreviation whose title
+    is one of the journal's sections is taken as that section, and the
+    issue imports. A new section abbreviated "0" is refused as one with
+    none ⚠ [OJS15](#ojs15). <sup>i</sup>
 19. **A press's ONIX reminder** {OMP}. While any of the press's
     "Press Publisher Name", "Geographical Location", "Publisher Code
     Type" and "Publisher Code" is blank, the "Export" tab opens with
@@ -340,10 +388,14 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
 20. **What the file carries.** Each submission's versions with their
     metadata, contributors (Rule 20c), galleys (publication formats on
     a press) and files, apart from the files of Rule 16a, so that Rule
-    10 can rebuild it elsewhere. A title's
-    prefix comes back doubled: the imported copy of a submission whose
-    "Prefix" (Publication › "Title & Abstract") is "The" is titled "The
-    The …" ⚠ [A20](#a20). Which identifiers travel is described in
+    10 can rebuild it elsewhere. On a journal or a preprint server, each
+    version names its section by the section's abbreviation: the
+    journal it is imported into must have a section with that
+    abbreviation, or the import is refused (Rule 12a). A version whose
+    section has no abbreviation travels with no section, and its import
+    is refused too (Rule 16b). A title's prefix comes back doubled: the
+    imported copy of a submission whose "Prefix" (Publication ›
+    "Title & Abstract") is "The" is titled "The The …" ⚠ [A20](#a20). Which identifiers travel is described in
     [Identifiers](U44-identifiers.md), and the references in
     [Citations & references](U42-citations-and-references.md).
     <sup>h</sup>
@@ -370,9 +422,9 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
       (`monograph` on a press, `preprint` on a server) writes that
       submission to a file. <sup>y</sup>
     - **What it prints**: the export prints "The export completed
-      successfully." with the lines of Rule 16a; the import prints the
-      texts of Rules 10 and 11, except for a file that does not match
-      the format. That file's offending lines ("- Line {n} Column {m}:
+      successfully." with the lines of Rules 16a and 16b; the import
+      prints the texts of Rules 10 and 11, except for a file that does
+      not match the format. That file's offending lines ("- Line {n} Column {m}:
       …") come among the "Errors occured:" lines, with no "Validation
       errors:" list, and a PHP exception with its stack trace goes to
       the error output. Whatever the outcome, a failed import included,
@@ -1565,10 +1617,31 @@ Left out of the scenarios above, by reason:
     ([OMP6](#omp6)): the guard the issue report
     (`docs/issues/U63-OMP6-command-line-native-import-export-formats-fail.md`)
     proposes, once fixed [report 2026-10-21]
-  - the guard A9's issue report names, once fixed: an article (a
-    preprint) naming a section the journal (server) lacks, imported:
-    the import refused whole with "Unknown section …", no submission
-    added, the export list unchanged {OJS OPS} [report 2026-10-01]
+  - a file of an article (a preprint) naming a section the journal
+    (server) lacks, alone and after a good article, imported: refused
+    whole with "Nothing was imported because the section "…" of the
+    article "…" does not exist.", the good article's lines still
+    listed, no submission added, the Dashboard and the export list
+    unchanged {OJS OPS} (Rule 12a; A9 retired) [report 2026-12-16]
+  - an article (a preprint) whose section has no abbreviation,
+    exported: the line of Rule 16b, and the file refused on import
+    with "…does not have a section."; the abbreviation then saved and
+    the export listing no such line {OJS OPS} (Rules 16b, 12a, 20)
+    [upstream 2026-12-16]
+  - an issue file whose new section has a title and an abbreviation,
+    imported: the section created; one with no abbreviation, and one
+    with no title, refused whole with "Nothing was imported because the
+    section "…" in the issue "…" does not have both a title and an
+    abbreviation.", no issue and no section added; one with no
+    abbreviation titled as one of the journal's sections, imported
+    into that section; and an issue holding an article whose section
+    has no abbreviation, exported with Rule 16b's line {OJS} (Rules
+    18, 18a) [upstream 2026-12-16]
+  - the guard A29 and OJS15's issue report names, once fixed: an
+    article (a preprint) of a section abbreviated "0" exported with no
+    section line and its file imported into that section {OJS OPS};
+    an issue file whose new section is abbreviated "0" imported, the
+    section created {OJS} [report 2026-12-16]
   - the guard A13's issue report names, once fixed: a users file with
     an element the format does not know, imported: the "Results" tab
     reads "Validation errors:" with the reason {OJS OMP} [report 2026-10-01]
@@ -1671,7 +1744,6 @@ Left out of the scenarios above, by reason:
     again; Rule 9)
   - A8 (the "Errors occured:" lines of a round trip; Rule 10a; scenario
     4 marks it)
-  - A9 (an unknown section {OJS OPS}; Rule 12a)
   - A10 (a published submission under the stage filters; Rule 14a;
     scenario 3 marks it)
   - A11 (more submissions than one page; Rule 15a)
@@ -1700,6 +1772,8 @@ Left out of the scenarios above, by reason:
     "OK"; Rule 27; scenario 12 marks it)
   - A28 (the "Export Users" list read on the page of the import that
     made its accounts; Rule 26)
+  - A29 (an article in a section abbreviated "0", exported and
+    imported {OJS OPS}; Rule 16b)
   - OJS1 (the DOAJ list's issue window heading; Rule 36)
   - OJS2 (the "DOAJ Export Plugin" row kept on the Plugins list while
     "DOAJ Plugin" is off; Rule 3)
@@ -1720,6 +1794,8 @@ Left out of the scenarios above, by reason:
     Rule 32a)
   - OJS14 (the server failure behind every PubMed "Validation errors:"
     page; Rule 31)
+  - OJS15 (an issue file whose new section is abbreviated "0"; Rule
+    18a)
   - OMP1 (the press's "Tab Delimited Content Import Plugin" link; Rule
     6; scenario 1 marks it)
   - OMP4 (the same tool run from the server's command line; Rule 6)
@@ -1777,7 +1853,6 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A6](#a6) | "Upload File" cannot be reached with the keyboard: no revision, galley or import upload without a mouse | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [A7](#a7) | Going back to a Native XML "Import Results" tab imports the file again, duplicating every item | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [A8](#a8) | Importing a file the app itself exported lists "Errors occured:" under the success text | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A9](#a9) | Native XML import of an article in a missing section shows nothing and leaves an unopenable submission | 🐞 | medium · crash: both | issues (claude), 2026-10-01 — re-verified |
 | [A10](#a10) | Native XML export list: no "Stages" filter finds published submissions | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | Native XML, ONIX and PubMed exports leave out submissions ticked on other pages of the list | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A12](#a12) | A Native XML export with nothing ticked opens an empty results tab: the server fails | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
@@ -1793,6 +1868,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A26](#a26) | A published article, book or preprint imported with the Native XML Plugin is missing from the Dashboard's "Published" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A27](#a27) | "OK" in "Export All Users" downloads the users file but leaves the "Confirm" window open over the list | 🐞 | low | issues (claude), 2026-11-13 — re-verified |
 | [A28](#a28) | Users XML Plugin: after "Import Users", the "Export Users" list leaves out the accounts just imported | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A29](#a29) | Native XML Plugin refuses the articles of a section abbreviated "0": the export drops the section and the import refuses the file | 🐞 | medium | — |
 | [OJS1](#ojs1) | DOAJ export list's issue link opens the issue's window headed "DOI Plugin Settings" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS2](#ojs2) | With "DOAJ Plugin" switched off, the Plugins list still shows its export tool as on | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS5](#ojs5) | "Cancel" on the PubMed and DOAJ tools' Settings tabs does nothing, and both forms announce required fields | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1801,6 +1877,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS9](#ojs9) | A DOAJ deposit that cannot connect to DOAJ leaves the article "Submitted" for good, with no error | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OJS10](#ojs10) | A journal manager's "Export Issues" list shows the issues in no set order | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS13](#ojs13) | From the command line, the PubMed tool's issue export stops with a PHP error and writes no file | 🐞 | user-visible · crash: server | — |
+| [OJS15](#ojs15) | Native XML Plugin refuses the issue files that bring in a section abbreviated "0" | 🐞 | medium | — |
 | [OMP1](#omp1) | Pressing "Tab Delimited Content Import Plugin" on a press's Tools page opens a blank page | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | A press's command-line CSV import stops with a fatal error, imports nothing and leaves an empty submission | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OMP5](#omp5) | A press importing an OMP Native XML export is warned "Unknown element sequence" for every book in a series | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
@@ -1878,24 +1955,6 @@ Defaults to AUTHOR.", and each becomes an "Author": a book's
 and come back only by editing each contributor. The manager cannot tell
 these lines from real failures.
 Basis: probe, 2026-10-01. <sup>f-a8</sup>
-
-<a id="a9"></a>
-**A9 — Native XML import of an article in a missing section shows nothing and leaves an unopenable submission** · 🐞 · medium · crash: both.
-A manager imports a Native XML file in which an article or preprint
-names a section the journal or server does not have. The import request
-fails on the server, and the "Import Results" tab opens empty, with no
-message. The manager expected that article to be left out with the line
-"Unknown section …", or the whole file to be refused. The import still
-saves everything in the file, that article included, but without its
-publication data: no title, no authors. Its Dashboard row shows only its
-number and stage, and its "View" opens nothing. The broken submission
-also makes the export tab's script fail, so the plugin's export list
-stays empty from then on, for every submission. Nothing on screen
-removes the broken submission. It needs a file with a section
-abbreviation this journal or server does not use, such as a file from
-another journal. {OJS OPS}
-Basis: probe, 2026-10-01. <sup>f-a9</sup>
-Report: refresh owed — the pkp-lib triage's two reads of pkp/pkp-lib#9755 (2026-12-09) both read 3.3 as affected: `NativeXmlArticleFilter::process()` calls `ArticleSearchIndex::submissionMetadataChanged()`, which fails on the missing current publication (the issue's fatal error) inside `importSubmissions()`, before `NativeImportExportPlugin::display()` reaches `removeImportedObjects()`, so the submission stays; the report's 3.3 "none" rests on that clean-up. Re-read 3.3's Affects, and add pkp/pkp-lib#9755 to Upstream (done) (2026-12-09)
 
 <a id="a10"></a>
 **A10 — Native XML export list: no "Stages" filter finds published submissions** · 🐞 · low.
@@ -2142,6 +2201,23 @@ accounts out. Searching the list for the new names, or opening the tool
 again, shows them.
 Basis: test run, 2026-11-16. <sup>f-a28</sup>
 
+<a id="a29"></a>
+**A29 — Native XML Plugin refuses the articles of a section abbreviated "0"** · 🐞 · medium.
+The section's "Edit" window accepts "0" as its "Abbreviation", but the
+Native XML Plugin treats such a section as having none. Exporting an
+article (a preprint) of that section lists the line of Rule 16b, "The
+article "{title}" was exported without a section because its section
+"{section}" does not have an abbreviation. …", and writes the file with
+no section for it. Importing that file, into this journal or another,
+is refused whole with "Nothing was imported because the article
+"{title}" does not have a section." (Rule 12a). The manager expected
+the file to name the section "0" and to import. The messages blame an
+abbreviation that is there, and no article of such a section makes the
+round trip; before 2026-12-16 the export itself ended in a server
+error. The way round
+is to give the section another abbreviation before exporting. {OJS OPS}
+Basis: probe, 2026-12-16. <sup>f-a29</sup>
+
 ### OJS
 
 <a id="ojs1"></a>
@@ -2307,6 +2383,18 @@ Question: should a refused export be answered as a normal page? Lean:
 the tool never catches.
 Basis: probe, 2026-12-14. <sup>f-ojs14</sup>
 
+<a id="ojs15"></a>
+**OJS15 — Native XML Plugin refuses the issue files that bring in a section abbreviated "0"** · 🐞 · medium.
+An issue file that brings in a section abbreviated "0", one the
+journal does not have yet, should import with that section, as it did
+before 2026-12-16. Instead it is refused whole with "Nothing was
+imported because the section "{title}" in the issue "{issue}" does not
+have both a title and an abbreviation." (Rule 18a), and neither the
+issue nor the section is created. The message blames an abbreviation
+that is there. The way round is to create the section, abbreviated
+"0", in the importing journal first: the import then uses it.
+Since: 2026-12-16 · Basis: probe, 2026-12-16. <sup>f-ojs15</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2332,9 +2420,9 @@ Since: 2016-04-04 · Basis: probe. <sup>f-omp2</sup>
 **OMP3 — A press's import creates a missing series** · ✅ · minor.
 A monograph naming a series the press lacks is imported with the
 warning "Unknown series {path}", and the press gains that series with
-the file's title; a journal and a preprint server treat an unknown
-section as A9 says. The press's import is written to create the
-series.
+the file's title; a journal and a preprint server refuse a file with
+an unknown section (Rule 12a). The press's import is written to create
+the series.
 Basis: probe. <sup>f-omp3</sup>
 
 <a id="omp4"></a>
@@ -2408,6 +2496,9 @@ Basis: probe, 2026-10-21. <sup>f-omp6</sup>
 
 <a id="ojs4"></a>
 **OJS4 — PubMed exports depended on NLM's site** · ✅ · retired. Fixed upstream (pkp/ojs#6208, for pkp/pkp-lib#13970).
+
+<a id="a9"></a>
+**A9 — Native XML import of an article in a missing section shows nothing and leaves an unopenable submission** · ✅ · retired. Fixed upstream (pkp/ojs#6229 and pkp/ops#1576, for pkp/pkp-lib#13144).
 
 ---
 
@@ -2560,11 +2651,16 @@ rolled back on any `Error`/`Exception` (`processFailed`);
 "Warnings encountered:" and `.errorsOccured` "Errors occured:";
 `.validationErrors` "Validation errors:". `addError()` does not set
 `processFailed`, so recorded errors that throw nothing leave the import
-committed: OJS `NativeXmlPublicationFilter::populateObject()` /
-`handleElement()` add `plugins.importexport.native.error.unknownSection`
-and skip the publication; `…::parseIssueIdentification()`-path adds
+committed: the `…::parseIssueIdentification()`-path adds
 `plugins.importexport.native.import.error.issueIdentificationMatch` and
-creates an unpublished issue (`setPublished(0)`). App import filters:
+creates an unpublished issue (`setPublished(0)`). An unknown section is
+no longer one of these (pkp/pkp-lib#13144, ojs `2fa13d285b`, ops
+`f25ed30cfb`): OJS and OPS `NativeXmlPublicationFilter::handleElement()`
+throws `plugins.importexport.native.error.missingSection` for an empty
+`section_ref` and `plugins.importexport.native.import.error.sectionNotFound`
+for one that no section of the context carries
+(`filterByAbbrevs()`), which fails the deployment and rolls it back;
+the former warning `…native.error.unknownSection` is gone. App import filters:
 OJS `getImportFilter()` picks `native-xml=>article` for an `article` /
 `articles` root, else `native-xml=>issue`; OMP `native-xml=>monograph`;
 OPS `native-xml=>preprint`. No mailable is sent anywhere in the native
@@ -2594,8 +2690,8 @@ given" with the file's lines, then "Validation errors:"; a file that
 failed part-way left nothing on the Dashboard. An unknown issue {OJS}:
 the success text, the line with the file's `<issue_identification>`
 markup inside the quotes, and "Vol. 99 No. 9 (2099)" under Issues ›
-"Future Issues" with 0 items. An unknown section (OJS, OPS) and an
-unknown series (OMP): notes f-a9, f-omp3. Live-probed 2026-09-30,
+"Future Issues" with 0 items. An unknown section (OJS, OPS): note
+td18; an unknown series (OMP): note f-omp3. Live-probed 2026-09-30,
 OJS, OMP and OPS main (Rule 11, the 3.5 file): a Native XML file
 exported from a 3.5 install of the same app read "The process
 failed…", with lines naming the authors' `user_group_ref` and the
@@ -2721,6 +2817,28 @@ expected."; on the PR's own before-side (2026-09-29, OJS) the import
 showed "The process failed. Check below for errors/warnings." with a
 "Line 9 Column 0: …" line quoting that message.
 
+A section with no abbreviation (Rules 16b, 20):
+`PublicationNativeXmlFilter::createEntityNode()` (OJS, OPS) writes the
+version's `section_ref` from `Section::getLocalizedAbbrev()`, which
+returns '' for a section with no abbreviation in any language, and then
+adds the warning
+`plugins.importexport.native.export.error.sectionAbbrevMissing`
+(pkp/pkp-lib#13144, ojs `2fa13d285b`, ops `f25ed30cfb`). Live-probed
+2026-12-16 at those commits (lib/pkp `0b15e76fd8`), two runs per app
+on scratch journals and servers (kept script
+`shared/playwright/checks/U63/S13144/s13144.js`): an article (preprint)
+of an abbreviated section exported with no such line and
+`section_ref="ART"` (`"PRE"`), and imported into a journal holding that
+section; one of a section whose abbreviation rows were deleted from the
+database listed the line and was written with `section_ref=""`; with
+"NAB" then saved as that section's abbreviation, the export listed no
+line and wrote `section_ref="NAB"`, and the file, imported into a
+journal without "NAB", was refused with the `sectionNotFound` line of
+Rule 12a. The section window's "Save" with the box empty showed "This
+field is required." under "Abbreviation" and sent nothing. The command line's export printed the
+same warning ("1.Publication", OPS "1.Preprint", then "- The article
+…").
+
 <a id="fn-i"></a>
 **i** — OJS only: `exportIssues-tab` loads
 `grid.issues.ExportableIssuesListGridHandler` (`IssueGridHandler`
@@ -2739,6 +2857,31 @@ opened "Issue Management: {issue}"; the export tab "Export Issues
 Results" and a file with root `<issue>`; nothing ticked,
 `exportIssues?selectedIssues=` answered 500 and the tab stayed empty (A12). OMP and
 OPS have no such tab.
+Rules 18 (the section line) and 18a: `IssueNativeXmlFilter` writes the
+sections of the issue's articles as `<section>` elements with their
+`<abbrev>` and `<title>`; on import `NativeXmlIssueFilter::parseSection()`
+looks each up among the journal's sections by title, then by
+abbreviation (`_sectionExist()`), and for one it does not find throws
+`plugins.importexport.native.import.error.sectionTitleOrAbbrevMissing`
+when `getLocalizedData('title')` or `getLocalizedData('abbrev')` is
+null, before `Repo::section()->add()` (pkp/ojs#6229, for
+pkp/pkp-lib#13144). Live-probed 2026-12-16, OJS `2fa13d285b`, two runs
+on scratch journals (kept script
+`shared/playwright/checks/U63/S13144/s13144.js`; the PR review's kept
+`shared/playwright/checks/sync/ojs-6229/issue-import.js` agreed):
+"Vol. 7 No. 1 (2026)", holding an article of a section with no
+abbreviation and one of a section abbreviated "0", exported with Rule
+16b's line for each, its `<section>` for the first with a `<title>` and
+no `<abbrev>`; imported into another journal, it was refused naming
+"Nabbed Notes" and the issue, and no issue or section was added; a
+control issue whose article's section had an abbreviation imported with
+its article. Issue files with one new section: a title and the
+abbreviation "NEW" imported ("Issue "…" - "Vol. 93 No. 1 (2026)"") and
+the section was created; no abbreviation, refused naming its title; no
+title, refused naming its abbreviation "NOT"; the title "Articles" and
+no abbreviation, imported with no section added. Future Issues then
+held only volumes 93 and 95. The command line printed the same refusal
+and exited 0.
 
 <a id="fn-j"></a>
 **j** — `omp/plugins/importexport/native/templates/index.tpl`, the export
@@ -3668,8 +3811,23 @@ ArticleSet content does not follow the DTD, expecting (Article)+, got"
 
 <a id="fn-td18"></a>
 **td18** — Live-probed 2026-09-27: the unknown issue {OJS}: note f; the
-unknown section (OJS, OPS): note f-a9; the unknown series (OMP): note
-f-omp3.
+unknown series (OMP): note f-omp3. The unknown section (Rule 12a, OJS
+and OPS): live-probed 2026-12-16, OJS `2fa13d285b`, OPS `f25ed30cfb`,
+two runs each on scratch journals and servers (kept script
+`shared/playwright/checks/U63/S13144/s13144.js`): a file whose
+`section_ref` is "ZZZ", alone and after a good article, and one whose
+`section_ref` is empty, each refused whole with the lines of Rule 12a,
+the import request answering 200; no submission was added, the
+Dashboard's search for the title read "No Items", and the export list
+loaded with every earlier copy. After the good article the tab also
+listed "The author Ada does not have a country." under "Submission" and
+the contributor-role line under "Author". The command line printed
+"1.Generic Items" and "- Nothing was imported because …", exited 0 and
+added nothing. The PR review's kept
+`shared/playwright/checks/sync/ojs-6229/ojs.js` and `ops-native.js`
+read the same. A file with the `section_ref` attribute removed fails
+as a format mismatch ("The attribute 'section_ref' is required but
+missing.").
 
 <a id="fn-td19"></a>
 **td19** — Live-probed 2026-09-27 (OJS): with the box ticked, a journal
@@ -3823,19 +3981,6 @@ that line belongs to a contributor without a country (Rule 12, note
 f), not to the round trip.
 Issue report: [pkp-e2e#267](https://github.com/pkp/e2e/issues/267) ([docs/issues/U63-A8-native-import-article-without-issue-lists-error.md](../issues/U63-A8-native-import-article-without-issue-lists-error.md)).
 Issue report: [pkp-e2e#268](https://github.com/pkp/e2e/issues/268) ([docs/issues/U63-A8-native-import-other-context-resets-contributor-roles.md](../issues/U63-A8-native-import-other-context-resets-contributor-roles.md)).
-
-<a id="fn-f-a9"></a>
-**f-a9** — OJS `NativeXmlPublicationFilter` adds `unknownSection` and
-skips the publication (note f), leaving the submission without one.
-Live-probed 2026-09-27, OJS and OPS, a file whose `section_ref` is
-"ZZZ": `GET …/NativeImportExportPlugin/import?temporaryFileId=…`
-answered 500 and the tab stayed empty; the Dashboard row read "812
-Submission 0 Assign Editor View" (OPS "521 Production 0 View"); its
-"View" changed the address and opened no window, with the console error
-"TypeError: Cannot read properties of undefined (reading
-'authorsStringShort')"; the export tab kept only "Select All" and its
-button, with "…(reading 'fullTitle')".
-Issue report: [pkp-e2e#269](https://github.com/pkp/e2e/issues/269) ([docs/issues/U63-A9-unknown-section-import-broken-submission.md](../issues/U63-A9-unknown-section-import-broken-submission.md)).
 
 <a id="fn-f-a10"></a>
 **f-a10** — Note g. Live-probed 2026-09-27, three apps: with
@@ -4142,6 +4287,31 @@ OMP, the counts the page opened with; the tool opened again from
 "Tools" read 41 and 40.
 Issue report: [pkp-e2e#1104](https://github.com/pkp/e2e/issues/1104) ([docs/issues/U63-A28-export-users-list-misses-imported-accounts.md](../issues/U63-A28-export-users-list-misses-imported-accounts.md)).
 
+<a id="fn-f-a29"></a>
+**f-a29** — `LocalizedData::getBestLocalizedData()` (lib/pkp) skips a
+value for which PHP's `empty()` is true, the string "0" included, so a
+section abbreviated "0" gives `getLocalizedData('abbrev')` null and
+`Section::getLocalizedAbbrev()` '' (note h), and
+`NativeXmlPublicationFilter::handleElement()` refuses the empty
+`section_ref` (note f). The change: `pkp/ojs#6229` and `pkp/ops#1576`,
+for `pkp/pkp-lib#13144` (on 3.5 `pkp/ojs#6228`, `pkp/ops#1575`); before
+it, the same null made `getLocalizedAbbrev(): string` throw a
+`TypeError` in the export. Live-probed 2026-12-16, OJS `2fa13d285b` and
+OPS `f25ed30cfb`, two runs each on scratch journals and servers (kept
+script `shared/playwright/checks/U63/S13144/s13144.js`; the PR review's
+`ojs.js` and `ops-native.js` S2 agreed): the section window showed "0"
+in "Abbreviation"; its article's (preprint's) export listed Rule 16b's
+line naming "Zero Notes" and wrote `section_ref=""`; that file was
+refused with "Nothing was imported because the article "…" does not
+have a section." (OPS "the preprint"). Walked the same day by the
+issue report's script
+(`shared/playwright/checks/sync/ojs-6229/zero-abbrev-walk.js`,
+`MODE=article`), OJS and OPS `main` and `stable-3_5_0`, PKP's default
+test dataset, its section "Articles" ("Preprints") given the
+abbreviation "0": the same lines, naming that section, and no request
+answered 400 or more.
+Issue report: [docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md).
+
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `ExportPublishedSubmissionsListGridCellProvider::getCellActions()`
 `issue`: `AjaxModal(…BackIssueGridHandler/editIssue…,
@@ -4322,6 +4492,28 @@ validation failed, expected "dtd", but found "object"" with a stack
 trace to the error output. The DOAJ tool's validated "Export" refuses
 through the same method (its 500: note f-ojs7; code).
 
+<a id="fn-f-ojs15"></a>
+**f-ojs15** — `NativeXmlIssueFilter::parseSection()` (note i) tests
+`getLocalizedData('abbrev') === null`, which a stored "0" meets (note
+f-a29). The change: `pkp/ojs#6229`, for `pkp/pkp-lib#13144` (on 3.5
+`pkp/ojs#6228`); `pkp/ops#1576` brought the same change to OPS, which
+has no issues. Before it `parseSection()` had no such check and created
+the section, which the file's articles then found by
+`section_ref="0"`. Live-probed 2026-12-16, OJS `2fa13d285b`, two runs
+on scratch journals (kept script
+`shared/playwright/checks/U63/S13144/s13144.js`; the PR review's
+`issue-import.js` I2 agreed): an issue file whose new section "Zero
+Notes" is abbreviated "0" was refused with "Nothing was imported because
+the section "Zero Notes …" in the issue "Vol. 92 No. 1 (2026)" does not
+have both a title and an abbreviation.", and no issue or section was
+created. Walked the same day by the issue report's script
+(`shared/playwright/checks/sync/ojs-6229/zero-abbrev-walk.js`), PKP's
+default test dataset: `MODE=issue` on OJS `main` and `stable-3_5_0`,
+the same refusal; `MODE=way` on `main`, with the section "Zero Notes
+u63rr" created first, abbreviated "0", the same file imported with no
+second section added.
+Issue report: [docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md).
+
 <a id="fn-f-omp1"></a>
 **f-omp1** — Note v. Seen 2026-09-27 on OMP (Plugins management claim
 check): the "Import/Export Plugins" row of the CSV tool has no link for
@@ -4472,7 +4664,9 @@ Issue report: [pkp-e2e#1033](https://github.com/pkp/e2e/issues/1033) ([docs/issu
   `lib/pkp/classes/plugins/importexport/PKPImportExportDeployment.php`,
   `ojs/classes/plugins/{PubObjectsExportPlugin,PubObjectsExportGenericPlugin}.php`.
 - Native: `lib/pkp/plugins/importexport/native/` (plugin, deployment,
-  filters), `{ojs,omp,ops}/plugins/importexport/native/`.
+  filters), `{ojs,omp,ops}/plugins/importexport/native/`; the section's
+  abbreviation as the filters read it: `{ojs,ops}/classes/section/Section.php`,
+  `lib/pkp/classes/core/traits/LocalizedData.php`.
 - Command line: `{ojs,omp,ops}/tools/importExport.php`,
   `lib/pkp/classes/cliTool/CommandLineTool.php` (`--user_name`).
 - Users: `lib/pkp/plugins/importexport/users/` (plugin, filters),
