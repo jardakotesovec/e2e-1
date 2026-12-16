@@ -1,0 +1,58 @@
+diff --git a/plugins/themes/default/styles/head.less b/plugins/themes/default/styles/head.less
+index 10a991fb2..eb1b2b651 100644
+--- a/plugins/themes/default/styles/head.less
++++ b/plugins/themes/default/styles/head.less
+@@ -364,15 +364,15 @@
+ 			}
+ 
+ 			&:first-child {
+-				a,
+-				button {
++				> a,
++				> button {
+ 					margin-left: -0.5em;
+ 				}
+ 			}
+ 
+ 			&:last-child {
+-				a,
+-				button {
++				> a,
++				> button {
+ 					margin-right: -0.5em;
+ 				}
+ 			}
+@@ -387,6 +387,11 @@
+ 			will-change: transform;
+ 		}
+ 
++		// The first toggle has a negative margin instead (see &:first-child above)
++		> li:first-child:hover ul {
++			transform: translate3d(-7px, 40px, 0px);
++		}
++
+ 		ul a {
+ 			padding-top: @base;
+ 			padding-bottom: @base;
+diff --git a/plugins/themes/default/styles/rtl.less b/plugins/themes/default/styles/rtl.less
+index b586f3a81..43aa4f4f8 100644
+--- a/plugins/themes/default/styles/rtl.less
++++ b/plugins/themes/default/styles/rtl.less
+@@ -75,10 +75,16 @@ body[dir="rtl"] {
+ 			text-align: right;
+ 		}
+ 
+-		> li:first-child a {
++		> li:first-child > a,
++		> li:first-child > button {
+ 			margin-left: 1em;
+ 			margin-right: 0;
+ 		}
++
++		// Open the first dropdown under its toggle, as from the keyboard
++		> li:first-child:hover ul {
++			transform: translate3d(14px, 40px, 0px);
++		}
+ 	}
+ 
+ 	.pkp_navigation_user {

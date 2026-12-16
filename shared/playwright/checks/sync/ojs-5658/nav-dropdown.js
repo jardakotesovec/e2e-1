@@ -50,6 +50,7 @@ async function measure(page) {
             toggle: r(toggle), toggleTag: toggle.tagName, ul: u, ulClass: ul.className,
             visible: u.l > -1000 && getComputedStyle(ul).display !== 'none',
             ulLeftMinusToggleLeft: +(u.l - r(toggle).l).toFixed(1),
+            ulRightMinusToggleRight: +(u.r - r(toggle).r).toFixed(1),
             linksOverflowLeft: Math.max(...links.map((x) => +(u.l - x.l).toFixed(1))),
             linksOverflowRight: Math.max(...links.map((x) => +(x.r - u.r).toFixed(1))),
             links,
@@ -57,12 +58,19 @@ async function measure(page) {
     });
 }
 
+// NAV_VARIANTS=served measures the stylesheet the fleet compiles, untouched:
+// the checkout's own head.less (the fix applied there, or the tip after a revert)
+function variants(app) {
+    if (process.env.NAV_VARIANTS) return process.env.NAV_VARIANTS.split(',');
+    return app.line === 'stable-3_3_0' ? ['orig', 'patched', 'alt'] : ['orig', 'patched'];
+}
+
 forEachApp(async (app) => {
     const out = {};
     for (const width of [1280, 390]) {
-        for (const variant of app.line === 'stable-3_3_0' ? ['orig', 'patched', 'alt'] : ['orig', 'patched']) {
+        for (const variant of variants(app)) {
             for (const where of ['first', 'last']) {
-                for (const mode of width === 1280 ? ['hover', 'keyboard'] : ['tap']) {
+                for (const mode of width === 1280 ? ['hover', 'keyboard', 'hover-rtl', 'keyboard-rtl'] : ['tap']) {
                     const {page, close} = await launch(app, {record: false});
                     try {
                         await page.setViewportSize({width, height: 900});
@@ -80,12 +88,16 @@ forEachApp(async (app) => {
                                 nav.prepend(li);
                             });
                         }
+                        if (mode.endsWith('-rtl')) {
+                            // what a right-to-left locale's page carries (rtl.less keys on body[dir="rtl"])
+                            await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.body.dir = 'rtl'; });
+                        }
                         const li = page.locator('#navigationPrimary > li', {has: page.locator('ul')});
                         const toggle = li.locator(':scope > a, :scope > button');
-                        if (mode === 'hover') {
+                        if (mode.startsWith('hover')) {
                             await toggle.hover();
                             await li.locator('ul a').first().hover();
-                        } else if (mode === 'keyboard') {
+                        } else if (mode.startsWith('keyboard')) {
                             await page.mouse.move(1, 899);
                             await toggle.focus();
                             await page.keyboard.press('Enter');
@@ -100,7 +112,7 @@ forEachApp(async (app) => {
                         const key = `${width}-${variant}-${where}-${mode}`;
                         out[key] = {...(await measure(page)), focused: await page.evaluate(() => document.activeElement && document.activeElement.textContent.trim()), url: page.url()};
                         const clip = width === 1280 ? {x: 0, y: 0, width: 1280, height: 420} : undefined;
-                        await page.screenshot({path: require('path').join(process.cwd(), '.reports', process.env.PROBE_FEATURE, process.env.PROBE_AGENT, `${key}.png`), clip, fullPage: !clip});
+                        await page.screenshot({path: require('path').join(process.cwd(), '.reports', process.env.PROBE_FEATURE, process.env.PROBE_AGENT, `${key}-${app.name}.png`), clip, fullPage: !clip});
                     } finally {
                         await close();
                     }

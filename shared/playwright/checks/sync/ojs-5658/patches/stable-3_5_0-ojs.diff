@@ -1,0 +1,32 @@
+diff --git a/plugins/themes/default/styles/head.less b/plugins/themes/default/styles/head.less
+index 2c2540fabe..b6d88e831f 100644
+--- a/plugins/themes/default/styles/head.less
++++ b/plugins/themes/default/styles/head.less
+@@ -346,13 +346,13 @@
+ 			}
+ 
+ 			&:first-child {
+-				a {
++				> a {
+ 					margin-left: -0.5em;
+ 				}
+ 			}
+ 
+ 			&:last-child {
+-				a {
++				> a {
+ 					margin-right: -0.5em;
+ 				}
+ 			}
+@@ -367,6 +367,11 @@
+ 			will-change: transform;
+ 		}
+ 
++		// The first toggle has a negative margin instead (see &:first-child above)
++		> li:first-child:hover ul {
++			transform: translate3d(-7px, 40px, 0px);
++		}
++
+ 		ul a {
+ 			padding-top: @base;
+ 			padding-bottom: @base;

@@ -1,0 +1,55 @@
+diff --git a/plugins/themes/default/styles/head.less b/plugins/themes/default/styles/head.less
+index fbad40f37..79988ac70 100644
+--- a/plugins/themes/default/styles/head.less
++++ b/plugins/themes/default/styles/head.less
+@@ -347,20 +347,26 @@
+ 			}
+ 
+ 			&:first-child {
+-				a {
++				> a {
+ 					margin-left: -0.5em;
+ 				}
+ 			}
+ 
+ 			&:last-child {
+-				a {
++				> a {
+ 					margin-right: -0.5em;
+ 				}
+ 			}
+ 		}
+ 
++		// Open the dropdown under its toggle, where Popper.js opens it from the keyboard
+ 		> li:hover ul {
+-			left: 1rem;
++			left: 0.5em;
++		}
++
++		// The first toggle has a negative margin instead (see &:first-child above)
++		> li:first-child:hover ul {
++			left: -0.5em;
+ 		}
+ 
+ 		ul a {
+diff --git a/plugins/themes/default/styles/rtl.less b/plugins/themes/default/styles/rtl.less
+index e6ea0bb65..ecb1383a9 100644
+--- a/plugins/themes/default/styles/rtl.less
++++ b/plugins/themes/default/styles/rtl.less
+@@ -71,10 +71,15 @@ body[dir="rtl"] {
+ 			text-align: right;
+ 		}
+ 
+-		> li:first-child a {
++		> li:first-child > a {
+ 			margin-left: 1em;
+ 			margin-right: 0;
+ 		}
++
++		// Open the first dropdown under its toggle, as from the keyboard
++		> li:first-child:hover ul {
++			left: 1em;
++		}
+ 	}
+ 
+ 	.pkp_navigation_user {

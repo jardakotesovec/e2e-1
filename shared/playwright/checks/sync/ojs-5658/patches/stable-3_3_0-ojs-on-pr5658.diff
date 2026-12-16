@@ -1,0 +1,21 @@
+diff --git a/plugins/themes/default/styles/head.less b/plugins/themes/default/styles/head.less
+index 9d4fd75..79988ac 100644
+--- a/plugins/themes/default/styles/head.less
++++ b/plugins/themes/default/styles/head.less
+@@ -359,6 +359,16 @@
+ 			}
+ 		}
+ 
++		// Open the dropdown under its toggle, where Popper.js opens it from the keyboard
++		> li:hover ul {
++			left: 0.5em;
++		}
++
++		// The first toggle has a negative margin instead (see &:first-child above)
++		> li:first-child:hover ul {
++			left: -0.5em;
++		}
++
+ 		ul a {
+ 			padding-top: @base;
+ 			padding-bottom: @base;
