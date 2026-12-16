@@ -1847,6 +1847,7 @@ The same template is behind the Tasks window's skipped level
 (pkp/pkp-lib#9342), so the two can be fixed together. Journals are not
 hit: their wizard holds no list of the older kind.
 Basis: probe, 2026-12-09. <sup>[fn-a30](#fn-a30)</sup>
+Report: refresh owed — pkp/pkp-lib#9358 merged 2026-12-16 (pkp-lib `10aceffeb4`, ui-library `fcbbc4f834`; 3.5 `6e1d2ebaa0`, `59b506c784`): `wizard.tpl` no longer writes the `<h2>` of a section with no name, so the Observed OMP "Details" line's empty h2 and its pkp/pkp-lib#9356 note are gone, and the Proposed fix's "not merged yet" is out of date; `wizard.tpl` and the `headingLevel` prop of the wizard's list panels are touched, `gridHeader.tpl`, `GridHandler`, `galleys.tpl` and `chapters.tpl` are not (2026-12-16)
 
 ### OMP
 
