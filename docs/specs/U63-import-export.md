@@ -346,8 +346,8 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     saved, the export lists no such line and the file names the section
     by it. That window refuses "Save" with the box empty
     ([Sections](U17-sections.md)); such a section can come from an
-    earlier version of the application or from an import. A section
-    abbreviated "0" gets the same line and the same file
+    earlier version of the application, created or imported there. A
+    section abbreviated "0" gets the same line and the same file
     ⚠ [A29](#a29). <sup>h</sup>
 17. **One download.** Each export's file downloads once: a second press
     of the same "Download Exported File" downloads nothing and opens a
