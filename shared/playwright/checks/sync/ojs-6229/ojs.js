@@ -1,13 +1,14 @@
 // PR review of pkp/pkp-lib#13144 (pkp/ojs#6229 main, #6228 3.5), regression reader rr13144a, OJS:
 // S2 the "0" section round trip (export writes section_ref="", import refuses), S3 the OAI set-id
-// fallback colliding with a numeric abbreviation, S4 deleted records. (Its S1 file is malformed: the
-// whole-file refusal is ops-native.js.) Scratch journal on the sync fleet, PR head checked out.
+// fallback colliding with a numeric abbreviation, S4 deleted records; S1 a control article followed by one in an
+// unknown section, in one <articles> file (malformed until 2026-12-16). Scratch journal on the sync fleet, PR head
+// checked out.
 // Run: PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/sync/ojs-6229/ojs.js
 const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 const {forEachApp, launch, signIn, record, serverLog, sql, tag, outFile, idle} = require('../../../probe');
-const L = require('../../issues/oai-listsets-500-section-without-abbreviation/lib');
+const L = require('./oai-lib');
 
 forEachApp(async (app) => {
     if (app.name !== 'ojs') return;
@@ -95,7 +96,10 @@ forEachApp(async (app) => {
             const x = fs.readFileSync(outFile('control.xml'), 'utf8');
             const m = x.match(/<article[\s>][\s\S]*<\/article>/);
             const second = m[0].split(T.ART).join(`Unknown section ${t}`).replace(/section_ref="ART"/, 'section_ref="ZZZ"');
-            fs.writeFileSync(outFile('two.xml'), x.replace(m[0], `${m[0]}\n${second}`));
+            // one <articles> root holding both (two <article> roots side by side are not XML; fixed 2026-12-16, U63 S13144)
+            const ns = (m[0].match(/^<article\s[^>]*>/)[0].match(/\sxmlns(:\w+)?="[^"]*"|\sxsi:schemaLocation="[^"]*"/g) || []).join('');
+            const strip = (a) => a.replace(/\sxmlns(:\w+)?="[^"]*"|\sxsi:schemaLocation="[^"]*"/g, '');
+            fs.writeFileSync(outFile('two.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<articles${ns}>\n${strip(m[0])}\n${strip(second)}\n</articles>\n`);
         }
         await step('S1 import two-article file (screen)', () => importFile(outFile('two.xml')));
         f.countAfterTwo = subCount();

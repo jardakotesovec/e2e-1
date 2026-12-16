@@ -1,0 +1,102 @@
+--- a/lib/pkp/classes/core/traits/LocalizedData.php
++++ b/lib/pkp/classes/core/traits/LocalizedData.php
+@@ -31,7 +31,7 @@
+     protected function getBestLocalizedData(array $data, ?string $preferredLocale = null, ?string &$selectedLocale = null): mixed
+     {
+         foreach ($this->getLocalePrecedence($preferredLocale) as $locale) {
+-            if (!empty($data[$locale])) {
++            if (!self::isEmptyLocalizedValue($data[$locale] ?? null)) {
+                 $selectedLocale = $locale;
+                 return $data[$locale];
+             }
+@@ -39,7 +39,7 @@
+ 
+         // Fallback: Get the first available piece of data.
+         foreach ($data as $locale => $dataValue) {
+-            if (!empty($dataValue)) {
++            if (!self::isEmptyLocalizedValue($dataValue)) {
+                 $selectedLocale = $locale;
+                 return $dataValue;
+             }
+@@ -49,6 +49,15 @@
+     }
+ 
+     /**
++     * Whether a localized value is missing, so that the next locale is tried.
++     * Unlike empty(), the string "0" is a value (a section abbreviated "0").
++     */
++    protected static function isEmptyLocalizedValue(mixed $value): bool
++    {
++        return $value === null || $value === '' || $value === [];
++    }
++
++    /**
+      * Get the locale precedence order for object data in the following order
+      *
+      * 1. Preferred Locale if provided
+--- /dev/null
++++ b/lib/pkp/tests/classes/core/traits/LocalizedDataTest.php
+@@ -0,0 +1,63 @@
++<?php
++
++/**
++ * @file tests/classes/core/traits/LocalizedDataTest.php
++ *
++ * Copyright (c) 2014-2026 Simon Fraser University
++ * Copyright (c) 2000-2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class LocalizedDataTest
++ *
++ * @brief Tests for the LocalizedData trait's choice of a localized value.
++ */
++
++namespace PKP\tests\classes\core\traits;
++
++use PHPUnit\Framework\Attributes\CoversTrait;
++use PKP\core\traits\LocalizedData;
++use PKP\tests\PKPTestCase;
++
++#[CoversTrait(LocalizedData::class)]
++class LocalizedDataTest extends PKPTestCase
++{
++    /**
++     * An object using the trait, with a fixed locale precedence: the
++     * preferred locale, then English.
++     */
++    private function localized(): object
++    {
++        return new class () {
++            use LocalizedData;
++
++            public function getLocalePrecedence(?string $preferredLocale = null): array
++            {
++                return array_unique([$preferredLocale ?? 'en', 'en']);
++            }
++
++            public function best(array $data, ?string $preferredLocale = null): mixed
++            {
++                return $this->getBestLocalizedData($data, $preferredLocale);
++            }
++        };
++    }
++
++    public function testZeroIsAValue(): void
++    {
++        $object = $this->localized();
++        // A stored "0" (a section abbreviated "0") is returned, not skipped
++        self::assertSame('0', $object->best(['en' => '0', 'fr_CA' => ''], 'en'));
++        self::assertSame('0', $object->best(['en' => '0', 'fr_CA' => ''], 'fr_CA'));
++        self::assertSame('0', $object->best(['fr_CA' => '0'], 'de'));
++    }
++
++    public function testEmptyValuesFallBack(): void
++    {
++        $object = $this->localized();
++        // An empty string, null or an empty array is missing: the next locale is used
++        self::assertSame('Articles', $object->best(['en' => 'Articles', 'fr_CA' => ''], 'fr_CA'));
++        self::assertSame('Articles', $object->best(['en' => 'Articles', 'fr_CA' => null], 'fr_CA'));
++        self::assertSame(['one'], $object->best(['en' => ['one'], 'fr_CA' => []], 'fr_CA'));
++        self::assertNull($object->best(['en' => '', 'fr_CA' => null]));
++    }
++}

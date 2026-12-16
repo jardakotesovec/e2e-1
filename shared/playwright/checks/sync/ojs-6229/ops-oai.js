@@ -1,7 +1,7 @@
 // PR review of pkp/pkp-lib#13144 (pkp/ops#1576), rr13144b S3 (tombstones) and S4 (the set-id fallback collision), OPS. Scratch servers only.
 // Run: PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js ops shared/playwright/checks/sync/ojs-6229/ops-oai.js
 const {forEachApp, launch, signIn, record, tag, serverLog, sql} = require('../../../probe');
-const L = require('../../issues/oai-listsets-500-section-without-abbreviation/lib');
+const L = require('./oai-lib');
 const {readOai} = require('../../../pages/OaiPages.js');
 const {SectionsTab} = require('../../../pages/SectionsPages.js');
 

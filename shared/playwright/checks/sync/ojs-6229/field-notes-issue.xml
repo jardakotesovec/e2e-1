@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<issues xmlns="http://pkp.sfu.ca" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <issue published="0" current="0" access_status="1">
+    <issue_identification>
+      <volume>9</volume>
+      <number>1</number>
+      <year>2026</year>
+    </issue_identification>
+    <sections>
+      <section seq="3" editor_restricted="0" meta_indexed="1" meta_reviewed="1" abstracts_not_required="0" hide_title="0" hide_author="0" abstract_word_count="0">
+        <title locale="en">Field Notes u63rr</title>
+      </section>
+    </sections>
+    <articles/>
+  </issue>
+</issues>

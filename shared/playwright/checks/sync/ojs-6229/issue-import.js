@@ -11,7 +11,7 @@
 //   PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/sync/ojs-6229/issue-import.js
 const fs = require('fs');
 const {forEachApp, launch, signIn, record, serverLog, sql, tag, outFile} = require('../../../probe');
-const L = require('../../issues/oai-listsets-500-section-without-abbreviation/lib');
+const L = require('./oai-lib');
 
 const issueXml = (volume, sectionInner) => `<?xml version="1.0" encoding="utf-8"?>
 <issues xmlns="http://pkp.sfu.ca" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">

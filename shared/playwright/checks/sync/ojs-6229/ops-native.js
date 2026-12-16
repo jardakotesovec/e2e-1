@@ -3,7 +3,7 @@
 const fs = require('fs');
 const {execFileSync} = require('child_process');
 const {forEachApp, launch, signIn, record, tag, serverLog, sql, outFile, idle, screen, shot} = require('../../../probe');
-const L = require('../../issues/oai-listsets-500-section-without-abbreviation/lib');
+const L = require('./oai-lib');
 const NATIVE = '/management/importexport/plugin/NativeImportExportPlugin';
 const tabs = (page) => page.locator('#importExportTabs > ul [role="tab"]').evaluateAll((ts) => ts.map((t) => t.innerText.trim())).catch(() => []);
 const panelText = async (page) => L.flat(await page.locator('#importExportTabs [role="tabpanel"]:visible').first().innerText().catch(() => null), 1500);
