@@ -15,7 +15,7 @@
  * - A1 🐞: no journal's unfiltered list is asserted complete or empty; S3
  *   reads "Tidal Patterns" as no longer live at the journal's address,
  *   never as missing there, and never reads the journal's GetRecord of it.
- * - A2 🐞, A3 🐞, A20 🐞: S5 gives whole days only, all in the calendar.
+ * - A3 🐞: S5 gives dates in the calendar only.
  * - A4 🐞, A24 🐞: no last part's "Resume" is read; S10's `driver` list is
  *   read on its first part, its token neither asserted nor followed.
  * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
@@ -548,6 +548,24 @@ test.describe('OAI-PMH', () => {
         // `until` (Rules 4b, 9).
         expect(liveTitles(await list({set: tag, until: today}))).toEqual(both);
         await none({set: tag, until: yesterday}, 'until yesterday');
+
+        // The time of day: `from` the later datestamp holds the records
+        // bearing it, one second later nothing; `until` the earlier
+        // datestamp holds the records bearing it, one second earlier
+        // nothing (Rules 4b, 9, 9a).
+        const shifted = (stamp, seconds) => new Date(Date.parse(stamp) + seconds * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+        const stamps = journalSet.headers.map((h) => h.datestamp);
+        for (const stamp of stamps) expect(stamp, 'a datestamp to the second').toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+        const [earliest, latest] = [sorted(stamps)[0], sorted(stamps)[stamps.length - 1]];
+        const bearing = (stamp) => journalSet.headers.filter((h) => h.datestamp === stamp).map((h) => h.identifier);
+        const fromLatest = await list({set: tag, from: latest});
+        expect(fromLatest.error, `from=${latest}`).toBeNull();
+        expect(sorted(fromLatest.headers.map((h) => h.identifier)), `from=${latest}`).toEqual(sorted(bearing(latest)));
+        await none({set: tag, from: shifted(latest, 1)}, `from=${shifted(latest, 1)}`);
+        const untilEarliest = await list({set: tag, until: earliest});
+        expect(untilEarliest.error, `until=${earliest}`).toBeNull();
+        expect(sorted(untilEarliest.headers.map((h) => h.identifier)), `until=${earliest}`).toEqual(sorted(bearing(earliest)));
+        await none({set: tag, until: shifted(earliest, -1)}, `until=${shifted(earliest, -1)}`);
 
         // Dates written wrong (Rule 9; the table "Errors").
         const [y, m, d] = today.split('-');

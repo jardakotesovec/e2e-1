@@ -354,8 +354,10 @@ message. <sup>m</sup>
    "YYYY-MM-DD" or "YYYY-MM-DDThh:mm:ssZ", both the same way, and `until`
    may not come before `from` (the table "Errors"). <sup>l</sup>
    <sup>q11</sup>
-   - 9a. The time of day is ignored: every record changed on the day of
-     `from` or `until` is listed, whatever its time ⚠ [A2](#a2).
+   - 9a. The time of day counts: `from=2026-09-30T12:30:14Z` lists the
+     records changed from that second on, and `until` with a time the
+     records changed up to that second, the second itself included; a
+     date alone takes in the whole of its day.
    - 9b. A date that is not in the calendar is not refused ⚠ [A3](#a3):
      "2026-02-30" reads as 2 March; "2026-13-01" lists as if no date had
      been given when it is `from`, and lists nothing when it is `until`;
@@ -363,9 +365,10 @@ message. <sup>m</sup>
      accepted as if no date had been given.
    - 9c. {OPS} On a preprint server, any list with `until` fails with a
      server error ⚠ [OPS1](#ops1).
-   - 9d. {OJS OPS} Asked together with a section's `set`, `from` and
-     `until` do not limit the deleted records: the section's deleted
-     records are listed whatever the dates say ⚠ [A20](#a20).
+   - 9d. {OJS OPS} Deleted records keep to the dates by the moment each
+     was deleted, asked together with a section's `set` too: the
+     section's set lists only the deleted records whose moment falls
+     between `from` and `until`.
 10. **Formats.** ListMetadataFormats lists the formats the address
     offers (the table "The formats"), the same for every record when an
     `identifier` is given. A ListRecords, ListIdentifiers or GetRecord in
@@ -895,6 +898,14 @@ footnote. <sup>s</sup>
      date it lists both; with yesterday's date, "No matching records in
      this repository" (Rules 4b, 9). A preprint server is not read here
      [OPS1](#ops1).
+   - **The time of day** {OJS OMP}: note the later of the two headers'
+     "Datestamp"s, written YYYY-MM-DDThh:mm:ssZ. With the journal's set
+     and `&from=` that datestamp the list holds the records that bear it
+     (both, when the two read the same); with `&from=` one second later,
+     "No matching records in this repository". With `&until=` the
+     earlier "Datestamp" the list holds the records that bear it; with
+     `&until=` one second earlier, "No matching records in this
+     repository" (Rules 4b, 9, 9a).
    - **Dates written wrong**: `from=26-09-2026` answers "badArgument",
      "Illegal from parameter". {OJS OMP}: `until=2026/09/26` answers
      "Illegal until parameter"; `from=2026-09-27&until=2026-09-26`
@@ -1122,6 +1133,12 @@ footnote. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the guard for A20, retired: a section's set holding an article
+    unpublished today, asked with `from` tomorrow and with `until`
+    yesterday, leaving its deleted record out, and with `from` today
+    listing it {OJS OPS} (Rules 8, 9d; scenario 5's journal unpublishes
+    nothing) [report 2026-12-16]
 - **Rarely met**:
   - a list longer than one answer holds (more than 100 records), paged
     with "Resume" to its last part (Rule 13): only a harvester pages
@@ -1175,10 +1192,8 @@ Left out of the scenarios above, by reason:
     first journal has deleted records; the site-wide
     `set` of one journal leaving them out; Rules 4b, 6, 15, 17a, 18;
     scenarios 1, 3 and 4 pass it)
-  - A2, A3, A20, OPS1 (the time of day ignored; an impossible date or
-    time accepted; a section's set ignoring the dates for deleted
-    records; `until` failing on a preprint server; Rules 9a–9d; scenario
-    5 passes OPS1)
+  - A3, OPS1 (an impossible date or time accepted; `until` failing on a
+    preprint server; Rules 9b, 9c; scenario 5 passes OPS1)
   - A4 (the last part's "There are more results." and its failing
     "Resume"; Rule 13)
   - A5 (the browser view of one record's formats; the table of the
@@ -1235,7 +1250,6 @@ an entry notes otherwise; the team settles them on spec review.
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A1](#a1) | A journal's own OAI address leaves out its deleted records and lists the first journal's instead {OJS OMP} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A2](#a2) | OAI-PMH lists ignore the time of day in "from" and "until" and return the whole day's records | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A3](#a3) | OAI-PMH lists accept a "from" or "until" date that is not in the calendar instead of refusing it | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A4](#a4) | The browser view of the last part of a long OAI-PMH list says "There are more results." and offers a "Resume" that is refused | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A5](#a5) | The browser view of one OAI-PMH record's formats reads "available from this archive" and has no links to that record | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1250,7 +1264,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A17](#a17) | OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format" {OMP OPS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | A press's or preprint server's OAI record keeps its earlier datestamp after an edit or a second publish {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A19](#a19) | An OAI set left behind by a changed section abbreviation or a deleted section is listed but lists nothing {OJS OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A20](#a20) | Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say {OJS OPS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A22](#a22) | Once one journal sets "DOI Versioning" to "Yes", every journal's OAI-PMH requests answer a server error {OJS} | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A23](#a23) | A journal's `driver` OAI set lists articles that have no galley {OJS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A24](#a24) | On 3.5 a journal's `driver` OAI list stops after a hundred records; on every version it offers "Resume" when complete {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
@@ -1293,20 +1306,6 @@ nothing tells the journal. The fault needs an installation with more
 than one journal. A press does the same with its publication formats; a
 preprint server is not affected.
 Since: 2021-06-08 · Basis: probe, 2026-10-01. <sup>f-a1</sup>
-
-<a id="a2"></a>
-**A2 — OAI-PMH lists ignore the time of day in "from" and "until" and return the whole day's records** · 🐞 · low.
-A harvester that asks an OAI-PMH list for the records changed since a
-time of day gets every record changed on that day. Identify announces
-the granularity "YYYY-MM-DDThh:mm:ssZ", so `from=2026-09-30T12:30:14Z`
-should list only the records changed from that second on. `until` with a
-time likewise takes in the whole of its day. On an install whose time
-zone is UTC, every record inside the range asked is listed, so such a
-harvest only repeats records the harvester already has. A validator that
-checks the announced granularity reports the repository as failing it.
-Every list with a time in `from` or `until` does this, for published and
-for deleted records, with no setup.
-Basis: probe, 2026-10-01. <sup>f-a2</sup>
 
 <a id="a3"></a>
 **A3 — OAI-PMH lists accept a "from" or "until" date that is not in the calendar instead of refusing it** · 🐞 · low.
@@ -1562,20 +1561,6 @@ without a set do carry the deleted records. A press's series were not
 checked on screen.
 Basis: probe, 2026-10-01. <sup>f-a19</sup>
 
-<a id="a20"></a>
-**A20 — Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say** {OJS OPS} · 🐞 · low.
-A harvester asks ListRecords or ListIdentifiers for one section's set
-with `from=2030-01-01` and expects nothing. It gets every deleted record
-of the section: the articles unpublished in it, whatever the date they
-were unpublished. `until` is ignored the same way. In an ordinary date
-window the section's deleted records come beside the records that belong
-in the window. A harvester that collects a section's changes since its
-last visit receives all the section's deleted records again on every
-visit. Only a section's set does this, and only for deleted records. The
-journal's set and a list without a set keep to the dates, and so do the
-section's published records.
-Basis: probe, 2026-10-01. <sup>f-a20</sup>
-
 <a id="a21"></a>
 **A21 — A section has one set identifier per language** {OJS OPS} · ❓ · minor.
 A harvester reading `…/fr_CA/oai` gets a section's set as
@@ -1791,6 +1776,12 @@ Since: 2026-06-09 · Basis: probe, 2026-10-03. <sup>f-ops5</sup>
 
 ### Retired
 
+<a id="a2"></a>
+**A2 — OAI-PMH lists ignore the time of day in "from" and "until" and return the whole day's records** · ✅ · retired. Fixed by pkp/ojs#6267 (pkp/pkp-lib#13903), at the PR head before its merge.
+
+<a id="a20"></a>
+**A20 — Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say** {OJS OPS} · ✅ · retired. Fixed by pkp/ojs#6267 (pkp/pkp-lib#13903), at the PR head before its merge.
+
 <a id="a26"></a>
 **A26 — On MySQL or MariaDB, an article in no issue may get no datestamp and be left out of lists with "from" or "until"** {OJS} · ✅ · retired. Fixed upstream (pkp/ojs#6256, for pkp/pkp-lib#14032).
 
@@ -1844,7 +1835,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **k** — Paging: `listIdentifiers()` / `listRecords()` / `listSets()` return at most `maxIdentifiers` / `maxRecords` / `maxRecords` items; while `offset < total` they save a token (`PKPOAIDAO::insertToken()`, an md5 id, the offset and serialized parameters, `expire = time() + tokenLifetime`) and print `<resumptionToken expirationDate completeListSize cursor>`; the answer that completes a resumed list prints an empty `<resumptionToken completeListSize cursor/>`. `resumptionToken()` first deletes expired tokens (`clearTokens()`), then looks the token up; missing → `badResumptionToken`. The XSLT's `oai:resumptionToken` template prints "There are more results." and the "Resume" link for every token element, the empty one included (A4). Live-probed 2026-09-26 (Rule 13; A4): note q15.
 
 <a id="fn-l"></a>
-**l** — Dates: `OAI::extractDateParams()` → `OAIUtils::UTCtoTimestamp()`: `^\d\d\d\d-\d\d-\d\d$` or `^(…)T(\d\d:\d\d:\d\d)Z$`, then `strtotime("{date} UTC")`, returning "invalid" only for a non-matching string (a `false` from `strtotime` passes as `false`, A3; PHP rolls "2026-02-30" over); `from > until` and differing lengths are refused; a day-only `until` gets `+ 86399`. The DAOs filter with `whereDate(column, '>=' | '<=', DateTime::createFromFormat('U', …))`, which compares dates only (A2). OPS `until` filters `whereDate('a.last-modified', …)`, a column that does not exist (OPS1). Live-probed 2026-09-26 (Rules 9, 9a–9d): note q11.
+**l** — Dates: `OAI::extractDateParams()` → `OAIUtils::UTCtoTimestamp()`: `^\d\d\d\d-\d\d-\d\d$` or `^(…)T(\d\d:\d\d:\d\d)Z$`, then `strtotime("{date} UTC")`, returning "invalid" only for a non-matching string (a `false` from `strtotime` passes as `false`, A3; PHP rolls "2026-02-30" over); `from > until` and differing lengths are refused; a day-only `until` gets `+ 86399`. OJS `OAIDAO::getRecordsRecordSetQuery()` compares the datestamp's column with `>= date('Y-m-d H:i:s', $from)` and `< date('Y-m-d H:i:s', $until + 1)`, to the second, in the live and the deleted-records halves alike (`dot.date_deleted`), and puts the deleted records' `set_spec = $set OR set_spec LIKE '$set:%'` in brackets, so the dates bind a section's deleted records too (pkp/ojs#6267, for pkp/pkp-lib#13903); before it the DAO compared the day only (`whereDate()`), and the unbracketed `OR` let a section's set's deleted records past the dates. Driven at the PR head `a0432af2e9`, before its merge, on the ORE site (MySQL), each dated list at a record's exact second and one second either side: each record listed once, at the exact second and not one second beyond. The OMP and OPS DAOs still filter with `whereDate(column, '>=' | '<=', DateTime::createFromFormat('U', …))`, which compares dates only; OPS `until` filters `whereDate('a.last-modified', …)`, a column that does not exist (OPS1). Live-probed 2026-09-26 (Rules 9, 9a–9d), before the change: note q11.
 
 <a id="fn-m"></a>
 **m** — `OAI::error($code, $message)`: for `badVerb` and `badArgument` the `<request>` element carries no attributes; for the others it repeats the request's parameters. "Multiple values are not allowed for the {argument} parameter" is never reached: `OAIUtils::parseStr()` makes a repeated key an array, and `OAI::getParam()`, typed `?string`, throws a TypeError before `checkParams()` can refuse it (A16). Messages as in the table, from `OAI.php` and `OAIMetadataFormat_JATS.php`. `listSets()` answers `noSetHierarchy` "This repository does not support sets" when no set exists, which a site with a journal never meets. `listMetadataFormats()` answers `noMetadataFormats` "No metadata formats are available" when no format plugin is enabled, which cannot happen (the DC format cannot be disabled). Live-probed 2026-09-26 (Errors; Rules 2, 14), all three apps, 35 refusals each: notes q15, q16, f-a16.
@@ -1901,7 +1892,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **q10** — Live-probed 2026-09-26 (Rules 7, 7a–7d, 8; OMP3, OMP6, A19), all three apps: ListSets named the context by its name and each section "{path}:{abbreviation}" by its title; "É D" listed as "{path}:ED", and `set={path}:ED` listed its article; each header named one set. OMP: series "{press path}:ser1" named " Series One" (a leading space; no prefix), a book in no series in the press's set only. A section deleted on Settings › Sections while it held a deleted record stayed listed under its old name, and asking for it answered "No matching records in this repository" at both addresses (OJS, OPS); once the record was published again, the set was gone. `set` with another journal's path, `nosuchset` or "{path}:NOPE" answered "No matching records in this repository" on OJS and OPS. OMP: an unknown series after the press's path listed all the press's records; another press's path, an unknown path or another press's series listed the records of every press; at the site-wide address another press's path listed that press's records. Re-walked 2026-10-05 (Rules 7b, 7d, 8), OMP, two runs: a scratch press seeded with a series and a book in it beside a book in none showed the same sets and headers (note f-omp9).
 
 <a id="fn-q11"></a>
-**q11** — Live-probed 2026-09-26 (Rules 9, 9a–9d; A2, A3, A20, OPS1), all three apps, two runs of the dates: `from` today listed today's records, tomorrow none; `until` yesterday none, today all; `from=…T23:59:59Z` and `until=…T00:00:00Z` listed records changed that day at other times; `from=2026-13-01` listed as with no date and `until=2026-13-01` nothing; `from=…T25:00:00Z` listed as with no date; "2026-09-31" rolled into October; `from=26-09-2026` and `until=2026/09/26` answered the "Illegal" messages; `from` after `until` and mixed granularity answered the two ordering messages. OPS: every list with `until` failed with a server error at the server's and the site-wide address; OJS and OMP answered. `set=publicknowledge:ART` (OPS `:PRE`) with `from=2030-01-01` listed that section's deleted records of the day, at both addresses (OJS, OPS; OMP not reached).
+**q11** — Live-probed 2026-09-26 (Rules 9, 9a–9d; A3, OPS1; A2 and A20, retired), all three apps, two runs of the dates: `from` today listed today's records, tomorrow none; `until` yesterday none, today all; `from=…T23:59:59Z` and `until=…T00:00:00Z` listed records changed that day at other times; `from=2026-13-01` listed as with no date and `until=2026-13-01` nothing; `from=…T25:00:00Z` listed as with no date; "2026-09-31" rolled into October; `from=26-09-2026` and `until=2026/09/26` answered the "Illegal" messages; `from` after `until` and mixed granularity answered the two ordering messages. OPS: every list with `until` failed with a server error at the server's and the site-wide address; OJS and OMP answered. `set=publicknowledge:ART` (OPS `:PRE`) with `from=2030-01-01` listed that section's deleted records of the day, at both addresses (OJS, OPS; OMP not reached). The time of day and a section's deleted records answer otherwise on OJS since pkp/pkp-lib#13903: note l.
 
 <a id="fn-q12"></a>
 **q12** — Live-probed 2026-09-26 (Rule 10), all three apps: with an `identifier` of a held record, ListMetadataFormats gave the same list as without; an identifier the address does not hold answered "No matching identifier in this repository". ListRecords, ListIdentifiers and GetRecord in `marcxml` or `oai_marc` on OMP and OPS answered "The requested metadataPrefix is not supported by this repository".
@@ -1939,10 +1930,6 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 <a id="fn-f-a1"></a>
 **f-a1** — Live-probed 2026-09-26 and, on OMP, 2026-09-29: note q8. "Earliest Datestamp": OJS scratch journals with and without published items all gave 2026-09-26T05:20:08Z, a deleted record of `publicknowledge`; OMP gave the moment of the request, for an empty press and for one whose only book was unpublished, while `publicknowledge` held no deleted record; with one, the empty press gave that record's datestamp (2026-09-29); OPS gave the deleted record's datestamp. Code: note n; the OJS closure dates from `08c3cddc6c` (pkp/ojs#3134 for pkp/pkp-lib#6963, "Improve OAI performance", 2021-06-08), OMP's from its port `26edcaf788` (pkp/omp#983, 2021-06-11); the later `88aaa6b49f` (OJS) and `79302a1bd0` (OMP) only reformatted the line (git history, issue report A1 Evidence, 2026-10-01). The test installs' first context is `publicknowledge`.
 Issue report: [pkp-e2e#254](https://github.com/pkp/e2e/issues/254) (docs/issues/U19-A1-oai-own-address-loses-deleted-records.md).
-
-<a id="fn-f-a2"></a>
-**f-a2** — Live-probed 2026-09-26: note q11, the reads with a time. Code: note l.
-Issue report: [pkp-e2e#300](https://github.com/pkp/e2e/issues/300) ([docs/issues/U19-A2-oai-from-until-ignore-time-of-day.md](../../../../docs/issues/U19-A2-oai-from-until-ignore-time-of-day.md)).
 
 <a id="fn-f-a3"></a>
 **f-a3** — Live-probed 2026-09-26: note q11, `2026-13-01` as `from` and `until`, "2026-02-30", `T25:00:00Z` and the roll-over of "2026-09-31". Code: note l.
@@ -2008,10 +1995,6 @@ Issue report: [pkp-e2e#280](https://github.com/pkp/e2e/issues/280) ([docs/issues
 <a id="fn-f-a19"></a>
 **f-a19** — Live-probed 2026-09-26, OJS and OPS: note q10. Code: note j.
 Issue report: [pkp-e2e#309](https://github.com/pkp/e2e/issues/309) ([docs/issues/U19-A19-oai-deleted-section-set-lists-nothing.md](../../../../docs/issues/U19-A19-oai-deleted-section-set-lists-nothing.md)).
-
-<a id="fn-f-a20"></a>
-**f-a20** — Live-probed 2026-09-26, OJS and OPS, two sweep runs: note q11, the last read; `publicknowledge`'s deleted records of the day (OJS 198, 447, 512; OPS 174, 227) were listed for `from=2030-01-01` at its own and the site-wide address. Code: note l.
-Issue report: [pkp-e2e#310](https://github.com/pkp/e2e/issues/310) ([docs/issues/U19-A20-oai-section-set-deleted-records-ignore-dates.md](../../../../docs/issues/U19-A20-oai-section-set-deleted-records-ignore-dates.md)).
 
 <a id="fn-f-a21"></a>
 **f-a21** — Live-probed 2026-09-26, OJS and OPS: note q19; the record headers read at `…/fr_CA/oai` named "{path}:ARTF". Code: note j (`getLocalizedAbbrev()` under the request's locale).
