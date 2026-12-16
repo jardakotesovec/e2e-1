@@ -940,8 +940,10 @@ has three tokens, each in its own `gh` folder:
   pkp/pkp-lib (`DEP-UPDATE.md`). GitHub writes the link on both
   issues, so the default token, which covers one of them, is refused.
   Only `bin/hk.mjs` uses it for the link (`hk file --post` and
-  `hk related --post`) and only the dependency update for its pull
-  requests; nothing else is written on pkp's repositories with it,
+  `hk related --post`), the dependency update for its pull requests,
+  and a fix the team asks for in the thread for its pull requests and
+  the one evidence comment on the issue (MAINTENANCE "Fix PRs on
+  request"); nothing else is written on pkp's repositories with it,
   though the token would allow more (comments, and on pkp/pkp-lib
   closing and labelling). It cannot merge. It also reads the
   private theme of the ORE site ("The ORE site"), which that line's

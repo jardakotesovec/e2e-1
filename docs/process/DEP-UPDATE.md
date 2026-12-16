@@ -17,8 +17,9 @@ dependencies they have.
 
 ## What a run may write on GitHub
 
-This is the one session that writes to pkp's app repositories, and it
-writes only this:
+This session writes to pkp's app repositories (the only other writer is
+a fix asked for in the thread, `MAINTENANCE.md` "Fix PRs on request"),
+and it writes only this:
 
 - branches on the bot's own forks: `pkp-e2e-bot/ui-library`, `/ojs`,
   `/omp`, `/ops` and `/pkp-lib`;

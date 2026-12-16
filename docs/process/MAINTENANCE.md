@@ -1680,6 +1680,50 @@ merge.
    commits beside the PR, the log entry lists them and the next daily
    sync advances (the rule of sync loop step 6 holds here too).
 
+## Fix PRs on request
+
+When a team member asks in the thread for pull requests with a fix
+("create PRs for 3.3, 3.4, 3.5 and main", usually after a PR review
+settled which fix), the bot opens them itself (the maintainer's
+ruling, 2026-12-16, pkp-lib#13008):
+
+1. **Verify first**, on every branch asked for and every app the code
+   lives in (the default theme, for one, is copied in each app): the
+   fix applied in the line's checkouts, driven, then reverted, and the
+   tips driven the same way for the before; a line not yet provisioned
+   is brought up (`npm run fetch-apps -- --line <line> [--update]`).
+   The patches and the kept check go under
+   `shared/playwright/checks/sync/<repo>-<pr>/` on `main`.
+2. **Branches on the bot's forks**, never on pkp's repositories:
+   `pkp-e2e-bot/ojs`, `/omp`, `/ops` (and `/pkp-lib`, `/ui-library`),
+   one branch per base branch, named after the issue
+   (`i<issue>-3_3_0`, …, `i<issue>-main`), each one commit on pkp's
+   current tip of that branch, made in a scratch clone outside the
+   checkouts (`/tmp`, alternates to the checkouts' objects), titled
+   `pkp/pkp-lib#<n> <what it fixes>`, with a `Co-authored-by` for a
+   developer whose PR it builds on. Check that the files the fix
+   touches did not change between the tested checkout and that tip.
+   Push with `GH_CONFIG_DIR=~/.config/gh-ci`.
+3. **Pull requests against pkp**, one per branch and app, all titled
+   alike:
+   `GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<app> --base <branch> --head pkp-e2e-bot:<branch>`.
+   The description says what changes on that branch, what was
+   checked and its result, what is left out, and a table of the whole
+   set; it says "For pkp/pkp-lib#<n>", never "Fixes", so no merge
+   closes the issue, and ends without a "Generated with" line (as the
+   dependency update's).
+4. **One comment on the issue**, when asked: the set of PRs, the
+   change in a few bullets, the checks, and the before/after
+   screenshots, committed under `docs/reports/pr-review/img/<n>/` and
+   linked from `raw.githubusercontent.com/pkp/e2e/main/…`. It is the
+   only comment; nothing on GitHub is answered.
+5. **Record** in the review file and the sync log as a PR review round
+   does; the merge ping then follows "PR review" step 9.
+
+The bot never merges, closes another developer's PR or pushes to
+theirs: a PR it builds on is named in the descriptions and left to its
+author and the team.
+
 ## Plugin review: a plugin-gallery PR shared in the channel
 
 PKP's Plugin Gallery lists third-party plugins once the team has
