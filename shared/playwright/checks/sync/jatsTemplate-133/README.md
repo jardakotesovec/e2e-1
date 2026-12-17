@@ -14,6 +14,13 @@ The JATS Template plugin's `<body>` from an HTML galley, with the galley's parag
   The whole generated XML (`createDefaultJatsContent`) needs a web request, so it is not built here.
 - `pdf-only.php`: the body for submission 17 (one PDF galley, no `index[application/pdf]` helper on the test
   installs).
+- `cases/t03-empty.txt` (round 2): an empty plain-text galley.
+- `empty-first.sh` (round 2, item 5): gives submission 17 (one "PDF" galley) submission 9's "TXT" galley (after
+  `WALK=nb`) as a second galley and sets an `index[application/pdf]` helper that prints nothing (as `pdftotext`
+  does for a scanned PDF), runs `pdf-only.php` on 17, then puts the galley and the config back. Run from the app
+  checkout: `sh <this dir>/empty-first.sh ojs_test_ds1` (3.5: `ojs_test_3_5_ds1`).
+- `fix-r2-main.diff` (on #133 `19edd54215`) and `fix-r2-3_5_0.diff` (on #132 `e5d9994223`): item 5's fix, the
+  plain text wrapped in `<p>` only when it is not empty or whitespace.
 - `fix-main.diff` (on #133 `c28fac144b`) and `fix-3_5_0.diff` (on #132 `8e7944cec9`): `AutoFormat.AutoParagraph`,
   the `u` flag on the empty-paragraph pattern, `ENT_XML1 | ENT_DISALLOWED` on the plain text, and on 3.5 the
   plain-text `<p>` moved inside the parser's `if`.
@@ -26,3 +33,12 @@ The JATS Template plugin's `<body>` from an HTML galley, with the galley's parag
   warnings (item 4). The PDF-only article on 3.5 gives `<body><p/></body>`, `<body/>` at the base (item 3), and
   the plugin's `ArticleBodyTest::testCreate` failed on ojs#6275's own checks. Every case is DTD-valid at the base
   (with the A7 garbling) and with the fix diffs (every paragraph kept, no warning).
+- Round 2, 2026-12-17, the same checkouts, the plugin at #133 `19edd54215` and #132 `e5d9994223` (round 1's four
+  fixes as the diffs had them; the body now built inside the galley loop). The walk at the heads, both branches:
+  `<p>Introduction</p>`, the paragraphs as elements, "&amp;" once, the plain-text control unchanged. The eleven
+  cases: every paragraph kept, no warning, all DTD-valid, the same on both branches; submission 17 gives `<body/>`
+  on 3.5 and no body on `main`, as at the base. Item 5: `t03-empty.txt` and `empty-first.sh` give
+  `<body><p/></body>` at the heads (the empty `<p>` wrapping returns from the loop), and at the bases no body
+  (`main`) or `<body/>` (3.5) and the TXT galley's paragraph; with `fix-r2-*.diff` the TXT galley's paragraph
+  again. A helper printing only spaces and a newline gives a `<p>` of whitespace at the bases and the heads, and
+  the fix skips it too.

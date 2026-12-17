@@ -1,0 +1,14 @@
+diff --git a/classes/ArticleBody.php b/classes/ArticleBody.php
+index 0c7a409..5f267ad 100644
+--- a/classes/ArticleBody.php
++++ b/classes/ArticleBody.php
+@@ -77,7 +77,8 @@ class ArticleBody extends \DOMDocument
+                     }
+                     $parser->close();
+ 
+-                    $text = '<p>' . htmlspecialchars($text, ENT_IGNORE | ENT_XML1 | ENT_DISALLOWED) . '</p>';
++                    // A galley with no text (e.g. a scanned PDF) is not parseable: try the next one
++                    $text = trim($text) === '' ? '' : '<p>' . htmlspecialchars($text, ENT_IGNORE | ENT_XML1 | ENT_DISALLOWED) . '</p>';
+                 }
+             }
+             // Use the first parseable galley.
