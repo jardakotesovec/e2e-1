@@ -1,0 +1,9 @@
+["Smith J. Title [doi:10.1234/jx.2015.3].",
+"Smith J. Title. https://doi.org/10.1002/%28SICI%291097-0258",
+"Lorenz EN. Deterministic nonperiodic flow. J Atmos Sci. 1963;20(2):130-141. doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2",
+"Lorenz EN. Deterministic nonperiodic flow. J Atmos Sci. 1963;20(2):130-141. https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2",
+"Lorenz EN. Deterministic nonperiodic flow. J Atmos Sci. 1963;20(2):130-141. https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2",
+"Smith J. Title. https://doi.org/10.1234/a%00b",
+"Smith J. Title. https://doi.org/10.1234/a%01b",
+"Smith J. Title. https://doi.org/10.1002%2Fsim.4780",
+"Smith J. Title. <https://doi.org/10.1234/abc>"]

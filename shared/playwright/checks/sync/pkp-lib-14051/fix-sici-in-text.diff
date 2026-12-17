@@ -1,0 +1,29 @@
+diff --git a/classes/pid/Doi.php b/classes/pid/Doi.php
+index 232f05a1b1..a58fe60e9b 100644
+--- a/classes/pid/Doi.php
++++ b/classes/pid/Doi.php
+@@ -24,7 +24,8 @@ class Doi extends BasePid
+     /** @copydoc BasePid::regexes */
+     public const regexes = [
+         // doi:10.1002/tox.20155 https://doi.org/10.1002/tox.20155
+-        '/(?:doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)10[.][0-9]{4,}\/[^\s"<>]+/i'
++        // SICI DOIs keep their "<…:…>" part, written as is: doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2
++        '/(?:doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)10[.][0-9]{4,}\/(?:[^\s"<>]|<[\w-]*:[\w:-]*>)+/i'
+     ];
+ 
+     /** @copydoc BasePid::validationRegexes */
+diff --git a/tests/classes/pid/PidExtractionTest.php b/tests/classes/pid/PidExtractionTest.php
+index f58ad1379e..8451c8ad20 100644
+--- a/tests/classes/pid/PidExtractionTest.php
++++ b/tests/classes/pid/PidExtractionTest.php
+@@ -58,6 +58,10 @@ class PidExtractionTest extends PKPTestCase
+             [Doi::class, 'Smith J. Title. https://doi.org/10.1234/a%20b', '10.1234/a%20b'],
+             [Doi::class, 'Smith J. Title. https://doi.org/10.1234/caf%E9', '10.1234/caf%E9'],
+             [Doi::class, 'Smith J. Title. doi:10.1000/jdoi.2020.5', '10.1000/jdoi.2020.5'],
++            [Doi::class, 'Lorenz EN. J Atmos Sci. 1963. doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2', '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2'],
++            [Doi::class, 'Smith J. Title. https://doi.org/10.1002/(SICI)1097-0258(19980815/30)17:15/16<1661::AID-SIM968>3.0.CO;2-2.', '10.1002/(SICI)1097-0258(19980815/30)17:15/16<1661::AID-SIM968>3.0.CO;2-2'],
++            [Doi::class, 'Smith J. <a href="https://doi.org/10.5555/x.1">https://doi.org/10.5555/x.1</a>', '10.5555/x.1'],
++            [Doi::class, 'Smith J. Title. <https://doi.org/10.1234/abc>', '10.1234/abc'],
+             [Doi::class, 'Smith J. Title. 10.1234/abc.', ''],
+             [Arxiv::class, 'Doe J. Attention. arXiv:2101.12345v2 [cs.CL].', '2101.12345v2'],
+             [Arxiv::class, 'Doe J. Attention. https://arxiv.org/abs/hep-th/9901001v1.', 'hep-th/9901001v1'],

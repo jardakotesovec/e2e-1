@@ -235,10 +235,11 @@ typed. Nothing asks first. The one exception is an author row added in
     chain of background steps, which run after the page has answered:
     <sup>h</sup>
     1. identifiers written into the text are picked out: a DOI (after
-       "doi:", or as a doi.org or dx.doi.org address), an arXiv ID with its
-       version, a handle, a web address, a URN. Each ends at the next
-       space, without the comma, full stop, semicolon, colon or closing
-       bracket that follows it in the sentence: "(doi:10.1234/bravo)."
+       "doi:", or as a doi.org or dx.doi.org address ⚠ [A31](#a31)), an
+       arXiv ID with its version, a handle, a web address, a URN. Each
+       ends at the next space, without the comma, full stop, semicolon,
+       colon or closing bracket that follows it in the sentence:
+       "(doi:10.1234/bravo)."
        gives "10.1234/bravo", and "hdl:10419/12345. Accessed 2020-01-01."
        gives "10419/12345". A web address keeps "http://" and a closing
        "/" when it has them, but ends at an apostrophe in it:
@@ -1252,6 +1253,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A17](#a17) | "Edit" accepts a repeated reference that "Add" drops | ❓ | minor | — |
 | [A26](#a26) | Whether a lookup that finishes after an editor filled a reference in by hand replaces what was typed has not been seen | ❓ | user-visible | — |
 | [A27](#a27) | On a refused data citation panel, "Jump to next error" and the screen reader's "Go to {field}" buttons leave the cursor on the button | ❓ | minor | — |
+| [A31](#a31) | A DOI link written with its slash encoded gives the reference no DOI and becomes its web address | ❓ | minor | — |
 
 ### All apps
 
@@ -1541,6 +1543,19 @@ the link. With metadata lookup on, the same reference's row on the
 same, so this is not a regression.
 Basis: probe, 2026-10-21. <sup>f-a30</sup>
 Report: paused — written and read 2026-10-23, held until a related item is settled before it is published (2026-10-23)
+
+<a id="a31"></a>
+**A31 — A DOI link written with its slash encoded gives the reference no DOI and becomes its web address** · ❓ · minor.
+A reference that ends "https://doi.org/10.1002%2Fsim.4780", a link
+doi.org opens, gets no DOI when identifiers are picked out (Rule 11):
+the link is taken as the reference's web address instead, so the
+lookup searches by the text and a deposit sends no DOI for it.
+Question: should a doi.org or dx.doi.org link with "%2F" after the
+prefix give its DOI, decoded, as one with "%28" or "%3C" further on
+does? Lean: yes, for links only ("doi:10.1002%2Fsim.4780" is no link);
+the issue that decodes DOIs taken from links, pkp/pkp-lib#14051,
+names no exception.
+Basis: code read and driven, 2026-12-17. <sup>f-a31</sup>
 
 
 ### Retired
@@ -3099,6 +3114,18 @@ links `https://doi.org/10.1234/f8)`. The same pattern and trim are in
 lookup's first step drops the bracket (Rule 11), so the References row
 of the same reference links `https://doi.org/10.1234/f8`. Live-probed
 2026-10-21: note q26.
+
+<a id="fn-f-a31"></a>
+**f-a31 — A31 evidence.** `PKP\pid\Doi::regexes` needs a literal "/"
+after `10.NNNN`, so `https://doi.org/10.1002%2Fsim.4780` gives no DOI,
+and `Url::extractFromString()` then takes the whole link
+(`ExtractPidsHelper::execute()`). Driven on a dataset fleet with the
+lookup off, at pkp-lib `cf1c2c6008` and at pkp/pkp-lib#14053's head
+`49179ca875`: `doi` null, `url` the link, at both
+(`shared/playwright/checks/sync/pkp-lib-14051/`, the PR review of
+pkp/pkp-lib#14051). The PR's `Doi::decodeMatch()` decodes a link
+already matched; a regex taking `(?:\/|%2F)` in its link branch gave
+`10.1002/sim.4780` in the offline probe.
 
 ## Reference — entry points & surfaces
 
