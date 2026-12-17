@@ -743,13 +743,13 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     returns to the tab with the notice "No objects selected.". <sup>r</sup>
 40. **"Export".** It downloads the DOAJ file of the ticked articles; the
     statuses do not change. With "Validate XML before the export and
-    registration." ticked, a file that does not meet DOAJ's format is
-    not downloaded: a page lists "Validation errors:" and, under
-    "Invalid XML:", the file's text. The check loads part of DOAJ's
-    format from DOAJ's site; where that site cannot be reached, every
-    export with the box ticked is refused this way, whatever the file
-    holds ⚠ [OJS7](#ojs7). With the box unticked, the file downloads.
-    <sup>r</sup> <sup>td19</sup>
+    registration." ticked, the file is first checked against DOAJ's
+    format, whose list of language codes comes with the tool, so the
+    check needs no other website; the file still names DOAJ's address
+    for the format. A file that passes downloads. One that does not
+    meet the format is not downloaded: a page lists "Validation
+    errors:" and, under "Invalid XML:", the file's text. With the box
+    unticked, the file downloads unchecked. <sup>r</sup> <sup>td19</sup>
 41. **"Mark registered".** It returns to the tab with the ticked rows
     reading "Marked registered", for a journal that registered them with
     DOAJ some other way. <sup>r</sup>
@@ -1335,6 +1335,10 @@ journal to another) with throwaway accounts. <sup>sc</sup>
    - **Nothing ticked**: press "Export": the tab shows again with the
      notice "No objects selected.". Press "Mark registered": the same
      (Rule 39).
+   - **"Export", checked**: tick "Okapi forest census" and press
+     "Export", "Validate XML before the export and registration." ticked
+     as the tab opened: the DOAJ file of "Okapi forest census" downloads
+     (Rule 40).
    - **"Export"**: untick "Validate XML before the export and
      registration.", tick "Okapi forest census" and press "Export": the
      DOAJ file of "Okapi forest census" downloads; both rows still read
@@ -1868,8 +1872,6 @@ Left out of the scenarios above, by reason:
     "DOAJ Plugin" is off; Rule 3)
   - OJS5 (an unsaved Settings change and the forms' "Cancel"; Rule 35a)
   - OJS6 (the DOAJ list's search in another letter case; Rule 36a)
-  - OJS7 (a validated DOAJ "Export" where DOAJ's site cannot be
-    reached; Rule 40)
   - OJS8 ("Register" not held back by the validation box; Rule 42;
     scenario 9 marks it)
   - OJS9 (a deposit that cannot reach DOAJ staying "Submitted"; Rule 42;
@@ -1962,7 +1964,6 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS2](#ojs2) | With "DOAJ Plugin" switched off, the Plugins list still shows its export tool as on | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS5](#ojs5) | "Cancel" on the PubMed and DOAJ tools' Settings tabs does nothing, and both forms announce required fields | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS6](#ojs6) | DOAJ export list's title and author search finds nothing unless the letter case matches | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [OJS7](#ojs7) | Where DOAJ's site cannot be reached, every validated DOAJ export fails with a "Validation errors:" page | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OJS9](#ojs9) | A DOAJ deposit that cannot connect to DOAJ leaves the article "Submitted" for good, with no error | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OJS10](#ojs10) | A journal manager's "Export Issues" list shows the issues in no set order | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS13](#ojs13) | From the command line, the PubMed tool's issue export stops with a PHP error and writes no file | 🐞 | user-visible · crash: server | — |
@@ -2367,16 +2368,6 @@ DataCite on the DOIs page, Native XML, PubMed) search through another
 query that ignores case.
 Basis: probe, 2026-10-01. <sup>f-ojs6</sup>
 
-<a id="ojs7"></a>
-**OJS7 — Validated DOAJ exports depend on DOAJ's site** · 🐞 · medium · crash: server.
-"Export" with "Validate XML before the export and registration." ticked
-should refuse only a file that fails DOAJ's format. The check loads part
-of that format from DOAJ's site; where the site cannot be reached, the
-server fails and every export is refused with a "Validation errors:"
-page, whatever the file holds.
-Basis: probe, 2026-10-01. <sup>f-ojs7</sup>
-Report: refresh owed — pkp/ojs#6208 (`main`, `67511606bb`) and #6209 (3.5, `de74352074`), for pkp/pkp-lib#13970, fixed the PubMed half of the shared report (OJS4, retired): `PubMedExportPlugin` gained `executeExportFilter()` and `getBundledDtdPath()`, `ArticlePubMedXmlFilter` the `DTD_URL` constant its DOCTYPE uses, and the plugin's `dtd/` folder holds NLM's 26 files; the report narrows to DOAJ (its title, Summary, Steps 1–4, Cause, Proposed fix, Affects, Tracked in) and pkp/pkp-lib#13970 leaves its Upstream line for the "Fixed" history (2026-12-08)
-
 <a id="ojs8"></a>
 **OJS8 — "Register" skips the XML check** · ❓ · minor.
 "Validate XML before the export and registration." promises a check
@@ -2585,6 +2576,9 @@ Basis: probe, 2026-10-21. <sup>f-omp6</sup>
 
 <a id="ojs4"></a>
 **OJS4 — PubMed exports depended on NLM's site** · ✅ · retired. Fixed upstream (pkp/ojs#6208, for pkp/pkp-lib#13970).
+
+<a id="ojs7"></a>
+**OJS7 — Validated DOAJ exports depended on DOAJ's site** · ✅ · retired. Fixed upstream (pkp/ojs#6233, for pkp/pkp-lib#14002).
 
 <a id="a9"></a>
 **A9 — Native XML import of an article in a missing section shows nothing and leaves an unopenable submission** · ✅ · retired. Fixed upstream (pkp/ojs#6229 and pkp/ops#1576, for pkp/pkp-lib#13144).
@@ -3419,7 +3413,12 @@ validation on, errors go to `ImportExportPlugin::displayXMLValidationErrors()`,
 which prints an HTML page ("Validation errors:", "Invalid XML:", the
 XML) and then throws, so the request answers 500. DOAJ's schema,
 `doajArticles.xsd`, imports its language list from
-`http://www.doaj.org/static/doaj/iso_639-2b.xsd`. `markRegistered` →
+`http://www.doaj.org/static/doaj/iso_639-2b.xsd`, which
+`DOAJExportPlugin::exportXML()` serves from the plugin's copy,
+`schema/iso_639-2b.xsd` (a libxml external entity loader set around
+the export, every other address passed to the loader before it, which
+is restored afterwards); the file's `xsi:noNamespaceSchemaLocation`
+still names DOAJ's `doajArticles.xsd`. `markRegistered` →
 `updateStatus(…, markedRegistered)`, redirect. The `deposit` action
 does not look at the box (note u). Live-probed 2026-09-27 (Rules 38–42; Settings
 bullet 3), OJS: "Export" and "Mark registered" without a key, "Register"
@@ -3430,7 +3429,8 @@ downloaded `doaj-{date}-articles-{id}.xml` with the ticked records and
 no status changed; ticked, a journal with no ISSN and one with an
 online ISSN alike got the "Validation errors:" page ("…The QName value
 '{http://www.doaj.org/schemas/iso_639-2b/1.1}LanguageCodeType' does not
-resolve to a(n) … type definition.") and a 500, no download (OJS7).
+resolve to a(n) … type definition.") and a 500, no download, before
+the plugin had its copy of the language list (retired OJS7; note td19).
 "Mark registered" set the row, kept after a reload and found by the
 status filter; no notice follows it. "Register" with a dummy key, box
 ticked, gave "Articles submitted successfully" and "Submitted" at once
@@ -3939,9 +3939,17 @@ missing.").
 
 <a id="fn-td19"></a>
 **td19** — Live-probed 2026-09-27 (OJS): with the box ticked, a journal
-with no ISSN and one with an online ISSN were refused alike (note r,
-OJS7); unticked, the file downloaded. The ISSN is optional in DOAJ's
-format, so a missing ISSN is not what fails the check.
+with no ISSN and one with an online ISSN were refused alike (note r),
+DOAJ's site unreachable; unticked, the file downloaded. The ISSN is
+optional in DOAJ's format, so a missing ISSN is not what fails the
+check. Driven again 2026-12-17 at pkp/ojs#6233's head `878e32b5e3`,
+before its merge, DOAJ unreachable, on PKP's default dataset: ticked,
+"Export" of "The Signalling Theory Dividends" answered 200 with the
+file (at the `main` tip, without the PR: 500, the same "Validation
+errors:" page); the same at pkp/ojs#6234's head `88bb505f7d` on 3.5,
+and the command-line `export` wrote the file on both. The PR's unit
+test refuses a file whose `language` is `xxx` against the plugin's
+copy of the list, with no request to DOAJ.
 
 <a id="fn-td20"></a>
 **td20** — Live-probed 2026-09-27 (OJS): note q.
@@ -4476,13 +4484,6 @@ Family" name, in its stored case ("Alan Mwandenga" lists the article,
 wildcards, which main added with pkp/pkp-lib#11589.
 Issue report: [pkp-e2e#276](https://github.com/pkp/e2e/issues/276) ([docs/issues/U63-OJS6-doaj-search-matches-letter-case.md](../issues/U63-OJS6-doaj-search-matches-letter-case.md)).
 
-<a id="fn-f-ojs7"></a>
-**f-ojs7** — Note r (`doajArticles.xsd` imports its language list from
-www.doaj.org). Live-probed 2026-09-27: `POST
-…/DOAJExportPlugin/exportSubmissions` answered 500 twice, for journals
-with and without an ISSN.
-Issue report: [pkp-e2e#274](https://github.com/pkp/e2e/issues/274) ([docs/issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md](../issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md)).
-
 <a id="fn-f-ojs8"></a>
 **f-ojs8** — Notes r, u. Live-probed 2026-09-27: "Register" posted
 with the box ticked returned "Articles submitted successfully" and
@@ -4598,7 +4599,7 @@ objects." each time, the same four in each run. The command line's
 `articles` with nothing to export also wrote "Exception: Filter output
 validation failed, expected "dtd", but found "object"" with a stack
 trace to the error output. The DOAJ tool's validated "Export" refuses
-through the same method (its 500: note f-ojs7; code).
+through the same method (its 500: note r; code).
 
 <a id="fn-f-ojs15"></a>
 **f-ojs15** — `NativeXmlIssueFilter::parseSection()` (note i) tests

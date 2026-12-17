@@ -28,7 +28,7 @@
  * - OJS14: S13 reads the "Validation errors:" page and the absent
  *   download, never the server's status behind the page.
  * - A29, OJS15: S14 seeds no section abbreviated "0".
- * - A1, A4, A6, A7, A11–A14, A19–A21, A23–A26, OJS1, OJS2, OJS5–OJS7,
+ * - A1, A4, A6, A7, A11–A14, A19–A21, A23–A26, OJS1, OJS2, OJS5, OJS6,
  *   OJS10, OJS11, OJS13: not on these scenarios' paths. OMP1–OMP6: the press's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the roster; every
@@ -1376,6 +1376,16 @@ test.describe('Import & export', () => {
             await doaj.expectSelected('Articles');
             await expectToolNotice(page, NONE_SELECTED);
         }
+
+        // "Export", checked: the box ticked as the tab opened, the file of
+        // "Okapi forest census" downloads, with no request to DOAJ's site,
+        // which the test installs cannot reach (Rule 40).
+        await doaj.rowBox(okapiRow).check();
+        await expect(doaj.validationBox()).toBeChecked();
+        const checked = await downloadFrom(page, () => doaj.actionButton('export').click());
+        expect(checked.name).toMatch(/\.xml$/);
+        expect(checked.text).toContain(OKAPI_CENSUS);
+        expect(checked.text).not.toContain(AXOLOTL);
 
         // "Export", unvalidated: the file of "Okapi forest census"; the
         // statuses unchanged (Rule 40).
