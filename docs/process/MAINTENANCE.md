@@ -746,7 +746,13 @@ The apps move; the suite follows. The baselines live in
    the thread or in a comment on the issue ("Mattermost norms", "Who is
    tagged"; no direct messages; the tags are the upstream session's
    alone: a PR check or review posts in its own thread untagged, since
-   whoever asked follows up there). Their answer is a ruling wherever
+   whoever asked follows up there). The post goes out when the issue
+   is filed, not later, and before the summary the session reads the
+   thread back (`list_thread`) to see that each such post is there
+   with its tags: a line saying it is posting, or a tag in a progress
+   note, is not the post, and the assignee notices only a real
+   mention (asked in the thread, 2026-12-17, after #1259's post
+   never went out). Their answer is a ruling wherever
    it comes ("Where direction comes from") and is recorded as
    "Feedback on a filed issue" says.
    The regression gets a row
