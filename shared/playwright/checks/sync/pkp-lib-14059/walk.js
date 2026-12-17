@@ -1,5 +1,5 @@
 // PR review walk — pkp/pkp-lib#14059 + pkp/ojs#6292 (issue pkp/pkp-lib#13526, "minor improvements PRs"),
-// taslangraham, head 2ad71107c7 (base 98a63c7a36). The PR moves the author-response "View changes" window
+// taslangraham, head 2ad71107c7 (base 98a63c7a36; round 2 644c7c4fd4, run `head2`). The PR moves the author-response "View changes" window
 // from SubmissionReviewEventLogGridHandler::viewReviewChange (which looked the entry up by logEntryId) to a
 // new SubmissionEventLogGridHandler::viewGenericSubmissionChange.
 //
@@ -87,6 +87,11 @@ forEachApp(async (app) => {
         step('confirm', (await call('PUT', `${R}/${rid}/confirmation`, {markAs: 'confirmed'})).status);
         step('newestB', newest());
         step('windowsB', await windows());
+        // An entry of another submission asked for under this one's id: refused.
+        const foreign = Number(sql(app, `select log_id from event_log where assoc_type = 1048585 and assoc_id <> ${sid} order by log_id desc limit 1`));
+        const fr = await page.request.get(app.url(`${base}/$$$call$$$/grid/event-log/submission-event-log-grid/view-generic-submission-change?submissionId=${sid}&logEntryId=${foreign}`));
+        const fj = await fr.json().catch(async () => ({raw: (await fr.text()).slice(0, 200)}));
+        step('foreign', {logEntryId: foreign, status: fj.status, text: strip(fj.content).slice(0, 200)});
 
         // Through the screens: Activity Log › History › the submitted line's "View changes".
         await page.goto(wf); await idle(page);
