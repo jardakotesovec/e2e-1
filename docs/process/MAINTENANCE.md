@@ -1357,6 +1357,21 @@ has to read, so it is complete on its own and it comes last:
   number of the round that found it, so "item 3" means the same thing
   all the way to the merge.
 
+**No go-ahead without the suites.** A round's verdict says "nothing
+outstanding" only when the suites have run at the PR's current heads
+(step 5) and every red is settled. A red is settled when it is a flake
+class or a known red that is not the PR's, named under Tests. It is
+also settled when it is a test an intended change outdates, and the
+companion that follows the change is pushed and its own dispatch at the
+same heads is green (step 7). A reading, however careful, is not a
+go-ahead on its own. Until both runs are back, the round has not
+ended: a verdict sent earlier would say "could not be checked" and
+name what is still running. A new head the developer pushes needs a
+new dispatch before the next verdict. The one exception is a PR that
+changes nothing a suite runs, such as CI workflow files only. It gets
+no dispatch, and the verdict's sentence says the suite has nothing to
+judge.
+
 Its parts, in this order; a part with nothing to say is left out:
 
 1. **The verdict**, the first line, in bold: the issue, the round, and
@@ -1539,6 +1554,13 @@ regression hunt, the spec fold and the suites, all before `main` moves. The
 product is a companion branch, ready to fast-forward when the app PRs
 merge.
 
+The suites run first. Step 5's dispatch goes out as soon as step 1 has
+the heads, before the checkouts are set and before anything is read.
+It then runs in the background, under the keepalive, while steps 2 to
+4 go on. The full suites take the longest of any step. If they start
+last, the round either waits on them or ends without them, and a round
+ends only with them ("No go-ahead without the suites").
+
 1. **Resolve the PR set.** From an issue link, take every PR its body or
    timeline lists (`gh api repos/pkp/pkp-lib/issues/<n>` and
    `.../timeline`), on every branch that has one: `main`, the stable
@@ -1551,7 +1573,7 @@ merge.
    so every app gets the shared PRs' branches checked out individually in
    its submodules (step 2), whether it has its own PR or not. Record each PR's head SHA, base SHA, fork and branch
    name; the companion is named exactly like the app PRs' branch (they
-   share one in practice).
+   share one in practice). Dispatch step 5's run now, before step 2.
 2. **Set the checkouts to the PR refs** ("Session hygiene", "Start on the
    right code"): `git fetch upstream pull/<n>/head:pr-<n>` in the app,
    `git fetch origin pull/<n>/head:pr-<n>` in its `lib/pkp`, merge-base
@@ -1608,8 +1630,9 @@ merge.
    reaches ("Session hygiene", "Every line the change reaches"). Every
    round reads and walks again what the developer changed since the
    last one: a fix can bring a regression of its own.
-5. **Run the suites on CI at the PR refs**, from `main`, as soon as the
-   refs are known, while steps 3 and 4 go on: the unedited suite is
+5. **Run the suites on CI at the PR refs**, from `main`, right after
+   step 1 (it is numbered here for what it checks, not for when it
+   starts), while steps 2 to 4 go on: the unedited suite is
    what catches a bug there. `node bin/ci.js dispatch --ref main
    --<app>-repo <fork>/<app> --<app>-ref <head sha>` for each app with a
    PR, plus `--pkp-lib-ref pull/<n>/head` and `--ui-library-ref
@@ -1650,8 +1673,10 @@ merge.
    and is written by the session that merges it. A change that
    outdates no spec
    span and no test needs no companion at all. Push it, and when it
-   changed a test, dispatch once more with `--ref <companion>`; the app
-   PR's own check picks the companion up by name on its next run.
+   changed a test, dispatch once more with `--ref <companion>` at the
+   PR heads, and wait for it to come back green before the closing
+   message; the app PR's own check picks the companion up by name on
+   its next run.
 8. **Record, then report.** The review's file, the kept checks and a
    dated sync-log entry go to `main`: one line per
    change, the run lines and the CI run ids, and "baselines not advanced"
