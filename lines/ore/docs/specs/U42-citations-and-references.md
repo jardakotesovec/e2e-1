@@ -235,9 +235,21 @@ typed. Nothing asks first. The one exception is an author row added in
        "doi:", or as a doi.org or dx.doi.org address), an arXiv ID with its
        version, a handle, a web address, a URN. Each ends at the next
        space, without the comma, full stop, semicolon, colon or closing
-       bracket that follows it in the sentence: "(doi:10.1234/bravo)."
-       gives "10.1234/bravo", and "hdl:10419/12345. Accessed 2020-01-01."
-       gives "10419/12345". A web address is kept as written, with
+       round or square bracket that follows it in the sentence:
+       "(doi:10.1234/bravo)." and "[doi:10.1234/bravo]." give
+       "10.1234/bravo", and "hdl:10419/12345. Accessed 2020-01-01." gives
+       "10419/12345". A DOI in a doi.org or dx.doi.org address is read
+       percent-decoded when it then reads as a DOI, the "/" after its
+       prefix included: "https://doi.org/10.1002/%28SICI%291097-0258"
+       gives "10.1002/(SICI)1097-0258" and
+       "https://doi.org/10.1002%2Fsim.4780" gives "10.1002/sim.4780",
+       with no web address beside either, while "doi:10.1002%2Fsim.4780"
+       gives no DOI. An old DOI keeps its "<…:…>" part, written as it is
+       or encoded: "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2"
+       gives the whole DOI, and so does Wiley's
+       "doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3";
+       markup after a DOI, such as "<o:p>", stays out of it.
+       <sup>q26</sup> A web address is kept as written, with
        "http://" and a closing "/" when it has them; <sup>f-a12</sup>
     2. a reference with no DOI is looked up by its text in Crossref, which
        may supply the DOI and the bibliographic details;
@@ -926,6 +938,8 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the identifiers pkp/pkp-lib#14051 taught Rule 11 step 1 to read: the scenario that adds references with lookup off gains "[doi:…]", a percent-encoded doi.org address (its "/" included) and an old DOI with its "<…:…>" part, and its reading of the identifiers their whole DOIs (note q26) [upstream 2026-12-17]
 - **Rarely met**:
   - "Data Citations" at "Do not request data citation metadata from the
     author during submission.": the "Data" page without the wizard's
@@ -2278,6 +2292,24 @@ reference with no DOI in its text. "Edit citation" left by
 unchanged. "Reprocess all references": note j. Kept check
 `shared/playwright/checks/U42/I07b/i07b.js` (phases `l11`, `l13`,
 `forms`).
+
+<a id="fn-q26"></a>
+**q26** — Driven 2026-12-17 (Rule 11 step 1) at pkp/pkp-lib#14054's head
+`625f1287a8`, before its merge, with OJS `ore` (`6f63a3b1fd`) on a
+dataset fleet with lookup off: each reference saved as the References
+form saves it and its stored DOI and web address read back (the kept
+`checks/sync/pkp-lib-14051/drive.php`, the PR review of
+pkp/pkp-lib#14051; the same results as `main`'s pkp/pkp-lib#14053).
+"[doi:10.1234/jx.2015.3]." gave "10.1234/jx.2015.3",
+"https://doi.org/10.1002/%28SICI%291097-0258" "10.1002/(SICI)1097-0258"
+and "https://doi.org/10.1002%2Fsim.4780" "10.1002/sim.4780", each with
+no web address, the Lorenz and Wiley SICI DOIs whole, written and
+encoded, "doi:10.1234/abc<o:p></o:p>" "10.1234/abc". The pkp-lib the
+PR is based on, `f3d9faf26e`, has `main`'s base's DOI code
+(`cf1c2c6008`, no difference in `classes/pid/` or
+`classes/citation/pid/`), driven there: the first kept its "]", the
+encoded DOIs stayed encoded, the "%2F" link gave no DOI and the SICI
+DOIs were cut at "<".
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. The seeded journal (`publicknowledge`) keeps the
