@@ -1,0 +1,108 @@
+diff --git a/composer.json b/composer.json
+index f3f9d45e3b..54a16eae13 100644
+--- a/composer.json
++++ b/composer.json
+@@ -30,8 +30,8 @@
+ 		"phpmailer/phpmailer": "6.*",
+ 		"ralouphie/getallheaders": "*",
+ 		"smarty/smarty": "4.*",
+-		"sokil/php-isocodes": "^4.1",
+-		"sokil/php-isocodes-db-i18n": "^4.0",
++		"sokil/php-isocodes": "4.2.1",
++		"sokil/php-isocodes-db-i18n": "4.0.25",
+ 		"symfony/mailer": "^7.0",
+ 		"tinymce/tinymce": "^7.6",
+ 		"wikimedia/less.php": "3.*"
+diff --git a/composer.lock b/composer.lock
+index 8a29bed347..c84e5ab41b 100644
+--- a/composer.lock
++++ b/composer.lock
+@@ -4,7 +4,7 @@
+         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+         "This file is @generated automatically"
+     ],
+-    "content-hash": "074a65d544090e10b25097df6d0a49a2",
++    "content-hash": "2f1e668a6e96b8249cc9d16a2b26e5ce",
+     "packages": [
+         {
+             "name": "altcha-org/altcha",
+@@ -5109,21 +5109,21 @@
+         },
+         {
+             "name": "sokil/php-isocodes",
+-            "version": "4.4.0",
++            "version": "4.2.1",
+             "source": {
+                 "type": "git",
+                 "url": "https://github.com/sokil/php-isocodes.git",
+-                "reference": "e8287cd6afaf2d663f63def3977c0aa92b85da25"
++                "reference": "6f2b7fb168840983c74804e7f5cb59cfc427bbbd"
+             },
+             "dist": {
+                 "type": "zip",
+-                "url": "https://api.github.com/repos/sokil/php-isocodes/zipball/e8287cd6afaf2d663f63def3977c0aa92b85da25",
+-                "reference": "e8287cd6afaf2d663f63def3977c0aa92b85da25",
++                "url": "https://api.github.com/repos/sokil/php-isocodes/zipball/6f2b7fb168840983c74804e7f5cb59cfc427bbbd",
++                "reference": "6f2b7fb168840983c74804e7f5cb59cfc427bbbd",
+                 "shasum": ""
+             },
+             "require": {
+                 "ext-json": "*",
+-                "php": ">=7.4"
++                "php": ">=7.1"
+             },
+             "require-dev": {
+                 "ext-gettext": "*",
+@@ -5164,22 +5164,22 @@
+             "description": "ISO country, subdivision, language, currency and script definitions and their translations. Based on pythons pycountry and Debian's iso-codes.",
+             "support": {
+                 "issues": "https://github.com/sokil/php-isocodes/issues",
+-                "source": "https://github.com/sokil/php-isocodes/tree/4.4.0"
++                "source": "https://github.com/sokil/php-isocodes/tree/4.2.1"
+             },
+-            "time": "2025-09-16T18:13:24+00:00"
++            "time": "2024-12-11T09:35:28+00:00"
+         },
+         {
+             "name": "sokil/php-isocodes-db-i18n",
+-            "version": "4.0.31",
++            "version": "4.0.25",
+             "source": {
+                 "type": "git",
+                 "url": "https://github.com/sokil/php-isocodes-db-i18n.git",
+-                "reference": "ea0d9e87284cda7496404f7a3c663fafd85bd903"
++                "reference": "381c73e2d2d0a2a9a2fe671de05830a23dfd918b"
+             },
+             "dist": {
+                 "type": "zip",
+-                "url": "https://api.github.com/repos/sokil/php-isocodes-db-i18n/zipball/ea0d9e87284cda7496404f7a3c663fafd85bd903",
+-                "reference": "ea0d9e87284cda7496404f7a3c663fafd85bd903",
++                "url": "https://api.github.com/repos/sokil/php-isocodes-db-i18n/zipball/381c73e2d2d0a2a9a2fe671de05830a23dfd918b",
++                "reference": "381c73e2d2d0a2a9a2fe671de05830a23dfd918b",
+                 "shasum": ""
+             },
+             "require": {
+@@ -5204,9 +5204,9 @@
+             "description": "Database and internationalisation filed for ISO country, subdivision, language, currency and script definitions and their translations. Based on pythons pycountry and Debian's iso-codes.",
+             "support": {
+                 "issues": "https://github.com/sokil/php-isocodes-db-i18n/issues",
+-                "source": "https://github.com/sokil/php-isocodes-db-i18n/tree/4.0.31"
++                "source": "https://github.com/sokil/php-isocodes-db-i18n/tree/4.0.25"
+             },
+-            "time": "2026-12-08T21:18:42+00:00"
++            "time": "2025-03-03T14:50:37+00:00"
+         },
+         {
+             "name": "symfony/clock",
+@@ -11757,9 +11757,9 @@
+         "ext-xml": "*",
+         "ext-zip": "*"
+     },
+-    "platform-dev": [],
++    "platform-dev": {},
+     "platform-overrides": {
+         "php": "8.2.0"
+     },
+-    "plugin-api-version": "2.6.0"
++    "plugin-api-version": "2.9.0"
+ }
