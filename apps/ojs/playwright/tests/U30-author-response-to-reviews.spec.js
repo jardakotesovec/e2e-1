@@ -915,7 +915,9 @@ test.describe('author response to reviews', () => {
         expect(authorRead.json).not.toHaveProperty('confirmationChangedByUser');
 
         // "Delete" › "Cancel" keeps the response (control), then "Delete" ›
-        // "OK" removes it and the table catches up.
+        // "Delete response" removes it and the table catches up. The response
+        // was reverted, so the dialog is the plain one, "Delete this
+        // response?" (Rule 11).
         await table.deleteResponse(ALEX, {confirm: false});
         await table.expectStatus(ALEX, STATUS.submittedOn(daysSince(startDay)));
         await expect(table.moreActions(ALEX)).toBeVisible();
