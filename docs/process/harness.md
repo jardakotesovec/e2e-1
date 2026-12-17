@@ -806,7 +806,7 @@ node bin/plugin-sandbox.js canary                     # the acceptance test of t
 
 ## Slots (parallel sessions)
 
-Up to three sessions work on the VM at once, each in its own **slot**: a
+Up to four sessions work on the VM at once, each in its own **slot**: a
 full clone of this repo with its own `checkouts/` (every line), databases,
 Mailpit and API key. Only Postgres, the cores and `origin` are shared.
 
@@ -815,6 +815,7 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
 | 0 | `/home/e2e/pkp-e2e` | 8000/8100/8200 (9000…, 10000…, 11000…) | `<app>_test` | 8025 (1025), systemd | `playwright-test-key` |
 | 1 | `/home/e2e/pkp-e2e-s1` | 8300/8400/8500 (9300…, 10300…, 11300…) | `<app>_test_s1` | 8026 (1026) | `playwright-test-key-s1` |
 | 2 | `/home/e2e/pkp-e2e-s2` | 8600/8700/8800 (9600…, 10600…, 11600…) | `<app>_test_s2` | 8027 (1027) | `playwright-test-key-s2` |
+| 3 | `/home/e2e/pkp-e2e-s3` | 12000/12100/12200 (13000…, 14000…, 15000…) | `<app>_test_s3` | 8028 (1028) | `playwright-test-key-s3` |
 
 - **Identity.** `PKP_E2E_SLOT=<n>` in the clone's `.env` makes it slot n
   (`resolveSlot()` in `bin/apps.js`): every port shifted by
