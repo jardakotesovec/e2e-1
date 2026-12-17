@@ -1,0 +1,47 @@
+diff --git a/filter/ArticleCrossrefXmlFilter.php b/filter/ArticleCrossrefXmlFilter.php
+index 9305ab6..c247014 100644
+--- a/filter/ArticleCrossrefXmlFilter.php
++++ b/filter/ArticleCrossrefXmlFilter.php
+@@ -743,8 +743,11 @@ class ArticleCrossrefXmlFilter extends IssueCrossrefXmlFilter
+         /** @var CrossrefExportDeployment $deployment */
+         $deployment = $this->getDeployment();
+ 
+-        if ($issn = $citation->getData('sourceIssn')) {
+-            $issnNode = $doc->createElementNS($deployment->getNamespace(), 'issn', $issn);
++        // The schema allows an ISSN only as 1234-567X (or 1234567X)
++        $issn = strtoupper(trim((string) $citation->getData('sourceIssn')));
++        if (preg_match('/^\d{4}-?\d{3}[\dX]$/', $issn)) {
++            $issnNode = $doc->createElementNS($deployment->getNamespace(), 'issn');
++            $issnNode->appendChild($doc->createTextNode($issn));
+             $parentNode->appendChild($issnNode);
+         }
+         if (
+@@ -767,16 +770,22 @@ class ArticleCrossrefXmlFilter extends IssueCrossrefXmlFilter
+                 $parentNode->appendChild($authorNode);
+             }
+         }
+-        if ($volume = $citation->getData('volume')) {
+-            $volumeNode = $doc->createElementNS($deployment->getNamespace(), 'volume', $volume);
++        // The schema allows at most 32 characters
++        if (($volume = $citation->getData('volume')) && mb_strlen($volume) <= 32) {
++            $volumeNode = $doc->createElementNS($deployment->getNamespace(), 'volume');
++            $volumeNode->appendChild($doc->createTextNode($volume));
+             $parentNode->appendChild($volumeNode);
+         }
+-        if ($issue = $citation->getData('issue')) {
+-            $issueNode = $doc->createElementNS($deployment->getNamespace(), 'issue', $issue);
++        // The schema allows at most 32 characters
++        if (($issue = $citation->getData('issue')) && mb_strlen($issue) <= 32) {
++            $issueNode = $doc->createElementNS($deployment->getNamespace(), 'issue');
++            $issueNode->appendChild($doc->createTextNode($issue));
+             $parentNode->appendChild($issueNode);
+         }
+-        if ($firstPage = $citation->getData('firstPage')) {
+-            $firstPageNode = $doc->createElementNS($deployment->getNamespace(), 'first_page', $firstPage);
++        // The schema allows at most 32 characters
++        if (($firstPage = $citation->getData('firstPage')) && mb_strlen($firstPage) <= 32) {
++            $firstPageNode = $doc->createElementNS($deployment->getNamespace(), 'first_page');
++            $firstPageNode->appendChild($doc->createTextNode($firstPage));
+             $parentNode->appendChild($firstPageNode);
+         }
+         if ($date = $citation->getData('date')) {

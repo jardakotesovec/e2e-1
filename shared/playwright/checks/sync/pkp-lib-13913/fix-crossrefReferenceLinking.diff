@@ -1,0 +1,33 @@
+diff --git a/CrossrefReferenceLinkingPlugin.php b/CrossrefReferenceLinkingPlugin.php
+index 93d3a9b..5e55e21 100644
+--- a/CrossrefReferenceLinkingPlugin.php
++++ b/CrossrefReferenceLinkingPlugin.php
+@@ -363,8 +363,9 @@ class CrossrefReferenceLinkingPlugin extends GenericPlugin implements HasTaskSch
+ 
+         $crossrefDoi = $citation->getData($this->getCitationDoiSettingName());
+         $rawCitation = (string) $citation->getRawCitation();
+-        // Display the DOI only if the citation does not already contain it, to avoid duplicate DOIs on the page
+-        if ($crossrefDoi && stripos($rawCitation, $crossrefDoi) === false) {
++        // Display the DOI only if the citation does not already contain it, to avoid duplicate DOIs on the page;
++        // the DOI must end where the written one ends, so that a book's DOI is not taken for its chapter's
++        if ($crossrefDoi && !preg_match('/' . preg_quote($crossrefDoi, '/') . '(?![^\s"<>.,;:)\]]|[.,;:)\]][^\s"<>.,;:)\]])/i', $rawCitation)) {
+             $crossrefFullUrl = 'https://doi.org/' . $crossrefDoi;
+             $smarty->assign('crossrefFullUrl', $crossrefFullUrl);
+             $output .= $smarty->fetch($this->getTemplateResource('displayDOI.tpl'));
+@@ -382,11 +383,13 @@ class CrossrefReferenceLinkingPlugin extends GenericPlugin implements HasTaskSch
+         if (!preg_match('/(?:doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)(10[.][0-9]{4,}\/[^\s"<>]+)/i', $rawCitation, $matches)) {
+             return null;
+         }
+-        $doi = $matches[1];
+-        // DOIs may contain these characters, so only a ")" closing a parenthesis opened before the DOI is removed
++        // A doi.org link may carry the DOI percent-encoded, e.g. %28SICI%29 for (SICI)
++        $doi = str_contains($matches[0], '://') ? rawurldecode($matches[1]) : $matches[1];
++        // DOIs may contain these characters, so only a ")" or "]" closing a bracket opened before the DOI is removed
+         while ($doi !== '') {
+             $char = substr($doi, -1);
+-            $closesOuterParenthesis = $char === ')' && substr_count($doi, ')') > substr_count($doi, '(');
++            $closesOuterParenthesis = ($char === ')' && substr_count($doi, ')') > substr_count($doi, '('))
++                || ($char === ']' && substr_count($doi, ']') > substr_count($doi, '['));
+             if (!in_array($char, ['.', ',', ';', ':']) && !$closesOuterParenthesis) {
+                 break;
+             }
