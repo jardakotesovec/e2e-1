@@ -1274,6 +1274,34 @@ the footnote. <sup>s</sup>
       Response": changing the contributors the response speaks for did not
       change who submitted it.
 
+11. **The author who responded, disabled and then removed**
+
+    Given: Journal Manager, on a scratch journal, with an Author and a
+    co-author with an account who is assigned to the review stage and is
+    also on the submission's Contributors list, a round with its one
+    review in and confirmed, a request sent, and the co-author's response
+    submitted.
+
+    - **The co-author's account disabled**: Journal Manager: in Users &
+      Roles › Users, press the co-author's "…" › "Disable User", type a
+      reason and press "OK"; then open the round: the table "Author
+      Response" lists the Author's row first and the co-author's last,
+      reading "Response submitted on {date}", {date} being today's date,
+      with "View Response". "View Response" opens "Author Response to
+      Reviews" with the response's text. The co-author's "…" holds "View"
+      and "Delete", both enabled.
+    - **Control**: the Author's row has no "View Response", and its "…"
+      holds "View" and "Delete", both greyed.
+    - **Enabled again, then removed**: Journal Manager: press the
+      co-author's "…" › "Enable User" and "OK" in Users & Roles › Users,
+      then open the round and, in the "Participants" panel, press the
+      co-author's "…" › "Remove" and "OK" in the dialog "Remove
+      Participant": the co-author leaves the "Participants" panel and,
+      with no reload, the table still lists her row last, reading
+      "Response submitted on {date}", with "View Response"; "View
+      Response" opens "Author Response to Reviews" with the response's
+      text.
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1298,10 +1326,6 @@ Left out of the scenarios above, by reason:
   - the guard for A15 (Rule 4b): with an assigned co-author's account
     disabled, "Request Response" opens the "Request Author Response"
     page; waits for the fix [incidental 2026-12-09]
-  - Rule 10, the author who responded no longer assigned: after they are
-    removed from the Participants panel, the editors' table keeps their
-    row, last, with "View Response" and an enabled "…" › "View", without
-    a reload; the same once their account is disabled [other 2026-12-11]
   - the guard for A19 (Rule 8): an assigned author who submits after
     another's response is told a response was already submitted, and the
     card then reads "A response was submitted by {name}" without a

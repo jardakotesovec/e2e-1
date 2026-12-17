@@ -3,11 +3,11 @@
  * @file playwright/tests/U30-author-response-to-reviews.spec.js
  *
  * Author response to reviews — OJS suite, one test per canonical scenario the
- * spec runs on OJS (scenarios 1–6, 8, 9 and 10; scenario 7 is the {OMP OPS}
+ * spec runs on OJS (scenarios 1–6 and 8–11; scenario 7 is the {OMP OPS}
  * absence scenario, in those trees).
  * Spec: docs/specs/U30-author-response-to-reviews.md
  *
- * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A15, A16, A17, A18, A19, A20, OMP1.
+ * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A15, A16, A17, A19, A20, OMP1.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
  * are read-only; scenarios 1–4, 6, 8 and 10 use scratch submissions on the
@@ -18,7 +18,9 @@
  * scenario 5 seeds a scratch journal through the `review:
  * {numReviewsPerSubmission: 1, defaultReviewMode: 'open'}` passthrough with
  * throwaway users whose addresses carry app + test, scenario 9 one through
- * `review: {defaultReviewPublicVisibility: true}`; scenario 6 adds a
+ * `review: {defaultReviewPublicVisibility: true}`, scenario 11 one with
+ * its own throwaway Author and co-author (it disables the co-author's
+ * account, which a ready account must never be); scenario 6 adds a
  * scratch journal with its own throwaway Author, and sends its console
  * requests from the signed-in page (footnote s). There is no scenario-API
  * key for a submitted author response, so the response states are reached by
@@ -49,6 +51,8 @@ const {
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
+const {ParticipantsPanel} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
+const {UsersListPage, DisableUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 
 const JOURNAL = 'publicknowledge';
 const REQUEST_SUBJECT = 'Request For Author Response To Reviewer Feedback';
@@ -1923,5 +1927,120 @@ test.describe('author response to reviews', () => {
         await alexCard.expectStatus(STATUS.submittedBy(BEA));
         await expect(alexCard.viewButton()).toBeVisible();
         await expect(alexCard.submitButton()).toHaveCount(0);
+    });
+
+    test('S11: the author who responded, disabled and then removed', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s11', testInfo);
+        const startDay = installDay();
+        const mgr = `${tag}mgr`;
+        const rev = `${tag}rv`;
+        const author = `${tag}au`;
+        const coauthor = `${tag}co`;
+        const AUTHOR = 'Ada Writer';
+        const COAUTHOR = 'Ben Beta';
+        const ANSWER = 'Our answer, by the co-author.';
+        await ojsApi.createContext({
+            tag,
+            users: [
+                {username: mgr, roles: ['manager'], givenName: 'Mia', familyName: 'Manager'},
+                {username: rev, roles: ['externalReviewer'], givenName: 'Rae', familyName: 'Viewer'},
+                {username: author, roles: ['author'], givenName: 'Ada', familyName: 'Writer'},
+                {username: coauthor, roles: ['author'], givenName: 'Ben', familyName: 'Beta'},
+            ],
+        });
+        const {submissionId} = await seedReviewedRound(ojsApi, tag, {
+            context: tag,
+            submitter: author,
+            reviewers: [{username: rev, status: 'completed', confirmed: true}],
+            participants: [{username: coauthor, role: 'author'}],
+            contributors: [{givenName: 'Ben', familyName: 'Beta', email: `${coauthor}@mail.test`}],
+        });
+
+        // Given: the request sent, and the co-author's response submitted.
+        const managerPage = await (await asUser(mgr)).newPage();
+        const managerWorkflow = new WorkflowPage(managerPage, tag);
+        const table = new AuthorResponseTable(managerPage);
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        await table.expectVisible();
+        await sendRequestViaUi(managerPage, table, new RequestAuthorResponsePage(managerPage, tag));
+        const coPage = await (await asUser(coauthor)).newPage();
+        const coWorkflow = new WorkflowPage(coPage, tag);
+        const coCard = new AuthorResponseCard(coPage);
+        await gotoReady(coPage, () => coWorkflow.gotoAuthor(submissionId));
+        await coCard.expectVisible();
+        const window = await openCardWindow(coPage, coCard, 'submit');
+        await window.typeBody(ANSWER);
+        await window.authorCheckbox(COAUTHOR).check();
+        await window.submitButton().click();
+        await window.expectClosed();
+        await coCard.expectStatus(STATUS.submittedBy(COAUTHOR));
+
+        // The co-author's account disabled: her row stays, last, with "View
+        // Response", which opens the response; her "…" holds "View" and
+        // "Delete", both enabled (Rule 10).
+        const users = new UsersListPage(managerPage, tag);
+        await users.goto();
+        const coRow = users.row(`${coauthor}@mail.test`);
+        await users.chooseAction(coRow, 'Disable User');
+        const disable = new DisableUserWindow(managerPage, `Disable ${COAUTHOR}`);
+        await disable.expectForm();
+        await disable.reason.fill('Left the project');
+        await disable.ok();
+        await expect(users.disabledIcon(coRow)).toHaveCount(1);
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        await table.expectVisible();
+        await expect(table.rows()).toHaveCount(2, {timeout: 30_000});
+        await expect(table.rows().last()).toContainText(COAUTHOR);
+        await expect(table.rows().first()).toContainText(AUTHOR);
+        await table.expectStatus(COAUTHOR, STATUS.submittedOn(daysSince(startDay)));
+        await expect(table.viewResponseButton(COAUTHOR)).toBeVisible();
+        const disabledView = await openEditorViewByButton(managerPage, table, COAUTHOR);
+        await expect(disabledView.modal()).toContainText(ANSWER);
+        await disabledView.cancel();
+        await table.openRowMenu(COAUTHOR);
+        await expect(table.menuItem('View')).toBeEnabled();
+        await expect(table.menuItem('Delete')).toBeEnabled();
+        await table.closeRowMenu();
+
+        // Control: the Author's row has no "View Response", and its "View"
+        // and "Delete" are greyed.
+        await expect(table.viewResponseButton(AUTHOR)).toHaveCount(0);
+        await table.openRowMenu(AUTHOR);
+        await expect(table.menuItem('View')).toBeDisabled();
+        await expect(table.menuItem('Delete')).toBeDisabled();
+        await table.closeRowMenu();
+
+        // Enabled again, then removed from the Participants panel: with no
+        // reload, the table still lists her row, last, with "View Response".
+        await users.goto();
+        await users.chooseAction(coRow, 'Enable User');
+        const enable = new DisableUserWindow(managerPage, `Enable ${COAUTHOR}`);
+        await enable.expectForm();
+        await enable.ok();
+        await expect(users.disabledIcon(coRow)).toHaveCount(0);
+        const panel = new ParticipantsPanel(managerPage, tag);
+        await gotoReady(managerPage, () => panel.goto(submissionId));
+        await table.expectVisible();
+        await expect(panel.row(COAUTHOR, 'Author')).toHaveCount(1);
+        await table.expectStatus(COAUTHOR, STATUS.submittedOn(daysSince(startDay)));
+        // Any later navigation would reload the table: the reads below are
+        // on this same document.
+        const navigations = [];
+        managerPage.on('framenavigated', (frame) => {
+            if (frame === managerPage.mainFrame()) {
+                navigations.push(frame.url());
+            }
+        });
+        const dialog = await panel.openRemove(COAUTHOR, 'Author');
+        await dialog.ok();
+        await expect(panel.row(COAUTHOR, 'Author')).toHaveCount(0, {timeout: 30_000});
+        await expect(table.rows().last()).toContainText(COAUTHOR, {timeout: 30_000});
+        await table.expectStatus(COAUTHOR, STATUS.submittedOn(daysSince(startDay)));
+        await expect(table.viewResponseButton(COAUTHOR)).toBeVisible();
+        expect(navigations, 'the table followed the removal with no reload').toEqual([]);
+        const removedView = await openEditorViewByButton(managerPage, table, COAUTHOR);
+        await expect(removedView.modal()).toContainText(ANSWER);
+        await removedView.cancel();
     });
 });
