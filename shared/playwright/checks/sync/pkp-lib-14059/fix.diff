@@ -1,0 +1,20 @@
+diff --git a/controllers/grid/eventLog/SubmissionEventLogGridHandler.php b/controllers/grid/eventLog/SubmissionEventLogGridHandler.php
+index d7690e88d2..2fde325c96 100644
+--- a/controllers/grid/eventLog/SubmissionEventLogGridHandler.php
++++ b/controllers/grid/eventLog/SubmissionEventLogGridHandler.php
+@@ -237,12 +237,10 @@ class SubmissionEventLogGridHandler extends GridHandler
+      */
+     public function viewGenericSubmissionChange(array $args, PKPRequest $request): JSONMessage
+     {
+-        $log = Repo::eventLog()->getCollector()
+-            ->filterByAssoc(PKPApplication::ASSOC_TYPE_SUBMISSION, [(int) $args['submissionId']])
+-            ->getMany()
+-            ->first();
++        $submissionId = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_SUBMISSION)->getId();
++        $log = Repo::eventLog()->get((int) ($args['logEntryId'] ?? 0));
+ 
+-        if (!$log) {
++        if (!$log || $log->getAssocType() !== Application::ASSOC_TYPE_SUBMISSION || $log->getAssocId() !== $submissionId) {
+             return new JSONMessage(false, __('api.404.resourceNotFound'));
+         }
+ 
