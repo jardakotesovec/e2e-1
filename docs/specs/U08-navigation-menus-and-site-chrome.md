@@ -3202,7 +3202,7 @@ one Popper.js places from the toggle's left edge (Bootstrap 4, whose
 item's list ran from x 1143 to 1353 on 3.5 and `main` and to 1262 on
 3.3, past the 1280 window; `rtl.less` mirrors the first item's
 `margin-left: -0.5em` only in OMP.
-Issue report: docs/issues/U08-A29-rtl-header-dropdown-runs-off-window.md
+Issue report: [pkp-e2e#1258](https://github.com/pkp/e2e/issues/1258) ([docs/issues/U08-A29-rtl-header-dropdown-runs-off-window.md](../issues/U08-A29-rtl-header-dropdown-runs-off-window.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — OJS `NavigationMenuService` gives `NMI_TYPE_SUBSCRIPTIONS`
