@@ -5,6 +5,8 @@
 //   button calls), and A is published again. Base 4ae0c7c6e3: D stays declined, D0 is published
 //   (main's since ojs da7c68874e). Head 56a2b9ebd1: both published, the decline undone.
 //   With fix-skip-declined.diff (bin/try-fix.js): both stay declined.
+//   Head e9296d3d0a (round 2, the same skip as a filterByStatus): both stay declined, 404,
+//   deleted in OAI; A's "Items" (Back Issues) reads 2. With fix-items-skip-declined.diff on top: 0.
 // S2: a draft 1.1 assigned to future issue B unscheduled; B's "Items" (base 1, head 0) and preview.
 // Reset first: npm run fleet-prep -- --feature sync --apps ojs --reset
 // Run: PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/sync/ojs-5713/s12.js
