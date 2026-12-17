@@ -2,8 +2,9 @@
 // CopyrightInformation, CoiStatement and grant Objects. Seeds a scratch journal with an online ISSN (PubMed's
 // format requires one) and one published article, then `pubmed-driver.php` plants each case's copyright,
 // competing interests and funders on it and runs the tool's own export filter with its bundled-DTD check. On
-// main the funders are pkp-lib's; on stable-3_5_0 they are the funding plugin's tables, read only while a
-// generic plugin named FundingPlugin is registered (case "absent" runs without one). Then, on main, the real
+// main the funders are pkp-lib's; on stable-3_5_0 they are the funding plugin's tables, which #6288's first head
+// (`02a14df1e9`) read only while a generic plugin named FundingPlugin was registered (cases "absent", "off") and its
+// second (`f65b54af48`) reads whenever they exist (case "noTables" drops them, last). Then, on main, the real
 // command-line tool exports the same article (U63 Rule 32a). Run:
 //   PROBE_FEATURE=sync PROBE_AGENT=pr4325 node bin/probe.js ojs shared/playwright/checks/sync/ojs-6289/pubmed.js
 //   PKP_E2E_LINE=stable-3_5_0 PROBE_FEATURE=sync PROBE_AGENT=pr4325-35 node bin/probe.js ojs <same>
@@ -35,6 +36,8 @@ const CASES = {
     absent: {...FULL, fundingPlugin: 'absent'},
     // stable-3_5_0: the plugin installed but off for the journal, as the command line registers it (item 1)
     off: {...FULL, fundingPlugin: 'stub-off'},
+    // stable-3_5_0: the plugin never installed, so none of its tables (ojs#6288's second head reads them when they exist)
+    noTables: {...FULL, fundingPlugin: 'no-tables'},
 };
 
 const pick = (xml, re) => [...xml.matchAll(re)].map((m) => m[0]);

@@ -9,7 +9,7 @@
  * The case file: {"submissionId": n, "copyrightHolder": "..."|null, "copyrightYear": n|null,
  *   "authors": [{"givenName": "...", "familyName": "...", "competingInterests": "..."|null}],
  *   "funders": [{"name": {"en": "..."}, "grants": ["R01 ...", ...]}],
- *   "fundingPlugin": "stub"|"stub-off"|"absent"   (stable-3_5_0 only: the funding plugin's tables, created here
+ *   "fundingPlugin": "stub"|"stub-off"|"absent"|"no-tables"   (stable-3_5_0 only: the funding plugin's tables, created here
  *   from its install migration's columns, and a stand-in registered as generic/FundingPlugin; the
  *   plugin's own code is never loaded; "stub-off" is the plugin installed and off for the journal, which
  *   the command line still registers)}
@@ -110,11 +110,20 @@ class PubMedReviewDriver extends \PKP\cliTool\CommandLineTool
                 ]);
             }
         } else {
-            $this->createFundingTables();
-            $ids = DB::table('funders')->where('submission_id', $submission->getId())->pluck('funder_id');
-            DB::table('funder_settings')->whereIn('funder_id', $ids)->delete();
-            DB::table('funder_awards')->whereIn('funder_id', $ids)->delete();
-            DB::table('funders')->whereIn('funder_id', $ids)->delete();
+            if (($spec['fundingPlugin'] ?? '') === 'no-tables') {
+                // The plugin never installed: none of its tables (ojs#6288's second head checks for `funders`)
+                foreach (['funder_award_settings', 'funder_awards', 'funder_settings', 'funders'] as $table) {
+                    Schema::dropIfExists($table);
+                }
+                $spec['funders'] = [];
+            }
+            $this->createFundingTables($spec['funders'] !== []);
+            $ids = !Schema::hasTable('funders') ? collect() : DB::table('funders')->where('submission_id', $submission->getId())->pluck('funder_id');
+            if ($ids->isNotEmpty()) {
+                DB::table('funder_settings')->whereIn('funder_id', $ids)->delete();
+                DB::table('funder_awards')->whereIn('funder_id', $ids)->delete();
+                DB::table('funders')->whereIn('funder_id', $ids)->delete();
+            }
             foreach ($spec['funders'] as $f) {
                 $funderId = DB::table('funders')->insertGetId([
                     'funder_identification' => '',
@@ -148,8 +157,11 @@ class PubMedReviewDriver extends \PKP\cliTool\CommandLineTool
     }
 
     /** The columns of the funding plugin's install migration (pkp/funding stable-3_5_0, SchemaMigration) */
-    private function createFundingTables(): void
+    private function createFundingTables(bool $needed): void
     {
+        if (!$needed && !Schema::hasTable('funders')) {
+            return;
+        }
         if (!Schema::hasTable('funders')) {
             Schema::create('funders', function (Blueprint $table) {
                 $table->bigInteger('funder_id')->autoIncrement();
