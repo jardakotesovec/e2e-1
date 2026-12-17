@@ -251,7 +251,7 @@ typed. Nothing asks first. The one exception is an author row added in
        or encoded: "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2"
        gives the whole DOI, and so does Wiley's
        "doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3";
-       markup after a DOI, such as "<o:p>", stays out of it.
+       markup after a DOI, such as `<o:p>`, stays out of it.
        <sup>q28</sup> A web address keeps "http://" and a closing "/"
        when it has them, but ends at an apostrophe in it:
        "https://example.org/kilo's-page" gives "https://example.org/kilo"
@@ -792,15 +792,20 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **References added with lookup off**: Journal Manager: open the
      workflow of the submission whose reference is "Alpha study 2020.
      https://doi.org/10.1234/abcd", then its Publication area, then
-     "References"; type these eight lines in the "Add" box and press
+     "References"; type these twelve lines in the "Add" box and press
      **Add**: "Bravo letter 2019 (doi:10.1234/bravo).", "Charlie note
      2018, doi:10.1234/charlie, p. 4", "Delta paper 2017
      https://dx.doi.org/10.1234/delta", "Echo report 2016
      hdl:10419/12345. Accessed 2020-01-01.", "Foxtrot thesis 2015
      urn:nbn:de:1234-5678, 2015.", "Golf data 2014
-     http://example.org/set/", "Hotel preprint 2021 arxiv:2101.12345v2"
-     and "Quote study 2013 https://example.org/a"b". The table lists the
-     nine references, each row showing its text (Rules 4, 5).
+     http://example.org/set/", "Hotel preprint 2021 arxiv:2101.12345v2",
+     "Quote study 2013 https://example.org/a"b",
+     "India letter 2010 [doi:10.1234/india].", "Juliet study 2009
+     https://doi.org/10.1002/%28SICI%291097-0258", "Kilo trial 2008
+     https://doi.org/10.1002%2Fsim.4780" and "Lima article 1963
+     https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2".
+     The table lists the thirteen references, each row showing its text
+     (Rules 4, 5).
    - **Lookup switched on**: on Settings › Workflow › Submission ›
      "Metadata" tick "Enable references structuring and metadata lookup"
      and save. Open that submission's "References" page again:
@@ -810,21 +815,27 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      "10.1234/abcd" as a link opening doi.org, and its "Edit" shows
      "10.1234/abcd" in "DOI" (Rule 17).
    - **Identifiers read from the text**: open the "Edit" of each of the
-     eight rows added in turn and close it with "Close": Bravo's "DOI"
+     twelve rows added in turn and close it with "Close": Bravo's "DOI"
      holds "10.1234/bravo",
      Charlie's "DOI" "10.1234/charlie", Delta's "DOI" "10.1234/delta",
      Echo's "Handle" "10419/12345", Foxtrot's "URN"
      "urn:nbn:de:1234-5678" with no comma, Golf's "URL"
      "http://example.org/set/" as written, Hotel's "Arxiv"
-     "2101.12345v2", and Quote's "URL" "https://example.org/a". The
+     "2101.12345v2", Quote's "URL" "https://example.org/a", India's
+     "DOI" "10.1234/india" with no bracket, Juliet's "DOI"
+     "10.1002/(SICI)1097-0258" and Kilo's "DOI" "10.1002/sim.4780",
+     each with "URL" empty, and Lima's "DOI"
+     "10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2", its "%3C" and
+     "%3E" read as "<" and ">". The
      rows link those DOIs, the handle, the arXiv ID and both web
-     addresses, Quote's link opening "https://example.org/a", and
-     Foxtrot's row shows "urn: urn:nbn:de:1234-5678" as plain text
-     (Rules 11 step 1, 12, 17).
+     addresses, Quote's link opening "https://example.org/a", Juliet's
+     and Kilo's rows link no web address, and Foxtrot's row shows
+     "urn: urn:nbn:de:1234-5678" as plain text (Rules 11 step 1, 12,
+     17).
    - **"Add" with lookup on**: type "Mike memo 2011" and "November
      review 2012" on two lines in the "Add" box and press **Add**: a box
      under the "Add" box reads "Processing references - 0/2", counting
-     the two references just added and none of the nine before them
+     the two references just added and none of the thirteen before them
      (Rule 13).
    - **Control**: before the first change, the Author's "Details" step
      showed the References box with no required mark, and the published
@@ -1132,7 +1143,6 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the identifiers pkp/pkp-lib#14051 taught Rule 11 step 1 to read: scenario 4's "References added with lookup off" gains "[doi:…]", a percent-encoded doi.org address (its "/" included) and an old DOI with its "<…:…>" part, and "Identifiers read from the text" their whole DOIs (note q28) [upstream 2026-12-17]
   - the guard for A19 (issue report
     `docs/issues/U46-A5-ordering-arrows-unnamed.md`): in ordering mode each
     data citation row's up and down arrows carry names that say the
@@ -1163,6 +1173,15 @@ Left out of the scenarios above, by reason:
     ([Fields & validation](#fields), last paragraph)
   - "Source Type" and "Type" in "Edit citation", which arrive with
     nothing chosen and have no empty entry ([Fields & validation](#fields))
+  - an old DOI's "<…:…>" part written as it is, as in
+    "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2" (Rule 11 step 1):
+    the same whole DOI scenario 4 reads from Lima's encoded address; the
+    body does not say whether the "Add" box keeps a typed "<…>" in a
+    reference's text
+  - markup after a DOI, such as `<o:p>`, staying out of it (Rule 11
+    step 1): where a DOI ends, as scenario 4 reads after Bravo's and
+    India's brackets, and it too rests on the "Add" box keeping a typed
+    "<…>"
   - an assigned Section Editor whose assignment may edit the
     publication (Actors row 2): the page scenario 1's Journal Manager
     edits

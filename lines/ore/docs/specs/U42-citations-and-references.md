@@ -248,7 +248,7 @@ typed. Nothing asks first. The one exception is an author row added in
        or encoded: "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2"
        gives the whole DOI, and so does Wiley's
        "doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3";
-       markup after a DOI, such as "<o:p>", stays out of it.
+       markup after a DOI, such as `<o:p>`, stays out of it.
        <sup>q26</sup> A web address is kept as written, with
        "http://" and a closing "/" when it has them; <sup>f-a12</sup>
     2. a reference with no DOI is looked up by its text in Crossref, which
@@ -732,6 +732,38 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      until "Review", then "Submit" › "Submit": the submission completes.
      Journal Manager: the new submission's "References" page lists "Gamma
      report 2022" (Rule 16).
+   - **References added with lookup off**: Journal Manager: on the new
+     submission's "References" page, type these eleven lines in the
+     "Add" box and press **Add**: "Bravo letter 2019
+     (doi:10.1234/bravo).", "Charlie note 2018, doi:10.1234/charlie,
+     p. 4", "Delta paper 2017 https://dx.doi.org/10.1234/delta", "Echo
+     report 2016 hdl:10419/12345. Accessed 2020-01-01.", "Foxtrot thesis
+     2015 urn:nbn:de:1234-5678, 2015.", "Golf data 2014
+     http://example.org/set/", "Hotel preprint 2021 arxiv:2101.12345v2",
+     "India letter 2010 [doi:10.1234/india].", "Juliet study 2009
+     https://doi.org/10.1002/%28SICI%291097-0258", "Kilo trial 2008
+     https://doi.org/10.1002%2Fsim.4780" and "Lima article 1963
+     https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2".
+     The table lists "Gamma report 2022" and the eleven new references
+     after it, each row showing its text (Rules 4, 5).
+   - **Identifiers read from the text**: on Settings › Workflow ›
+     Submission › "Metadata" tick "Enable references structuring and
+     metadata lookup" and save. Open the new submission's "References"
+     page again and open the "Edit" of each of the eleven rows added in
+     turn, closing it with "Close": Bravo's "DOI" holds "10.1234/bravo",
+     Charlie's "DOI" "10.1234/charlie", Delta's "DOI" "10.1234/delta",
+     Echo's "Handle" "10419/12345", Foxtrot's "URN"
+     "urn:nbn:de:1234-5678" with no comma, Golf's "URL"
+     "http://example.org/set/" as written, Hotel's "Arxiv"
+     "2101.12345v2", India's "DOI" "10.1234/india" with no bracket,
+     Juliet's "DOI" "10.1002/(SICI)1097-0258" and Kilo's "DOI"
+     "10.1002/sim.4780", each with "URL" empty, and Lima's "DOI"
+     "10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2", its "%3C" and
+     "%3E" read as "<" and ">". The rows link those DOIs, the handle,
+     the arXiv ID and Golf's web address, Juliet's and Kilo's rows link
+     no web address, and Foxtrot's row shows "urn:
+     urn:nbn:de:1234-5678" as plain text (Rules 11 step 1, 12, 17;
+     Settings bullet 2).
    - **Control**: before the first change, the Author's "Details" step
      showed the References box with no required mark, and the published
      submission's Publication area listed "References" (Rules 2, 16).
@@ -938,8 +970,6 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the identifiers pkp/pkp-lib#14051 taught Rule 11 step 1 to read: the scenario that adds references with lookup off gains "[doi:…]", a percent-encoded doi.org address (its "/" included) and an old DOI with its "<…:…>" part, and its reading of the identifiers their whole DOIs (note q26) [upstream 2026-12-17]
 - **Rarely met**:
   - "Data Citations" at "Do not request data citation metadata from the
     author during submission.": the "Data" page without the wizard's
@@ -956,6 +986,15 @@ Left out of the scenarios above, by reason:
     ([Fields & validation](#fields), last paragraph)
   - "Source Type" and "Type" in "Edit citation", which arrive with
     nothing chosen and have no empty entry ([Fields & validation](#fields))
+  - an old DOI's "<…:…>" part written as it is, as in
+    "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2" (Rule 11 step 1):
+    the same whole DOI scenario 4 reads from Lima's encoded address; the
+    body does not say whether the "Add" box keeps a typed "<…>" in a
+    reference's text
+  - markup after a DOI, such as `<o:p>`, staying out of it (Rule 11
+    step 1): where a DOI ends, as scenario 4 reads after Bravo's and
+    India's brackets, and it too rests on the "Add" box keeping a typed
+    "<…>"
   - an assigned Section Editor whose assignment may edit the
     publication (Actors row 2): the page scenario 1's Journal Manager
     edits
@@ -2351,7 +2390,9 @@ on a book page and a preprint page (2026-10-09).
 Scenario 4: a scratch context with no `metadata` key (references at
 `request`), a throwaway manager and author in `users[]`; one published
 submission with `citationsRaw: 'Alpha study 2020'` and one draft of the
-throwaway author carrying its file. A scratch context because the
+throwaway author carrying its file. The references with identifiers are
+typed in the "Add" box of the submission the scenario completes, while
+lookup is off; the lookup is switched on on screen. A scratch context because the
 scenario changes the setting (scenarios.md "The base context has plain
 defaults"); on OJS the publish needs no issue (seed-facts).
 Scenario 5: a scratch context with `citationsMetadataLookup: true` and a
