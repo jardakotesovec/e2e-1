@@ -30,3 +30,7 @@ DOIs in square brackets or percent-encoded links extracted from references.
   151 real DOIs the head takes 149 whole when written as they are (`doi:` and link) and all 151 encoded, missing Wiley's two `<::aid-…>` (no start page; item 1
   narrowed), the fix all 151 (live drive too); the plugin at #56/#57 deposits 449 of 453 references as text only and
   4 with the cut DOI (the base cut 302), the fix none.
+- Round 3, 2026-12-17: pkp-lib#14053 `9bf6e690c3` / #14054 `625f1287a8` and crossrefReferenceLinking#57 `4aeed13c77` /
+  #56 `4a0ace399c` carry `fix-sici-no-start-page.diff`'s group (and the plugin diffs'): `probe.php` and `crlprobe.php`
+  byte for byte the round-2 fix's, `drive.php` the same on OJS `main` and on the `ore` line (`625f1287a8`); unit tests
+  52/13/13. Nothing outstanding.
