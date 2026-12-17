@@ -64,7 +64,7 @@ of the same name. An empty list reads "No Items". <sup>a</sup> <sup>g</sup>
 | "Order" | — | Above the "Back Issues" list only, once it holds two issues or more (Rule 20) |
 | "Issue" column | — | The issue's name (Rule 2), itself a link that opens the "Issue Management" window (Rule 5) |
 | "Published" column | — | "Back Issues" only: the issue's Date Published, in the journal's short date format |
-| "Items" column | — | How many articles the issue holds: the articles its "Table of Contents" tab lists (Rule 9) |
+| "Items" column | — | How many articles have a scheduled or published version in the issue, a declined article left out: as a rule, the articles its "Table of Contents" tab lists (Rule 9). Two cases differ: after Rule 12a's "Remove" it drops by one while the tab still lists the article, and a future issue whose only article is an unscheduled newer version reads 0 while its preview lists the article <sup>td22</sup> |
 | Row actions | — | Shown after pressing the small arrow at the start of the row, left to right: "Edit" (Rule 5); "Preview" on an unpublished issue, "View" on a published one, each opening the issue's page in a new tab (Rules 21, 22); "Publish Issue" (Rule 16) or "Unpublish Issue" (Rule 18); "Current Issue" on a published issue that is not the current one (Rule 17); "Delete" (Rule 19) |
 
 <a id="issue-data"></a>
@@ -315,12 +315,13 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
 12a. **"Remove" after a newer version was published outside the issue.**
     On an article whose current version was published with "Don't Assign
     To An Issue" (Rule 9a), "OK" closes the window as usual, but the
-    article stays on the tab, in "Items" and on the issue's page. What
-    is unpublished instead is the earlier version that was in the issue:
-    its page answers "404 Not Found" and it leaves the "Versions" list on
-    the article's page. The article's page stays up as the newer version,
-    and its workflow still reads "Published" ⚠ [A18](#a18). <sup>n</sup>
-    <sup>f-a18</sup>
+    article stays on the tab and on the issue's page, though "Items"
+    drops by one. What is unpublished instead is the earlier version
+    that was in the issue: its page answers "404 Not Found" and it
+    leaves the "Versions" list on the article's page. The article's page
+    stays up as the newer version, and its workflow still reads
+    "Published" ⚠ [A18](#a18). <sup>n</sup>
+    <sup>f-a18</sup> <sup>td22</sup>
 13. **"Open Access".** On a subscription journal's subscription issue,
     ticking an article's box makes that article open access and unticking
     returns it to the issue's access; each click saves at once. What that
@@ -364,6 +365,12 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
       and it takes today as its publication date unless its version
       already carries one; an article published at once into the issue
       beforehand stays as it was;
+    - published again after Rule 18, it brings back every article that
+      was in it, one with an unpublished newer version included: the
+      version in the issue reads "Published" again and the newer one
+      stays unpublished. An article declined meanwhile stays declined,
+      its version "Scheduled" and its page "404 Not Found";
+      <sup>td22</sup>
     - the email of Side effects goes out, and its notification is
       recorded, when the box was left ticked.
     "Cancel" closes the window and changes nothing.
@@ -380,7 +387,8 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
 18. **"Unpublish Issue".** Asks "Are you sure you want to unpublish this
     published issue?"; "OK" moves the issue back to "Future Issues" with
     its Date Published kept. Every article published in it goes back to
-    "Scheduled" into it: its page answers "404 Not Found" and it leaves
+    "Scheduled" into it, one with an unpublished newer version too: its
+    page answers "404 Not Found" and it leaves
     the home page's lists, until the issue is published again. The
     journal is then left with no current issue, even when the issue
     unpublished was not the current one ⚠ [A2](#a2). <sup>s</sup>
@@ -1176,6 +1184,12 @@ Left out of the scenarios above, by reason:
     `docs/issues/U50-A5-A6-issue-big-volume-or-lettered-year.md`): a
     "Volume" of 99999 and a "Year" with a letter on "Create Issue", each
     refused with its message [report 2026-10-02]
+  - the guard for pkp/pkp-lib#13093 (issue report
+    `docs/issues/pkp-lib-13093-republished-issue-leaves-versions-scheduled.md`,
+    pkp-e2e#1224; S6's given widened): an issue holding an article with
+    an unpublished newer version, unpublished and published again, the
+    article back on the issue's page and its own, "Items" unchanged,
+    and an article declined meanwhile left out [report 2026-12-09]
   - the guard for A17 and A18 (issue report
     `docs/issues/U50-A17-A18-issue-lists-version-published-outside-it.md`):
     a newer version published with "Don't Assign To An Issue" leaving
@@ -1540,14 +1554,15 @@ Basis: probe, 2026-10-02. <sup>f-a17</sup>
 **A18 — "Remove" unpublishes the older version and leaves the article in the issue** · 🐞 · medium.
 On an article of A17, the "Table of Contents" tab's "Remove" asks its
 usual question, and "OK" closes the window as if the article had been
-taken out. It has not: it stays on the tab, in "Items" and on the
-issue's page. Instead "Remove" takes offline the version the issue
-published: that version's page answers "404 Not Found" and drops out of
-the article's "Versions" list, while the article's page and its workflow
-still read "Published". Nothing tells the editor. The editor can publish
-that version again from the workflow, if they notice. One cause with
-A17.
+taken out. It has not: it stays on the tab and on the issue's page,
+though "Items" drops by one. Instead "Remove" takes offline the version
+the issue published: that version's page answers "404 Not Found" and
+drops out of the article's "Versions" list, while the article's page and
+its workflow still read "Published". Nothing tells the editor. The
+editor can publish that version again from the workflow, if they notice.
+One cause with A17.
 Basis: probe, 2026-10-02. <sup>f-a18</sup>
+Report: refresh owed — pkp/ojs#5713 (pkp/pkp-lib#13093) makes `Issue::getNumArticles()` count the articles with a scheduled or published version in the issue, declined ones left out, through `APP\submission\Collector::filterByIssueIds()`'s new second argument: after "Remove" "Items" drops from 2 to 1 while the tab and the issue's page keep the article (the report's step 10 Observed "Items still reads 2", its Cause on `getNumArticles()` and `filterByIssueIds()`) (2026-12-17)
 
 <a id="a19"></a>
 **A19 — Saving an issue's "Issue Data" drops it below the other issues published the same day on "Back Issues"** · 🐞 · low.
@@ -1874,6 +1889,9 @@ Not driven: `stable-3_5_0`; "Cancel ordering" after an article drag (scenario 3 
 
 <a id="fn-td21"></a>
 **td21** — Live-probed 2026-12-08 (Fields, "Description"), OJS `main` (ojs `baf7bfcec1`), PostgreSQL, four runs, each on scratch journals of its own, as the journal's Journal Manager; every fact below seen in all four. An unpublished issue's description, stored in English as `<p><b>Bold seed</b> then <span data-probe="kept" class="probecls" title="ttl" style="color: red;">span</span> <a href="https://example.org/" target="_blank" rel="noopener" data-x="y">link</a> <i>it</i> <font color="red">font</font><br>line<br/>two</p><p></p><div id="d1" align="center">div</div>`: on "Issue Data" the hidden `textarea[name="description[en]"]` held it verbatim, while the editor's content (`tinymce.get(id).getContent()`) read it rewritten: `<b>` as `<strong>`, `<i>` as `<em>`, the `<font color="red">` as `<span style="color: red;">`, the empty paragraph as `<p>&nbsp;</p>`, `<br/>` as `<br>`, the span's attributes reordered and none dropped. Leaving the tab untouched raised no question and stored nothing. "Save" with nothing touched ("Your changes have been saved.") posted `description[en]` as the editor's rewrite and stored it, with CRLF line breaks between the blocks; reopened, the tab showed the rewrite. The issue's page ("Preview") then showed "Bold seed then span link it font line two div", its markup `<p><strong>Bold seed</strong> then span <a href="https://example.org/" target="_blank" rel="noreferrer noopener">link</a> <em>it</em> font<br>line<br>two</p> <p>&nbsp;</p> div` (the reader side drops the `<span>` and `<font>` tags); the page before the save was not read. A description stored as `<p>D4 plain description.</p>` and saved untouched was stored unchanged.
+
+<a id="fn-td22"></a>
+**td22** — Driven 2026-12-15 and 2026-12-17 at the PR heads of pkp/ojs#5713 (pkp/pkp-lib#13093), before its merge: `56a2b9ebd1`, `e9296d3d0a` and `e6188fa34d` (the last as the tip `aea6b6da22` with the PR applied), OJS on PostgreSQL (Fields "Items"; Rules 12a, 16, 18; A18). On PKP's test dataset ("Vol. 1 No. 2 (2014)", article 1 with a published 1.0 and an unpublished 1.1, article 17 with one version), "Unpublish Issue" then "Publish Issue" brought both back on the issue's page and their own, OAI-PMH live, "Items" 2 throughout, 1.0 "Published" and 1.1 unpublished (at the base `4ae0c7c6e3` article 1 stayed "Scheduled", "404 Not Found", "Items" 1). On a scratch journal, two articles were scheduled into an issue from their Submission stage, one with an unpublished 1.1, and published; the issue was unpublished, both declined ("Decline Submission") and the issue published again: both stayed declined, 1.0 "Scheduled", "404 Not Found", deleted in OAI-PMH, no decision recorded after the decline, "Items" 0 and the issue's page listing neither (at `e9296d3d0a`, before the count's commit, "Items" 2). A future issue holding only an unscheduled 1.1 of an article published elsewhere: "Items" 0 (base 1), its preview listing the article. Rule 12a's "Remove" (A17's article): "Items" 2, then 1, while the tab and the issue's page kept the article. Kept checks `shared/playwright/checks/sync/ojs-5713/s12.js`, `checks/issues/republished-issue-leaves-versions-scheduled/walk.js`, `checks/issues/issue-lists-version-published-outside-it/walk.js`.
 
 <a id="fn-f-a1"></a>
 **f-a1** — Incidental of 2026-09-04 (U05 test author, OJS): on Issues › Future Issues › "Create Issue" the "Title" box arrived ticked, "Save" with an empty title re-rendered the form with no visible error line and the grid stayed "No Items". Mechanism: `IssueForm::initData()` ticks `showTitle` for a new issue; its `FormValidatorCustom` is registered on the field `showTitle` (the check box) with `editor.issues.titleRequired`. The scenario API seeds its issues with the box unticked for this reason (scenarios.md `issues[]`). Live-probed 2026-09-25 (td4): the notice "Title is required for the issue." showed at the window's top right from about 0.2 s to 4.5 s after "Save" and was gone at 6 s; nothing on the form was marked; the list still read "No Items" 16 s later.
