@@ -242,16 +242,20 @@ typed. Nothing asks first. The one exception is an author row added in
        "(doi:10.1234/bravo)." and "[doi:10.1234/bravo]." give
        "10.1234/bravo", and "hdl:10419/12345. Accessed 2020-01-01." gives
        "10419/12345". A DOI in a doi.org or dx.doi.org address is read
-       percent-decoded when it then reads as a DOI, the "/" after its
-       prefix included: "https://doi.org/10.1002/%28SICI%291097-0258"
-       gives "10.1002/(SICI)1097-0258" and
-       "https://doi.org/10.1002%2Fsim.4780" gives "10.1002/sim.4780",
-       with no web address beside either, while "doi:10.1002%2Fsim.4780"
-       gives no DOI. An old DOI keeps its "<…:…>" part, written as it is
-       or encoded: "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2"
-       gives the whole DOI, and so does Wiley's
-       "doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3";
-       markup after a DOI, such as `<o:p>`, stays out of it.
+       percent-decoded when it then reads as a DOI, the "/" between its
+       "10.…" part and the rest included:
+       "https://doi.org/10.1002/%28SICI%291097-0258" gives
+       "10.1002/(SICI)1097-0258" and "https://doi.org/10.1002%2Fsim.4780"
+       gives "10.1002/sim.4780"; a DOI taken from such an address gives
+       no web address beside it. A DOI after "doi:" is not decoded:
+       "doi:10.1002%2Fsim.4780" gives no identifier at all. A DOI with a
+       part in angle brackets, as many older DOIs have, keeps that
+       part: written as it is after "doi:", as in
+       "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2" or Wiley's
+       "doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3",
+       or encoded as "%3C" and "%3E" in a doi.org address, which gives the
+       same DOI with "<" and ">". Markup typed right after a DOI stays out
+       of it: `doi:10.1234/abc<o:p></o:p>` gives "10.1234/abc".
        <sup>q28</sup> A web address keeps "http://" and a closing "/"
        when it has them, but ends at an apostrophe in it:
        "https://example.org/kilo's-page" gives "https://example.org/kilo"
@@ -792,20 +796,22 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **References added with lookup off**: Journal Manager: open the
      workflow of the submission whose reference is "Alpha study 2020.
      https://doi.org/10.1234/abcd", then its Publication area, then
-     "References"; type these twelve lines in the "Add" box and press
+     "References"; type these twelve lines (Bravo to Lima, with Quote
+     after Hotel) in the "Add" box and press
      **Add**: "Bravo letter 2019 (doi:10.1234/bravo).", "Charlie note
      2018, doi:10.1234/charlie, p. 4", "Delta paper 2017
      https://dx.doi.org/10.1234/delta", "Echo report 2016
      hdl:10419/12345. Accessed 2020-01-01.", "Foxtrot thesis 2015
      urn:nbn:de:1234-5678, 2015.", "Golf data 2014
      http://example.org/set/", "Hotel preprint 2021 arxiv:2101.12345v2",
-     "Quote study 2013 https://example.org/a"b",
+     `Quote study 2013 https://example.org/a"b`,
      "India letter 2010 [doi:10.1234/india].", "Juliet study 2009
      https://doi.org/10.1002/%28SICI%291097-0258", "Kilo trial 2008
      https://doi.org/10.1002%2Fsim.4780" and "Lima article 1963
      https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2".
-     The table lists the thirteen references, each row showing its text
-     (Rules 4, 5).
+     The table lists "Alpha study 2020. https://doi.org/10.1234/abcd" and
+     the twelve new references after it, in the order typed, each row
+     showing its text (Rules 4, 5).
    - **Lookup switched on**: on Settings › Workflow › Submission ›
      "Metadata" tick "Enable references structuring and metadata lookup"
      and save. Open that submission's "References" page again:
@@ -827,9 +833,9 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      each with "URL" empty, and Lima's "DOI"
      "10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2", its "%3C" and
      "%3E" read as "<" and ">". The
-     rows link those DOIs, the handle, the arXiv ID and both web
-     addresses, Quote's link opening "https://example.org/a", Juliet's
-     and Kilo's rows link no web address, and Foxtrot's row shows
+     rows link those DOIs, the handle, the arXiv ID and Golf's and
+     Quote's web addresses, Quote's link opening "https://example.org/a",
+     Juliet's and Kilo's rows link no web address, and Foxtrot's row shows
      "urn: urn:nbn:de:1234-5678" as plain text (Rules 11 step 1, 12,
      17).
    - **"Add" with lookup on**: type "Mike memo 2011" and "November
@@ -1154,6 +1160,13 @@ Left out of the scenarios above, by reason:
   - the guard for A3 (issue report `docs/issues/U42-A3-reference-search-keeps-rows-without-word.md`): "Search references here" with a word or a digit no row shows (such as "false", or "5" on a list of five references without a 5) keeps no row, and a word a row shows keeps that row [report 2026-10-04]
   - the guard for A15 (issue report `docs/issues/U42-A15-data-citation-identifier-cannot-be-removed.md`): on "Edit Data Citation", choosing the empty "Identifier type" and clearing "Identifier" removes the identifier, and a cleared "Repository", "Year" or "URL" is gone on the next "Edit" [report 2026-10-04]
 - **Rarely met**:
+  - a DOI written with its angle-bracket part as it is, as in
+    "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2" (Rule 11 step 1):
+    only references to articles from before about 2000 carry it, and
+    scenario 4 reads the same DOI from Lima's encoded address
+  - markup typed right after a DOI, as in `doi:10.1234/abc<o:p></o:p>`
+    (Rule 11 step 1): it comes only with text pasted from a word
+    processor's HTML
   - "Data Citations" at "Do not request data citation metadata from the
     author during submission.": the "Data" page without the wizard's
     "Data" section (Settings bullet 3; Rules 18, 24)
@@ -1173,15 +1186,6 @@ Left out of the scenarios above, by reason:
     ([Fields & validation](#fields), last paragraph)
   - "Source Type" and "Type" in "Edit citation", which arrive with
     nothing chosen and have no empty entry ([Fields & validation](#fields))
-  - an old DOI's "<…:…>" part written as it is, as in
-    "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2" (Rule 11 step 1):
-    the same whole DOI scenario 4 reads from Lima's encoded address; the
-    body does not say whether the "Add" box keeps a typed "<…>" in a
-    reference's text
-  - markup after a DOI, such as `<o:p>`, staying out of it (Rule 11
-    step 1): where a DOI ends, as scenario 4 reads after Bravo's and
-    India's brackets, and it too rests on the "Add" box keeping a typed
-    "<…>"
   - an assigned Section Editor whose assignment may edit the
     publication (Actors row 2): the page scenario 1's Journal Manager
     edits
