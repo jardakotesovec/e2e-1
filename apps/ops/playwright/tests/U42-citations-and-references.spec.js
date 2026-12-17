@@ -101,10 +101,11 @@ const DRAFT_FILE = {galleys: [{label: 'PDF', file: 'preprint.pdf'}]};
 const TYPED_DOI_REF = 'Alpha study 2020. https://doi.org/10.1234/abcd';
 
 /**
- * S4's eight lines added with lookup off, each with the "Edit citation"
+ * S4's twelve lines added with lookup off, each with the "Edit citation"
  * box its identifier lands in, the value it holds there, and the row's
- * link (text, address); Foxtrot's URN shows as plain text (Rules 11
- * step 1, 12, 17).
+ * link (text, address); Foxtrot's URN shows as plain text; `alone`: the
+ * DOI read from a percent-encoded doi.org address is the row's one link,
+ * with "URL" empty (Rules 11 step 1, 12, 17).
  */
 const IDENTIFIER_LINES = [
     ['Bravo letter 2019 (doi:10.1234/bravo).', 'DOI', '10.1234/bravo', {text: '10.1234/bravo', href: 'https://doi.org/10.1234/bravo'}],
@@ -115,6 +116,10 @@ const IDENTIFIER_LINES = [
     ['Golf data 2014 http://example.org/set/', 'URL', 'http://example.org/set/', {text: 'http://example.org/set/', href: 'http://example.org/set/'}],
     ['Hotel preprint 2021 arxiv:2101.12345v2', 'Arxiv', '2101.12345v2', {text: '2101.12345v2', href: 'https://arxiv.org/abs/2101.12345v2'}],
     ['Quote study 2013 https://example.org/a"b', 'URL', 'https://example.org/a', {text: 'https://example.org/a', href: 'https://example.org/a'}],
+    ['India letter 2010 [doi:10.1234/india].', 'DOI', '10.1234/india', {text: '10.1234/india', href: 'https://doi.org/10.1234/india'}],
+    ['Juliet study 2009 https://doi.org/10.1002/%28SICI%291097-0258', 'DOI', '10.1002/(SICI)1097-0258', {text: '10.1002/(SICI)1097-0258', href: 'https://doi.org/10.1002/(SICI)1097-0258', alone: true}],
+    ['Kilo trial 2008 https://doi.org/10.1002%2Fsim.4780', 'DOI', '10.1002/sim.4780', {text: '10.1002/sim.4780', href: 'https://doi.org/10.1002/sim.4780', alone: true}],
+    ['Lima article 1963 https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2', 'DOI', '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2', {text: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2', href: 'https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2'}],
 ];
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
@@ -716,9 +721,10 @@ test.describe('citations and references (U42) — OPS', () => {
         const refs = await openReferences(mgr, draft.submissionId);
         await expect(refs.rowCells()).toHaveText(['Gamma report 2022'], {timeout: 30_000});
 
-        // References added with lookup off: eight lines on the submission
-        // whose reference was typed in the wizard; the table lists the
-        // nine, each row showing its text (Rules 4, 5).
+        // References added with lookup off: twelve lines on the submission
+        // whose reference was typed in the wizard; the table lists its
+        // reference and the twelve after it in the order typed, each row
+        // showing its text (Rules 4, 5).
         let typedRefs = await openReferences(mgr, typed.submissionId);
         await expect(typedRefs.rowCells()).toHaveText([TYPED_DOI_REF], {timeout: 30_000});
         await typedRefs.add(IDENTIFIER_LINES.map(([line]) => line));
@@ -737,7 +743,7 @@ test.describe('citations and references (U42) — OPS', () => {
         typedRefs = await openReferences(mgr, typed.submissionId);
         await expect(typedRefs.structuredHeadings()).toHaveCount(2, {timeout: 30_000});
         await expect(typedRefs.reprocessAllButton()).toBeVisible();
-        await expect(typedRefs.rowCells()).toHaveCount(9);
+        await expect(typedRefs.rowCells()).toHaveCount(13);
         await expect(typedRefs.progressTitle()).toHaveCount(0);
         await expect(typedRefs.rowDoiLink(TYPED_DOI_REF, '10.1234/abcd')).toHaveAttribute(
             'href',
@@ -750,14 +756,22 @@ test.describe('citations and references (U42) — OPS', () => {
 
         // Identifiers read from the text: each row's "Edit" holds its
         // identifier, alone and whole, and the row links it; Foxtrot's URN
-        // is plain text (Rules 11 step 1, 12, 17).
+        // is plain text; Juliet's and Kilo's encoded addresses give the
+        // decoded DOI with "URL" empty, and their rows link the DOI and no
+        // web address (Rules 11 step 1, 12, 17).
         for (const [line, label, value, link] of IDENTIFIER_LINES) {
             panel = await typedRefs.edit(line);
             await expect(panel.field(label), `${label} of "${line}"`).toHaveValue(value);
+            if (link?.alone) {
+                await expect(panel.field('URL'), `URL of "${line}"`).toHaveValue('');
+            }
             await panel.close();
             const row = typedRefs.row(line);
             if (link) {
                 await expect(row.getByRole('link', {name: link.text, exact: true})).toHaveAttribute('href', link.href);
+                if (link.alone) {
+                    await expect(row.getByRole('link'), `links of "${line}"`).toHaveText([link.text]);
+                }
             } else {
                 await expect(row).toContainText(`urn: ${value}`);
                 await expect(row.getByRole('link')).toHaveCount(0);
@@ -765,10 +779,10 @@ test.describe('citations and references (U42) — OPS', () => {
         }
 
         // "Add" with lookup on: the box under "Add" counts the two
-        // references just added and none of the nine before them (Rule 13;
+        // references just added and none of the thirteen before them (Rule 13;
         // the positive control of the box's absence above).
         await typedRefs.add(['Mike memo 2011', 'November review 2012']);
-        await expect(typedRefs.rowCells()).toHaveCount(11, {timeout: 30_000});
+        await expect(typedRefs.rowCells()).toHaveCount(15, {timeout: 30_000});
         await expect(typedRefs.progressTitle()).toHaveText('Processing references - 0/2', {timeout: 30_000});
     });
 

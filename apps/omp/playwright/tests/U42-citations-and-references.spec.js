@@ -98,9 +98,10 @@ const AUTHOR = 'author.alex';
 /** S4's reference typed in the wizard's box (footnote s). */
 const TYPED_DOI_REFERENCE = 'Alpha study 2020. https://doi.org/10.1234/abcd';
 /**
- * S4's eight lines added with lookup off: the "Edit citation" box each
+ * S4's twelve lines added with lookup off: the "Edit citation" box each
  * identifier is read from, its value there, and the row link it shows
- * (Rule 11 step 1; the URN is plain text).
+ * (Rule 11 step 1; the URN is plain text). `noUrl` marks the doi.org
+ * addresses read as a DOI alone: "URL" empty and no web address linked.
  */
 const IDENTIFIER_LINES = [
     {line: 'Bravo letter 2019 (doi:10.1234/bravo).', field: 'DOI', value: '10.1234/bravo', link: '10.1234/bravo'},
@@ -111,6 +112,21 @@ const IDENTIFIER_LINES = [
     {line: 'Golf data 2014 http://example.org/set/', field: 'URL', value: 'http://example.org/set/', link: 'http://example.org/set/'},
     {line: 'Hotel preprint 2021 arxiv:2101.12345v2', field: 'Arxiv', value: '2101.12345v2', link: '2101.12345v2'},
     {line: 'Quote study 2013 https://example.org/a"b', field: 'URL', value: 'https://example.org/a', link: 'https://example.org/a'},
+    {line: 'India letter 2010 [doi:10.1234/india].', field: 'DOI', value: '10.1234/india', link: '10.1234/india'},
+    {
+        line: 'Juliet study 2009 https://doi.org/10.1002/%28SICI%291097-0258',
+        field: 'DOI',
+        value: '10.1002/(SICI)1097-0258',
+        link: '10.1002/(SICI)1097-0258',
+        noUrl: true,
+    },
+    {line: 'Kilo trial 2008 https://doi.org/10.1002%2Fsim.4780', field: 'DOI', value: '10.1002/sim.4780', link: '10.1002/sim.4780', noUrl: true},
+    {
+        line: 'Lima article 1963 https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2',
+        field: 'DOI',
+        value: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+        link: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+    },
 ];
 const VERSION_1 = 'Version of Record 1.0';
 const VERSION_2 = 'Version of Record 1.1';
@@ -864,9 +880,10 @@ test.describe('citations and references', () => {
         const refs = await openReferences(mgr, draft.submissionId);
         await expect(refs.rowCells()).toHaveText(['Gamma report 2022'], {timeout: 30_000});
 
-        // References added with lookup off: the eight lines through "Add"
+        // References added with lookup off: the twelve lines through "Add"
         // on the monograph whose reference was typed in the wizard; the
-        // table lists the nine, each row its text (Rules 4, 5).
+        // table lists the wizard-typed one and the twelve after it, in the
+        // order typed, each row its text (Rules 4, 5).
         let typedRefs = await openReferences(mgr, typed.submissionId);
         await expect(typedRefs.rowCells()).toHaveText([TYPED_DOI_REFERENCE], {timeout: 30_000});
         await typedRefs.add(IDENTIFIER_LINES.map(({line}) => line));
@@ -894,19 +911,38 @@ test.describe('citations and references', () => {
         await panel.close();
 
         // Identifiers read from the text: each row's "Edit" holds its
-        // identifier whole and alone, closed with "Close"; the rows link the
-        // DOIs, the handle, the arXiv ID and both web addresses (Quote's
-        // opening the address cut at the quote), and Foxtrot's URN is plain
-        // text (Rules 11 step 1, 12, 17).
-        for (const {line, field, value} of IDENTIFIER_LINES) {
+        // identifier whole and alone (India's without the bracket, Juliet's,
+        // Kilo's and Lima's percent-decoded, Lima's "<…:…>" part kept),
+        // Juliet's and Kilo's with "URL" empty, closed with "Close"; the rows
+        // link the DOIs, the handle, the arXiv ID and Golf's and Quote's web
+        // addresses (Quote's opening the address cut at the quote), Juliet's and Kilo's
+        // link no web address (control: Golf's row, the same read), and
+        // Foxtrot's URN is plain text (Rules 11 step 1, 12, 17).
+        for (const {line, field, value, noUrl} of IDENTIFIER_LINES) {
             panel = await typedRefs.edit(line);
             await expect(panel.field(field), `"${field}" of "${line}"`).toHaveValue(value);
+            if (noUrl) {
+                await expect(panel.field('URL'), `"URL" of "${line}"`).toHaveValue('');
+            }
             await panel.close();
         }
         for (const {line, link} of IDENTIFIER_LINES.filter((entry) => entry.link)) {
             await expect(typedRefs.row(line).getByRole('link', {name: link, exact: true}), `the link of "${line}"`).toBeVisible();
         }
-        for (const doi of ['10.1234/bravo', '10.1234/charlie', '10.1234/delta']) {
+        const webLinks = (line) => typedRefs.row(line).getByRole('link', {name: /^https?:\/\//});
+        await expect(webLinks('Golf data 2014')).toHaveText(['http://example.org/set/']);
+        for (const {line} of IDENTIFIER_LINES.filter((entry) => entry.noUrl)) {
+            await expect(webLinks(line), `the web address links of "${line}"`).toHaveCount(0);
+        }
+        for (const doi of [
+            '10.1234/bravo',
+            '10.1234/charlie',
+            '10.1234/delta',
+            '10.1234/india',
+            '10.1002/(SICI)1097-0258',
+            '10.1002/sim.4780',
+            '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+        ]) {
             await expect(typedRefs.table().getByRole('link', {name: doi, exact: true})).toHaveAttribute(
                 'href',
                 `https://doi.org/${doi}`
@@ -921,7 +957,7 @@ test.describe('citations and references', () => {
         await expect(typedRefs.progressTitle()).toHaveCount(0);
 
         // "Add" with lookup on: the box under "Add" counts the two
-        // references just added and none of the nine before (Rule 13).
+        // references just added and none of the thirteen before (Rule 13).
         await typedRefs.add(['Mike memo 2011', 'November review 2012']);
         await expect(typedRefs.progressTitle()).toHaveText('Processing references - 0/2', {timeout: 30_000});
         await expectTopToBottom([typedRefs.addBox(), typedRefs.progressTitle()]);

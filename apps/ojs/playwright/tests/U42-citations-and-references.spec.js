@@ -71,9 +71,12 @@ const QUOTE = 'Quote study 2013 https://example.org/a"b';
 /** Scenario 4's wizard reference with a DOI in its text (Rule 17). */
 const TYPED_DOI = 'Alpha study 2020. https://doi.org/10.1234/abcd';
 /**
- * Scenario 4's eight lines added with lookup off, and what "Edit" and the
+ * Scenario 4's twelve lines added with lookup off, and what "Edit" and the
  * row show once lookup is on (Rule 11 step 1): the box and its value, the
  * row's link text and, where the scenario names it, the link's address.
+ * `webLinks` is the number of web-address links the row shows where the
+ * scenario says (Juliet's and Kilo's none, with "URL" empty; Golf's and
+ * Quote's one each, their positive control read the same way).
  */
 const IDENTIFIER_LINES = [
     {text: 'Bravo letter 2019 (doi:10.1234/bravo).', field: 'DOI', value: '10.1234/bravo', link: '10.1234/bravo', href: 'https://doi.org/10.1234/bravo'},
@@ -81,10 +84,21 @@ const IDENTIFIER_LINES = [
     {text: 'Delta paper 2017 https://dx.doi.org/10.1234/delta', field: 'DOI', value: '10.1234/delta', link: '10.1234/delta', href: 'https://doi.org/10.1234/delta'},
     {text: 'Echo report 2016 hdl:10419/12345. Accessed 2020-01-01.', field: 'Handle', value: '10419/12345', link: '10419/12345'},
     {text: 'Foxtrot thesis 2015 urn:nbn:de:1234-5678, 2015.', field: 'URN', value: 'urn:nbn:de:1234-5678', link: null},
-    {text: 'Golf data 2014 http://example.org/set/', field: 'URL', value: 'http://example.org/set/', link: 'http://example.org/set/', href: 'http://example.org/set/'},
+    {text: 'Golf data 2014 http://example.org/set/', field: 'URL', value: 'http://example.org/set/', link: 'http://example.org/set/', href: 'http://example.org/set/', webLinks: 1},
     {text: 'Hotel preprint 2021 arxiv:2101.12345v2', field: 'Arxiv', value: '2101.12345v2', link: '2101.12345v2'},
-    {text: QUOTE, field: 'URL', value: 'https://example.org/a', link: 'https://example.org/a', href: 'https://example.org/a'},
+    {text: QUOTE, field: 'URL', value: 'https://example.org/a', link: 'https://example.org/a', href: 'https://example.org/a', webLinks: 1},
+    {text: 'India letter 2010 [doi:10.1234/india].', field: 'DOI', value: '10.1234/india', link: '10.1234/india', href: 'https://doi.org/10.1234/india'},
+    {text: 'Juliet study 2009 https://doi.org/10.1002/%28SICI%291097-0258', field: 'DOI', value: '10.1002/(SICI)1097-0258', link: '10.1002/(SICI)1097-0258', webLinks: 0},
+    {text: 'Kilo trial 2008 https://doi.org/10.1002%2Fsim.4780', field: 'DOI', value: '10.1002/sim.4780', link: '10.1002/sim.4780', webLinks: 0},
+    {
+        text: 'Lima article 1963 https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2',
+        field: 'DOI',
+        value: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+        link: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+    },
 ];
+/** A link whose name is a web address (Rule 12): the DOI links read as the bare DOI. */
+const WEB_ADDRESS = /^https?:\/\//;
 
 /**
  * Press a link that must open a new tab and return the address that tab
@@ -779,8 +793,9 @@ test.describe('citations and references', () => {
         await expect(refs.rowCells()).toHaveText(['Gamma report 2022'], {timeout: 30_000});
 
         // References added with lookup off: on the submission whose one
-        // reference was typed in the wizard, eight lines through "Add"; the
-        // table lists the nine, each row showing its text (Rules 4, 5).
+        // reference was typed in the wizard, twelve lines through "Add"; the
+        // table lists the thirteen, the wizard's first and the twelve after it
+        // in the order typed, each row showing its text (Rules 4, 5).
         let typedRefs = await openReferences(mgr, typed.submissionId);
         await expect(typedRefs.rowCells()).toHaveText([TYPED_DOI], {timeout: 30_000});
         await typedRefs.add(IDENTIFIER_LINES.map(({text}) => text));
@@ -799,7 +814,7 @@ test.describe('citations and references', () => {
         await saveMetadataSettings(mgr.page);
         typedRefs = await openReferences(mgr, typed.submissionId);
         await expect(typedRefs.expandAllButton()).toBeVisible({timeout: 30_000});
-        await expect(typedRefs.rows()).toHaveCount(9, {timeout: 30_000});
+        await expect(typedRefs.rows()).toHaveCount(13, {timeout: 30_000});
         await expect(typedRefs.progressTitle()).toHaveCount(0);
         const typedDoi = typedRefs.row('Alpha study 2020.').getByRole('link', {name: '10.1234/abcd', exact: true});
         await expect(typedDoi).toHaveAttribute('href', 'https://doi.org/10.1234/abcd', {timeout: 30_000});
@@ -808,20 +823,31 @@ test.describe('citations and references', () => {
         await panel.close();
 
         // Identifiers read from the text: each row's "Edit", closed with
-        // "Close", holds its identifier whole and alone in its box; the rows
-        // link the DOIs, the handle, the arXiv ID and both web addresses
-        // (Quote's cut at the double quote), and Foxtrot's URN is plain text
-        // (Rules 11 step 1, 12, 17).
-        for (const {text, field, value, link, href} of IDENTIFIER_LINES) {
+        // "Close", holds its identifier whole and alone in its box (India's
+        // without the bracket, Juliet's and Kilo's DOIs percent-decoded with
+        // "URL" empty, Lima's with its "<…>" part); the rows link the DOIs,
+        // the handle, the arXiv ID and Golf's and Quote's web addresses
+        // (Quote's cut at the double quote), Juliet's and Kilo's rows link no web address, and
+        // Foxtrot's URN is plain text (Rules 11 step 1, 12, 17). The empty
+        // "URL" is read once "DOI" holds its value (the form has loaded);
+        // Golf's and Quote's "URL" are its positive control, read the same
+        // way. The rows' web-address links are counted once the row's own
+        // identifier link is there; Golf's and Quote's one each are the
+        // positive control for Juliet's and Kilo's none.
+        for (const {text, field, value, link, href, webLinks} of IDENTIFIER_LINES) {
             const name = text.split(' ').slice(0, 2).join(' ');
             panel = await typedRefs.edit(name);
             await expect(panel.field(field), `${name}: "${field}"`).toHaveValue(value);
+            if (webLinks === 0) await expect(panel.field('URL'), `${name}: "URL"`).toHaveValue('');
             await panel.close();
             const row = typedRefs.row(name);
             if (link) {
                 const anchor = row.getByRole('link', {name: link, exact: true});
                 await expect(anchor, `${name}: its link`).toHaveCount(1);
                 if (href) await expect(anchor).toHaveAttribute('href', href);
+                if (webLinks !== undefined) {
+                    await expect(row.getByRole('link', {name: WEB_ADDRESS}), `${name}: web-address links`).toHaveCount(webLinks);
+                }
             } else {
                 await expect(row.getByText(`urn: ${value}`, {exact: true})).toBeVisible();
                 await expect(row.getByRole('link')).toHaveCount(0);
@@ -829,9 +855,9 @@ test.describe('citations and references', () => {
         }
 
         // "Add" with lookup on: two lines; the box reads "Processing
-        // references - 0/2", the nine before them left out (Rule 13).
+        // references - 0/2", the thirteen before them left out (Rule 13).
         await typedRefs.add(['Mike memo 2011', 'November review 2012']);
-        await expect(typedRefs.rows()).toHaveCount(11, {timeout: 30_000});
+        await expect(typedRefs.rows()).toHaveCount(15, {timeout: 30_000});
         await expect(typedRefs.progressTitle()).toHaveText('Processing references - 0/2', {timeout: 30_000});
     });
 

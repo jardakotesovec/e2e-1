@@ -75,6 +75,34 @@ const AUTHOR = 'author.alex';
 const NOTIFY_SUBJECT = 'Discussion (Submission)';
 const VERSION_1 = 'Version of Record 1.0';
 const VERSION_2 = 'Version of Record 1.1';
+/**
+ * Scenario 4's eleven lines added with lookup off, and what "Edit" and the
+ * row show once lookup is on (Rule 11 step 1): the box and its value, the
+ * row's link text and, where the scenario names it, the link's address.
+ * `webLinks` is the number of web-address links the row shows where the
+ * scenario says (Juliet's and Kilo's none, with "URL" empty; Golf's one,
+ * their positive control read the same way).
+ */
+const IDENTIFIER_LINES = [
+    {text: 'Bravo letter 2019 (doi:10.1234/bravo).', field: 'DOI', value: '10.1234/bravo', link: '10.1234/bravo', href: 'https://doi.org/10.1234/bravo'},
+    {text: 'Charlie note 2018, doi:10.1234/charlie, p. 4', field: 'DOI', value: '10.1234/charlie', link: '10.1234/charlie', href: 'https://doi.org/10.1234/charlie'},
+    {text: 'Delta paper 2017 https://dx.doi.org/10.1234/delta', field: 'DOI', value: '10.1234/delta', link: '10.1234/delta', href: 'https://doi.org/10.1234/delta'},
+    {text: 'Echo report 2016 hdl:10419/12345. Accessed 2020-01-01.', field: 'Handle', value: '10419/12345', link: '10419/12345'},
+    {text: 'Foxtrot thesis 2015 urn:nbn:de:1234-5678, 2015.', field: 'URN', value: 'urn:nbn:de:1234-5678', link: null},
+    {text: 'Golf data 2014 http://example.org/set/', field: 'URL', value: 'http://example.org/set/', link: 'http://example.org/set/', href: 'http://example.org/set/', webLinks: 1},
+    {text: 'Hotel preprint 2021 arxiv:2101.12345v2', field: 'Arxiv', value: '2101.12345v2', link: '2101.12345v2'},
+    {text: 'India letter 2010 [doi:10.1234/india].', field: 'DOI', value: '10.1234/india', link: '10.1234/india', href: 'https://doi.org/10.1234/india'},
+    {text: 'Juliet study 2009 https://doi.org/10.1002/%28SICI%291097-0258', field: 'DOI', value: '10.1002/(SICI)1097-0258', link: '10.1002/(SICI)1097-0258', webLinks: 0},
+    {text: 'Kilo trial 2008 https://doi.org/10.1002%2Fsim.4780', field: 'DOI', value: '10.1002/sim.4780', link: '10.1002/sim.4780', webLinks: 0},
+    {
+        text: 'Lima article 1963 https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2',
+        field: 'DOI',
+        value: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+        link: '10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',
+    },
+];
+/** A link whose name is a web address (Rule 12): the DOI links read as the bare DOI. */
+const WEB_ADDRESS = /^https?:\/\//;
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -509,7 +537,7 @@ test.describe('citations and references', () => {
 
     test('S4: the journal\'s References setting', async ({asUser, ojsApi, page}, testInfo) => {
         test.slow();
-        test.setTimeout(420_000);
+        test.setTimeout(480_000);
         const tag = makeTag('s4', testInfo);
         const {manager, author} = await seedJournal(ojsApi, tag);
         const [pub, draft] = await Promise.all([
@@ -613,8 +641,61 @@ test.describe('citations and references', () => {
         await continueToReview(wizard, draft.submissionId);
         await expect(cit.reviewEntries('References')).toHaveText(['Gamma report 2022']);
         await wizard.submitAndConfirm();
-        const refs = await openReferences(mgr, draft.submissionId);
+        let refs = await openReferences(mgr, draft.submissionId);
         await expect(refs.rowCells()).toHaveText(['Gamma report 2022'], {timeout: 30_000});
+
+        // References added with lookup off: eleven lines through "Add"; the
+        // table lists "Gamma report 2022" and the eleven after it, in the
+        // order typed (the array read is ordered), each row showing its text
+        // (Rules 4, 5).
+        await refs.add(IDENTIFIER_LINES.map(({text}) => text));
+        await expect(refs.rowCells()).toHaveText(['Gamma report 2022', ...IDENTIFIER_LINES.map(({text}) => text)], {
+            timeout: 30_000,
+        });
+
+        // Identifiers read from the text: lookup ticked and saved; the page
+        // reopened with the lookup controls and the twelve rows.
+        await openMetadataSettings(mgr.page, tag);
+        await expect(settings.lookup).not.toBeChecked();
+        await settings.lookup.check();
+        await saveMetadataSettings(mgr.page);
+        refs = await openReferences(mgr, draft.submissionId);
+        await expect(refs.expandAllButton()).toBeVisible({timeout: 30_000});
+        await expect(refs.rows()).toHaveCount(12, {timeout: 30_000});
+
+        // Each row's "Edit", closed with "Close", holds its identifier whole
+        // and alone in its box (Foxtrot's URN without the comma, Golf's
+        // address as written, India's DOI without the bracket, Juliet's and
+        // Kilo's DOIs percent-decoded with "URL" empty, Lima's with "%3C"
+        // and "%3E" read as "<" and ">"); the rows link the DOIs, the
+        // handle, the arXiv ID and Golf's web address, Juliet's and Kilo's
+        // rows link no web address, and Foxtrot's URN is plain text (Rules
+        // 11 step 1, 12, 17; Settings bullet 2). The empty "URL" is read
+        // once "DOI" holds its value (the form has loaded); Golf's "URL",
+        // read the same way, is its positive control. The rows' web-address
+        // links are counted once the row's own identifier link is there;
+        // Golf's one is the positive control for Juliet's and Kilo's none,
+        // and the other rows' links for Foxtrot's none. Only addresses are
+        // read: no link is pressed, so no third-party host is reached.
+        for (const {text, field, value, link, href, webLinks} of IDENTIFIER_LINES) {
+            const name = text.split(' ').slice(0, 2).join(' ');
+            const panel = await refs.edit(name);
+            await expect(panel.field(field), `${name}: "${field}"`).toHaveValue(value);
+            if (webLinks === 0) await expect(panel.field('URL'), `${name}: "URL"`).toHaveValue('');
+            await panel.close();
+            const row = refs.row(name);
+            if (link) {
+                const anchor = row.getByRole('link', {name: link, exact: true});
+                await expect(anchor, `${name}: its link`).toHaveCount(1);
+                if (href) await expect(anchor).toHaveAttribute('href', href);
+                if (webLinks !== undefined) {
+                    await expect(row.getByRole('link', {name: WEB_ADDRESS}), `${name}: web-address links`).toHaveCount(webLinks);
+                }
+            } else {
+                await expect(row.getByText(`urn: ${value}`, {exact: true})).toBeVisible();
+                await expect(row.getByRole('link')).toHaveCount(0);
+            }
+        }
     });
 
     test('S5: metadata lookup switched on', async ({asUser, ojsApi}, testInfo) => {
