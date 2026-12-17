@@ -2469,8 +2469,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     the copyediting stage", "…production stage"), "DOI Versioning" "Yes"
     (a preprint server's default), Crossref chosen and configured
     (its depositor fields saved; on a journal its "Publisher" and
-    "Online ISSN" saved) and French a submission language beside
-    English, holding four works, each published as version 1.0 with its
+    "Online ISSN" saved) and "Français (Canada)" a submission language
+    beside English, holding four works, each published as version 1.0 with its
     DOI, "Unregistered": "Axolotl limb memory", "Tardigrade desiccation"
     and "Coral spawning", each submitted with a one-line abstract, and
     "Rotifer dormancy and revival"; "Tardigrade desiccation" saved with
@@ -2816,7 +2816,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | The DOIs page's rows show a title's italic word as `<i>…</i>` and "&" as `&amp;` | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A29](#a29) | An upgrade from 3.3 can replace a journal's DOI prefix with an old leftover value, silently | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A32](#a32) | A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not | 🐞 | minor | — |
-| [A33](#a33) | A Crossref file splits words typed together across two formats in an abstract, and writes a wholly formatted paragraph or title over several lines | 🐞 | low | — |
+| [A33](#a33) | Crossref DOI files split a word typed across two formats and wrap an all-italic title in line breaks | 🐞 | low | issues (claude), 2026-12-17 — re-verified |
 | [OJS3](#ojs3) | A journal's publish window lists the missing-ISSN warning for Crossref twice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
@@ -3219,23 +3219,22 @@ box on the DOIs page is refused.
 Basis: probe, 2026-12-04. <sup>f-a32</sup>
 
 <a id="a33"></a>
-**A33 — A Crossref file splits words typed together across two formats in an abstract, and writes a wholly formatted paragraph or title over several lines** · 🐞 · low.
-A manager who runs "Export DOIs" on a work with Crossref chosen, on a
-journal or a preprint server, expects each paragraph of the abstract written as
-typed (Rule 29b). A paragraph made only of formatted words, with no
-plain text between the formats, is instead written over several
-indented lines, and the line breaks and spaces become part of its
-text. "abc" typed as one word, "a" in italics, "b" in bold italics and
-"c" in bold, is written as a `<jats:p>` whose
-`<jats:italic>a<jats:bold>b</jats:bold></jats:italic>` and
-`<jats:bold>c</jats:bold>` stand on lines of their own, so the record
-reads "ab c". A list item wholly in one format is written the same way,
-and so are a title and a subtitle made only of formatted words: a title
-wholly in italics stands on a line of its own between `<title>` and
-`</title>`. A deposit sends the same file; it stays in Crossref's
-format, and what Crossref shows of it was not seen (no test install
-reaches Crossref).
-Since: 2026-12-16 for the abstract (pkp/pkp-lib#13912), titles earlier · Basis: probe, 2026-12-17. <sup>f-a33</sup>
+**A33 — Crossref DOI files split a word typed across two formats and wrap an all-italic title in line breaks** · 🐞 · low.
+A manager who runs "Export DOIs" with Crossref chosen, on a journal or a
+preprint server, expects each abstract paragraph written as typed. When
+a paragraph holds no plain text of its own, only formatted runs (italic,
+bold, underline, superscript, subscript), the file puts each run on an
+indented line of its own. Those line breaks and spaces become part of
+the paragraph's text.
+So where two runs meet inside a word, the word is split. "abc" typed
+with "a" in italics, "b" in bold italics and "c" in bold alone is two
+runs: the italic one holding "a" and the bold "b", and the bold "c".
+It reaches the file as "ab c".
+A title or subtitle wholly in formatting is written the same way: its
+text stands on a line of its own, with a line break and spaces before
+and after it. On a journal, so is an open review's competing interests
+statement. Deposits send the same file. (Rule 29b)
+Since: 2026-12-16 for the abstract (pkp/pkp-lib#13912), titles earlier (pkp/pkp-lib#13807) · Basis: probe + walk, 2026-12-17. <sup>f-a33</sup>
 
 ### OJS
 
@@ -6523,6 +6522,7 @@ plain text with its words intact; the reviewed heads (`251022b89d`,
 not its merge's. For titles the code before it wrote the same (`t04`
 with `<i>` at the reviewed heads). What Crossref shows of such a record
 was not seen: no test install deposits to Crossref.
+Issue report: docs/issues/2026-12-17-crossref-ojs-128.md
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of

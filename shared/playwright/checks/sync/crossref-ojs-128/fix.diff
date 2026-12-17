@@ -1,0 +1,15 @@
+--- a/plugins/generic/crossref/classes/HtmlConverter.php
++++ b/plugins/generic/crossref/classes/HtmlConverter.php
+@@ -207,6 +207,12 @@
+      */
+     private function appendSegments(DOMDocument $doc, DOMNode $parent, array $segments): void
+     {
++        if ($segments) {
++            // Mark the element as holding text. The filters pretty-print the file (formatOutput), and libxml indents an
++            // element whose children are all elements, which would put line breaks and spaces into this mixed content
++            // (e.g. "<i>a</i><b>c</b>" read as "a c"); an element with a text child, even an empty one, is written as is.
++            $parent->appendChild($doc->createTextNode(''));
++        }
+         // Formatting elements open at the end of the content so far, outermost first
+         $open = [];
+         foreach ($segments as ['text' => $text, 'formats' => $formats]) {
