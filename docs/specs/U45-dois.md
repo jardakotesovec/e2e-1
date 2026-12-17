@@ -772,9 +772,13 @@ links under the list. <sup>g</sup>
       Links, colours and other styling are dropped with their text kept;
       images and scripts go entirely, and a table's cells run together.
       A paragraph, list item, title or subtitle made only of formatted
-      words, with no plain text between the formats, is written over
-      several lines, so words typed together across two formats read
-      apart ⚠ [A33](#a33). <sup>q57</sup>
+      words, with no plain text between the formats, is written on one
+      line like any other, so words typed together across two formats
+      stay one word: "abc" typed with "a" in italics, "b" in bold
+      italics and "c" in bold is
+      `<jats:p><jats:italic>a<jats:bold>b</jats:bold></jats:italic><jats:bold>c</jats:bold></jats:p>`,
+      and a title wholly in italics `<title><i>…</i></title>`.
+      <sup>q57</sup> <sup>q58</sup>
 
     An issue's file, exported from the "Issues" tab, holds the issue's
     own record alone (its volume, number, online publication date, DOI
@@ -2705,10 +2709,10 @@ Left out of the scenarios above, by reason:
     journal with the Crossref Manager Plugin enabled, the command-line
     task tool's list names the plugin's hourly reference match and
     prints no "failed to be registered" {OJS} [incidental 2026-12-14]
-  - the guard for A33 (Rule 29b), which waits for A33's fix: an
-    abstract paragraph "abc" typed with "a" in italics, "b" in bold
-    italics and "c" in bold, written on one line in the Crossref file
-    and read as "abc" {OJS OPS} [upstream 2026-12-17]
+  - the guard of the retired A33 (Rule 29b): an abstract paragraph
+    "abc" typed with "a" in italics, "b" in bold italics and "c" in
+    bold, written on one line in the Crossref file and read as "abc",
+    and a title wholly in italics written on one line {OJS OPS} [upstream 2026-12-17]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -2766,7 +2770,6 @@ Left out of the scenarios above, by reason:
   - OJS10 (a cancelled review's DOI kept on the DOIs page and in the exports and deposits; Rule 7b)
   - OPS6 (a DOI listed once per posted version that shares it in a preprint server's Crossref file; Rule 29b)
   - OJS11 (two published major versions sharing a DOI both written to a journal's Crossref file, the older first; Rule 29b)
-  - A33 (words typed together across two formats read apart in a Crossref file's abstract, and a paragraph, list item or title wholly in formatting written over several lines; Rule 29b)
   - OJS12 ("DOI Versioning" "Yes" saved while Crossref's "Update Policy DOI" is empty; Rule 38)
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
   - OJS15 (an issue's "Export DOIs" the server accepts leaving its window open with the issue ticked; Rules 24, 29)
@@ -2817,7 +2820,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | The DOIs page's rows show a title's italic word as `<i>…</i>` and "&" as `&amp;` | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A29](#a29) | An upgrade from 3.3 can replace a journal's DOI prefix with an old leftover value, silently | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A32](#a32) | A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not | 🐞 | minor | — |
-| [A33](#a33) | Crossref DOI files split a word typed across two formats and wrap an all-italic title in line breaks | 🐞 | low | issues (claude), 2026-12-17 — re-verified |
 | [OJS3](#ojs3) | A journal's publish window lists the missing-ISSN warning for Crossref twice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
@@ -3218,24 +3220,6 @@ page a DOI holding "&" or "'" links to another address
 ([→ Issues, A24](U50-issues.md#a24)). The same DOI typed into a DOI
 box on the DOIs page is refused.
 Basis: probe, 2026-12-04. <sup>f-a32</sup>
-
-<a id="a33"></a>
-**A33 — Crossref DOI files split a word typed across two formats and wrap an all-italic title in line breaks** · 🐞 · low.
-A manager who runs "Export DOIs" with Crossref chosen, on a journal or a
-preprint server, expects each abstract paragraph written as typed. When
-a paragraph holds no plain text of its own, only formatted runs (italic,
-bold, underline, superscript, subscript), the file puts each run on an
-indented line of its own. Those line breaks and spaces become part of
-the paragraph's text.
-So where two runs meet inside a word, the word is split. "abc" typed
-with "a" in italics, "b" in bold italics and "c" in bold alone is two
-runs: the italic one holding "a" and the bold "b", and the bold "c".
-It reaches the file as "ab c".
-A title or subtitle wholly in formatting is written the same way: its
-text stands on a line of its own, with a line break and spaces before
-and after it. On a journal, so is an open review's competing interests
-statement. Deposits send the same file. (Rule 29b)
-Since: 2026-12-16 for the abstract (pkp/pkp-lib#13912), titles earlier (pkp/pkp-lib#13807) · Basis: probe + walk, 2026-12-17. <sup>f-a33</sup>
 
 ### OJS
 
@@ -3705,6 +3689,9 @@ Basis: probe + walk, 2026-11-23. <sup>f-ops8</sup>
 
 <a id="a31"></a>
 **A31 — A failed DOI deposit run by the job tool or at a site page's end reads "Error" with no message, for a preprint server's Crossref and a journal's DataCite** · ✅ · retired. Fixed upstream (pkp/ojs#6107, pkp/crossref-ops#82, for pkp/pkp-lib#13860).
+
+<a id="a33"></a>
+**A33 — Crossref DOI files split a word typed across two formats and wrap an all-italic title in line breaks** · ✅ · retired. Fixed upstream (pkp/crossref-ojs#134, pkp/crossref-ops#91, pkp/crossref-ojs#133 and #132, pkp/crossref-ops#90 and #89, for pkp/pkp-lib#14052).
 
 <a id="ojs2"></a>
 **OJS2 — On a DataCite journal, "Export DOIs" on an issue downloads nothing and "Deposit All" never sends it** · ✅ · retired. Fixed upstream (pkp/ojs#5935, for pkp/pkp-lib#13519).
@@ -4503,6 +4490,26 @@ The reviewed heads (`251022b89d`, `dba8982ddd`) gave the same
 abstracts byte for byte and `<i>`/`<b>` for `<em>`/`<strong>` in
 titles and statements. The case files are kept in the slot's
 `.reports/sync/rr13912m/files/`.
+
+<a id="fn-q58"></a>
+**q58** — pkp/pkp-lib#14052 (bozana): crossref-ojs#134 and
+crossref-ops#91 (`main`; pointers ojs#6283, ops#1602, `ore` ojs#6284),
+crossref-ojs#133 and crossref-ops#90 (3.5), #132 and #89 (3.4).
+`HtmlConverter::appendSegments()` (on 3.5 and 3.4 the filters'
+`appendFaceMarkup()`) adds an empty text node to the element it fills,
+so libxml no longer indents its children under `formatOutput`. Driven
+2026-12-17 at the PR heads, before their merge: OJS crossref `acaa510`,
+OPS crossref `0a09489`, on dataset fleets, the issue's own steps
+through the screens (`checks/sync/crossref-ojs-128/walk.js`) and the
+cases of `checks/sync/pkp-lib-14052/` built with the plugin's own
+export, each beside the PR's base on the same database: the title
+`<title><i>The Signalling Theory Dividends Version 2</i></title>` and
+the paragraph "abc" on one line each; titles, subtitles, abstracts,
+list items and statements wholly in formatting on one line, every file
+otherwise the base's but for whitespace, and valid against
+`crossref5.5.0.xsd`. A paragraph that only holds a list is still
+written over several lines, at the base as at the head: whitespace
+around the list, no text split.
 
 <a id="fn-q56"></a>
 **q56** — pkp/crossref-ojs#111 and pkp/crossref-ops#84
@@ -6041,7 +6048,8 @@ the HTML the "Abstract" box stores for the text the scenario names
 superscript, subscript and underline tags, followed by
 `<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>`,
 every paragraph and list item with plain text at its ends, so that
-what the scenario reads holds whether or not A33 is fixed; every other
+what the scenario reads holds with or without the change that retired
+A33; every other
 work's `abstract` left to the tooling's default,
 `Seeded abstract for {tag}.` stored without tags (scenario 22's one-line
 abstract, one `<jats:p>` in the file, note q57),
@@ -6482,48 +6490,6 @@ through `add()` and skips `Repository::validate()`, whose character rule
 runs only for the DOIs page's edit (n). First seen 2026-12-02 on a
 journal's "Issues" box by the issues spec's drive
 ([Issues](U50-issues.md), its note f-a24).
-
-<a id="fn-f-a33"></a>
-**f-a33** — Probed 2026-12-17 (Rule 29b) at OJS crossref `4705b41`
-and OPS crossref `29c47ac`, the runs and cases of note q57. `a15`,
-stored `<p><i>a</i><em><strong>b</strong></em><b>c</b></p>`, is
-written (lines 48–51 of the OJS file, the same in the OPS file):
-
-```
-          <jats:p>
-            <jats:italic>a<jats:bold>b</jats:bold></jats:italic>
-            <jats:bold>c</jats:bold>
-          </jats:p>
-```
-
-`t04`, the title stored ` &nbsp;<em> spaced </em>&nbsp; <strong></strong>`
-(lines 33–35 of the OJS file; OPS the same, two spaces less indented):
-
-```
-          <title>
-            <em>spaced</em>
-          </title>
-```
-
-`a10` (`<p><strong>bold<br>still bold</strong> plain</p>`) writes its
-first paragraph, `<jats:bold>bold</jats:bold>`, the same way, and
-`a03`'s list item "two", stored `<li><em>two</em></li>`, is a
-`<jats:p>` with `<jats:italic>two</jats:italic>` on a line of its
-own; `a14` (`<p><em>x <i>y</i> z</em></p>`) likewise. Every file is
-valid against Crossref 5.5.0 (whitespace is allowed in mixed content).
-Cause, by code: the filters set `$doc->formatOutput = true` (crossref-ojs
-`filter/ArticleCrossrefXmlFilter.php:82` and
-`filter/PeerReviewCrossrefXmlFilter.php:81`, crossref-ops
-`filter/PreprintCrossrefXmlFilter.php:61`), and libxml indents an
-element whose children are all elements. Introduced: for the abstract
-by pkp/pkp-lib#13912 (crossref-ojs#128 `4705b41`, crossref-ops#85
-`29c47ac`, merged 2026-12-16), before which the abstract went out as
-plain text with its words intact; the reviewed heads (`251022b89d`,
-`dba8982ddd`) gave the same bytes, so it is the change's own behaviour,
-not its merge's. For titles the code before it wrote the same (`t04`
-with `<i>` at the reviewed heads). What Crossref shows of such a record
-was not seen: no test install deposits to Crossref.
-Issue report: [pkp-e2e#1259](https://github.com/pkp/e2e/issues/1259) ([docs/issues/2026-12-17-crossref-ojs-128.md](../issues/2026-12-17-crossref-ojs-128.md)).
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of

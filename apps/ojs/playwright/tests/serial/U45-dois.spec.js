@@ -36,7 +36,7 @@
  * - S22 reads the files "Export DOIs" downloads as text, each work record
  *   by its `doi_data`, its `<titles>` and its abstracts' top-level
  *   paragraphs (`crossrefRecords`), a paragraph holding a list by its
- *   structure (`xmlJsonml`), never by the writer's indentation (A33).
+ *   structure (`xmlJsonml`), never by the writer's indentation (the retired A33).
  *
  * Seeding: scenario endpoints only, a scratch journal with a throwaway
  * Journal Manager and the Authors "Ada Lovelace" and (S13, S16) "Mary
@@ -87,7 +87,7 @@ const TARDIGRADE_SAVED = {title: 'Tardigrade <i>desiccation</i>', subtitle: 'roc
  * "Abstract" box stores the text the scenario names (italic, bold, a line
  * break, superscript, subscript, underline, a bulleted list holding a
  * numbered one, then a numbered list), every paragraph and item with plain
- * text at its ends (register A33); its French abstract one empty paragraph.
+ * text at its ends (register A33, retired); its French abstract one empty paragraph.
  */
 const ROTIFER = 'Rotifer dormancy and revival';
 const ROTIFER_SAVED = {
@@ -969,7 +969,7 @@ test.describe('DOIs (serial)', () => {
             // `<jats:abstract>`, in English, holds four top-level paragraphs
             // in this order: the typed paragraph up to the line break, the
             // rest after it (each read as written, both starting and ending
-            // with plain text, so A33 does not touch them), then the
+            // with plain text, so the retired A33 never touched them), then the
             // bulleted list with the numbered list inside its first item,
             // then the numbered list, each list in a `<jats:p>` of its own
             // and read by its structure (its layout being the writer's

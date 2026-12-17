@@ -122,7 +122,7 @@ const TARDIGRADE_SAVED = {title: 'Tardigrade <i>desiccation</i>', subtitle: 'roc
  * "Abstract" box stores the text the scenario names (italic, bold, a line
  * break, superscript, subscript, underline, a bulleted list holding a
  * numbered one, then a numbered list), every paragraph and item with plain
- * text at its ends (register A33); its French abstract one empty paragraph.
+ * text at its ends (register A33, retired); its French abstract one empty paragraph.
  */
 const ROTIFER = 'Rotifer dormancy and revival';
 const ROTIFER_SAVED = {
@@ -1587,8 +1587,8 @@ test.describe('DOIs', () => {
         // one record, its posted 1.0's DOI. Its one `<jats:abstract>`, in
         // English, holds four top-level paragraphs in this order: the typed
         // paragraph up to the line break, the rest after it (each read as
-        // written, both starting and ending with plain text, so A33 does
-        // not touch them), then the bulleted list with the numbered list
+        // written, both starting and ending with plain text, so the retired A33
+        // never touched them), then the bulleted list with the numbered list
         // inside its first item, then the numbered list, each list in a
         // `<jats:p>` of its own and read by its structure (its layout being
         // the writer's indentation).
