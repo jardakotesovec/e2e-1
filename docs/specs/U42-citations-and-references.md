@@ -235,14 +235,25 @@ typed. Nothing asks first. The one exception is an author row added in
     chain of background steps, which run after the page has answered:
     <sup>h</sup>
     1. identifiers written into the text are picked out: a DOI (after
-       "doi:", or as a doi.org or dx.doi.org address ⚠ [A31](#a31)), an
-       arXiv ID with its version, a handle, a web address, a URN. Each
-       ends at the next space, without the comma, full stop, semicolon,
-       colon or closing bracket that follows it in the sentence:
-       "(doi:10.1234/bravo)."
-       gives "10.1234/bravo", and "hdl:10419/12345. Accessed 2020-01-01."
-       gives "10419/12345". A web address keeps "http://" and a closing
-       "/" when it has them, but ends at an apostrophe in it:
+       "doi:", or as a doi.org or dx.doi.org address), an arXiv ID with
+       its version, a handle, a web address, a URN. Each ends at the next
+       space, without the comma, full stop, semicolon, colon or closing
+       round or square bracket that follows it in the sentence:
+       "(doi:10.1234/bravo)." and "[doi:10.1234/bravo]." give
+       "10.1234/bravo", and "hdl:10419/12345. Accessed 2020-01-01." gives
+       "10419/12345". A DOI in a doi.org or dx.doi.org address is read
+       percent-decoded when it then reads as a DOI, the "/" after its
+       prefix included: "https://doi.org/10.1002/%28SICI%291097-0258"
+       gives "10.1002/(SICI)1097-0258" and
+       "https://doi.org/10.1002%2Fsim.4780" gives "10.1002/sim.4780",
+       with no web address beside either, while "doi:10.1002%2Fsim.4780"
+       gives no DOI. An old DOI keeps its "<…:…>" part, written as it is
+       or encoded: "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2"
+       gives the whole DOI, and so does Wiley's
+       "doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3";
+       markup after a DOI, such as "<o:p>", stays out of it.
+       <sup>q28</sup> A web address keeps "http://" and a closing "/"
+       when it has them, but ends at an apostrophe in it:
        "https://example.org/kilo's-page" gives "https://example.org/kilo"
        ⚠ [A29](#a29). It also ends at a double quote mark:
        "https://example.org/a"b" gives "https://example.org/a";
@@ -1121,6 +1132,7 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - the identifiers pkp/pkp-lib#14051 taught Rule 11 step 1 to read: scenario 4's "References added with lookup off" gains "[doi:…]", a percent-encoded doi.org address (its "/" included) and an old DOI with its "<…:…>" part, and "Identifiers read from the text" their whole DOIs (note q28) [upstream 2026-12-17]
   - the guard for A19 (issue report
     `docs/issues/U46-A5-ordering-arrows-unnamed.md`): in ordering mode each
     data citation row's up and down arrows carry names that say the
@@ -1249,7 +1261,6 @@ entry notes otherwise; the team settles them on spec review.
 | [A25](#a25) | A DOI an editor corrects in "Edit citation" before the lookup starts is replaced by the reference text's DOI | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
 | [A29](#a29) | A web address with an apostrophe in a reference links to the address cut at the apostrophe, on the published page and on the References page | 🐞 | medium | issues (claude), 2026-10-23 — re-verified |
 | [A30](#a30) | On the published page, a web address in brackets in a reference links with the closing bracket included | 🐞 | minor | — |
-| [A31](#a31) | A DOI link written with its slash encoded gives the reference no DOI and becomes its web address | 🐞 | minor | bozana, 2026-12-17 |
 | [A11](#a11) | Readers never see data citations, though the editors' table says they appear alongside the references | ❓ | user-visible | — |
 | [A17](#a17) | "Edit" accepts a repeated reference that "Add" drops | ❓ | minor | — |
 | [A26](#a26) | Whether a lookup that finishes after an editor filled a reference in by hand replaces what was typed has not been seen | ❓ | user-visible | — |
@@ -1544,25 +1555,6 @@ same, so this is not a regression.
 Basis: probe, 2026-10-21. <sup>f-a30</sup>
 Report: paused — written and read 2026-10-23, held until a related item is settled before it is published (2026-10-23)
 
-<a id="a31"></a>
-**A31 — A DOI link written with its slash encoded gives the reference no DOI and becomes its web address** · 🐞 · minor.
-A reference that ends "https://doi.org/10.1002%2Fsim.4780", a link
-doi.org opens, gets no DOI when identifiers are picked out (Rule 11):
-the link is taken as the reference's web address instead, so the
-lookup searches by the text and a deposit sends no DOI for it.
-Question: should a doi.org or dx.doi.org link with "%2F" after the
-prefix give its DOI, decoded, as one with "%28" or "%3C" further on
-does? Lean: yes, for links only ("doi:10.1002%2Fsim.4780" is no link);
-the issue that decodes DOIs taken from links, pkp/pkp-lib#14051,
-names no exception.
-Basis: code read and driven, 2026-12-17. <sup>f-a31</sup>
-Report: none — pkp/pkp-lib#14053, under review, fixes it; its merge retires the entry (2026-12-17)
-
-> **Reviewed — bozana, 2026-12-17**: confirmed 🐞 (was ❓). Ruling: a
-> doi.org or dx.doi.org link with "%2F" after the prefix gives its DOI,
-> decoded; links only, "doi:10.1002%2Fsim.4780" stays no DOI.
-> pkp/pkp-lib#14053 (and #14054 on `ore`) does it.
-
 
 ### Retired
 
@@ -1601,6 +1593,9 @@ Report: none — pkp/pkp-lib#14053, under review, fixes it; its merge retires th
 
 <a id="a28"></a>
 **A28 — A reference whose text holds an arXiv ID with a subject class cannot be saved in "Edit citation" once the ID is picked out** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13537, for pkp/pkp-lib#13536).
+
+<a id="a31"></a>
+**A31 — A DOI link written with its slash encoded gives the reference no DOI and becomes its web address** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14053, for pkp/pkp-lib#14051).
 
 ---
 
@@ -2642,6 +2637,23 @@ more (example.org answered by a stub), no page error, no notice, no
 dialog in the 12 runs. Kept check
 `shared/playwright/checks/U42/I23D/i23d.js`.
 
+<a id="fn-q28"></a>
+**q28** — Driven 2026-12-17 (Rule 11 step 1) at pkp/pkp-lib#14053's head
+`9bf6e690c3`, before its merge, with OJS `main` (`0dde94a7dc`) on a
+dataset fleet with lookup off: each reference saved as the References
+form saves it and its stored DOI and web address read back (the kept
+`checks/sync/pkp-lib-14051/drive.php`, the PR review of
+pkp/pkp-lib#14051). "[doi:10.1234/jx.2015.3]." gave "10.1234/jx.2015.3"
+(base `cf1c2c6008`: "10.1234/jx.2015.3]"),
+"https://doi.org/10.1002/%28SICI%291097-0258" "10.1002/(SICI)1097-0258"
+and "https://doi.org/10.1002%2Fsim.4780" "10.1002/sim.4780", each with
+no web address (base: the encoded DOI; no DOI and the link as the web
+address), the Lorenz and Wiley SICI DOIs whole, written and encoded
+(base: cut at "<"), "doi:10.1234/abc<o:p></o:p>" "10.1234/abc". Offline
+(`probe.php`), the 151 DOIs with a "<" among 1,500 sampled from
+Crossref came out whole in all three written forms. The other cases
+kept the base's result.
+
 <a id="fn-s"></a>
 **s** — Scenario seeding. The seeded journal (`publicknowledge`) keeps the
 install defaults (fn c): references asked for, lookup and data citations
@@ -3120,18 +3132,6 @@ links `https://doi.org/10.1234/f8)`. The same pattern and trim are in
 lookup's first step drops the bracket (Rule 11), so the References row
 of the same reference links `https://doi.org/10.1234/f8`. Live-probed
 2026-10-21: note q26.
-
-<a id="fn-f-a31"></a>
-**f-a31 — A31 evidence.** `PKP\pid\Doi::regexes` needs a literal "/"
-after `10.NNNN`, so `https://doi.org/10.1002%2Fsim.4780` gives no DOI,
-and `Url::extractFromString()` then takes the whole link
-(`ExtractPidsHelper::execute()`). Driven on a dataset fleet with the
-lookup off, at pkp-lib `cf1c2c6008` and at pkp/pkp-lib#14053's head
-`49179ca875`: `doi` null, `url` the link, at both
-(`shared/playwright/checks/sync/pkp-lib-14051/`, the PR review of
-pkp/pkp-lib#14051). The PR's `Doi::decodeMatch()` decodes a link
-already matched; a regex taking `(?:\/|%2F)` in its link branch gave
-`10.1002/sim.4780` in the offline probe.
 
 ## Reference — entry points & surfaces
 
