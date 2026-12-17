@@ -3247,9 +3247,8 @@ other address to the loader set before, which it puts back afterwards
 files from NLM at each export, and where NLM could not be reached every
 export failed with "Could not load the external subset", the retired
 OJS4). Driven 2026-12-08 at the PR head `dd6d453fae`, before its merge,
-on PKP's default test dataset with `[proxy]` at a dead port (kept
-script
-`shared/playwright/checks/issues/pubmed-doaj-export-needs-outside-sites/walk.js`):
+on PKP's default test dataset with `[proxy]` at a dead port (the walk
+of pkp-e2e#274's report, deleted when that issue closed on 2026-12-17):
 "Export Articles" with "Signalling Theory Dividends" ticked and "Export
 Issues" with "Vol. 1 No. 2 (2014)" ticked each answered 200 in 0.2 s
 and downloaded `pubmed-{date}-articles-1.xml` /
@@ -3949,7 +3948,9 @@ file (at the `main` tip, without the PR: 500, the same "Validation
 errors:" page); the same at pkp/ojs#6234's head `88bb505f7d` on 3.5,
 and the command-line `export` wrote the file on both. The PR's unit
 test refuses a file whose `language` is `xxx` against the plugin's
-copy of the list, with no request to DOAJ.
+copy of the list, with no request to DOAJ. The same walk at the merged
+tips, 2026-12-17 (OJS `main` `a278d70f6a`, 3.5 `9db4ed4c1e`): the ticked
+"Export" 200 with the file on both.
 
 <a id="fn-td20"></a>
 **td20** — Live-probed 2026-09-27 (OJS): note q.

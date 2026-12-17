@@ -150,7 +150,6 @@ Rows: who introduced the inherited issues (the first person the bullet names). C
 | [#271](https://github.com/pkp/e2e/issues/271) | A journal manager's "Export Issues" list shows the issues in no set order | low | regression | ewhanson | ewhanson |  |  |
 | [#272](https://github.com/pkp/e2e/issues/272) | With "DOAJ Plugin" switched off, the Plugins list still shows its export tool as on | low | defect | bozana | bozana |  |  |
 | [#273](https://github.com/pkp/e2e/issues/273) | PubMed files lose the journal's title once the PubMed tool's Settings are saved with no NLM abbreviation | medium | defect | kaitlinnewson | kaitlinnewson |  |  |
-| [#274](https://github.com/pkp/e2e/issues/274) | PubMed and validated DOAJ exports fail when the server cannot reach NLM's or DOAJ's website | medium | defect | asmecher, bozana | asmecher |  |  |
 | [#275](https://github.com/pkp/e2e/issues/275) | "Cancel" on the PubMed and DOAJ tools' Settings tabs does nothing, and both forms announce required fields | low | defect | bozana, kaitlinnewson | bozana |  |  |
 | [#276](https://github.com/pkp/e2e/issues/276) | DOAJ export list's title and author search finds nothing unless the letter case matches | low | defect | bozana | bozana |  |  |
 | [#277](https://github.com/pkp/e2e/issues/277) | A DOAJ deposit that cannot connect to DOAJ leaves the article "Submitted" for good, with no error | medium | regression | bozana | bozana |  |  |

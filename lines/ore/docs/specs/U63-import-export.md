@@ -3463,7 +3463,7 @@ article ticked, three times each per run, 12 of 12 presses answered
 the log each time "DOMDocument::validate(…PubMed.dtd): Failed to open
 stream: Connection refused", "Filter output validation failed" and
 "Uncaught Exception: Could not convert selected objects.".
-Issue report: [pkp-e2e#274](https://github.com/pkp/e2e/issues/274) ([docs/issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md](../../../../docs/issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md)).
+Issue report: [pkp-e2e#274](https://github.com/pkp/e2e/issues/274), closed 2026-12-17 with the fix on `main` and 3.5 (PubMed `pkp/ojs#6208` / `#6209`, DOAJ `pkp/ojs#6233` / `#6234`), which `ore` does not carry; the report and its walk were deleted then.
 
 <a id="fn-f-ojs5"></a>
 **f-ojs5** — Note p. Live-probed 2026-09-27 on both Settings tabs.
@@ -3488,7 +3488,7 @@ Issue report: [pkp-e2e#276](https://github.com/pkp/e2e/issues/276) ([docs/issues
 www.doaj.org). Live-probed 2026-09-27: `POST
 …/DOAJExportPlugin/exportSubmissions` answered 500 twice, for journals
 with and without an ISSN.
-Issue report: [pkp-e2e#274](https://github.com/pkp/e2e/issues/274) ([docs/issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md](../../../../docs/issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md)).
+Issue report: [pkp-e2e#274](https://github.com/pkp/e2e/issues/274), closed 2026-12-17 with the fix on `main` and 3.5 (PubMed `pkp/ojs#6208` / `#6209`, DOAJ `pkp/ojs#6233` / `#6234`), which `ore` does not carry; the report and its walk were deleted then.
 
 <a id="fn-f-ojs8"></a>
 **f-ojs8** — Notes r, u. Live-probed 2026-09-27: "Register" posted

@@ -1,8 +1,8 @@
 // Helpers of walk.js (issue report docs/issues/pkp-lib-13915a-pubmed-title-html-as-text.md).
 // Requiring this file runs nothing. The title edit and the publish are copied from
 // ../articles-report-title-html-codes/lib.js and ../older-version-tab-current-title/lib.js,
-// the PubMed page helpers from ../pubmed-doaj-export-needs-outside-sites/lib.js, so this
-// folder stays self-contained.
+// the PubMed page helpers from pkp-e2e#274's walk (pubmed-doaj-export-needs-outside-sites,
+// deleted when that issue closed on 2026-12-17), so this folder stays self-contained.
 const fs = require('fs');
 const path = require('path');
 const {idle, serverLog} = require('../../../probe');
@@ -16,8 +16,8 @@ const TITLE = 'titleAbstract-title-control-en';
 
 /**
  * The Preconditions' "the server reaches NLM's website": the test install's config points
- * `[proxy]` at a dead port (harness), which makes every PubMed export fail its DTD check
- * (docs/issues/U63-OJS4-OJS7-pubmed-doaj-export-needs-outside-sites.md). Empty the two keys in
+ * `[proxy]` at a dead port (harness), which made every PubMed export fail its DTD check
+ * until `pkp/ojs#6208` (pkp-e2e#274, closed). Empty the two keys in
  * the fleet's own config, as a team install has them. Returns the lines before and after.
  */
 function clearDeadProxy(app) {
