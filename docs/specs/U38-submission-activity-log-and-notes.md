@@ -927,10 +927,14 @@ out of time order (the seeded file lines above "Article submitted");
 `SUBMISSION_LOG_FILE_REVISION_UPLOAD`; `ReviewChangeLinkAction`
 (`common.viewChanges` "View changes", window `submission.event.viewReview`
 "View Review", `SubmissionReviewEventLogGridHandler::viewReviewChange()`)
-for the four `*_MODIFIED` review types and, since pkp/pkp-lib#13869,
-`SUBMISSION_LOG_REVIEW_AUTHOR_RESPONSE_SUBMITTED` and `…_MODIFIED`
-(rendered by `SubmissionGenericFieldChangedEventLogFormatter`; the author
-response spec's note p), unless the reader is an assigned author; `EmailLinkAction` (`submission.event.viewEmail` "View Email", an
+for the four `*_MODIFIED` review types, and, since pkp/pkp-lib#14059
+(from pkp/pkp-lib#13869 until then, `ReviewChangeLinkAction`),
+`GenericSubmissionChangeLinkAction` (`common.viewChanges` "View changes",
+window "View changes",
+`SubmissionEventLogGridHandler::viewGenericSubmissionChange()`, rendered
+by `SubmissionGenericFieldChangedEventLogFormatter`; the author response
+spec's note p) for `SUBMISSION_LOG_REVIEW_AUTHOR_RESPONSE_SUBMITTED` and
+`…_MODIFIED`, each unless the reader is an assigned author; `EmailLinkAction` (`submission.event.viewEmail` "View Email", an
 `AjaxModal` on `viewEmail`) for every email entry. `gridRow.tpl` puts
 default-position actions behind `a.show_extras` (screen-reader text
 `grid.settings` "Settings") and a `row_controls` row. Live-probed
