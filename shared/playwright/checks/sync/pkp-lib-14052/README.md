@@ -18,7 +18,9 @@ ojs#6281, ops#1600). bozana. An empty text node is appended to the element (`mai
 - The PRs' own unit tests (`TitleFaceMarkupTest`, `AbstractJatsTest`, `PeerReviewCompetingInterestTest`) ran from each
   checkout with `lib/pkp/lib/vendor/bin/phpunit --configuration lib/pkp/tests/phpunit.xml`, `config.inc.php` linked to
   the dataset config for the run.
-- The issue's own steps through the screens: `../crossref-ojs-128/walk.js` (PROBE_RUN=head) on dataset fleet 3.
+- The issue's own steps through the screens: `walk.js` with `lib.js`, pkp-e2e#1259's walk (moved here from
+  `../crossref-ojs-128/` at the merge, its report and `fix.diff` deleted), on dataset fleet 3 (`PROBE_RUN=head` at the PR
+  heads, `PROBE_RUN=merged` at the merged tips); its header has the commands.
 - Read 2026-12-17. Unit tests green on every line under PHP 8.3 and 8.2 (`main` 25+29+9, 3.5 and 3.4 13; 3.4 OPS
   after its dataset fleet was reset). Walk at the heads: OJS `<title><i>The Signalling Theory Dividends Version 2</i></title>`
   and `<jats:p><jats:italic>a<jats:bold>b</jats:bold></jats:italic><jats:bold>c</jats:bold></jats:p>` each on one
@@ -31,3 +33,5 @@ ojs#6281, ops#1600). bozana. An empty text node is appended to the element (`mai
   no text split; `compare.py` leaves it out). libxml 2.15.2.
 - `run.sh` switches the Crossref plugin off in the database before each drive: on a journal an enabled plugin fails to
   register on the command line (U45 OJS17, pre-existing), and each drive switches it on itself.
+- Merged 2026-12-17 as reviewed (each app PR a merge commit of the reviewed head on the reviewed base, the trees the
+  heads'): the walk at OJS `main` `5fec455272` and OPS `main` `032b7c1403` gives the issue's Expected on both.

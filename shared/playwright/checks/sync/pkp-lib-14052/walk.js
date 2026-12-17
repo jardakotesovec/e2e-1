@@ -1,4 +1,5 @@
-// Issue report docs/issues/2026-12-17-crossref-ojs-128.md (U45 A33; pkp/pkp-lib#13912, crossref-ojs#128 and
+// The walk of pkp-e2e#1259's issue report (U45 A33, retired by pkp/pkp-lib#14052; moved here from
+// checks/sync/crossref-ojs-128/ at the merge, the report and its fix.diff deleted; pkp/pkp-lib#13912, crossref-ojs#128 and
 // crossref-ops#85): the report's Steps to reproduce, walked through the screens on PKP's default test dataset
 // (a dataset fleet, harness.md "Dataset fleets"), context `publicknowledge`, as the dataset's own `dbarnes`.
 // OJS (submission 1) and OPS (preprint 2); OMP has no Crossref plugin. The kit builds nothing, and the
@@ -22,9 +23,8 @@
 //
 // Reset first:  npm run fleet-prep -- --feature issues-ir1217a --dataset 3 --reset --apps ojs,ops
 // Run (main):   bin/app-lock.sh shared ojs,ops -- env PROBE_FEATURE=issues-ir1217a PROBE_AGENT=ir1217a \
-//                 node bin/probe.js all shared/playwright/checks/sync/crossref-ojs-128/walk.js [neighbour]
-// The fix:      node bin/try-fix.js apply shared/playwright/checks/sync/crossref-ojs-128/fix.diff <ojs|ops>
-//               (PROBE_RUN=fix for the steps, nb-in for the neighbour; nb-out with the fix reverted)
+//                 node bin/probe.js all shared/playwright/checks/sync/pkp-lib-14052/walk.js [neighbour]
+// The fix:      merged (pkp/pkp-lib#14052); run at the apps' `main` it shows the Expected.
 // Facts: .reports/<feature>/ir1217a/a33-<mode>-facts[-<run>]-<app>.json, files a33-<mode>-step13-export-<n>[-<run>]-<app>.xml
 const fs = require('fs');
 const path = require('path');

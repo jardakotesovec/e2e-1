@@ -1,4 +1,4 @@
-// Helpers of walk.js (issue report docs/issues/2026-12-17-crossref-ojs-128.md). Requiring this file runs
+// Helpers of walk.js (pkp-e2e#1259's walk, kept with pkp/pkp-lib#14052's review). Requiring this file runs
 // nothing. workflowFrame, setupCrossref, unpostShown, publishShownVersion, assignDois,
 // exportDois, abstractsOf and titlesOf are copied from ../../issues/crossref-abstract-paragraphs-merged/lib.js
 // (itself from earlier Crossref walks), so this folder stays self-contained; formatTitleAndAbstract is new.
