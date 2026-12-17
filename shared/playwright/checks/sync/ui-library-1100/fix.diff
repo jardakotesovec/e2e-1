@@ -1,0 +1,14 @@
+diff --git a/src/managers/ReviewRoundResponseManager/AuthorResponseRequestManager/AuthorResponseRequestManagerStore.js b/src/managers/ReviewRoundResponseManager/AuthorResponseRequestManager/AuthorResponseRequestManagerStore.js
+index b460181d..f1cd49fd 100644
+--- a/src/managers/ReviewRoundResponseManager/AuthorResponseRequestManager/AuthorResponseRequestManagerStore.js
++++ b/src/managers/ReviewRoundResponseManager/AuthorResponseRequestManager/AuthorResponseRequestManagerStore.js
+@@ -84,6 +84,9 @@ export const useReviewRoundAuthorResponseRequestStore = defineComponentStore(
+ 
+ 		// A submitted response stays visible even once its author is unassigned or disabled, so it can still be managed
+ 		const authorRows = computed(() => {
++			if (!participants.value || !publication.value) {
++				return [];
++			}
+ 			const rows = [...authors.value];
+ 			const submitter = reviewRound.value.authorResponse?.submittedByUser;
+ 
