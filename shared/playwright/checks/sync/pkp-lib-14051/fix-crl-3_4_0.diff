@@ -1,0 +1,11 @@
+--- a/CrossrefReferenceLinkingPlugin.php
++++ b/CrossrefReferenceLinkingPlugin.php
+@@ -407,7 +407,7 @@
+     public function extractDoi(string $rawCitation): ?string
+     {
+         // Old DOIs can contain a part like <0130:DNF>. They are matched whole and refused below, so that no cut DOI is returned.
+-        if (!preg_match('/(doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)(10[.][0-9]{4,}\/(?:[^\s"<>]|<[a-z]?[0-9][\w-]*:[\w:-]*>)+)/i', $rawCitation, $matches)) {
++        if (!preg_match('/(doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)(10[.][0-9]{4,}\/(?:[^\s"<>]|<(?:[a-z]?[0-9][\w-]*)?:[\w:-]*>)+)/i', $rawCitation, $matches)) {
+             return null;
+         }
+         $isLink = stripos($matches[1], 'http') === 0;

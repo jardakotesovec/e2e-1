@@ -1,4 +1,5 @@
-{"extract":[
+{
+"extract": [
 "Smith J. Title [doi:10.1234/jx.2015.3].",
 "Smith J. Title. https://doi.org/10.1002/%28SICI%291097-0258",
 "Smith J. Title. https://doi.org/10.1002/%28sici%291097-0258%28199806%2917%3a11%3c1261%3a%3aaid-sim807%3e3.0.co%3b2-z",
@@ -23,15 +24,37 @@
 "X. https://doi.org/10.1234/a%E2%80%AEb",
 "X. https://doi.org/10.1234/%5Bx%5D",
 "X. https://doi.org/10.1234/abc]. Ref [12]",
-"Ref [12] doi:10.1234/abc"
+"Ref [12] doi:10.1234/abc",
+"X. https://doi.org/10.1002%2Fsim.4780",
+"X. https://doi.org/10.1002%2Fsim.4780. Data at http://example.org/d",
+"X. doi:10.1002%2Fsim.4780",
+"X. https://doi.org/10.1002%2fsim.4780",
+"X. https://dx.doi.org/10.1002%2F%28SICI%291097-0258",
+"Lorenz EN. J Atmos Sci. 1963. doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2",
+"Lorenz EN. (https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2).",
+"X. doi:10.1002/(SICI)1097-0258(19980815/30)17:15/16<1661::AID-SIM968>3.0.CO;2-2",
+"X. doi:10.1002/(SICI)1099-1255(199609)11:5<::AID-JAE408>3.0.CO;2-R",
+"X. doi:10.1234/abc<o:p></o:p>",
+"X. doi:10.1234/abc<jats:p>more</jats:p>",
+"X. <i>doi:10.1234/abc</i>",
+"X. <a href=\"https://doi.org/10.5555/x.1\">https://doi.org/10.5555/x.1</a>",
+"X. <https://doi.org/10.1234/abc>",
+"X. https://doi.org/10.1234/x<1:a>y",
+"X. https://doi.org/10.1234/x<1:a>y and http://example.org/z",
+"X. https://doi.org/10.1234/.",
+"X. https://doi.org/10.1234/abc%ZZ",
+"X. doi:10.1234/x<1:a>y"
 ],
-"valid":[
+"valid": [
 "10.1002/abc<b>",
 "10.1002/<script>alert(1)</script>",
 "10.1234/abc<b>",
 "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2",
 "https://doi.org/10.1002/abc%3Cb%3E",
 "https://doi.org/10.1234/abc%3Cb%3E",
-"10.1234/café",
-"https://doi.org/10.1234/caf%C3%A9"
-]}
+"10.1234/caf\u00e9",
+"https://doi.org/10.1234/caf%C3%A9",
+"doi:10.1002/(SICI)1097-0258(19980815/30)17:15/16<1661::AID-SIM968>3.0.CO;2-2",
+"https://doi.org/10.1002%2Fsim.4780"
+]
+}

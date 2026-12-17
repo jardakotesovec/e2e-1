@@ -1249,11 +1249,11 @@ entry notes otherwise; the team settles them on spec review.
 | [A25](#a25) | A DOI an editor corrects in "Edit citation" before the lookup starts is replaced by the reference text's DOI | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
 | [A29](#a29) | A web address with an apostrophe in a reference links to the address cut at the apostrophe, on the published page and on the References page | 🐞 | medium | issues (claude), 2026-10-23 — re-verified |
 | [A30](#a30) | On the published page, a web address in brackets in a reference links with the closing bracket included | 🐞 | minor | — |
+| [A31](#a31) | A DOI link written with its slash encoded gives the reference no DOI and becomes its web address | 🐞 | minor | bozana, 2026-12-17 |
 | [A11](#a11) | Readers never see data citations, though the editors' table says they appear alongside the references | ❓ | user-visible | — |
 | [A17](#a17) | "Edit" accepts a repeated reference that "Add" drops | ❓ | minor | — |
 | [A26](#a26) | Whether a lookup that finishes after an editor filled a reference in by hand replaces what was typed has not been seen | ❓ | user-visible | — |
 | [A27](#a27) | On a refused data citation panel, "Jump to next error" and the screen reader's "Go to {field}" buttons leave the cursor on the button | ❓ | minor | — |
-| [A31](#a31) | A DOI link written with its slash encoded gives the reference no DOI and becomes its web address | ❓ | minor | — |
 
 ### All apps
 
@@ -1545,7 +1545,7 @@ Basis: probe, 2026-10-21. <sup>f-a30</sup>
 Report: paused — written and read 2026-10-23, held until a related item is settled before it is published (2026-10-23)
 
 <a id="a31"></a>
-**A31 — A DOI link written with its slash encoded gives the reference no DOI and becomes its web address** · ❓ · minor.
+**A31 — A DOI link written with its slash encoded gives the reference no DOI and becomes its web address** · 🐞 · minor.
 A reference that ends "https://doi.org/10.1002%2Fsim.4780", a link
 doi.org opens, gets no DOI when identifiers are picked out (Rule 11):
 the link is taken as the reference's web address instead, so the
@@ -1556,6 +1556,12 @@ does? Lean: yes, for links only ("doi:10.1002%2Fsim.4780" is no link);
 the issue that decodes DOIs taken from links, pkp/pkp-lib#14051,
 names no exception.
 Basis: code read and driven, 2026-12-17. <sup>f-a31</sup>
+Report: none — pkp/pkp-lib#14053, under review, fixes it; its merge retires the entry (2026-12-17)
+
+> **Reviewed — bozana, 2026-12-17**: confirmed 🐞 (was ❓). Ruling: a
+> doi.org or dx.doi.org link with "%2F" after the prefix gives its DOI,
+> decoded; links only, "doi:10.1002%2Fsim.4780" stays no DOI.
+> pkp/pkp-lib#14053 (and #14054 on `ore`) does it.
 
 
 ### Retired

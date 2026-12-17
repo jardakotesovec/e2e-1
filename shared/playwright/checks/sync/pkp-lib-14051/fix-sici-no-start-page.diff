@@ -1,0 +1,26 @@
+diff --git a/classes/pid/Doi.php b/classes/pid/Doi.php
+index 9be5179732..88aceb7c5d 100644
+--- a/classes/pid/Doi.php
++++ b/classes/pid/Doi.php
+@@ -26,7 +26,7 @@ class Doi extends BasePid
+         // doi:10.1002/tox.20155 https://doi.org/10.1002/tox.20155
+         // A link can have the "/" after the prefix encoded: https://doi.org/10.1002%2Ftox.20155
+         // Old DOIs can contain a part like <0130:DNF>, other "<" and ">" are HTML
+-        '/(?:(?:doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)10[.][0-9]{4,}\/|https?:\/\/(?:dx\.|www\.)?doi\.org\/10[.][0-9]{4,}%2F)(?:[^\s"<>]|<[a-z]?[0-9][\w-]*:[\w:-]*>)+/i'
++        '/(?:(?:doi:\s*|https?:\/\/(?:dx\.|www\.)?doi\.org\/)10[.][0-9]{4,}\/|https?:\/\/(?:dx\.|www\.)?doi\.org\/10[.][0-9]{4,}%2F)(?:[^\s"<>]|<(?:[a-z]?[0-9][\w-]*)?:[\w:-]*>)+/i'
+     ];
+ 
+     /** @copydoc BasePid::validationRegexes */
+diff --git a/tests/classes/pid/PidExtractionTest.php b/tests/classes/pid/PidExtractionTest.php
+index 400fab12cc..43e4a1d588 100644
+--- a/tests/classes/pid/PidExtractionTest.php
++++ b/tests/classes/pid/PidExtractionTest.php
+@@ -60,6 +60,8 @@ class PidExtractionTest extends PKPTestCase
+             [Doi::class, 'Smith J. Title. <a href="https://doi.org/10.1234/abc">https://doi.org/10.1234/abc</a>', '10.1234/abc'],
+             [Doi::class, 'Smith J. Title. <i>doi:10.1234/abc</i>', '10.1234/abc'],
+             [Doi::class, 'Smith J. Title. doi:10.1234/abc<o:p></o:p>', '10.1234/abc'],
++            [Doi::class, 'Kaplan S. Title. doi:10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3', '10.1002/1097-0142(197704)39:4+<::aid-cncr2820390801>3.0.co;2-3'],
++            [Doi::class, 'Kaplan S. Title (https://doi.org/10.1002/1097-4679(196901)25:1<::aid-jclp2270250101>3.0.co;2-g).', '10.1002/1097-4679(196901)25:1<::aid-jclp2270250101>3.0.co;2-g'],
+             // Only links are percent-encoded, and only a valid DOI is decoded.
+             [Doi::class, 'Smith J. Title. doi:10.1002%2Fsim.4780', ''],
+             [Doi::class, 'Smith J. Title. https://doi.org/10.1002%2Fa%20b', ''],
