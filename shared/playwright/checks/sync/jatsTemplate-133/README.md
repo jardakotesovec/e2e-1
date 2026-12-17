@@ -42,3 +42,8 @@ The JATS Template plugin's `<body>` from an HTML galley, with the galley's parag
   (`main`) or `<body/>` (3.5) and the TXT galley's paragraph; with `fix-r2-*.diff` the TXT galley's paragraph
   again. A helper printing only spaces and a newline gives a `<p>` of whitespace at the bases and the heads, and
   the fix skips it too.
+- Round 3, 2026-12-17, the plugin at #133 `2079fa45c6` and #132 `acdeb6072f` (round 2's heads plus item 5's fix, as
+  `fix-r2-*.diff` has it), fresh dataset fleets: the walk (steps and nb) and the twelve cases as in round 2 on both
+  branches (`t03-empty.txt`: no body on `main`, `<body/>` on 3.5, as at the bases), all DTD-valid; `pdf-only.php`
+  as at the bases; `empty-first.sh` with the empty helper and with one printing only spaces and a newline gives the
+  TXT galley's paragraph on both branches.
