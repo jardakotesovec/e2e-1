@@ -937,8 +937,8 @@ has three tokens, each in its own `gh` folder:
   pkp's own repositories. It exists for two: the "Related to" link
   between a pkp-e2e issue and the pkp-lib issue that is the same bug
   (REPORT.md "As a GitHub issue"), and the pull requests of the UI
-  dependency update on pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops and
-  pkp/pkp-lib (`DEP-UPDATE.md`). GitHub writes the link on both
+  dependency update on pkp/ui-library and pkp/pkp-lib, and on an app
+  only when its own code changes (`DEP-UPDATE.md`). GitHub writes the link on both
   issues, so the default token, which covers one of them, is refused.
   Only `bin/hk.mjs` uses it for the link (`hk file --post` and
   `hk related --post`), the dependency update for its pull requests,
@@ -953,8 +953,8 @@ has three tokens, each in its own `gh` folder:
 - `~/.config/gh-ci`, for the bot's own account: the runner repo
   `pkp-e2e-bot/e2e` (contents, workflows and actions there; "CI") and
   the bot's forks of ui-library, ojs, omp, ops and pkp-lib, which hold
-  the branches of the UI dependency update's pull requests
-  (`DEP-UPDATE.md`). pkp's repos refuse it, so `bin/ci.js` uses it only
+  the UI dependency update's branches: those of its pull requests and
+  the apps' that its CI run checks (`DEP-UPDATE.md`). pkp's repos refuse it, so `bin/ci.js` uses it only
   for its calls to the runner, and reads pkp/e2e with the default
   login; the dependency update uses it only to push to the forks.
 

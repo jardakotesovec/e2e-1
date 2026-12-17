@@ -8,12 +8,21 @@ which OJS, OMP and OPS install as an npm workspace (ui-library's README,
 
 This session moves that list forward. It updates the packages, puts the
 update through the checks a code change gets, makes the changes our own
-code needs to keep working, and opens pull requests for the maintainer
-to review and merge. The question it answers for him is: **does this
-update break anything, and what did we have to change for it?**
+code needs to keep working, and opens a pull request on ui-library for
+the maintainer to review and merge. The question it answers for him
+is: **does this update break anything, and what did we have to change
+for it?**
 
 It works on `main` only. The stable versions and `ore` keep the
 dependencies they have.
+
+The apps get no pull request of their own. Once a ui-library or
+pkp-lib commit lands on `main`, PKP's submodule update
+(pkp/pkp-lib#14035, `submodule-update.yml` in each app) pushes the new
+pointer and the `package-lock.json` that `npm run sync-lock` gives to
+`main` of OJS, OMP and OPS. The run still builds the apps' side on
+branches of the bot's forks, because the suites need an app whose
+lockfile has moved (step 5), but nothing proposes those branches.
 
 ## What a run may write on GitHub
 
@@ -22,10 +31,13 @@ a fix asked for in the thread, `MAINTENANCE.md` "Fix PRs on request"),
 and it writes only this:
 
 - branches on the bot's own forks: `pkp-e2e-bot/ui-library`, `/ojs`,
-  `/omp`, `/ops` and `/pkp-lib`;
-- pull requests from those branches to `main` of pkp/ui-library,
-  pkp/ojs, pkp/omp, pkp/ops and, when `lib/pkp` had to change,
-  pkp/pkp-lib.
+  `/omp`, `/ops` and `/pkp-lib` (the apps' only for the checks);
+- a pull request from the ui-library branch to `main` of
+  pkp/ui-library and, when `lib/pkp` had to change, one from the pkp-lib
+  branch to pkp/pkp-lib. An app gets one only when its own code (its
+  `js`, its templates) had to change, and that pull request carries
+  that change alone: the pointer and the lockfile are the submodule
+  update's.
 
 It never pushes to a pkp repository, never merges or closes a pull
 request, and writes no comment, review or label there. Everything else
@@ -61,9 +73,9 @@ A package named in `docs/tracking/dep-updates.md` as held is left out
 unless the message names it.
 
 One run makes one set of pull requests. While an earlier set is still
-open, a new run stops and says so: two sets would both rewrite the
-lockfiles. "Update the dependency PRs" is the message for a change to
-the open set: what the maintainer asks for in that message, or in the
+open, a new run stops and says so: two sets would both rewrite
+ui-library's lockfile. "Update the dependency PRs" is the message for a
+change to the open set: what the maintainer asks for in that message, or in the
 review comments it points to, is done on the same branches.
 
 ## The steps
@@ -103,8 +115,9 @@ review comments it points to, is done on the same branches.
    what it changes, in the repository the code lives in. In each app,
    point `lib/ui-library` (and `lib/pkp`, when it changed) at the new
    commit, run `npm run sync-lock` and commit the pointer and
-   `package-lock.json` with the general message `Submodule update`
-   (without the `##<fork>/<branch>##` ending PKP's convention has).
+   `package-lock.json` with the general message `Submodule update`:
+   the same commit the submodule update makes after the merge, here
+   only so the checks run what `main` will be.
    No commit names a pkp-lib issue: a dependency update has none of its
    own (the maintainer's ruling, 2026-12-14).
 
@@ -147,19 +160,23 @@ review comments it points to, is done on the same branches.
    the pull request.
 
 7. **Open the pull requests.** Push the branches to the forks
-   (`GH_CONFIG_DIR=~/.config/gh-ci git push <fork's URL> <branch>`) and
-   open the ui-library pull request first, then pkp-lib's when there is
-   one, then the three apps', each naming the others
-   (`GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<repo> --head pkp-e2e-bot:<branch>`), each
-   the ui-library pull request titled like its commit (step 4) and the
-   apps' titled the same. The ui-library pull request carries the report;
-   the others link to it. The report, for a reviewer who has not
-   followed the run:
+   (`GH_CONFIG_DIR=~/.config/gh-ci git push <fork's URL> <branch>`), the
+   apps' too, since the CI run of step 5 names them. Open the ui-library
+   pull request, then pkp-lib's when there is one, and an app's only in
+   the case "What a run may write" names
+   (`GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<repo> --head pkp-e2e-bot:<branch>`).
+   Each is titled like the ui-library commit (step 4) and names the
+   others. A pkp-lib pull request says it is to be merged together
+   with ui-library's: each merge starts the apps' submodule update
+   on its own. The ui-library pull request carries the report; the
+   others link to it. The report, for a reviewer who has not followed
+   the run:
    - the table of the batch from step 2, each package with its answer
      from step 3 in a sentence;
    - what was changed in our code, and why, per commit;
-   - the checks that ran and their result, with the CI run's link, and
-     the bundle sizes before and after;
+   - the checks that ran and their result, with the CI run's link and
+     the apps' branches it ran (the commit the submodule update will
+     make), and the bundle sizes before and after;
    - what was walked by hand, and what was seen;
    - what was held, and why;
    - what is left for the reviewer: the visual differences Chromatic
@@ -168,16 +185,19 @@ review comments it points to, is done on the same branches.
    The description ends by tagging the maintainer, `@jardakotesovec`,
    with no "Generated with Claude Code" line: the bot's account already
    says who wrote it (the maintainer's ruling, 2026-12-14). The same
-   holds for the apps' descriptions.
+   holds for the other pull requests' descriptions.
 
-8. **Read the pull requests' own checks.** The app repositories run
-   their Cypress and PHPUnit jobs and this suite once more; ui-library
-   runs its tests and Chromatic. Wait for them. A red one that the
+8. **Read the pull requests' own checks.** ui-library runs its tests
+   and Chromatic, pkp-lib (when there is a pull request) its own jobs.
+   Wait for them. The apps' Cypress and PHPUnit jobs run only after the
+   merge, on the submodule update's push, and the upstream session
+   reads them there ("After the review"). A red one that the
    update caused goes back to step 6, and its fix is pushed to the
    same branch.
 
 9. **Record and report.** Write the open set into `dep-updates.md`:
-   the date, the pull requests, the companion branch if any. Commit and
+   the date, the pull requests, the apps' branches on the forks, the
+   companion branch if any. Commit and
    push this repo. Post on Mattermost, tagging @jarda.kotesovec: what
    was updated in one line, the ui-library pull request's link, what
    was changed in our code, what was held, and anything the reviewer
@@ -185,9 +205,15 @@ review comments it points to, is done on the same branches.
 
 ## After the review
 
-Merging is the maintainer's. The next run, whatever it was started
-for, first looks at the open set in `dep-updates.md`: once its pull
-requests are merged or closed it deletes the row and the forks'
-branches, merges the companion branch's test changes the usual way,
-and goes on. A held package stays in the file until a run gets it
+Merging is the maintainer's. The merge starts the submodule update,
+whose "Submodule update" commits on the apps' `main` the upstream
+session reads like any other (`MAINTENANCE.md`): it sets their trees
+against the apps' branches the run checked, and reads the apps' own
+Cypress and PHPUnit jobs and this suite at those commits. A red one
+the update caused is a regression of the usual kind.
+
+The next run, whatever it was started for, first looks at the open
+set in `dep-updates.md`: once its pull requests are merged or closed it
+deletes the row and the forks' branches (the apps' included), merges
+the companion branch's test changes the usual way, and goes on. A held package stays in the file until a run gets it
 through or the maintainer says it stays where it is.
