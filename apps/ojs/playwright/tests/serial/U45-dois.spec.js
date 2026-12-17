@@ -911,6 +911,9 @@ test.describe('DOIs (serial)', () => {
             for (const r of taRecords) {
                 expect(r.title).toBe(TARDIGRADE_SAVED.title);
                 expect(r.subtitle).toBe(TARDIGRADE_SAVED.subtitle);
+                // Its abstract (Rule 29b, pkp/pkp-lib#13912): one `<jats:abstract>` in
+                // English, its one paragraph the seeded plain-text abstract.
+                expect(r.abstracts).toEqual([{lang: 'en', paragraphs: [expect.stringMatching(/^Seeded abstract for \S+\.$/)]}]);
             }
             expect(taFile).not.toContain('&amp;amp;');
             expect(taFile).not.toContain('&lt;i&gt;');

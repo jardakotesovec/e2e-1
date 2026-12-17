@@ -403,6 +403,9 @@ test.describe('ORCID integration', () => {
         const about = new AboutOrcidPage(page);
         await about.goto(tag);
         await expect(about.header).toContainText(`Scratch context ${tag}`);
+        // The browser tab names the page before the server (pkp/pkp-lib#13656;
+        // the "ORCID Authorization" page still does not: register A15).
+        await expect(page).toHaveTitle(`What is ORCID? | Scratch context ${tag}`);
         await expect(about.footer).toBeVisible();
         await expect(about.footerBrandLink(tag)).toBeVisible();
         // "Public Sandbox": the "How and why" section has its text but no

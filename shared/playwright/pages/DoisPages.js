@@ -1222,7 +1222,9 @@ exports.crossmarkBlock = crossmarkBlock;
  * journal's `journal_article`, a preprint server's `posted_content`. Each
  * record's DOI and address (its `doi_data`, Rule 33b) and its `<title>` and
  * `<subtitle>` inner XML as written (null when absent), so the markup and
- * the entities are read as the file holds them.
+ * the entities are read as the file holds them; and its abstracts, one per
+ * `<jats:abstract>`: the `xml:lang` and the inner XML of each top-level
+ * `<jats:p>`, as written.
  *
  * @param {string} xml
  */
@@ -1235,12 +1237,17 @@ function crossrefRecords(xml) {
         const inner = titles ? titles[1] : '';
         const title = inner.match(/<title>([\s\S]*?)<\/title>/);
         const subtitle = inner.match(/<subtitle>([\s\S]*?)<\/subtitle>/);
+        const abstracts = [...body.matchAll(/<jats:abstract\b([^>]*)>([\s\S]*?)<\/jats:abstract>/g)].map((a) => ({
+            lang: (a[1].match(/xml:lang="([^"]*)"/) || [])[1] || null,
+            paragraphs: [...a[2].matchAll(/<jats:p>([\s\S]*?)<\/jats:p>/g)].map((p) => p[1]),
+        }));
         records.push({
             element: m[1],
             doi: data ? data[1].trim() : null,
             resource: data ? data[2].trim() : null,
             title: title ? title[1] : null,
             subtitle: subtitle ? subtitle[1] : null,
+            abstracts,
         });
     }
     return records;

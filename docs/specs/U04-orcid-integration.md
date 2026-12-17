@@ -214,6 +214,9 @@ group" or "Anonymous" contributor's form has no ORCID iD field
    name, ORCID iD, and details of your submission." ⚠ [A8](#a8) that line
    says "journal manager" verbatim on presses and preprint servers too. <sup>f</sup>
 
+   ⚠ [A15](#a15) the page's browser tab reads only "| {journal name}",
+   with no page name before it. <sup>[f-a15](#fn-a15)</sup>
+
    The page also opens by address: the journal's address followed by
    `/orcid/verify`. Every link the journal sends carries that address,
    so a stale or truncated link still gets the explanation above.
@@ -223,14 +226,13 @@ group" or "Anonymous" contributor's form has no ORCID iD field
    "Enable ORCID functionality site-wide" is ticked. <sup>f</sup>
 10. **The What-is-ORCID page.** Every journal's public "What is ORCID?"
     page, linked from the ORCID emails and reachable by URL (the journal's
-    address followed by `/orcid/about`), explains the iD and its use.
-    ⚠ [A15](#a15) the
-    browser tab of this page and of the "ORCID Authorization" page (Rule 9)
-    reads only "| {journal name}", with no page name before it.
+    address followed by `/orcid/about`), explains the iD and its use. Its
+    browser tab reads "What is ORCID? | {journal name}".
     ⚠ [A28](#a28) the same address typed at the site level, with `index`
     in place of the journal's path, shows a blank page instead, unless
     "Enable ORCID functionality site-wide" is ticked. Then the page
-    shows, and its browser tab is empty [A15](#a15). <sup>f</sup>
+    shows, and its browser tab reads "What is ORCID?", with no journal
+    name after it. <sup>f</sup> <sup>[f-a15](#fn-a15)</sup>
     10a. **The member sentence.** Only a journal whose ORCID tab has
     Member (or Member Sandbox) saved says, in its "How and why we collect
     ORCID iDs?" section, "publication metadata will automatically be
@@ -584,7 +586,8 @@ the footnote. <sup>s</sup>
 
    - **The "What is ORCID?" page**: type the first journal's
      `/orcid/about` address. The "What is ORCID?" page renders inside the
-     journal's own header and footer.
+     journal's own header and footer, and the browser tab reads "What is
+     ORCID? | {journal name}".
    - **The "ORCID Authorization" page**: type the first journal's
      `/orcid/verify` address. The "ORCID Authorization" page answers "Your
      ORCID iD could not be verified. The link is no longer valid." and
@@ -784,7 +787,7 @@ Left out of the scenarios above, by reason:
   - the guard for A4 (issue report `docs/issues/U04-A4-what-is-orcid-link-opens-sign-in.md`): once fixed, Scenario 2 presses "What is ORCID?" on the profile Identity tab and the registration page and expects the "What is ORCID?" page (scenario 2's "What is ORCID?" bullet, which no suite asserts while A4 stands). [report 2026-10-03]
   - the guard for A11 (issue report `docs/issues/U04-A11-orcid-tabs-named-after-old-plugin.md`): once fixed, in French (Canada), both ORCID tabs (the site's and the journal's) read "ORCID". [report 2026-10-03]
   - the guard for A14 (issue report `docs/issues/U04-A14-orcid-reauthorization-link-blank-page.md`): once fixed, a contributor verified under the public API follows "Requesting updated ORCID record access" after the journal moved to the member API and lands on the "ORCID Authorization" page, not a blank page. [report 2026-10-07]
-  - the guard for A15 (issue report `docs/issues/U04-A15-orcid-pages-tab-no-page-name.md`): once fixed, the "What is ORCID?" and "ORCID Authorization" pages' browser tab reads "What is ORCID? | {journal name}" and "ORCID Authorization | {journal name}". [report 2026-10-07]
+  - the guard for A15 (issue report `docs/issues/U04-A15-orcid-pages-tab-no-page-name.md`): once fixed, the "ORCID Authorization" page's browser tab reads "ORCID Authorization | {journal name}" (Rule 9). [report 2026-10-07]
   - the guard for A17 (issue report `docs/issues/U04-A17-orcid-locked-tab-save-switches-journal-on.md`): once fixed, a Journal Manager saves "City" on the journal's locked ORCID tab while the site-wide switch is on, the Site Administrator turns the switch off, and the journal's "Enable ORCID functionality" reads unticked (Rule 3). [report 2026-10-19]
   - the guard for A22 (issue report `docs/issues/U04-A22-orcid-landing-silent-on-deposit.md`): once fixed, a contributor of a published article on a member-API journal or preprint server completes the emailed authorization and the "ORCID Authorization" page adds "The submission has been added to your ORCID record." (Side effects). [report 2026-10-19]
   - the guard for A18 (issue report `docs/issues/U04-A18-orcid-popup-blank-when-orcid-unreachable.md`): once fixed, a sign-in popup coming back while the journal's server cannot reach ORCID closes with a message opening "ORCID authorization failed:", on the profile's Identity tab as Rule 6d's notice and on the registration page as an alert in the popup, the form keeping what was typed; on the registration page a refusal of the journal's credentials ends the same way (Rules 5, 6d, 7). [incidental 2026-10-19]
@@ -810,7 +813,7 @@ Left out of the scenarios above, by reason:
   - A23 (an edit of a published item re-sending the work to the contributors' records; Rule 11)
   - A13 (no "Delete" for the owner's unauthenticated iD on the Identity tab; Actors row 4, Rule 6c; scenario 3 marks it)
   - A14 (the re-authorization email's link failing with a server error; Rule 11)
-  - A15 (the public ORCID pages' browser tab showing no page name; Rule 10)
+  - A15 (the "ORCID Authorization" page's browser tab showing no page name; Rule 9)
   - A28 (the "What is ORCID?" address typed at the site level showing a blank page; Rule 10)
   - A31 (the "ORCID Authorization" address typed at the site level showing a blank page; Rule 9)
   - A29 (the "What is ORCID?" page's iD icon loaded from ORCID's web site, broken where it cannot be reached; Rule 10b)
@@ -874,7 +877,7 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A8](#a8) | A press's or preprint server's ORCID verification failure page says to contact "the journal manager" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | In 32 interface languages, both ORCID settings tabs carry the name of the retired ORCID Profile plugin | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A14](#a14) | A contributor following the "Requesting updated ORCID record access" link gets a blank page and can never allow deposits | 🐞 | medium · crash: server | issues (claude), 2026-10-07 — re-verified |
-| [A15](#a15) | The "What is ORCID?" and "ORCID Authorization" pages' browser tab shows only "| {journal name}" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
+| [A15](#a15) | The "ORCID Authorization" page's browser tab shows only "\| {journal name}" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A16](#a16) | "All" under "ORCID request log" writes the feature's informational entries in place of its errors | 🐞 | invisible | — |
 | [A17](#a17) | Saving a journal's locked ORCID tab leaves ORCID on, with no Client ID, after the site-wide ORCID switch is turned off | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
 | [A18](#a18) | The ORCID sign-in popup stays open on a blank page, saying nothing, when ORCID cannot be reached or fails | 🐞 | medium · crash: both | issues (claude), 2026-10-19 — re-verified |
@@ -1056,24 +1059,22 @@ against ORCID's member sandbox. (Rule 11)
 Basis: probe, 2026-10-07. <sup>[f-a14](#fn-a14)</sup>
 
 <a id="a15"></a>
-**A15 — The "What is ORCID?" and "ORCID Authorization" pages' browser tab shows only "| {journal name}"** · 🐞 · low.
+**A15 — The "ORCID Authorization" page's browser tab shows only "| {journal name}"** · 🐞 · low.
 A journal's public pages name themselves in the browser tab before the
-journal's name: "About the Journal | Journal of Public Knowledge". Two
-ORCID pages do not, signed in or out. On the "What is ORCID?" page and
-the "ORCID Authorization" page the tab reads "| Journal of Public
-Knowledge", though each page's heading shows its name. The site-level
-"What is ORCID?" page, which shows only while "Enable ORCID
-functionality site-wide" is ticked, has an empty tab: no page name, and
-no journal name to follow it.
-Every ORCID email links to "What is ORCID?". ORCID sends the
-contributor back to "ORCID Authorization" after they answer an
-authorization request. Both journal pages open by their address on
-every install, whether or not the journal has ORCID turned on, but
-nothing links to them until it does.
-The fix is one attribute in each of the two page templates (the
-site-level page uses the journal's), the way the other public pages
-already pass their title.
-Basis: probe, 2026-12-01. <sup>[f-a15](#fn-a15)</sup>
+journal's name: "About the Journal | Journal of Public Knowledge",
+"What is ORCID? | Journal of Public Knowledge". The "ORCID
+Authorization" page does not, signed in or out: its tab reads "| Journal
+of Public Knowledge" ("| Public Knowledge Press" on a press, "| Public
+Knowledge Preprint Server" on a preprint server), though the page's
+heading shows its name.
+ORCID sends the contributor back to "ORCID Authorization" after they
+answer an authorization request. The page opens by its address on every
+install, whether or not the journal has ORCID turned on, but nothing
+links to it until it does.
+The fix is one attribute in the page's template, the way the other
+public pages already pass their title. (Rule 9)
+Basis: probe, 2026-12-17. <sup>[f-a15](#fn-a15)</sup>
+Report: refresh owed — pkp/pkp-lib#13656 (`93b3d05cb4`, merged 2026-12-16) assigns `pageTitle` in `OrcidHandler::about()`: the journal's and the site-level "What is ORCID?" pages now name themselves; the "ORCID Authorization" page (`OrcidHandler::verify()`, `orcidVerify.tpl`) and `updateScope` do not (2026-12-17)
 
 <a id="a16"></a>
 **A16 — "All" under "ORCID request log" writes the feature's informational entries in place of its errors** · 🐞 · invisible.
@@ -2534,6 +2535,22 @@ with the Public API and placeholder credentials, then restored): the
 site-level `/index.php/index/en/orcid/about` answered 200 with an empty
 `<title>`; `headerHead.tpl` adds "| {name}" only with a context, and
 there is none at the site level.
+Live-probed 2026-12-17 (OJS, OMP, OPS on `main`, pkp-lib at
+`cf1c2c6008`, two runs each, signed out), after pkp/pkp-lib#13656 (`93b3d05cb4`, merged
+2026-12-16), which assigns `pageTitle` `orcid.about.title` in
+`OrcidHandler::about()` and leaves `OrcidHandler::verify()`,
+`updateScope()` and `orcidVerify.tpl` as they were: the `<title>` of
+`…/orcid/about` read "What is ORCID? | Journal of Public Knowledge"
+(OJS), "What is ORCID? | Public Knowledge Press" (OMP) and "What is
+ORCID? | Public Knowledge Preprint Server" (OPS); `…/orcid/verify`
+still read "| Journal of Public Knowledge", "| Public Knowledge Press"
+and "| Public Knowledge Preprint Server"; `…/about` read "About the
+Journal | …", "About the Press | …" and "About the Server | …" as
+before. The site-level `/index.php/index/en/orcid/about` (OJS, the
+site's `orcidEnabled` set to 1, then restored to 0; two runs) answered
+200 with `<title>` "What is ORCID?" and h2 "What is ORCID?"; OMP and
+OPS by code (the same shared handler, and `headerHead.tpl` adds "|
+{name}" only with a context).
 Issue report: [pkp-e2e#933](https://github.com/pkp/e2e/issues/933) ([docs/issues/U04-A15-orcid-pages-tab-no-page-name.md](../issues/U04-A15-orcid-pages-tab-no-page-name.md)).
 
 <a id="fn-a16"></a>
@@ -2771,7 +2788,7 @@ out): unticked as the test installs load, the address answered 500 (the
 same log line, `OrcidManager.php` on both lines); with "Enable ORCID
 functionality site-wide" ticked (Public, placeholder credentials) it
 answered 200 with the site header, h2 "What is ORCID?" and both
-sections (its empty tab: finding A15); unticked again, 500. The ORCID emails link the context's address, never the site's
+sections (its tab empty that day, note f-a15); unticked again, 500. The ORCID emails link the context's address, never the site's
 (note f).
 Issue report: [pkp-e2e#1122](https://github.com/pkp/e2e/issues/1122) ([docs/issues/U04-A28-orcid-about-site-level-blank-page.md](../issues/U04-A28-orcid-about-site-level-blank-page.md)).
 

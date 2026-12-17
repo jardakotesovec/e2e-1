@@ -453,6 +453,9 @@ test.describe('ORCID integration', () => {
         const about = new AboutOrcidPage(page, tag);
         await about.goto();
         await expect(about.header.getByText(`Scratch context ${tag}`).first()).toBeVisible();
+        // The browser tab names the page before the journal (pkp/pkp-lib#13656;
+        // the "ORCID Authorization" page still does not: register A15).
+        await expect(page).toHaveTitle(`What is ORCID? | Scratch context ${tag}`);
         await expect(about.footer).toBeVisible();
         await expect(about.footerBrandLink).toHaveAttribute(
             'href',

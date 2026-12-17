@@ -443,6 +443,9 @@ test.describe('ORCID integration', () => {
         await about.goto(tag);
         await expect(about.header).toBeVisible();
         await expect(about.header).toContainText(`Scratch context ${tag}`);
+        // The browser tab names the page before the press (pkp/pkp-lib#13656;
+        // the "ORCID Authorization" page still does not: register A15).
+        await expect(page).toHaveTitle(`What is ORCID? | Scratch context ${tag}`);
         await expect(about.footer).toBeVisible();
         // The page sits between the press's own header and footer.
         const [headerBox, headingBox, footerBox] = await Promise.all([

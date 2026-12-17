@@ -741,14 +741,61 @@ links under the list. <sup>g</sup>
       `<title>hkrb forest trees &amp; <i>shrubs</i></title>` and
       `<subtitle>rocks &amp; sand</subtitle>`. The file never holds
       `&amp;amp;` or `&lt;i&gt;` for a typed "&" or a word in italics.
+      A title stored with emphasis `<em>` or strong `<strong>` keeps
+      them under those names, beside any `<i>` or `<b>`:
+      `<i>a</i><em>b</em>` is written as stored, not merged into one
+      `<i>`.
       A "Prefix" leads the title as typed (`L'`); angle brackets typed
       as text are written `&lt;` and `&gt;` (`a <b> c` as
       `a &lt;b&gt; c`); a work without a subtitle gets no `<subtitle>`.
-      <sup>q54</sup>
+      <sup>q54</sup> <sup>q57</sup>
+    - **Its abstract**, one `<jats:abstract>` per language whose
+      abstract holds text, naming the language as `xml:lang="en"` or
+      `xml:lang="fr-CA"`. A language whose abstract is empty, or holds
+      only empty paragraphs, spaces or formatting with no text in it,
+      gets none, and so does a work without an abstract. Each
+      paragraph of the "Abstract" box is a paragraph `<jats:p>`, a
+      heading or a quotation too, and a line
+      break inside a paragraph starts a new one; an abstract stored as
+      plain text, with no paragraphs, is one `<jats:p>`. Empty
+      paragraphs are left out, runs of spaces are one space, and each
+      paragraph is trimmed at both ends. A bulleted list is
+      `<jats:list list-type="bullet">` and a numbered one
+      `<jats:list list-type="order">`, each in a `<jats:p>` of its own,
+      each item a `<jats:list-item>` with its text in a `<jats:p>`, and a
+      list inside an item stays inside it. Italic (stored `<i>` or
+      `<em>`) is `<jats:italic>`, bold (`<b>` or `<strong>`)
+      `<jats:bold>`, underline `<jats:underline>`, superscript
+      `<jats:sup>`, subscript `<jats:sub>`, nested as typed:
+      "First paragraph with an *italic* word." is written
+      `<jats:p>First paragraph with an <jats:italic>italic</jats:italic> word.</jats:p>`.
+      Links, colours and other styling are dropped with their text kept;
+      images and scripts go entirely, and a table's cells run together.
+      A paragraph, list item, title or subtitle made only of formatted
+      words, with no plain text between the formats, is written over
+      several lines, so words typed together across two formats read
+      apart ⚠ [A33](#a33). <sup>q57</sup>
 
     An issue's file, exported from the "Issues" tab, holds the issue's
     own record alone (its volume, number, online publication date, DOI
     and address) and none of its articles' records. <sup>q55</sup>
+
+    On a journal, the reviews file (the second file of Rule 29) gives
+    each review whose "Review Type" is "Open"
+    ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md),
+    Rule 10) the reviewer's competing-interests statement
+    ([Reviewer's review](U28-reviewers-review.md), Rule 8) in
+    `<competing_interest_statement>`, on one line. Italic, bold,
+    underline, superscript and subscript keep the names they were
+    stored with (`<i>` or `<em>`, `<b>` or `<strong>`, `<u>`, `<sup>`,
+    `<sub>`); links and other formatting are dropped with their text
+    kept. Paragraphs are joined by one space and list items by "; ",
+    runs of spaces are one space, and the statement is trimmed at both
+    ends: "I am **not** *aware* of any." is written
+    `I am <strong>not</strong> <em>aware</em> of any.`. A statement
+    with no text in it (only spaces or empty paragraphs) gets no
+    `<competing_interest_statement>`.
+    <sup>q57</sup>
 30. **The agency panel.** With an agency configured, an item's expanded
     view ends with a box naming the agency, a sentence and buttons:
     <sup>m</sup> <sup>q20</sup>
@@ -2420,12 +2467,24 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     Given: a Journal Manager, on a scratch journal with the prefix
     "10.1234", "Automatic DOI Assignment" as installed ("Upon reaching
     the copyediting stage", "…production stage"), "DOI Versioning" "Yes"
-    (a preprint server's default) and Crossref chosen and configured
+    (a preprint server's default), Crossref chosen and configured
     (its depositor fields saved; on a journal its "Publisher" and
-    "Online ISSN" saved), holding "Axolotl limb memory", "Tardigrade
-    desiccation" and "Coral spawning", each published as version 1.0
-    with its DOI, "Unregistered"; "Tardigrade desiccation" saved with
-    "desiccation" in italics and the subtitle "rocks & sand".
+    "Online ISSN" saved) and French a submission language beside
+    English, holding four works, each published as version 1.0 with its
+    DOI, "Unregistered": "Axolotl limb memory", "Tardigrade desiccation"
+    and "Coral spawning", each submitted with a one-line abstract, and
+    "Rotifer dormancy and revival"; "Tardigrade desiccation" saved with
+    "desiccation" in italics and the subtitle "rocks & sand"; "Rotifer
+    dormancy and revival" stored with "dormancy" as emphasis `<em>` and
+    "revival" as strong `<strong>` in its title, its French abstract
+    only an empty paragraph and its English abstract, as typed in the
+    "Abstract" box, the paragraph "Rotifers dry out slowly and keep
+    their DNA whole." with "slowly" in italics and "DNA" in bold, a line
+    break and "They need 103 times less O2, dormant for years." with
+    the "3" in superscript, the "2" in subscript and "dormant"
+    underlined, then a bulleted list of "drying", which holds a numbered
+    list of "in hours", and "rehydration", then a numbered list of
+    "first stage".
 
     - **A major version not yet published**: on "Axolotl limb memory"'s
       workflow press "Create New Version" and choose "Major Revision"
@@ -2463,6 +2522,30 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       "Coral spawning" alone and run "Export DOIs": its file holds one
       record, with the DOI 1.0 and 1.1 share and the address of 1.1's
       page, not 1.0's (Rules 29b, 33b).
+    - **The abstract in the Crossref file**: in "Tardigrade
+      desiccation"'s file each record holds one
+      `<jats:abstract xml:lang="en">`, and in it one `<jats:p>` reading
+      the work's abstract as submitted (Rule 29b).
+    - **An abstract's lists and formatting in the Crossref file**: tick
+      "Rotifer dormancy and revival" alone and run "Export DOIs": "Items
+      successfully exported", and the downloaded file's record holds one
+      `<jats:abstract xml:lang="en">`, in it, in this order,
+      `<jats:p>Rotifers dry out <jats:italic>slowly</jats:italic> and keep their <jats:bold>DNA</jats:bold> whole.</jats:p>`,
+      then, the line break starting a new paragraph,
+      `<jats:p>They need 10<jats:sup>3</jats:sup> times less O<jats:sub>2</jats:sub>, <jats:underline>dormant</jats:underline> for years.</jats:p>`,
+      then a `<jats:p>` holding a `<jats:list list-type="bullet">`
+      whose first `<jats:list-item>` holds `<jats:p>drying</jats:p>`
+      followed by a `<jats:list list-type="order">` with the one item
+      `<jats:p>in hours</jats:p>`, and whose second holds
+      `<jats:p>rehydration</jats:p>`, then a `<jats:p>` holding a
+      `<jats:list list-type="order">` with the one item
+      `<jats:p>first stage</jats:p>` (Rule 29b).
+    - **A second language's abstract with no text**: the same record
+      holds no `<jats:abstract xml:lang="fr-CA">` (Rule 29b).
+    - **A title stored with emphasis and strong**: the same record reads
+      `<title>Rotifer <em>dormancy</em> and <strong>revival</strong></title>`,
+      the two kept under their own names, not written as `<i>` and
+      `<b>` (Rule 29b).
     - **Control**: right after its publication, before "Deposit All",
       "Axolotl limb memory"'s 2.0 row still read "Unregistered"
       (Rule 26). <sup>sc</sup>
@@ -2473,11 +2556,13 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     "10.1234", "Articles" and "Peer Review" ticked, "Automatic DOI
     Assignment" as installed ("Upon reaching the copyediting stage"),
     Crossref chosen and configured (its depositor fields, "Publisher"
-    and "Online ISSN" saved) and "Publicly Show Reviewer Comments" ticked
-    as the default on Settings › Workflow › Review, holding "Axolotl limb
-    memory" and "Tardigrade desiccation", each published as a version of
-    record with its DOI ("Unregistered") and one review the reviewer has
-    submitted and no editor has marked complete.
+    and "Online ISSN" saved), "Publicly Show Reviewer Comments" ticked
+    as the default on Settings › Workflow › Review and a "Competing
+    Interests" policy saved there under "Reviewer Guidance", holding
+    "Axolotl limb memory" and "Tardigrade desiccation", each published
+    as a version of record with its DOI ("Unregistered") and one review
+    whose "Review Type" is "Open", which the reviewer has submitted and
+    no editor has marked complete.
 
     - **Reviews not yet read**: open "DOIs" and expand both works: each
       has the "Article" row alone, reading "Unregistered" (Rule 7).
@@ -2524,6 +2609,20 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       leaves. Press "Deposit All" and "Deposit all DOIs": its "Article"
       row reads "Submitted" (Rule 29a). Tick the box again: the review's
       row is back, reading "Needs Sync" (Rules 7b, 29a).
+    - **A competing-interests statement in the reviews file**: on
+      "Axolotl limb memory"'s "Review Round 1" choose "Review Details" in
+      the reviewer row's "More Actions" menu, press "Modify Review" and
+      "Modify Review" again in the "Modify this review?" dialog; under
+      "Declaration" choose "I may have competing interests (Specify
+      below)", type "I am not aware of any." in the "Competing
+      Interests" box with "not" in bold and "aware" in italics, and press
+      "Save Changes"
+      ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md),
+      Rule 14b). On "DOIs" tick "Axolotl limb memory" alone and run
+      "Export DOIs": "Items successfully exported", and two files
+      download; the second, the reviews file, holds
+      `<competing_interest_statement>I am <strong>not</strong> <em>aware</em> of any.</competing_interest_statement>`
+      on one line (Rules 29, 29b).
     - **Control**: before "Mark as Complete", neither work's expanded
       view had a "Peer Review {number}" row, after "Deposit All" too
       (Rule 7). <sup>sc</sup>
@@ -2605,12 +2704,17 @@ Left out of the scenarios above, by reason:
     journal with the Crossref Manager Plugin enabled, the command-line
     task tool's list names the plugin's hourly reference match and
     prints no "failed to be registered" {OJS} [incidental 2026-12-14]
+  - the guard for A33 (Rule 29b), which waits for A33's fix: an
+    abstract paragraph "abc" typed with "a" in italics, "b" in bold
+    italics and "c" in bold, written on one line in the Crossref file
+    and read as "abc" {OJS OPS} [upstream 2026-12-17]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
   - a work at Review whose version is published as a "Published Manuscript Under Review", with a public review that does not count as read: no "Peer Review {number}" row, its "Article" row turned "Submitted" by "Deposit DOIs" or "Registered" by "Mark DOIs Registered", and after "Mark as Complete" the review's row reading "Needs DOI" {OJS} (Rules 7, 7a, 26, 29)
   - a journal switched from "DOI Versioning" "Yes" to "No" with 1.0 and 2.0 published on DOIs of their own: "Deposit All" turning 2.0's DOI "Submitted" and leaving 1.0's "Unregistered", as "View all" shows once "Yes" is saved again (Rule 29a)
   - under "Immediately…", a declined work none of whose versions is published, whose DOI reads "Submitted", "Registered", "Needs Sync" or "Error": the decline keeps that DOI (Rule 5b)
+  - an "Open" review whose competing-interests statement holds only spaces or empty paragraphs: the reviews file gives it no `<competing_interest_statement>` {OJS} (Rule 29b)
 - **Nothing new to test**:
   - the Site Administrator on the DOIs page: the Journal Manager's page of scenarios 1 and 3 (Actors row 2)
   - another manager-level press role or the Site Administrator on a book's chapter and format rows: the Press Manager's rows of scenarios 4, 5 and 7 (Actors rows 2–3)
@@ -2661,6 +2765,7 @@ Left out of the scenarios above, by reason:
   - OJS10 (a cancelled review's DOI kept on the DOIs page and in the exports and deposits; Rule 7b)
   - OPS6 (a DOI listed once per posted version that shares it in a preprint server's Crossref file; Rule 29b)
   - OJS11 (two published major versions sharing a DOI both written to a journal's Crossref file, the older first; Rule 29b)
+  - A33 (words typed together across two formats read apart in a Crossref file's abstract, and a paragraph, list item or title wholly in formatting written over several lines; Rule 29b)
   - OJS12 ("DOI Versioning" "Yes" saved while Crossref's "Update Policy DOI" is empty; Rule 38)
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
   - OJS15 (an issue's "Export DOIs" the server accepts leaving its window open with the issue ticked; Rules 24, 29)
@@ -2711,6 +2816,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | The DOIs page's rows show a title's italic word as `<i>…</i>` and "&" as `&amp;` | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A29](#a29) | An upgrade from 3.3 can replace a journal's DOI prefix with an old leftover value, silently | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A32](#a32) | A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not | 🐞 | minor | — |
+| [A33](#a33) | A Crossref file splits words typed together across two formats in an abstract, and writes a wholly formatted paragraph or title over several lines | 🐞 | low | — |
 | [OJS3](#ojs3) | A journal's publish window lists the missing-ISSN warning for Crossref twice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
@@ -3111,6 +3217,25 @@ page a DOI holding "&" or "'" links to another address
 ([→ Issues, A24](U50-issues.md#a24)). The same DOI typed into a DOI
 box on the DOIs page is refused.
 Basis: probe, 2026-12-04. <sup>f-a32</sup>
+
+<a id="a33"></a>
+**A33 — A Crossref file splits words typed together across two formats in an abstract, and writes a wholly formatted paragraph or title over several lines** · 🐞 · low.
+A manager who runs "Export DOIs" on a work with Crossref chosen, on a
+journal or a preprint server, expects each paragraph of the abstract written as
+typed (Rule 29b). A paragraph made only of formatted words, with no
+plain text between the formats, is instead written over several
+indented lines, and the line breaks and spaces become part of its
+text. "abc" typed as one word, "a" in italics, "b" in bold italics and
+"c" in bold, is written as a `<jats:p>` whose
+`<jats:italic>a<jats:bold>b</jats:bold></jats:italic>` and
+`<jats:bold>c</jats:bold>` stand on lines of their own, so the record
+reads "ab c". A list item wholly in one format is written the same way,
+and so are a title and a subtitle made only of formatted words: a title
+wholly in italics stands on a line of its own between `<title>` and
+`</title>`. A deposit sends the same file; it stays in Crossref's
+format, and what Crossref shows of it was not seen (no test install
+reaches Crossref).
+Since: 2026-12-16 for the abstract (pkp/pkp-lib#13912), titles earlier · Basis: probe, 2026-12-17. <sup>f-a33</sup>
 
 ### OJS
 
@@ -4324,6 +4449,60 @@ tests (`TitleFaceMarkupTest`): `<strong>` and `<em>` are written as
 themselves (Crossref 5.3.1 and 5.4.0 accept both), a line break as a
 space, a script's content is dropped, and any other tag a site's
 `allowed_title_html` lets through is dropped with its text kept.
+
+<a id="fn-q57"></a>
+**q57** — pkp/pkp-lib#13912 (bozana), crossref-ojs#128 `4705b41` and
+crossref-ops#85 `29c47ac`, merged 2026-12-16 into OJS `main` by
+pkp/ojs#6148 (`92281b93da`) and into OPS `main` by pkp/ops#1538
+(`7f8fbd0cb5`), on Crossref 5.5.0 since pkp/pkp-lib#13021 (note q56).
+The shared `classes/HtmlConverter.php` reads the stored HTML, after
+`stripUnsafeHtml()`, into paragraphs and lists (`normalizeParagraph()`
+collapses whitespace and `&nbsp;`, trims, drops empty formats and
+paragraphs); `appendJatsContent()` writes the abstract
+(`<jats:abstract>` per locale with text, `xml:lang` in BCP 47; `em` and
+`strong` fall back to `jats:italic` and `jats:bold`, there being no
+`jats:emphasis` or `jats:strong`); `appendFaceMarkup()` (OJS
+`filter/trait/CrossrefFilterBuilder.php`, OPS
+`filter/PreprintCrossrefXmlFilter.php`) writes titles, subtitles and
+the statement, with `'emphasis' => 'em', 'strong' => 'strong'`; OJS
+`PeerReviewCrossrefXmlFilter::createCompetingInterestNode()` writes the
+statement only for `ReviewAssignment::SUBMISSION_REVIEW_METHOD_OPEN`
+and returns null when nothing is left. Before the change the abstract
+went out as plain text, its formatting dropped, and the statement's
+tags as escaped text (`&lt;strong&gt;`); the titles' `<em>` and
+`<strong>` were already kept (note q54). Read 2026-12-17 at the merged
+pointers: on dataset fleets reset per run, each case stored as the
+rich-text boxes store it on OJS work 17 and OPS preprint 2 (titles
+restored after), and the file built with the plugin's own export,
+validation off (`checks/sync/pkp-lib-13912/drive.php`, with cases
+added): the abstracts `a01`–`a16` (the same `<jats:abstract>` on OJS
+and OPS), the statements `c01`–`c12` (OJS) and the titles `t01`–`t04`.
+Every file is valid against `crossref5.5.0.xsd` under an XSD 1.1
+processor (Python `xmlschema`; OJS 32 of 32, OPS 20 of 20). Stored and
+written: `a01` `<p>First paragraph with an <em>italic</em> word.</p>`
+and a French one, two `<jats:abstract>`, `xml:lang="en"` and
+`xml:lang="fr-CA"`; `a02` `Line one<br>Line&nbsp;&nbsp;two` as two
+`<jats:p>`, "Line one" and "Line two …", a link's text kept; `a03`
+`<ul>` and a nested `<ol>` as `jats:list` `bullet` and `order`, the
+nested list inside its `jats:list-item`; `a05` a plain-text abstract
+as one `<jats:p>`; `a06` a heading and a quotation as `<jats:p>`, a
+table as `<jats:p>ab</jats:p>`; `a07` `<p>&nbsp;</p>`, `a16`
+`<p><strong></strong></p><p><em> </em></p>` and `a02`'s empty French:
+no `<jats:abstract>`; `a11` a `<script>` and an `<img>` gone; `a13`
+`<i>a</i><em>b</em> <b>c</b><strong>d</strong>` as
+`<jats:italic>ab</jats:italic> <jats:bold>cd</jats:bold>`; `c12`
+`<p>I am <strong>not</strong> <em>aware</em> of any.</p>` as
+`I am <strong>not</strong> <em>aware</em> of any.`; `c02`
+`<p>One.</p><p>Two:</p><ul><li>a</li><li><strong>b</strong></li></ul>`
+as `One. Two: a; <strong>b</strong>`; `c08` `<em>a</em> b`; `c04`
+`<p>&nbsp;</p>`, `c06` spaces only, `c07` only empty tags: no
+`<competing_interest_statement>`; `t01`
+`<title><em>Homo</em> <strong>sapiens</strong> in the field</title>`,
+`t02` `<i>a</i><em>b</em> and <b>c</b><strong>d</strong>` as stored.
+The reviewed heads (`251022b89d`, `dba8982ddd`) gave the same
+abstracts byte for byte and `<i>`/`<b>` for `<em>`/`<strong>` in
+titles and statements. The case files are kept in the slot's
+`.reports/sync/rr13912m/files/`.
 
 <a id="fn-q56"></a>
 **q56** — pkp/crossref-ojs#111 and pkp/crossref-ops#84
@@ -5832,6 +6011,8 @@ are seeded, and 17 and 18 choose it on screen as one of their steps;
 (OMP: 4, 5, 7, 9, 10, 11, 20), `file` (OMP: 4, 11, 20), `peerReview`
 (17, 23) or `issue` (18); scenario 16 ticks the galley kind on screen;
 `doiVersioning` `false` on OPS in scenario 10 and `true` in 11 and 22;
+scenario 22's `context.supportedLocales` and
+`context.supportedSubmissionLocales` `['en', 'fr_CA']`;
 `context.acronym: 'J&K q'` in scenario 8. Scenarios 11, 15 and 22 put a
 journal on "DOI Versioning" "Yes". On an
 OJS checkout older than `pkp/ojs#5947` (ojs `2815f33e65`, merged
@@ -5852,7 +6033,18 @@ regrowth" `sendExternalReview` then `accept`, its DOI made by that move;
 its "Coral spawning" `initialDecline`), `published: true`, scenario
 22's "Tardigrade desiccation" with `title` `Tardigrade <i>desiccation</i>`
 and `subtitle` `rocks &amp; sand` (what the "Title" and "Subtitle" boxes
-store, note q51),
+store, note q51), scenario 22's "Rotifer dormancy and revival" with
+`title` `Rotifer <em>dormancy</em> and <strong>revival</strong>` and
+`abstract` the locale map `{en: …, fr_CA: '<p>&nbsp;</p>'}`, its `en`
+the HTML the "Abstract" box stores for the text the scenario names
+(note q57): one `<p>` with `<i>`, `<b>`, a `<br>`, then the
+superscript, subscript and underline tags, followed by
+`<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>`,
+every paragraph and list item with plain text at its ends, so that
+what the scenario reads holds whether or not A33 is fixed; every other
+work's `abstract` left to the tooling's default,
+`Seeded abstract for {tag}.` stored without tags (scenario 22's one-line
+abstract, one `<jats:p>` in the file, note q57),
 `galleys[]` "PDF" (`article.pdf`, `preprint.pdf`), OMP's
 `publicationFormats[]` "PDF" (with `file` in scenarios 4, 5 and 11)
 and in scenario 5 "EPUB" with `file` and `approved: false`, OMP's
@@ -5862,7 +6054,12 @@ draft on OPS and scenario 20's draft in every app, `issue` into
 `issues[]` entries (published or not), and in scenarios 17 and 23
 `reviewRounds[].reviewers[]` `completed` with the context's
 `review.defaultReviewPublicVisibility` (23's works `published: true`
-besides). The scenario tooling refuses `publicationFormats` with
+besides, and its context's `review` also with `defaultReviewMode:
+'open'` and `competingInterests`, a policy text, so each review is
+"Open" and its completed review records "I do not have any competing
+interests"). No key writes a declared statement (scenarios.md,
+`reviewRounds[]`), so scenario 23's is typed on screen in "Modify
+Review", its bold and italic words from the box's toolbar. The scenario tooling refuses `publicationFormats` with
 `submitted: false` (400, "The \"Publication Formats\" page is on the
 workflow, which a draft does not have"), so scenario 20's draft on a
 press has the chapter alone. No key makes a second version or sets a
@@ -5899,10 +6096,12 @@ memory" alone answers 200 (`api/v1/dois/submissions/export`), and the
 download's name ends in the scratch journal's ID, not a fixed number
 (`…-articles-2.xml` seen 2026-12-14; note q56). Scenario 22's files are
 read from the download: the `journal_article` (`posted_content`)
-records' `<doi>`, `<title>`, `<subtitle>` and `<resource>`, a version's
+records' `<doi>`, `<title>`, `<subtitle>`, `<jats:abstract>` and `<resource>`, a version's
 page `…/article/view/{id}/version/{publication id}`
 (`…/preprint/view/…`), 1.1's the version page of the publication
-"Create New Version" made (notes q51, q52). Scenarios 1–11 run on all three apps,
+"Create New Version" made (notes q51, q52); scenario 23's reviews
+file, the second download, is read for its `<competing_interest_statement>`
+(note q57). Scenarios 1–11 run on all three apps,
 12 and 13 on OJS and OPS, 14–18 on OJS, 19 on OMP, 20 and 21 on all three, 22 on OJS and OPS and
 23 on OJS. In the scenarios {its number} is the number
 the item's row shows, the submission's. Live-probed 2026-09-26: these
@@ -6283,6 +6482,47 @@ through `add()` and skips `Repository::validate()`, whose character rule
 runs only for the DOIs page's edit (n). First seen 2026-12-02 on a
 journal's "Issues" box by the issues spec's drive
 ([Issues](U50-issues.md), its note f-a24).
+
+<a id="fn-f-a33"></a>
+**f-a33** — Probed 2026-12-17 (Rule 29b) at OJS crossref `4705b41`
+and OPS crossref `29c47ac`, the runs and cases of note q57. `a15`,
+stored `<p><i>a</i><em><strong>b</strong></em><b>c</b></p>`, is
+written (lines 48–51 of the OJS file, the same in the OPS file):
+
+```
+          <jats:p>
+            <jats:italic>a<jats:bold>b</jats:bold></jats:italic>
+            <jats:bold>c</jats:bold>
+          </jats:p>
+```
+
+`t04`, the title stored ` &nbsp;<em> spaced </em>&nbsp; <strong></strong>`
+(lines 33–35 of the OJS file; OPS the same, two spaces less indented):
+
+```
+          <title>
+            <em>spaced</em>
+          </title>
+```
+
+`a10` (`<p><strong>bold<br>still bold</strong> plain</p>`) writes its
+first paragraph, `<jats:bold>bold</jats:bold>`, the same way, and
+`a03`'s list item "two", stored `<li><em>two</em></li>`, is a
+`<jats:p>` with `<jats:italic>two</jats:italic>` on a line of its
+own; `a14` (`<p><em>x <i>y</i> z</em></p>`) likewise. Every file is
+valid against Crossref 5.5.0 (whitespace is allowed in mixed content).
+Cause, by code: the filters set `$doc->formatOutput = true` (crossref-ojs
+`filter/ArticleCrossrefXmlFilter.php:82` and
+`filter/PeerReviewCrossrefXmlFilter.php:81`, crossref-ops
+`filter/PreprintCrossrefXmlFilter.php:61`), and libxml indents an
+element whose children are all elements. Introduced: for the abstract
+by pkp/pkp-lib#13912 (crossref-ojs#128 `4705b41`, crossref-ops#85
+`29c47ac`, merged 2026-12-16), before which the abstract went out as
+plain text with its words intact; the reviewed heads (`251022b89d`,
+`dba8982ddd`) gave the same bytes, so it is the change's own behaviour,
+not its merge's. For titles the code before it wrote the same (`t04`
+with `<i>` at the reviewed heads). What Crossref shows of such a record
+was not seen: no test install deposits to Crossref.
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of

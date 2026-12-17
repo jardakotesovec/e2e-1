@@ -1170,18 +1170,28 @@ trips.
   44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
   serial file and on MySQL: the same 1213 deadlock, all green on the
   retry); the last three sightings: in the configurations run
-  [49117703258](https://github.com/pkp/e2e/actions/runs/49117703258) (2026-12-13, green on the retry):
-  OPS U04 S11 (PHP 8.2 MariaDB, ops 1/3, serial, `DELETE FROM server_settings`) and OMP U65 S2 outside a
-  serial file (PHP 8.3 MySQL, omp 2/3, `UPDATE presses SET seq`); again in the configurations run
   [49314210948](https://github.com/pkp/e2e/actions/runs/49314210948) (2026-12-14, PHP 8.2 MariaDB, both
   serial, green on the retry): OMP U04 S11 (omp 2/3, `DELETE FROM press_settings`) and OPS U04 S11
   (ops 1/3, `DELETE FROM server_settings`); again in the configurations run
   [49632028452](https://github.com/pkp/e2e/actions/runs/49632028452) (2026-12-15, PHP 8.2 MariaDB, green
   on the retry): OJS U04 S8 (ojs 3/3, serial, `DELETE FROM journal_settings`), OMP U04 S12 (omp 2/3,
   serial, `DELETE FROM press_settings`), OPS U04 S11 (ops 1/3, serial, `DELETE FROM server_settings`)
-  and OJS U45 S4 outside a serial file (ojs 3/3, `UPDATE journals SET seq`). The run's "Database log" step holds both sides of each
+  and OJS U45 S4 outside a serial file (ojs 3/3, `UPDATE journals SET seq`); again in the configurations run
+  [49993011313](https://github.com/pkp/e2e/actions/runs/49993011313) (2026-12-17, PHP 8.2 MariaDB, all serial,
+  green on the retry): OJS U04 S8 (ojs 3/3, `DELETE FROM journal_settings`), OMP U04 S11 (omp 2/3,
+  `DELETE FROM press_settings`), OPS U04 S11 (ops 1/3, `DELETE FROM server_settings`). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
+
+- **OPS U12 S6's site "Settings" side tab not selected after "must be enabled"** (OPS, solo,
+  PHP 8.3 MySQL, configurations run
+  [49993011313](https://github.com/pkp/e2e/actions/runs/49993011313),
+  2026-12-17, ops 3/3; green on the retry). After the site's
+  announcements notice link (`site.mustEnableLink().click()`), the side
+  tab `#announcement-settings-button` kept `aria-selected="false"` for
+  10 s (`apps/ops/playwright/tests/serial/U12-announcements.spec.js:417`,
+  "S6: the site's announcements @solo"). Not diagnosed. **Watch
+  condition**: a second sighting.
 
 - **OPS U07 S8's "Author" row not shown on the Roles tab in 30 s** (OPS,
   PHP 8.3 MySQL, configurations run
