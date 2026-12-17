@@ -155,11 +155,18 @@ exports.AuthorResponseTable = class AuthorResponseTable extends BasePage {
         await closeMenu(this.page);
     }
 
-    /** The "Delete" confirm dialog (Rule 11), verified against its body. */
-    deleteDialog() {
-        return this.page
-            .getByRole('dialog', {name: 'Delete', exact: true})
-            .filter({hasText: 'Are you sure you wish to delete this item?'});
+    /**
+     * The "Delete" confirm dialog (Rule 11), verified against its body: the
+     * public wording on a completed response to publicly visible reviews.
+     */
+    deleteDialog({isPublic = false} = {}) {
+        return isPublic
+            ? this.page
+                .getByRole('dialog', {name: 'Delete this public response?', exact: true})
+                .filter({hasText: 'This will delete the response, and it will not appear on the article page.'})
+            : this.page
+                .getByRole('dialog', {name: 'Delete this response?', exact: true})
+                .filter({hasText: 'This will delete the response and clear the request.'});
     }
 
     /**
@@ -167,12 +174,12 @@ exports.AuthorResponseTable = class AuthorResponseTable extends BasePage {
      * has closed. The table itself catches up on its own a few seconds later
      * (poll the status cell after this).
      */
-    async deleteResponse(name, {confirm = true} = {}) {
+    async deleteResponse(name, {confirm = true, isPublic = false} = {}) {
         await this.openRowMenu(name);
         await this.menuItem('Delete').click();
-        const dialog = this.deleteDialog();
+        const dialog = this.deleteDialog({isPublic});
         await expect(dialog).toBeVisible({timeout: 30_000});
-        await dialog.getByRole('button', {name: confirm ? 'OK' : 'Cancel', exact: true}).click();
+        await dialog.getByRole('button', {name: confirm ? 'Delete response' : 'Cancel', exact: true}).click();
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
     }
 
