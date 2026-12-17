@@ -761,10 +761,10 @@ links under the list. <sup>g</sup>
       paragraphs are left out, runs of spaces are one space, and each
       paragraph is trimmed at both ends. A bulleted list is
       `<jats:list list-type="bullet">` and a numbered one
-      `<jats:list list-type="order">`, each in a `<jats:p>` of its own,
-      each item a `<jats:list-item>` with its text in a `<jats:p>`, and a
-      list inside an item stays inside it. Italic (stored `<i>` or
-      `<em>`) is `<jats:italic>`, bold (`<b>` or `<strong>`)
+      `<jats:list list-type="order">`, each item a `<jats:list-item>`
+      holding its text in a `<jats:p>`, then any list inside the item;
+      every other list sits in a `<jats:p>` of its own. Italic (stored
+      `<i>` or `<em>`) is `<jats:italic>`, bold (`<b>` or `<strong>`)
       `<jats:bold>`, underline `<jats:underline>`, superscript
       `<jats:sup>`, subscript `<jats:sub>`, nested as typed:
       "First paragraph with an *italic* word." is written
@@ -2480,7 +2480,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     "Rotifer dormancy and revival"; "Tardigrade desiccation" saved with
     "desiccation" in italics and the subtitle "rocks & sand"; "Rotifer
     dormancy and revival" stored with "dormancy" as emphasis `<em>` and
-    "revival" as strong `<strong>` in its title, its French abstract
+    "revival" as strong `<strong>` in its title and saved with the
+    subtitle "a life on hold" wholly in italics, its French abstract
     only an empty paragraph and its English abstract, as typed in the
     "Abstract" box, the paragraph "Rotifers dry out slowly and keep
     their DNA whole." with "slowly" in italics and "DNA" in bold, a line
@@ -2488,7 +2489,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     the "3" in superscript, the "2" in subscript and "dormant"
     underlined, then a bulleted list of "drying", which holds a numbered
     list of "in hours", and "rehydration", then a numbered list of
-    "first stage".
+    "first stage", then the paragraph "abc" with "a" in italics, "b" in
+    bold italics and "c" in bold.
 
     - **A major version not yet published**: on "Axolotl limb memory"'s
       workflow press "Create New Version" and choose "Major Revision"
@@ -2550,6 +2552,13 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       `<title>Rotifer <em>dormancy</em> and <strong>revival</strong></title>`,
       the two kept under their own names, not written as `<i>` and
       `<b>` (Rule 29b).
+    - **A paragraph and a subtitle made only of formatted words**: in
+      the same record the English abstract ends, after the numbered
+      list, with
+      `<jats:p><jats:italic>a<jats:bold>b</jats:bold></jats:italic><jats:bold>c</jats:bold></jats:p>`
+      on one line, its text the one word "abc", and the subtitle reads
+      `<subtitle><i>a life on hold</i></subtitle>` on one line
+      (Rule 29b).
     - **Control**: right after its publication, before "Deposit All",
       "Axolotl limb memory"'s 2.0 row still read "Unregistered"
       (Rule 26). <sup>sc</sup>
@@ -2709,10 +2718,6 @@ Left out of the scenarios above, by reason:
     journal with the Crossref Manager Plugin enabled, the command-line
     task tool's list names the plugin's hourly reference match and
     prints no "failed to be registered" {OJS} [incidental 2026-12-14]
-  - the guard of the retired A33 (Rule 29b): an abstract paragraph
-    "abc" typed with "a" in italics, "b" in bold italics and "c" in
-    bold, written on one line in the Crossref file and read as "abc",
-    and a title wholly in italics written on one line {OJS OPS} [upstream 2026-12-17]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -4500,7 +4505,7 @@ crossref-ojs#133 and crossref-ops#90 (3.5), #132 and #89 (3.4).
 so libxml no longer indents its children under `formatOutput`. Driven
 2026-12-17 at the PR heads, before their merge: OJS crossref `acaa510`,
 OPS crossref `0a09489`, on dataset fleets, the issue's own steps
-through the screens (`checks/sync/crossref-ojs-128/walk.js`) and the
+through the screens (`checks/sync/pkp-lib-14052/walk.js`) and the
 cases of `checks/sync/pkp-lib-14052/` built with the plugin's own
 export, each beside the PR's base on the same database: the title
 `<title><i>The Signalling Theory Dividends Version 2</i></title>` and
@@ -6041,15 +6046,20 @@ its "Coral spawning" `initialDecline`), `published: true`, scenario
 22's "Tardigrade desiccation" with `title` `Tardigrade <i>desiccation</i>`
 and `subtitle` `rocks &amp; sand` (what the "Title" and "Subtitle" boxes
 store, note q51), scenario 22's "Rotifer dormancy and revival" with
-`title` `Rotifer <em>dormancy</em> and <strong>revival</strong>` and
+`title` `Rotifer <em>dormancy</em> and <strong>revival</strong>`,
+`subtitle` `<i>a life on hold</i>` and
 `abstract` the locale map `{en: …, fr_CA: '<p>&nbsp;</p>'}`, its `en`
 the HTML the "Abstract" box stores for the text the scenario names
 (note q57): one `<p>` with `<i>`, `<b>`, a `<br>`, then the
 superscript, subscript and underline tags, followed by
 `<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>`,
-every paragraph and list item with plain text at its ends, so that
-what the scenario reads holds with or without the change that retired
-A33; every other
+each of these paragraphs and list items with plain text at its ends,
+then `<p><em>a<strong>b</strong></em><strong>c</strong></p>`, what the
+box stored when the walk of note q58
+(`checks/sync/pkp-lib-14052/walk.js`) typed "abc" through its
+toolbar; that last paragraph and the subtitle, wholly in formatting,
+are the guard of the retired A33, read from the file's text as written,
+whitespace included; every other
 work's `abstract` left to the tooling's default,
 `Seeded abstract for {tag}.` stored without tags (scenario 22's one-line
 abstract, one `<jats:p>` in the file, note q57),

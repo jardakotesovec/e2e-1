@@ -44,8 +44,9 @@
  * false` for the drafts of S4 and S20; S22's "Tardigrade desiccation"
  * with the `title` and `subtitle` the boxes store, an `<i>` and an
  * `&amp;`, its "Rotifer dormancy and revival" with an `<em>` and a
- * `<strong>` title and an `abstract` locale map, English formatted with
- * lists and French one empty paragraph, on a server with
+ * `<strong>` title, a `subtitle` wholly in `<i>` and an `abstract` locale
+ * map, English formatted with lists and a last paragraph wholly in
+ * formatting, French one empty paragraph, on a server with
  * `context.supportedLocales` and `supportedSubmissionLocales` English and
  * French). A seeded preprint without
  * `published` is submitted and waits in Production, unposted. The DOI
@@ -117,21 +118,26 @@ const MOSS = 'Moss regrowth';
 /** S22's "Tardigrade desiccation" as the "Title" and "Subtitle" boxes store it, "desiccation" in italics (note sc). */
 const TARDIGRADE_SAVED = {title: 'Tardigrade <i>desiccation</i>', subtitle: 'rocks &amp; sand'};
 /**
- * S22's "Rotifer dormancy and revival" as stored (footnote sc, note q57): its
- * title with an emphasis and a strong word; its English abstract as the
- * "Abstract" box stores the text the scenario names (italic, bold, a line
- * break, superscript, subscript, underline, a bulleted list holding a
- * numbered one, then a numbered list), every paragraph and item with plain
- * text at its ends (register A33, retired); its French abstract one empty paragraph.
+ * S22's "Rotifer dormancy and revival" as stored (footnote sc, notes q57,
+ * q58): its title with an emphasis and a strong word; its subtitle wholly in
+ * italics; its English abstract as the "Abstract" box stores the text the
+ * scenario names (italic, bold, a line break, superscript, subscript,
+ * underline, a bulleted list holding a numbered one, then a numbered list,
+ * each of these paragraphs and items with plain text at its ends), then the
+ * paragraph "abc" wholly in formatting ("a" italic, "b" bold italic, "c"
+ * bold), which with the subtitle is the guard of the retired register A33;
+ * its French abstract one empty paragraph.
  */
 const ROTIFER = 'Rotifer dormancy and revival';
 const ROTIFER_SAVED = {
     title: 'Rotifer <em>dormancy</em> and <strong>revival</strong>',
+    subtitle: '<i>a life on hold</i>',
     abstract: {
         en:
             '<p>Rotifers dry out <i>slowly</i> and keep their <b>DNA</b> whole.<br>' +
             'They need 10<sup>3</sup> times less O<sub>2</sub>, <u>dormant</u> for years.</p>' +
-            '<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>',
+            '<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>' +
+            '<p><em>a<strong>b</strong></em><strong>c</strong></p>',
         fr_CA: '<p>&nbsp;</p>',
     },
 };
@@ -1454,7 +1460,11 @@ test.describe('DOIs', () => {
         const axolotl = await seedPreprint(opsApi, tag, 'ax', ada, AXOLOTL, {published: true});
         const tardigrade = await seedPreprint(opsApi, tag, 'ta', mary, TARDIGRADE_SAVED.title, {published: true, subtitle: TARDIGRADE_SAVED.subtitle});
         const coral = await seedPreprint(opsApi, tag, 'co', mary, CORAL, {published: true});
-        const rotifer = await seedPreprint(opsApi, tag, 'ro', ada, ROTIFER_SAVED.title, {published: true, abstract: ROTIFER_SAVED.abstract});
+        const rotifer = await seedPreprint(opsApi, tag, 'ro', ada, ROTIFER_SAVED.title, {
+            published: true,
+            subtitle: ROTIFER_SAVED.subtitle,
+            abstract: ROTIFER_SAVED.abstract,
+        });
         const page = await pageAs(asUser, manager);
         const dois = new DoisPage(page, tag);
         const axRow = dois.row(axolotl.submissionId);
@@ -1585,13 +1595,13 @@ test.describe('DOIs', () => {
         // An abstract's lists and formatting in the Crossref file (Rule 29b,
         // note q57): "Rotifer dormancy and revival" alone gives one file with
         // one record, its posted 1.0's DOI. Its one `<jats:abstract>`, in
-        // English, holds four top-level paragraphs in this order: the typed
+        // English, holds five top-level paragraphs in this order: the typed
         // paragraph up to the line break, the rest after it (each read as
-        // written, both starting and ending with plain text, so the retired A33
-        // never touched them), then the bulleted list with the numbered list
-        // inside its first item, then the numbered list, each list in a
-        // `<jats:p>` of its own and read by its structure (its layout being
-        // the writer's indentation).
+        // written, both starting and ending with plain text), then the
+        // bulleted list with the numbered list inside its first item, then
+        // the numbered list, each list in a `<jats:p>` of its own and read by
+        // its structure (its layout being the writer's indentation), then
+        // the paragraph "abc" wholly in formatting (read below).
         await dois.goto();
         await dois.expand(roRow, rotifer.submissionId);
         const ro = await doiValue(dois.doiBox(roRow, PREPRINT));
@@ -1605,7 +1615,7 @@ test.describe('DOIs', () => {
         const [roRecord] = roRecords;
         expect(roRecord.abstracts.map((a) => a.lang), 'one abstract, in English').toEqual(['en']);
         const roParagraphs = roRecord.abstracts[0].paragraphs;
-        expect(roParagraphs).toHaveLength(4);
+        expect(roParagraphs).toHaveLength(5);
         expect(roParagraphs[0]).toBe('Rotifers dry out <jats:italic>slowly</jats:italic> and keep their <jats:bold>DNA</jats:bold> whole.');
         expect(roParagraphs[1]).toBe(
             'They need 10<jats:sup>3</jats:sup> times less O<jats:sub>2</jats:sub>, <jats:underline>dormant</jats:underline> for years.',
@@ -1626,5 +1636,32 @@ test.describe('DOIs', () => {
         // `<em>` and `<strong>` under their own names, not `<i>` and `<b>`.
         expect(roRecord.title).toBe('Rotifer <em>dormancy</em> and <strong>revival</strong>');
         expect(roRecord.title).not.toMatch(/<\/?[ib]>/);
+
+        // A paragraph and a subtitle made only of formatted words (Rule 29b,
+        // note q58; the guard of the retired A33): read from the file's raw
+        // text, whitespace included, since `crossrefRecords` and `xmlJsonml`
+        // read structure. The abstract's last paragraph, after the numbered
+        // list, is written on one line with nothing between its tags, its
+        // text the one word "abc"; the subtitle, wholly in italics, likewise.
+        // The first paragraph, written on one line too, is the control that
+        // the raw read finds a paragraph as the writer lays it out.
+        const abcLine = '<jats:p><jats:italic>a<jats:bold>b</jats:bold></jats:italic><jats:bold>c</jats:bold></jats:p>';
+        expect(roParagraphs[4], 'the last paragraph, as written').toBe(
+            '<jats:italic>a<jats:bold>b</jats:bold></jats:italic><jats:bold>c</jats:bold>',
+        );
+        expect(roParagraphs[4].replace(/<[^>]*>/g, ''), 'its text, one word').toBe('abc');
+        const roAbstractRaw = (roFile.match(/<jats:abstract\b[^>]*xml:lang="en"[^>]*>([\s\S]*?)<\/jats:abstract>/) || [])[1] || '';
+        const roAbstractLines = roAbstractRaw.split('\n').map((l) => l.trim()).filter((l) => l !== '');
+        expect(roAbstractLines, 'the control: the first paragraph on a line of its own').toContain(
+            '<jats:p>Rotifers dry out <jats:italic>slowly</jats:italic> and keep their <jats:bold>DNA</jats:bold> whole.</jats:p>',
+        );
+        expect(roAbstractLines.at(-1), 'the abstract ends with "abc" on one line').toBe(abcLine);
+        expect(roAbstractLines.filter((l) => l === abcLine), 'written once').toHaveLength(1);
+        expect(roRecord.subtitle, 'the subtitle, as written').toBe(ROTIFER_SAVED.subtitle);
+        const roTitlesRaw = (roFile.match(/<titles>([\s\S]*?)<\/titles>/) || [])[1] || '';
+        expect(
+            roTitlesRaw.split('\n').map((l) => l.trim()),
+            'the subtitle on one line',
+        ).toContain(`<subtitle>${ROTIFER_SAVED.subtitle}</subtitle>`);
     });
 });

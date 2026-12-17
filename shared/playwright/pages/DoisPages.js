@@ -1236,9 +1236,10 @@ exports.crossmarkBlock = crossmarkBlock;
  * `<jats:abstract>` in file order (`{lang, paragraphs}`): the `xml:lang`
  * and the inner XML of each top-level `<jats:p>`, as written, nested
  * `<jats:p>` (a list item's) staying inside its top-level one. A paragraph
- * holding a `<jats:list>` is written over indented lines (and so is one
- * wholly made of formatted runs, register A33): read its structure with
- * `xmlJsonml(paragraph)`, not its text.
+ * holding a `<jats:list>` is written over indented lines: read its
+ * structure with `xmlJsonml(paragraph)`, not its text. A paragraph wholly
+ * made of formatted runs is written on one line (the retired register A33)
+ * and is read as written.
  *
  * @param {string} xml
  */
@@ -1327,7 +1328,7 @@ function xmlElements(xml) {
  * (the attributes object only when it has any), text as written (entities
  * not decoded), and text of whitespace alone dropped, since the app's
  * writer indents an element holding no text of its own (a list, a list
- * item, a paragraph wholly in formats, register A33). For a Crossref
+ * item). For a Crossref
  * abstract paragraph holding a bulleted list (Rule 29b), on a journal's
  * `journal_article` and a preprint server's `posted_content` alike:
  * `xmlJsonml(record.abstracts[0].paragraphs[i])` is
