@@ -382,14 +382,14 @@ async function readRoundAsAdmin(adminPage, contextPath, submissionId) {
 
 /**
  * Press a History line's arrow, then "View changes", and return the text of
- * the window "View Review" (whitespace folded), closing it again. The line
+ * the window "View changes" (whitespace folded), closing it again. The line
  * must be the only one it matches.
  */
 async function viewChanges(page, line) {
     await expect(line).toHaveCount(1, {timeout: 30_000});
     await line.locator('a.show_extras').click();
     await line.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'View changes', exact: true}).click();
-    const win = page.getByRole('dialog', {name: 'View Review', exact: true});
+    const win = page.getByRole('dialog', {name: 'View changes', exact: true});
     await expect(win).toContainText(/Author Response|Associated Authors/, {timeout: 30_000});
     const text = (await win.innerText()).replace(/\s+/g, ' ');
     await win.getByRole('button', {name: 'Close'}).last().click();
@@ -402,7 +402,7 @@ function inOrder(text, parts) {
     let at = -1;
     for (const part of parts) {
         const next = text.indexOf(part, at + 1);
-        expect(next, `"${part}" after the text before it in "View Review"`).toBeGreaterThan(at);
+        expect(next, `"${part}" after the text before it in "View changes"`).toBeGreaterThan(at);
         at = next;
     }
 }
@@ -1002,14 +1002,14 @@ test.describe('author response to reviews', () => {
             .locator('xpath=following-sibling::tr[1]')
             .getByRole('link', {name: 'View changes', exact: true})
             .click();
-        const changes = managerPage.getByRole('dialog', {name: 'View Review', exact: true});
+        const changes = managerPage.getByRole('dialog', {name: 'View changes', exact: true});
         await expect(changes).toContainText('We added a control group and a power analysis.', {timeout: 30_000});
         const changesText = (await changes.innerText()).replace(/\s+/g, ' ');
         const order = ['Updated Value', 'Author Response', 'We added a control group and a power analysis.', 'Previous Value', 'Author Response', 'We added a control group.'];
         let at = -1;
         for (const text of order) {
             const next = changesText.indexOf(text, at + 1);
-            expect(next, `"${text}" after the text before it in "View Review"`).toBeGreaterThan(at);
+            expect(next, `"${text}" after the text before it in "View changes"`).toBeGreaterThan(at);
             at = next;
         }
         expect(changesText).not.toContain('Associated Authors');
