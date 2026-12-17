@@ -4,6 +4,7 @@
 // 2 with the participants fetch held 3 s. A failed press logs "TypeError: Cannot read properties of
 // null (reading 'authors')" in the probe's crashes and opens no view.
 // 2026-12-17, OJS main: head 8db26ebe 5/5 failed; base fcbbc4f834 2/5 failed; head + fix.diff 0/7.
+// 2026-12-17, round 2 head 5e824cb3 (fix.diff in the PR): 0/7 failed, 7/7 opened.
 // Run: S4TAG=<label> PROBE_FEATURE=sync PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/sync/ui-library-1100/early-view.js
 const {forEachApp, launch, signIn, record, idle, tag, sql, apiAs} = require('../../../probe');
 forEachApp(async (app) => {
