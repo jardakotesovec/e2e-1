@@ -34,7 +34,9 @@
  *   the logo named "Crossmark"; the window it opens (Crossref's own site)
  *   is not pressed;
  * - S22 reads the files "Export DOIs" downloads as text, each work record
- *   by its `doi_data` and its `<titles>` (`crossrefRecords`).
+ *   by its `doi_data`, its `<titles>` and its abstracts' top-level
+ *   paragraphs (`crossrefRecords`), a paragraph holding a list by its
+ *   structure (`xmlJsonml`), never by the writer's indentation (A33).
  *
  * Seeding: scenario endpoints only, a scratch journal with a throwaway
  * Journal Manager and the Authors "Ada Lovelace" and (S13, S16) "Mary
@@ -43,7 +45,11 @@
  * `registrationAgency`, `publisherInstitution` / `onlineIssn` (S13, S22),
  * works seeded `published` (with `galleys[]`) or sent to Production
  * (`decisions[]`), S22's "Tardigrade desiccation" with the `title` and
- * `subtitle` the boxes store (an `<i>`, an `&amp;`); "Create New Version", the publishes and the DataCite
+ * `subtitle` the boxes store (an `<i>`, an `&amp;`), and its "Rotifer
+ * dormancy and revival" with an `<em>` and a `<strong>` title and an
+ * `abstract` locale map (English formatted with lists, French one empty
+ * paragraph) on a journal with `context.supportedLocales` and
+ * `supportedSubmissionLocales` English and French; "Create New Version", the publishes and the DataCite
  * choice (S16) are pressed on screen. The typed DOI carries the run's tag
  * (Rule 9). S13's Site Administrator is the installer's `admin`.
  */
@@ -61,6 +67,7 @@ const {
     readerDoiLink,
     crossmarkBlock,
     crossrefRecords,
+    xmlJsonml,
 } = require('../../../../../shared/playwright/pages/DoisPages.js');
 const {PublishScreen} = require('../../pages/PublishSchedulePages.js');
 const {PublicationScreen} = require('../../pages/PublicationMetadataPages.js');
@@ -74,6 +81,25 @@ const CORAL = 'Coral spawning';
 const MOSS = 'Moss regrowth';
 /** S22's "Tardigrade desiccation" as the "Title" and "Subtitle" boxes store it, "desiccation" in italics (note sc). */
 const TARDIGRADE_SAVED = {title: 'Tardigrade <i>desiccation</i>', subtitle: 'rocks &amp; sand'};
+/**
+ * S22's "Rotifer dormancy and revival" as stored (footnote sc, note q57): its
+ * title with an emphasis and a strong word; its English abstract as the
+ * "Abstract" box stores the text the scenario names (italic, bold, a line
+ * break, superscript, subscript, underline, a bulleted list holding a
+ * numbered one, then a numbered list), every paragraph and item with plain
+ * text at its ends (register A33); its French abstract one empty paragraph.
+ */
+const ROTIFER = 'Rotifer dormancy and revival';
+const ROTIFER_SAVED = {
+    title: 'Rotifer <em>dormancy</em> and <strong>revival</strong>',
+    abstract: {
+        en:
+            '<p>Rotifers dry out <i>slowly</i> and keep their <b>DNA</b> whole.<br>' +
+            'They need 10<sup>3</sup> times less O<sub>2</sub>, <u>dormant</u> for years.</p>' +
+            '<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>',
+        fr_CA: '<p>&nbsp;</p>',
+    },
+};
 const GALLEYS = 'Article galleys, such as a published PDF';
 const DATACITE_KINDS = ['Articles', 'Issues', GALLEYS];
 const TO_PRODUCTION = ['skipExternalReview', 'sendToProduction'];
@@ -786,6 +812,7 @@ test.describe('DOIs (serial)', () => {
             registrationAgency: 'crossrefplugin',
             publisherInstitution: 'Public Knowledge Project',
             onlineIssn: '1234-5679',
+            context: {supportedLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']},
         });
         const page = await pageAs(asUser, manager);
         try {
@@ -793,11 +820,13 @@ test.describe('DOIs (serial)', () => {
             const axolotl = await seed('ax', AXOLOTL);
             const tardigrade = await seed('ta', TARDIGRADE_SAVED.title, {subtitle: TARDIGRADE_SAVED.subtitle});
             const coral = await seed('co', CORAL);
+            const rotifer = await seed('ro', ROTIFER_SAVED.title, {abstract: ROTIFER_SAVED.abstract});
             const dois = new DoisPage(page, tag);
             const screen = new PublicationScreen(page, tag);
             const axRow = dois.row(axolotl.submissionId);
             const taRow = dois.row(tardigrade.submissionId);
             const coRow = dois.row(coral.submissionId);
+            const roRow = dois.row(rotifer.submissionId);
             const v1 = 'Version of Record 1.0';
             const v2 = 'Version of Record 2.0';
             const badge = (heading) => dois.versionDoiBadge(dois.versionBlock(heading), ARTICLE);
@@ -807,6 +836,11 @@ test.describe('DOIs (serial)', () => {
                 await dois.expand(row, id);
                 await dois.openVersionsWindow(row);
             };
+
+            // Given: each work published as 1.0 with its DOI, "Unregistered"
+            // ("Rotifer dormancy and revival" included).
+            await dois.goto();
+            for (const r of [axRow, taRow, coRow, roRow]) await expect(dois.rowBadge(r)).toHaveText('Unregistered');
 
             // A major version not yet published: "View all" holds 1.0's block
             // and 2.0's, "Unpublished", each "Article" row a DOI of its own,
@@ -928,6 +962,54 @@ test.describe('DOIs (serial)', () => {
             expect(coRecords[0].doi).toBe(coDoi);
             expect(coRecords[0].resource).toMatch(new RegExp(`/article/view/${coral.submissionId}/version/${coMinor}$`));
             expect(coRecords[0].resource).not.toMatch(new RegExp(`/version/${coral.publicationId}$`));
+
+            // An abstract's lists and formatting in the Crossref file (Rule
+            // 29b, note q57): "Rotifer dormancy and revival" alone gives one
+            // file with one record, its published 1.0's DOI. Its one
+            // `<jats:abstract>`, in English, holds four top-level paragraphs
+            // in this order: the typed paragraph up to the line break, the
+            // rest after it (each read as written, both starting and ending
+            // with plain text, so A33 does not touch them), then the
+            // bulleted list with the numbered list inside its first item,
+            // then the numbered list, each list in a `<jats:p>` of its own
+            // and read by its structure (its layout being the writer's
+            // indentation).
+            await dois.goto();
+            await dois.expand(roRow, rotifer.submissionId);
+            await expect(dois.doiBox(roRow, ARTICLE)).toHaveValue(MADE);
+            const roDoi = await dois.doiBox(roRow, ARTICLE).inputValue();
+            const roExport = await dois.exportFiles([rotifer.submissionId]);
+            expect(roExport.response.status(), 'the export is accepted').toBe(200);
+            expect(roExport.files.map((f) => f.name)).toEqual([expect.stringMatching(/^crossrefplugin-\d{8}-\d{6}-articles-\d+\.xml$/)]);
+            const roFile = roExport.files[0].text;
+            const roRecords = crossrefRecords(roFile);
+            expect(roRecords.map((r) => r.doi), 'one record, the one published version').toEqual([roDoi]);
+            const [roRecord] = roRecords;
+            expect(roRecord.abstracts.map((a) => a.lang), 'one abstract, in English').toEqual(['en']);
+            const roParagraphs = roRecord.abstracts[0].paragraphs;
+            expect(roParagraphs).toHaveLength(4);
+            expect(roParagraphs[0]).toBe('Rotifers dry out <jats:italic>slowly</jats:italic> and keep their <jats:bold>DNA</jats:bold> whole.');
+            expect(roParagraphs[1]).toBe(
+                'They need 10<jats:sup>3</jats:sup> times less O<jats:sub>2</jats:sub>, <jats:underline>dormant</jats:underline> for years.',
+            );
+            const item = (text, ...lists) => ['jats:list-item', ['jats:p', text], ...lists];
+            const list = (type, ...items) => ['jats:list', {'list-type': type}, ...items];
+            expect(xmlJsonml(roParagraphs[2]), 'the bulleted list, the numbered one inside its first item').toEqual([
+                list('bullet', item('drying', list('order', item('in hours'))), item('rehydration')),
+            ]);
+            expect(xmlJsonml(roParagraphs[3]), 'the numbered list').toEqual([list('order', item('first stage'))]);
+
+            // A second language's abstract with no text (Rule 29b): the
+            // French abstract, one empty paragraph, gives no
+            // `<jats:abstract xml:lang="fr-CA">`; the English one above is
+            // the control.
+            expect(roFile).not.toMatch(/<jats:abstract\b[^>]*xml:lang="fr-CA"/);
+
+            // A title stored with emphasis and strong (Rule 29b): written
+            // with `<em>` and `<strong>` under their own names, not `<i>`
+            // and `<b>`.
+            expect(roRecord.title).toBe('Rotifer <em>dormancy</em> and <strong>revival</strong>');
+            expect(roRecord.title).not.toMatch(/<\/?[ib]>/);
         } finally {
             await restoreVersioningNo(page, tag);
         }

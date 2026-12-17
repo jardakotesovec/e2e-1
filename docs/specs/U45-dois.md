@@ -2615,8 +2615,9 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       "Modify Review" again in the "Modify this review?" dialog; under
       "Declaration" choose "I may have competing interests (Specify
       below)", type "I am not aware of any." in the "Competing
-      Interests" box with "not" in bold and "aware" in italics, and press
-      "Save Changes"
+      Interests" box with "not" in bold and "aware" in italics, press
+      "Save Changes", and "Save Changes" again in the "Save changes to
+      this review?" dialog
       ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md),
       Rule 14b). On "DOIs" tick "Axolotl limb memory" alone and run
       "Export DOIs": "Items successfully exported", and two files
@@ -6522,7 +6523,7 @@ plain text with its words intact; the reviewed heads (`251022b89d`,
 not its merge's. For titles the code before it wrote the same (`t04`
 with `<i>` at the reviewed heads). What Crossref shows of such a record
 was not seen: no test install deposits to Crossref.
-Issue report: docs/issues/2026-12-17-crossref-ojs-128.md
+Issue report: [pkp-e2e#1259](https://github.com/pkp/e2e/issues/1259) ([docs/issues/2026-12-17-crossref-ojs-128.md](../issues/2026-12-17-crossref-ojs-128.md)).
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of

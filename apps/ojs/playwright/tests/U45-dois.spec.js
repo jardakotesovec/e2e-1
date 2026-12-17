@@ -27,15 +27,21 @@
  * says: `doiPrefix`, `doiCreationTime`, `doiSuffixType`,
  * `enabledDoiTypes`, `context.acronym`, the agency plugins with
  * `registrationAgency`, `publisherInstitution` / `onlineIssn`, `issues[]`,
- * `review.defaultReviewPublicVisibility`; works through the submission
+ * `review.defaultReviewPublicVisibility` (S23 also `defaultReviewMode`
+ * "open" and a `competingInterests` policy); works through the submission
  * scenario (`decisions[]`, `published`, `issue`, `galleys[]`,
  * `reviewRounds[]`, `submitted: false`). The DOI settings, the agency
  * choice and the plugin rows are driven on screen only where the scenario
  * tests them, with one exception: "Immediately…" has no key yet, so S20
  * and S21 choose it on "Setup" before their works are seeded (footnote
  * sc); a second version, a "Published Manuscript Under Review" publish,
- * the declines, "Revert Decline", "Move to Review", "Mark as Complete" and
- * "Revert Decision" are recorded on screen, as footnote sc says. A DOI
+ * the declines, "Revert Decline", "Move to Review", "Mark as Complete",
+ * "Revert Decision" and S23's declared competing interests ("Modify
+ * Review", no key writes a statement) are recorded on screen, as footnote
+ * sc says; the statement is typed whole and its words formatted after
+ * (`typeCompetingInterests`), since a format pressed after a typed space
+ * scrambles the box (U40 A25). S23 reads the reviews file "Export DOIs"
+ * downloads second as text. A DOI
  * typed by hand carries the run's tag after the spec's example value
  * ("10.1234/e2e-a1-{tag}"): a typed DOI must be unused on the whole
  * install (Rule 9), and the fleet's database outlives a run.
@@ -83,6 +89,11 @@ const {
     publicVisibilityCheckbox,
     saveEditReview,
     revertReviewDecision,
+    openReviewDetailsFromMenu,
+    openModifyReview,
+    competingInterestsGroup,
+    typeCompetingInterests,
+    saveModifyReview,
 } = require('../pages/ReviewStagePages.js');
 const {DecisionWizardPage} = require('../pages/DecisionWizardPages.js');
 const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
@@ -112,6 +123,8 @@ const NEVER = 'Never';
 const METADATA_EVENT = 'Submission metadata updated';
 const TO_PRODUCTION = ['skipExternalReview', 'sendToProduction'];
 const DEPOSITOR = {depositorName: 'Public Knowledge Project', depositorEmail: 'doi@mail.test'};
+/** S23's "Competing Interests" policy under "Reviewer Guidance" (footnote sc). */
+const COMPETING_POLICY = '<p>Declare any competing interests.</p>';
 const PUBLISH_WARNINGS = 'The following issues were found, but will not prevent publishing';
 const WARN_PUBLISHER = 'Journal publisher must be provided before submissions can be deposited with Crossref.';
 const WARN_ISSN = 'Either an online ISSN or print ISSN must be provided before submissions can be deposited with Crossref.';
@@ -1947,7 +1960,7 @@ test.describe('DOIs', () => {
             registrationAgency: 'crossrefplugin',
             publisherInstitution: 'Public Knowledge Project',
             onlineIssn: '1234-5679',
-            review: {defaultReviewPublicVisibility: true},
+            review: {defaultReviewPublicVisibility: true, defaultReviewMode: 'open', competingInterests: {en: COMPETING_POLICY}},
             extra: [user(reviewer, 'Rhea', 'Reviewer', ['externalReviewer'])],
         });
         const reviewed = {decisions: ['sendExternalReview'], reviewRounds: [{reviewers: [{username: reviewer, status: 'completed'}]}], published: true};
@@ -2064,6 +2077,47 @@ test.describe('DOIs', () => {
         await setReviewVisibility(page, workflow, tardigrade.submissionId, true);
         await dois.goto();
         await expectRows(taRow, tardigrade.submissionId, 'Submitted', 'Needs Sync');
+
+        // A competing-interests statement in the reviews file (Rules 29,
+        // 29b, note q57): "Axolotl limb memory"'s "Open" review, its
+        // declaration changed in "Review Details" › "Modify Review" to "I
+        // may have competing interests (Specify below)" with "not" in bold
+        // and "aware" in italics. The window's "Competing Interests" group
+        // first reads the seeded "I do not have any competing interests"
+        // ticked (the policy is what shows the group). "Export DOIs" of the
+        // work alone gives two files, the article's, then the reviews file
+        // holding the review's DOI and the statement on one line, its
+        // formats under the names they were stored with. The review being
+        // complete and publicly shown, "Save Changes" first asks "Save
+        // changes to this review?" (U27 Rule 14b), answered "Save Changes".
+        await openRound1(workflow, axolotl.submissionId);
+        const details = await openReviewDetailsFromMenu(page, workflow.reviewerRow('Rhea Reviewer'));
+        const modify = await openModifyReview(page, details);
+        await expect(
+            competingInterestsGroup(modify).getByRole('radio', {name: 'I do not have any competing interests', exact: true}),
+        ).toBeChecked();
+        await typeCompetingInterests(page, modify, 'I am not aware of any.', [
+            {word: 'not', button: 'Bold'},
+            {word: 'aware', button: 'Italic'},
+        ]);
+        await saveModifyReview(page, modify, {publiclyShown: true});
+        await expect(competingInterestsGroup(details)).toHaveText(
+            /Declaration\s*I may have competing interests\s*Competing Interests\s*I am not aware of any\./,
+            {timeout: 30_000},
+        );
+        await closeReviewDetails(page, details);
+        await dois.goto();
+        const axExport = await dois.exportFiles([axolotl.submissionId], {files: 2});
+        expect(axExport.response.status(), 'the export is accepted').toBe(200);
+        expect(axExport.files.map((f) => f.name), 'the article\'s file, then the reviews file').toEqual([
+            expect.stringMatching(/^crossrefplugin-\d{8}-\d{6}-articles-\d+\.xml$/),
+            expect.stringMatching(/^crossrefplugin-\d{8}-\d{6}-peerReviews-\d+\.xml$/),
+        ]);
+        const reviewsFile = axExport.files[1].text;
+        expect(reviewsFile).toContain(`<doi>${axReviewDoi}</doi>`);
+        expect(reviewsFile.match(/<competing_interest_statement\b[\s\S]*?<\/competing_interest_statement>/g), 'one statement, on one line').toEqual([
+            '<competing_interest_statement>I am <strong>not</strong> <em>aware</em> of any.</competing_interest_statement>',
+        ]);
     });
 });
 

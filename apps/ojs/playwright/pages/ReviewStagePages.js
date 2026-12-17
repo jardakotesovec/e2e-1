@@ -1884,14 +1884,96 @@ exports.declareCompetingInterests = async function declareCompetingInterests(pag
 };
 
 /**
- * Press the "Modify Review" window's "Save Changes" and return once the
- * review's save has answered and the window has closed (no question is
- * asked before a review is marked complete).
+ * The "Competing Interests" box of the "Modify Review" window (the TinyMCE
+ * `reviewDetailsForm-competingInterests-control`): its frame's body.
+ *
+ * @param {import('@playwright/test').Locator} editModal from openModifyReview
+ */
+exports.competingInterestsBody = function competingInterestsBody(editModal) {
+    return editModal.frameLocator('iframe[id^="reviewDetailsForm-competingInterests-control"]').locator('body');
+};
+
+/**
+ * In the "Modify Review" window: choose "I may have competing interests
+ * (Specify below)", type `text` into the "Competing Interests" box with the
+ * keyboard, then give each of `formats` (`{word, button}`, `button` the
+ * box's toolbar "Bold" or "Italic") its format: the word's first
+ * occurrence selected from the box's start with the arrow keys and the
+ * button pressed. The text is typed whole before any format because a
+ * format pressed after a typed space sends the rest of the word to the
+ * box's start (U40 register A25, the same rich-text field); a word
+ * selected afterwards is formatted in place.
  *
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} editModal from openModifyReview
+ * @param {string} text
+ * @param {{word: string, button: 'Bold' | 'Italic'}[]} formats
  */
-exports.saveModifyReview = async function saveModifyReview(page, editModal) {
+exports.typeCompetingInterests = async function typeCompetingInterests(page, editModal, text, formats) {
+    await exports
+        .competingInterestsGroup(editModal)
+        .getByRole('radio', {name: 'I may have competing interests (Specify below)', exact: true})
+        .check();
+    await page.waitForFunction(
+        () => {
+            const mce = window.tinymce || window.tinyMCE;
+            const editor = (mce?.get() || []).find((e) => /-competingInterests-/.test(e.id));
+            return Boolean(editor?.initialized);
+        },
+        null,
+        {timeout: 30_000}
+    );
+    const body = exports.competingInterestsBody(editModal);
+    const box = editModal
+        .locator('.tox-tinymce')
+        .filter({has: page.locator('iframe[id^="reviewDetailsForm-competingInterests-control"]')});
+    await body.click();
+    await page.keyboard.type(text);
+    await expect(body).toHaveText(text);
+    for (const {word, button} of formats) {
+        const at = text.indexOf(word);
+        if (at < 0) throw new Error(`typeCompetingInterests: "${word}" is not in "${text}"`);
+        await page.keyboard.press('Control+Home');
+        for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
+        for (let i = 0; i < word.length; i++) await page.keyboard.press('Shift+ArrowRight');
+        await box.getByRole('button', {name: button, exact: true}).click();
+        await expect(body.locator(button === 'Bold' ? 'strong' : 'em').filter({hasText: word})).toHaveCount(1);
+    }
+    await expect(body).toHaveText(text);
+};
+
+/**
+ * The question "Save Changes" asks on a review marked complete whose
+ * assignment has "Publicly Show Reviewer Comments" ticked (U27 Rule 14b).
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+exports.savePublicReviewDialog = function savePublicReviewDialog(page) {
+    return page.getByRole('dialog', {name: 'Save changes to this review?'});
+};
+
+/**
+ * Press the "Modify Review" window's "Save Changes" and return once the
+ * review's save has answered and the window has closed (no question is
+ * asked before a review is marked complete). With `publiclyShown`, the
+ * review is complete and publicly shown: the question "Save changes to
+ * this review?" comes first, its sentence is read, and its own "Save
+ * Changes" is pressed.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} editModal from openModifyReview
+ * @param {{publiclyShown?: boolean}} [options]
+ */
+exports.saveModifyReview = async function saveModifyReview(page, editModal, {publiclyShown = false} = {}) {
+    let pressed = editModal;
+    if (publiclyShown) {
+        await editModal.getByRole('button', {name: 'Save Changes', exact: true}).click();
+        pressed = exports.savePublicReviewDialog(page);
+        await expect(pressed).toBeVisible({timeout: 30_000});
+        await expect(pressed).toContainText(
+            'This review is publicly visible. Saving your changes will update it immediately on the public article page. All modifications will be recorded in the activity log.'
+        );
+    }
     const saved = page.waitForResponse(
         (r) =>
             /\/reviewAssignments\/\d+\/review$/.test(r.url().split('?')[0]) &&
@@ -1899,8 +1981,9 @@ exports.saveModifyReview = async function saveModifyReview(page, editModal) {
             r.ok(),
         {timeout: 30_000}
     );
-    await editModal.getByRole('button', {name: 'Save Changes', exact: true}).click();
+    await pressed.getByRole('button', {name: 'Save Changes', exact: true}).click();
     await saved;
+    await expect(pressed).toBeHidden({timeout: 30_000});
     await expect(editModal).toBeHidden({timeout: 30_000});
 };
 

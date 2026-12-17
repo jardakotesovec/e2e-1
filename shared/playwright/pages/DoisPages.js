@@ -33,7 +33,8 @@
  *   Error" (its table row's and the agency panel's) with the window
  *   "Registration Error Message", the "DOIs for all versions" side window
  *   and the top-right notices; the files "Export DOIs" downloads
- *   (`exportFiles`) and a Crossref file's work records (`crossrefRecords`).
+ *   (`exportFiles`), a Crossref file's work records (`crossrefRecords`) and
+ *   an XML fragment's structure (`xmlJsonml`).
  * - The reader side: the "DOI:" line of a work's page and an issue's page,
  *   a book page's format DOI rows, and the article page's Crossmark button.
  *   A book's table of contents and a chapter's page are
@@ -1006,11 +1007,15 @@ class DoisPage extends BasePage {
      * the action's response, then "Items successfully exported", then
      * every download the action gave, read after the notice (one file, or
      * a reviews file beside it, Rule 29). Returns the response and the
-     * downloads' names and texts, in the order they came.
+     * downloads' names and texts, in the order they came. `files` waits
+     * for that many downloads before reading them (a work with a
+     * published review's DOI gives two, the second the reviews file); the
+     * count is the caller's to assert.
      *
      * @param {number[]} ids
+     * @param {{type?: string, list?: string, files?: number}} [options]
      */
-    async exportFiles(ids, {type = 'submission', list = 'submissions'} = {}) {
+    async exportFiles(ids, {type = 'submission', list = 'submissions', files: wanted = 1} = {}) {
         /** @type {import('@playwright/test').Download[]} */
         const downloads = [];
         const onDownload = (/** @type {import('@playwright/test').Download} */ d) => downloads.push(d);
@@ -1020,6 +1025,11 @@ class DoisPage extends BasePage {
             const response = await this.runBulk('Export DOIs', ids, {type, list});
             await first;
             await this.expectNotice(DOIS_TEXT.exported);
+            if (wanted > 1) {
+                await expect
+                    .poll(() => downloads.length, {timeout: T, message: `${wanted} downloads`})
+                    .toBeGreaterThanOrEqual(wanted);
+            }
             const files = [];
             for (const d of downloads) {
                 files.push({name: d.suggestedFilename(), text: fs.readFileSync(await d.path(), 'utf8')});
@@ -1223,8 +1233,12 @@ exports.crossmarkBlock = crossmarkBlock;
  * record's DOI and address (its `doi_data`, Rule 33b) and its `<title>` and
  * `<subtitle>` inner XML as written (null when absent), so the markup and
  * the entities are read as the file holds them; and its abstracts, one per
- * `<jats:abstract>`: the `xml:lang` and the inner XML of each top-level
- * `<jats:p>`, as written.
+ * `<jats:abstract>` in file order (`{lang, paragraphs}`): the `xml:lang`
+ * and the inner XML of each top-level `<jats:p>`, as written, nested
+ * `<jats:p>` (a list item's) staying inside its top-level one. A paragraph
+ * holding a `<jats:list>` is written over indented lines (and so is one
+ * wholly made of formatted runs, register A33): read its structure with
+ * `xmlJsonml(paragraph)`, not its text.
  *
  * @param {string} xml
  */
@@ -1239,7 +1253,9 @@ function crossrefRecords(xml) {
         const subtitle = inner.match(/<subtitle>([\s\S]*?)<\/subtitle>/);
         const abstracts = [...body.matchAll(/<jats:abstract\b([^>]*)>([\s\S]*?)<\/jats:abstract>/g)].map((a) => ({
             lang: (a[1].match(/xml:lang="([^"]*)"/) || [])[1] || null,
-            paragraphs: [...a[2].matchAll(/<jats:p>([\s\S]*?)<\/jats:p>/g)].map((p) => p[1]),
+            paragraphs: xmlElements(a[2])
+                .filter((n) => n.name === 'jats:p')
+                .map((n) => n.inner),
         }));
         records.push({
             element: m[1],
@@ -1253,3 +1269,79 @@ function crossrefRecords(xml) {
     return records;
 }
 exports.crossrefRecords = crossrefRecords;
+
+/**
+ * @typedef {{name: string, attrs: Record<string, string>, inner: string, children: XmlNode[]}} XmlElement
+ * @typedef {string | XmlElement} XmlNode
+ */
+
+/**
+ * The top-level nodes of an XML fragment, as written: text runs (entities
+ * not decoded) and elements `{name, attrs, inner, children}`, `inner` the
+ * element's inner XML. Comments and processing instructions are skipped;
+ * the fragment is a file the app wrote, so it is taken as well formed.
+ *
+ * @param {string} xml
+ * @returns {XmlNode[]}
+ */
+function xmlNodes(xml) {
+    /** @type {{children: XmlNode[], el?: XmlElement, start: number}[]} */
+    const stack = [{children: [], start: 0}];
+    const tag = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<(\/?)([A-Za-z_][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>/g;
+    let last = 0;
+    for (const m of xml.matchAll(tag)) {
+        const top = stack[stack.length - 1];
+        if (m.index > last) top.children.push(xml.slice(last, m.index));
+        last = m.index + m[0].length;
+        if (!m[2]) continue;
+        if (m[1]) {
+            const open = stack.pop();
+            if (!open || !open.el || open.el.name !== m[2]) throw new Error(`xmlNodes: </${m[2]}> closes nothing open`);
+            open.el.inner = xml.slice(open.start, m.index);
+            continue;
+        }
+        const attrs = Object.fromEntries([...m[3].matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)].map((a) => [a[1], a[2]]));
+        /** @type {XmlElement} */
+        const el = {name: m[2], attrs, inner: '', children: []};
+        top.children.push(el);
+        if (!m[4]) stack.push({children: el.children, el, start: last});
+    }
+    if (stack.length !== 1) throw new Error(`xmlNodes: <${stack[stack.length - 1].el?.name}> left open`);
+    if (last < xml.length) stack[0].children.push(xml.slice(last));
+    return stack[0].children;
+}
+
+/**
+ * The top-level elements of an XML fragment (`xmlNodes`, text dropped).
+ *
+ * @param {string} xml
+ * @returns {XmlElement[]}
+ */
+function xmlElements(xml) {
+    return /** @type {XmlElement[]} */ (xmlNodes(xml).filter((n) => typeof n !== 'string'));
+}
+
+/**
+ * An XML fragment's structure as JsonML, for asserting a file's markup by
+ * shape rather than by layout: each element `[name, attrs?, ...children]`
+ * (the attributes object only when it has any), text as written (entities
+ * not decoded), and text of whitespace alone dropped, since the app's
+ * writer indents an element holding no text of its own (a list, a list
+ * item, a paragraph wholly in formats, register A33). For a Crossref
+ * abstract paragraph holding a bulleted list (Rule 29b), on a journal's
+ * `journal_article` and a preprint server's `posted_content` alike:
+ * `xmlJsonml(record.abstracts[0].paragraphs[i])` is
+ * `[['jats:list', {'list-type': 'bullet'}, ['jats:list-item', ['jats:p', 'one']], …]]`.
+ *
+ * @param {string} xml
+ * @returns {any[]}
+ */
+function xmlJsonml(xml) {
+    /** @param {XmlNode[]} nodes */
+    const convert = (nodes) =>
+        nodes
+            .filter((n) => typeof n !== 'string' || n.trim() !== '')
+            .map((n) => (typeof n === 'string' ? n : [n.name, ...(Object.keys(n.attrs).length ? [n.attrs] : []), ...convert(n.children)]));
+    return convert(xmlNodes(xml));
+}
+exports.xmlJsonml = xmlJsonml;
