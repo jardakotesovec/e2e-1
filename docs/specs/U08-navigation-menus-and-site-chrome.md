@@ -1400,7 +1400,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A21](#a21) | The journals switcher in the editorial header leaves out every journal with exactly the current journal's name | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A22](#a22) | A Site Administrator holding only Reader in a journal gets an "Error" window on every editorial page | 🐞 | low · crash: script | issues (claude), 2026-10-03 — re-verified |
 | [A26](#a26) | A role kept out of Settings can still add, rename and rearrange the journal's navigation menus | 🐞 | user-visible | — |
-| [A29](#a29) | In a right-to-left language the header's dropdown lists open rightwards, and the first one runs off the window | 🐞 | user-visible | — |
+| [A29](#a29) | In a right-to-left language the header menu's lists open rightwards, and the first item's list runs off the window | 🐞 | low | issues (claude), 2026-12-17 — re-verified |
 | [OJS1](#ojs1) | Menu window marks "Subscriptions" and "My Subscriptions" items with no eye, so their notices never show {OJS} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS2](#ops2) | A preprint server's "Posting Mode" says "Saved" but keeps nothing, so the server goes on posting {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS4](#ops4) | {OPS} A server's settings address typed with the site's path refuses with "No server in context!", which says nothing a user understands | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1696,15 +1696,25 @@ Since: 2026-11-13 · Basis: probe. <sup>f-a28</sup>
 > there instead of to `#`. Scenarios 1 and 2 assert it.
 
 <a id="a29"></a>
-**A29 — In a right-to-left language the header's dropdown lists open rightwards, and the first one runs off the window** · 🐞 · user-visible.
-In a right-to-left language the primary menu runs from the right, but
-an item's list (Rule 16) still opens from the item's left edge towards
-the right, whether pointed at or opened from the keyboard. Under the
-first item, the rightmost, the list runs past the window's right edge
-and its entries are cut off. The first item's spacing also sits on the
-wrong side, leaving a gap between the first two items, and the list's
-highlight bar stays at the left. All three apps.
-Since: 2021-05-25 · Basis: probe, 2026-12-16. <sup>f-a29</sup>
+**A29 — In a right-to-left language the header menu's lists open rightwards, and the first item's list runs off the window** · 🐞 · low.
+On a journal, press or preprint server read in a right-to-left
+language such as Arabic, the default theme's header menu runs from the
+right of the screen, but an item's list still opens from the item's
+left edge and runs rightwards.
+
+When a manager has moved "About", the only item with a list, to the
+top of the menu order, it is drawn rightmost, and pointing at it shows
+its list running past the window's right edge. The list's box runs off
+the screen and its entries' text sits at that box's right side, so
+every entry is cut short and "Contact", the list's last entry, does not
+show at all. The page cannot be scrolled sideways to bring them back.
+Opened from the keyboard, the list lands in the same place.
+
+Nothing is lost: a click on "About" opens the list inside the window,
+and Tab reaches each entry. In the menu as shipped, with "About" last
+in the order and so drawn leftmost, the list opens on the wrong side,
+over the neighbouring items, and stays readable.
+Since: 2018-02-13 · Basis: probe, 2026-12-17. <sup>f-a29</sup>
 
 ### OJS
 
@@ -3192,6 +3202,7 @@ one Popper.js places from the toggle's left edge (Bootstrap 4, whose
 item's list ran from x 1143 to 1353 on 3.5 and `main` and to 1262 on
 3.3, past the 1280 window; `rtl.less` mirrors the first item's
 `margin-left: -0.5em` only in OMP.
+Issue report: docs/issues/U08-A29-rtl-header-dropdown-runs-off-window.md
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — OJS `NavigationMenuService` gives `NMI_TYPE_SUBSCRIPTIONS`

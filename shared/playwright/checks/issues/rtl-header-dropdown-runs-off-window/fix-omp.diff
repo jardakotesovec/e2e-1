@@ -1,0 +1,98 @@
+--- a/plugins/themes/default/js/main.js
++++ b/plugins/themes/default/js/main.js
+@@ -13,7 +13,8 @@
+ 	// See bootstrap dropdowns: https://getbootstrap.com/docs/4.0/components/dropdowns/
+ 	if (typeof $.fn.dropdown !== 'undefined') {
+ 		var $nav = $('#navigationPrimary, #navigationUser'),
+-		$submenus = $('ul', $nav);
++		$submenus = $('ul', $nav),
++		isRtl = $('body').attr('dir') === 'rtl';
+ 		function toggleDropdowns() {
+ 			if (window.innerWidth > 992) {
+ 				$submenus.each(function(i) {
+@@ -25,6 +26,12 @@
+ 						.addClass('dropdown-menu')
+ 						.attr('aria-labelledby', id);
+ 
++					// In a right-to-left language, open the primary menu's
++					// dropdowns from the toggle's right edge ("bottom-end")
++					if (isRtl && $submenu.closest('#navigationPrimary').length) {
++						$submenu.addClass('dropdown-menu-right');
++					}
++
+ 					// The link has already been swapped for a toggle button
+ 					if ($submenu.siblings('button[data-toggle="dropdown"]').length) {
+ 						return;
+@@ -49,7 +56,7 @@
+ 					$toggle = $submenu.siblings('button[data-toggle="dropdown"]');
+ 
+ 					$submenu
+-						.removeClass('dropdown-menu')
++						.removeClass('dropdown-menu dropdown-menu-right')
+ 						.removeAttr('aria-labelledby');
+ 
+ 					if ($toggle.length) {
+--- a/plugins/themes/default/styles/rtl.less
++++ b/plugins/themes/default/styles/rtl.less
+@@ -74,16 +74,54 @@
+ 		ul {
+ 			text-align: right;
+ 		}
++	}
++
++	// Mirror the dropdown menus of head.less on large screens: the margins of
++	// the first and last items, the position of a hovered dropdown and the
++	// highlight bar of its links. A dropdown opens from the right edge of its
++	// toggle, where Popper.js opens it from the keyboard (js/main.js adds
++	// .dropdown-menu-right in a right-to-left language).
++	@media(min-width: @screen-desktop) {
+ 
+-		> li:first-child > a,
+-		> li:first-child > button {
+-			margin-left: 1em;
+-			margin-right: 0;
++		.pkp_nav_list ul a {
++			padding-left: @base;
++			padding-right: @half;
++			border-left: 0;
++			border-right: @half solid transparent;
+ 		}
+ 
+-		// Open the first dropdown under its toggle, as from the keyboard
+-		> li:first-child:hover ul {
+-			transform: translate3d(14px, 40px, 0px);
++		.pkp_navigation_primary {
++
++			> li:first-child > a,
++			> li:first-child > button {
++				margin-left: 0.5em;
++				margin-right: -0.5em;
++			}
++
++			> li:last-child > a,
++			> li:last-child > button {
++				margin-left: -0.5em;
++				margin-right: 0.5em;
++			}
++
++			> li:only-child > a,
++			> li:only-child > button {
++				margin-left: -0.5em;
++				margin-right: -0.5em;
++			}
++
++			// Open a hovered dropdown from the right edge of its toggle. Set
++			// only left and transform: Popper.js sets both inline on a
++			// dropdown it has opened, and leaves them there once it closes.
++			> li:hover ul {
++				left: 100%;
++				transform: translate3d(calc(~"-100% - 7px"), 40px, 0px);
++			}
++
++			// The first toggle has a negative margin instead
++			> li:first-child:hover ul {
++				transform: translate3d(calc(~"-100% + 7px"), 40px, 0px);
++			}
+ 		}
+ 	}
+ 
