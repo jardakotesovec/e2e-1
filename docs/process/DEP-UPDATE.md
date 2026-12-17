@@ -31,7 +31,8 @@ a fix asked for in the thread, `MAINTENANCE.md` "Fix PRs on request"),
 and it writes only this:
 
 - branches on the bot's own forks: `pkp-e2e-bot/ui-library`, `/ojs`,
-  `/omp`, `/ops` and `/pkp-lib` (the apps' only for the checks);
+  `/omp`, `/ops` and `/pkp-lib` (an app's for the checks, and for its
+  own pull request in the case below);
 - a pull request from the ui-library branch to `main` of
   pkp/ui-library and, when `lib/pkp` had to change, one from the pkp-lib
   branch to pkp/pkp-lib. An app gets one only when its own code (its
@@ -117,7 +118,14 @@ review comments it points to, is done on the same branches.
    commit, run `npm run sync-lock` and commit the pointer and
    `package-lock.json` with the general message `Submodule update`:
    the same commit the submodule update makes after the merge, here
-   only so the checks run what `main` will be.
+   only so the checks run what `main` will be. An app whose own code
+   changed keeps that change on its own branch,
+   `dep-update-<yyyy-mm-dd>`, the commits on `main` without
+   `Submodule update`: that branch is the one its pull request
+   proposes. Its checks run on a second branch,
+   `dep-update-<yyyy-mm-dd>-ci`, which is that branch plus the
+   `Submodule update` commit. A change made later in the review goes
+   on the first branch and is copied to the second.
    No commit names a pkp-lib issue: a dependency update has none of its
    own (the maintainer's ruling, 2026-12-14).
 
@@ -131,7 +139,8 @@ review comments it points to, is done on the same branches.
       is a finding.
    3. The three whole suites on CI, against the branches:
       `node bin/ci.js dispatch --ojs-repo pkp-e2e-bot/ojs --ojs-ref dep-update-<date>`
-      with the same two options for `omp` and `ops`. Set the reds
+      with the same two options for `omp` and `ops` (`dep-update-<date>-ci`
+      for an app whose own code changed, step 4). Set the reds
       against the latest nightly and `ci-triage.md`: a test that is red
       there too is not this update's.
    4. Walk, on this slot's apps with the update applied, every screen
@@ -163,7 +172,8 @@ review comments it points to, is done on the same branches.
    (`GH_CONFIG_DIR=~/.config/gh-ci git push <fork's URL> <branch>`), the
    apps' too, since the CI run of step 5 names them. Open the ui-library
    pull request, then pkp-lib's when there is one, and an app's only in
-   the case "What a run may write" names
+   the case "What a run may write" names, from the branch without
+   `Submodule update`
    (`GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<repo> --head pkp-e2e-bot:<branch>`).
    Each is titled like the ui-library commit (step 4) and names the
    others. A pkp-lib pull request says it is to be merged together
