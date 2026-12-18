@@ -91,16 +91,21 @@ shows, and after a reload the table still has no row for the section
 
 With something changed in the window, its "×" asks "The data on this form
 has changed. Do you wish to continue without saving?", and "OK" closes it
-with nothing saved. "Cancel" closes it at once and drops the change without
-asking. Leaving the page asks the browser's own question about leaving.
-<sup>td2</sup>
+with nothing saved. After a "Save" refused with the notice at the top
+right for an abbreviation of spaces only (on a press, a series' "Title"
+of spaces only), "×" closes the window at once, without that question,
+and the change is lost: after a reload the window shows the old value.
+After a "Save" refused with "This field is required." under a box, "×"
+still asks. The window's "Cancel" closes it
+at once and drops the change without asking. Leaving the page asks the
+browser's own question about leaving. <sup>td2</sup> <sup>td18</sup>
 
 The window's fields, in screen order: <sup>i</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Section title" | Yes | One box per language the journal's forms use; only the journal's primary language is required. Empty: "This field is required." under the box. A title of spaces only passes that check and is refused with a notice that shows a raw code instead of a sentence ⚠ [A6](#a6). {OPS}: at most 80 characters, longer typing stops at the limit. <sup>i</sup> <sup>td2</sup> |
-| "Abbreviation" | Yes | At most 80 characters, longer typing stops at the limit; per language as the title. Empty: "This field is required."; spaces only: "An abbreviated title is required for the section (English)". Nothing checks that two sections' abbreviations differ. Effect: Settings bullet 12. <sup>i</sup> <sup>td2</sup> |
+| "Abbreviation" | Yes | At most 80 characters, longer typing stops at the limit; per language as the title. Empty: "This field is required."; spaces only: "An abbreviated title is required for the section (English)". Nothing checks that two sections' abbreviations differ. A section with no abbreviation in the journal's primary language opens in "Edit" with the box empty, and its "Save" is refused with "This field is required." under the box, the window open, until one is typed; the table's "Inactive" box works on it as on any row. When another language is made the primary one ([Languages & locales](U57-languages-and-locales.md#journal-languages), Rule 11 there), a section whose title and abbreviation are in the old language only opens that way, its title too: the window shows the new language's "Section title" and "Abbreviation" boxes, both empty (the old language's texts show only once a box is pressed), and "Save" is refused under each until both are typed. A section brought over by an upgrade from 3.3 or 3.4 keeps its abbreviation. Effect: Settings bullet 12. <sup>i</sup> <sup>td2</sup> <sup>td18</sup> |
 | "Section URL Path. Use hyphens (-) instead of spaces." {OPS} | Yes | Empty: "This field is required." Any text of any length is saved as typed: nothing checks its length, its characters or that another section already uses it ⚠ [OPS3](#ops3). Effect: Rule 16. <sup>i</sup> <sup>td14</sup> |
 | "Section archive Description" {OPS} | No | Formatted text, per language as the title. Effect: Rule 16. <sup>i</sup> <sup>td1</sup> |
 | "Section Policy" | No | Formatted text, per language as the title. Effect: Settings bullet 3. <sup>i</sup> <sup>td1</sup> |
@@ -988,6 +993,17 @@ Left out of the scenarios above, by reason:
     of 25, as walked), paged with "Next" to the end: each preprint on
     exactly one page (Rule 14d, [OPS7](#ops7)): the guard the issue
     report proposes [incidental 2026-10-05]
+  - {OJS OPS} French made the primary language of a journal whose
+    "Articles" has English texts only: its "Edit" window opening on empty
+    French "Section title" and "Abbreviation" boxes, "Save" refused with "This
+    field is required." under each until "Articles" is typed in the
+    French "Section title" and "ART" in the French "Abbreviation", then
+    saved (Fields, "Abbreviation") [incidental 2026-12-18]
+  - the section window's "×" after a "Save" refused with a notice (one
+    space typed as the "Abbreviation"; on a press as the series' "Title")
+    closing the window without asking, the old value kept, and after a
+    "Save" refused with "This field is required." still asking (Fields,
+    the section window) [incidental 2026-12-18]
 - **Rarely met**:
   - {OJS} "Omit author names for section items from issues' table of
     contents." ticked, the issue's table of contents without the section's
@@ -1002,6 +1018,10 @@ Left out of the scenarios above, by reason:
 - **Nothing new to test**:
   - "Cancel" in the section window dropping a change without asking, and
     its "×" asking first (Fields, the section window)
+  - a section with a title but no abbreviation in the primary language,
+    its "Edit" refused under "Abbreviation" until one is typed and its
+    "Inactive" box working (Fields, "Abbreviation"): the Planned
+    French-primary item meets the same refusal
   - while ordering, "Create Section" and "Order" doing nothing, and the
     dragged order surviving a tab switch but not a reload (Rule 4b)
   - {OJS} the sections read through the programming interface, by a
@@ -1602,6 +1622,9 @@ A section's record, in the list and on its own, carries no `_href`: OJS `schemas
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-25 (Fields, the section and series windows; A6), all three apps: an empty title and abbreviation showed "This field is required." under each box and sent nothing; a French title alone was refused under the English box. One space as "Section title" gave the notice "##manager.setup.form.section.nameRequired## (English)" (a series' "Title": "##manager.setup.form.series.nameRequired## (English)"), one space as "Abbreviation" the notice "An abbreviated title is required for the section (English)"; these, the last-active refusal and a press's path and ISSN refusals all showed at the top right with the window open and nothing under the box. A second section with the first one's abbreviation saved. OPS kept 80 of 81 characters typed as a title, OJS all 81; the abbreviation kept 80. After a change, the window's "×" asked "The data on this form has changed. Do you wish to continue without saving?" and "OK" closed it with nothing saved; "Cancel" closed it with no question, and the reopened window showed the old value; leaving the page raised the browser's leave question.
+
+<a id="fn-td18"></a>
+**td18** — Live-probed 2026-12-18 (Fields "Abbreviation"; the section window's "×"), `main` (ojs `4c408499cf`, ops `514edca65c`, omp `c0cae0ae9`, lib/pkp `1053851c56`), two runs per app, OJS and OPS on scratch journals and servers as their manager, OMP's series window as the control. The row's other clauses held as note td2 records: the box `abbrev[en]` (`maxlength="80"`) kept 80 of 81 characters typed; on a journal with English and French forms an empty French box saved and an empty English one was refused under it; a second section given "ART" saved. A section with no abbreviation, made by deleting its `abbrev` rows from `section_settings`: the table listed it as before; "Edit" showed its title and an empty "Abbreviation"; "Save", pressed twice with nothing changed, sent no request and showed "This field is required." under the box (`label.error` for the box's id), no notice; "BAR" typed then saved with "Your changes have been saved." and read again after a reload; its "Inactive" box asked "Are you sure you wish to deactivate this section?" and "OK" saved it, and back. While it had none its harvesting set was "{journal}:section-{id}", after "BAR" "{journal}:BAR" (U19 Rule 7e). French's "Primary locale" pressed on Settings › Website › "Setup" › "Languages" ("Locale settings saved.", no question): "Articles", saved with English texts alone, opened on `title[fr_CA]` and `abbrev[fr_CA]` (placeholder "French", empty), the English boxes hidden until a box was focused; "Save" unchanged sent nothing and showed "This field is required." under both French boxes; the French abbreviation alone was still refused under the French title; both typed saved. PKP's `stable-3_4_0` and `stable-3_3_0` datasets of OJS and OPS (two runs each), upgraded to 3.6.0.0 by `tools/upgrade.php`: every section ("Articles" ART and "Reviews" REV; "Preprints" PRE) kept its English abbreviation beside an empty French row, its window opened with it, and "Save" unchanged saved; no migration under `classes/migration` or `lib/pkp/classes/migration` touches a section's abbreviation. "×" after a refused "Save": with one space in "Abbreviation" (one request, answered `status: false`, the notice "An abbreviated title is required for the section (English)"), "×" closed the window with no browser `confirm()`, and the stored and reloaded value was the old "QZVK"; with the box emptied ("This field is required." under it, nothing sent), "×" raised the confirm "The data on this form has changed. Do you wish to continue without saving?". OMP: after a series "Title" of one space ("##manager.setup.form.series.nameRequired## (English)"), "×" closed the window with no confirm. Kept script: `shared/playwright/checks/U17/I1218/i1218.js` (`PART=a,b,c`) and `ds.js` (the datasets).
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-25 (Fields "Word Count"; Settings bullet 4; A2), OJS and OPS: the box arrived empty on a new section, on a new journal's or server's first section and on a section made by the test tooling, and read "0" after a save with it empty; "abc" saved with no message and reopened as "0"; "-5" saved and reopened as "-5" after a reload. With a limit of 5, a six-word abstract reached "Review" with "The abstract is too long. It should be 5 words or less. It is currently 6 words long." and "Submit" disabled, five words passed; "Title & Abstract" counted "Word Count: 6/5" under the abstract and the plain language summary and refused "Save". With -5, a three-word abstract reached "Review" with "…It should be -5 words or less. It is currently 3 words long." and "Submit" disabled; "Title & Abstract" read "Word Count: 3/-5" and "Word Count: 0/-5" and "Save" answered "The form was not saved because 2 error(s) were encountered…" with both fields' errors, the empty summary's reading "…It is currently 0 words long.". A section with no limit showed no counter.

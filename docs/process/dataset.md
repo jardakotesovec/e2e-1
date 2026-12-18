@@ -311,3 +311,5 @@ Acronym JPKPKP; languages en, fr_CA (primary en); sections Preprints (PRE). 25 u
 <!-- dataset-facts:end -->
 
 Not in the generated tables: on the OMP `main` dataset, book 5's only file belongs to a chapter, so its page has no side-column file list; book 14 has chapter files and two supplementary ones ("Table", "Other") in its side column. Both books' only version is dated the dataset's build day.
+
+On the 3.3 and 3.4 datasets, every OJS and OPS section holds its English abbreviation beside an empty French row, and keeps it through the upgrade to `main` (the U17 claim check of 2026-12-18, `shared/playwright/checks/U17/I1218/ds.js`).
