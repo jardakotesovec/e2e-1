@@ -1897,8 +1897,11 @@ the answer; the spec and the test are the record.
 
 ## Session hygiene
 
-- **Start on the right code.** This repo first: `git pull --ff-only origin
-  main`, because the maintainer also commits from another machine. A pull
+- **Start on the right code.** This repo first, because the
+  maintainer also commits from another machine. On the VM the
+  SessionStart hook has pulled it and says where the clone stands
+  (harness.md "Slots"); elsewhere the session runs the pull itself,
+  `git pull --ff-only origin main`. A pull
   that cannot fast-forward means the tree holds work an earlier session
   never pushed: look at it before anything else, never discard it. Then
   the checkouts, which hold whatever the previous task left; check before

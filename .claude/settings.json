@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/bin/slot.js\" hook",
-            "timeout": 30
+            "timeout": 60
           }
         ]
       }

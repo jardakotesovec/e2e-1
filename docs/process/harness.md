@@ -830,7 +830,8 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
 - **The private security repo.** `/home/e2e/pkp-e2e-sec`, the
   `../pkp-e2e-sec` of every slot, is one clone they share (its
   `security_policy.md` is the rule for anything security-shaped). The
-  SessionStart hook pulls it when it is clean and says so; a session
+  SessionStart hook pulls it and says so, beside another session's
+  uncommitted files when it holds some; a session
   pulls with `--rebase` before writing there and pushes before it ends,
   staging its own paths by name (never `git add -A`: another slot's file
   may sit in the tree, not yet verified). Another session's files there
@@ -880,7 +881,14 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
   `node bin/slot.js status` shows all of it.
 - **The SessionStart hook** (`.claude/settings.json` → `bin/slot.js hook`)
   tells every session its slot, ports and checkout state, and a resumed one
-  what moved since its pause. A manual `claude` started in a free slot
+  what moved since its pause. It first pulls the slot's clone
+  (`git pull --ff-only`), so every session, one started by a plain
+  question included, reads the `CLAUDE.md`, docs and agent definitions
+  `main` has now. Uncommitted files stay as they are, and a pull that
+  cannot fast-forward changes nothing: the hook says so, and the session
+  looks at why before anything else. It pulls nothing after a
+  compaction, on a branch with no remote branch, or in a slot another
+  session holds. A manual `claude` started in a free slot
   registers itself, so the bot does not place a thread on top of it.
   It also puts `bin/commit-msg.js` in place as the clone's commit-msg
   hook, which writes a pkp issue or PR in a commit message without the

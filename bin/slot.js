@@ -269,20 +269,49 @@ function checkSlotClean(dir) {
     return check;
 }
 
-/** Brings the security repo to its remote tip when it is clean; one line saying what it found. */
+/**
+ * Fast-forwards a clone to its remote tip. Uncommitted and untracked files stay as they are: git
+ * refuses the pull by itself when an incoming change touches one, and a fast-forward never rewrites
+ * a local commit. True when the clone is at its remote tip afterwards.
+ */
+function fastForward(dir) {
+    try {
+        execFileSync('git', ['pull', '--ff-only', '-q'], {cwd: dir, stdio: 'ignore', timeout: 20000});
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Brings this clone to its remote tip before the session reads it, so the session starts on the
+ * instructions and docs `main` has now (CLAUDE.md and the agent definitions are read right after
+ * this hook). One line saying what it found; null on a branch with no remote branch to follow.
+ */
+function syncClone(dir) {
+    if (!git(dir, ['symbolic-ref', '--short', '-q', 'HEAD']) || git(dir, ['rev-parse', '--abbrev-ref', '@{u}']) === null) return null;
+    const before = git(dir, ['rev-parse', '--short', 'HEAD']);
+    if (!fastForward(dir)) {
+        return 'This clone could not be fast-forwarded to its remote tip, so its CLAUDE.md, docs and agent definitions may be behind `main`: run `git pull --ff-only` and read why before anything else, and read those files again once it is through.';
+    }
+    const after = git(dir, ['rev-parse', '--short', 'HEAD']);
+    return before === after ? `This clone is at its remote tip, ${after}.` : `This clone was pulled, from ${before} to ${after}.`;
+}
+
+/** Brings the security repo to its remote tip, beside another session's open files when it has some; one line saying what it found. */
 function syncSecRepo(dir) {
     const sec = secDir(dir);
     if (!fs.existsSync(path.join(sec, '.git'))) {
         return `The private security repo ${sec} is missing: clone it (\`git clone https://github.com/pkp/e2e-sec.git ${sec}\`) before any security work.`;
     }
     const c = checkClean(sec);
-    if (!c.clean) return `The private security repo ${sec} is not clean (${c.reasons.join('; ')}): another session may be writing there. Do not discard that work; \`git pull --rebase\` before you write.`;
-    try {
-        execFileSync('git', ['pull', '--ff-only', '-q'], {cwd: sec, stdio: 'ignore', timeout: 20000});
-        return `The private security repo ${sec} is pulled, at ${git(sec, ['rev-parse', '--short', 'HEAD'])}.`;
-    } catch {
-        return `The private security repo ${sec} could not be pulled: run \`git -C ${sec} pull --rebase\` and check its access before any security work.`;
+    const pulled = fastForward(sec);
+    const at = git(sec, ['rev-parse', '--short', 'HEAD']);
+    if (!c.clean) {
+        return `The private security repo ${sec} is not clean (${c.reasons.join('; ')}): another session may be writing there. Do not discard that work. ${pulled ? `It is pulled beside that work, at ${at}` : `It could not be pulled past that work, so its policy on disk may be behind: read \`git -C ${sec} log --oneline HEAD..@{u}\` after a \`git fetch\``}; \`git pull --rebase\` before you write.`;
     }
+    if (pulled) return `The private security repo ${sec} is pulled, at ${at}.`;
+    return `The private security repo ${sec} could not be pulled: run \`git -C ${sec} pull --rebase\` and check its access before any security work.`;
 }
 
 /** What is checked out in a slot: the repo and every app checkout. */
@@ -675,7 +704,7 @@ const RULES = [
     '- Work only inside this slot\'s clone. Other slots (/home/e2e/pkp-e2e*) belong to other sessions: never read, write, reset or kill anything there, and never pkill broadly (only processes whose command line names this slot\'s paths or ports).',
     '- Whole suites run on CI (`node bin/ci.js watch|dispatch`), not here. Every local Playwright run takes the machine-wide test lock (shared with your own parallel runs, exclusive against other slots, in request order). A run can wait behind another slot, so start fleet-prep, any run that may queue, and bin/ci.js with run_in_background, and keep the keepalive Monitor armed while anything is in flight, one tick every 6 minutes (the bot warns after 7 idle minutes and pauses after 10; RUNBOOK "Keep the thread ticking"); never stop the Monitor while a run, agent or CI job is still going. `node shared/playwright/test-lock.js status` shows who holds it.',
     '- Finish by committing and pushing (RUNBOOK step 10 / MAINTENANCE): the bot frees this slot only when this clone is clean (nothing uncommitted, untracked, stashed or unpushed). Anything left behind blocks the slot and pings the owner.',
-    `- The private security repo ../${SEC_REPO} (one clone the slots share; its security_policy.md is the rule for anything security-shaped) is kept like this clone: pulled at session start (this hook does it when it is clean), \`git pull --rebase\` before writing there, your own paths there committed and pushed before the session ends (staged by name; another session's files are left alone and do not block this slot).`,
+    `- The private security repo ../${SEC_REPO} (one clone the slots share; its security_policy.md is the rule for anything security-shaped) is kept like this clone: pulled at session start (this hook does it for both, leaving uncommitted files alone), \`git pull --rebase\` before writing there, your own paths there committed and pushed before the session ends (staged by name; another session's files are left alone and do not block this slot).`,
 ];
 
 function hook(input) {
@@ -692,11 +721,14 @@ function hook(input) {
     if (proc.oneShot) return null; // the bot's one-shot queries: no context, no registration
     const reg = readRegistry();
     const entry = reg.slots[s.n];
+    const ownedByThis = entry && entry.session === sessionId;
+    // The slot is another session's to change when one is live in it, or left it blocked.
+    const othersSlot = !ownedByThis && entry && ((liveEntry(entry) && !(entry.manualPid && entry.manualPid === proc.pid)) || entry.state === 'blocked');
+    const synced = source !== 'compact' && !othersSlot ? syncClone(s.dir) : null;
     const cur = snapshot(s.dir);
     const head = [];
     let body = [];
 
-    const ownedByThis = entry && entry.session === sessionId;
     if (!ownedByThis) {
         // A session the bot did not place here (a manual `claude` in the slot).
         if (entry && liveEntry(entry) && !(entry.manualPid && entry.manualPid === proc.pid)) {
@@ -752,6 +784,7 @@ function hook(input) {
             body.push('Unless your task is a PR review, bring the checkouts to the line tips first when any is off them (`npm run fetch-apps -- --update`, then `npm run mount`), and reset the databases before a run.');
         }
     }
+    if (synced) body.push(synced);
     const check = checkClean(s.dir);
     if (!check.clean) body.push(`This clone is not clean now: ${check.reasons.join('; ')}.`);
     if (source !== 'compact') body.push(syncSecRepo(s.dir));
@@ -849,6 +882,6 @@ function main() {
     }
 }
 
-module.exports = {acquire, release, reconcile, freeSlot, stopSlotServers, claim, unclaim, listClaims, status, hook, checkClean, checkSlotClean, syncSecRepo, snapshot, diffSnapshots};
+module.exports = {acquire, release, reconcile, freeSlot, stopSlotServers, claim, unclaim, listClaims, status, hook, checkClean, checkSlotClean, syncClone, syncSecRepo, snapshot, diffSnapshots};
 
 if (require.main === module) main();
