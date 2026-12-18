@@ -20,6 +20,17 @@ vue-cli 5, fix needs Node 20). Descriptions:
 delete this row and the forks' branches; after ui-library's merge the
 apps' pointer moves to the merged commit.
 
+**2026-12-18, `stable-3_4_0`** (asked in the thread, same issue and
+strategy): pkp/ui-library#1106 (the report), pkp/ojs#6297,
+pkp/omp#2679, pkp/ops#1608 (for pkp/pkp-lib#14066), each app
+`[dep update]` plus `Submodule update` to ui-library `52f73020`. No
+toolchain change: floors raised for dompurify ^3.5.1, moment ^2.31.0,
+tinymce ^5.10.9, then `npm audit fix` inside the ranges (vue 2.7.16);
+`npm audit` 90 → 49 per app, nothing new. Branches
+`dep-update-2026-12-18-3_4_0` on the four forks. Descriptions:
+`docs/reports/dep-update/2026-12-18-3_4_0-*.md`. On the merge or close:
+as the 3.3 set.
+
 **2026-12-18**: pkp/ui-library#1104 (the report) and pkp/pkp-lib#14065
 (tinymce/tinymce 8.12.0 in Composer, to be merged with it); no app pull
 request, none of their code changed. Ten entries: browserslist 4.29.6,
