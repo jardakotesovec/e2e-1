@@ -82,7 +82,7 @@ shared. <sup>b</sup>
    the search box, the Advanced filters (on a journal or server) and the
    "Search" button, with the results below. The header link belongs to the
    site chrome (*Navigation menus & site chrome*); this spec owns the page it
-   opens ⚠ [A21](#a21). <sup>a</sup>
+   opens. <sup>a</sup>
 2. **Only published articles are found.** An article is in the results only
    while it has a published version (the one its landing page shows; Rule
    12 for what happens when a newer version is unpublished). A submission still in the
@@ -810,7 +810,7 @@ Left out of the scenarios above, by reason:
   - a Search address asking for the sort by published date, newest or oldest first, lists the results in date order (Rule 14; A12) [report 2026-10-03]
   - a Search address whose page number is not a number, on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
-  - a contributor given a Preferred Public Name on an article, book or preprint that is then published again is found by that name once the queue has run (Rule 3); waits for A21's fix [incidental 2026-12-18]
+  - a contributor given a Preferred Public Name on an article, book or preprint that is then published again is found by that name once the queue has run (Rule 3) [incidental 2026-12-18]
   - that contributor is found by their given and family names too (Rule 3; A22): the guard, waits for the fix [incidental 2026-12-18]
 - **Rarely met**:
   - "Items per page" changed on Settings › Website › Setup › Lists, the
@@ -928,7 +928,6 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | A Search link naming a sort that main does not know, such as a typo or 3.5's "publicationDate", shows an empty error page | 🐞 | low · crash: server | issues (claude), 2026-10-07 — re-verified |
 | [A18](#a18) | On a site east of UTC, the Search page's "Published After" and "Published Before" apply the day before the chosen date | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | An article, book or preprint imported already published with Native XML is never found by search | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
-| [A21](#a21) | Every Search page and every category page shows an empty error page | 🐞 | high · crash: server | issues (claude), 2026-12-18 — re-verified |
 | [A22](#a22) | A contributor who has a Preferred Public Name is no longer found by their given or family name | 🐞 | user-visible | — |
 | [OJS1](#ojs1) | Screen readers hear a raw code, or "Found one item.", when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OJS2](#ojs2) | On the site-wide Search page, "By Journal" limits the first page only and never shows as chosen | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
@@ -1251,32 +1250,13 @@ Lean: yes; it has nothing left to do, and a failed job sends the
 administrator looking for a fault that does not exist.
 Since: 2025-08 (about a year). Basis: probe, 2026-12-14. <sup>f-a20</sup>
 
-<a id="a21"></a>
-**A21 — Every Search page and every category page shows an empty error page** · 🐞 · high · crash: server.
-The application fails on a journal's, press's or preprint server's
-Search page and on every category's page: the visitor gets an empty
-page (HTTP 500). This covers the header's "Search" link, any search
-results address and the site-wide Search page. A press's series pages
-are not affected.
-
-Readers can neither search nor browse by category. Published articles,
-books and preprints can still be reached from the home page, the
-archive or the catalog.
-
-Only `main` carries it, since the Composer dependency update of
-2026-12-17; no released version does (3.5 and older have no Laravel
-Scout). Every install of `main` meets it, with the default database
-search and with OpenSearch. The fix is a few lines in pkp-lib, in the
-way the two search engines read the search's conditions. (Rule 1)
-Since: 2026-12-17. Basis: probe, 2026-12-18. <sup>f-a21</sup>
-
 <a id="a22"></a>
 **A22 — A contributor who has a Preferred Public Name is no longer found by their given or family name** · 🐞 · user-visible.
 A reader who searches for the given or family name of a contributor who
 has a Preferred Public Name does not find the article; only the
 Preferred Public Name finds it. The search index holds that name alone
-for the contributor, so once the Search page works again ([A21](#a21))
-the reader gets "No Results" ("No titles were found…" on a press).
+for the contributor, so the reader gets "No Results" ("No titles were
+found…" on a press).
 
 The article's own page gives search engines the contributor's given
 and family names ([Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md)),
@@ -1471,6 +1451,11 @@ Basis: probe, 2026-12-15. <sup>f-ops4</sup>
   access-denied page instead of a dashboard:
   [Login & sessions](U01-login-and-sessions.md).
 
+### Retired
+
+<a id="a21"></a>
+**A21 — Every Search page and every category page shows an empty error page** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14063).
+
 ---
 
 <a id="footnotes"></a>
@@ -1568,8 +1553,9 @@ and OPS subclasses are empty. Index content:
 `title` = `getFullTitles()` (through `getLocalizedFullTitle()` and
 `getLocalizedTitle()`, which puts the prefix before the title; no app's
 `Publication` overrides them; read in the code 2026-12-14; the prefix
-of Rule 3 not yet searched on screen on `main`, A21, but held in `title`
-and matched there 2026-12-18, below), `abstract`, `authors` =
+of Rule 3 not yet searched on screen on `main`, the Search page failing
+on 2026-12-18 (A21, since fixed), but held in `title` and matched there
+2026-12-18, below), `abstract`, `authors` =
 concatenated `getFullNames()` (`Identity::getFullNames()` returns the
 Preferred Public Name alone when one is set, so the given and family
 names are then not indexed, A22; 3.5's `ArticleSearchIndex`,
@@ -1606,7 +1592,8 @@ article and the open one were listed with the same markup, and the
 restricted article's landing page opened for the visitor, its PDF galley
 link marked "Requires Subscription".
 Index read 2026-12-18 (Rule 3), two runs on each of OJS, OMP and OPS
-`main`, the Search page answering 500 on every address (A21): a
+`main`, the Search page then answering 500 on every address (A21, since
+fixed): a
 published item whose every searchable part carried its own made-up word
 (two contributors, title, prefix, subtitle, abstract, French title,
 keyword, subject, an HTML galley, OMP an HTML publication format, and
@@ -2571,35 +2558,6 @@ read "No Results" at once); the queue run then failed that job with
 {n} failed job(s).") listed a new
 `PKP\jobs\submissions\UpdateSubmissionSearchJob` row with "Try Again",
 "Delete" and "Details".
-
-<a id="fn-f-a21"></a>
-**f-a21** — Introduced by pkp/pkp-lib `54fe299d4f` ("Bump composer
-dependencies", asmecher, 2026-12-17, a direct commit to `main`; in the
-apps through ojs `ed229c4c6d`; omp `d0b459e09` and ops `8bfd658e2f` moved lib/pkp
-from `d57a0287af` straight to `1053851c56`):
-`laravel/scout` v10.15.0 → v11.11.0. Scout 11's `Builder::where()`
-appends `['field' => …, 'operator' => …, 'value' => …]` to `$wheres`
-(Scout's UPGRADE.md, "Builder `wheres` Property and Custom Engines");
-`PKP\search\engines\DatabaseEngine::buildQuery()` still runs
-`foreach ($builder->wheres as $field => $value)` into a `match($field)`
-with no integer arm, so `$field` 0 throws `UnhandledMatchError:
-Unhandled match case of type int` (`DatabaseEngine.php:62`).
-`SubmissionSearchResult::builderFromRequest()` always adds seven
-`where()` calls, and `PKPCatalogHandler::category()` builds its list
-through it, so every request of both pages throws.
-`OpenSearchEngine` (`isset($builder->wheres['title'])`, the
-`foreach … as $field => $value` at line 280) reads the old shape too
-(code). Live-probed 2026-12-18 on OJS at ojs `e41a73badf`, lib/pkp
-`1053851c56`: OJS U08 S1 red at the Search link, the server log
-`PHP Fatal error: Uncaught UnhandledMatchError: Unhandled match case
-of type int in …/classes/search/engines/DatabaseEngine.php:62` for
-`GET /index.php/publicknowledge/en/search`. CI: the apps' hook runs at
-the tips, pkp/ojs [50218613802](https://github.com/pkp/ojs/actions/runs/50218613802),
-pkp/omp [50218756966](https://github.com/pkp/omp/actions/runs/50218756966),
-pkp/ops [50218852055](https://github.com/pkp/ops/actions/runs/50218852055),
-red in U15, U16, U08 S1 and S11, U13 S1 and the serial summaries, U10
-S9, U76 S2 and S7 (the search and category pages).
-Issue report: [pkp-e2e#1260](https://github.com/pkp/e2e/issues/1260) ([docs/issues/2026-12-18-pkp-lib-54fe299d4f.md](../issues/2026-12-18-pkp-lib-54fe299d4f.md)).
 
 <a id="fn-f-a22"></a>
 **f-a22** — fn-c: `PKP\jobs\submissions\UpdateSubmissionSearchJob::handle()`
