@@ -1417,11 +1417,32 @@ test.describe('editorial decision recording (U34)', () => {
         expect(copyFull.Text).toContain(EDITED_LINE);
         expect(await pkpMail.count({to: contributorEmail})).toBe(1);
 
+        // ── The contributor's email, its sender and files ────────────────
+        // From the Editor's name and address with no attached file, while
+        // the Author's email, read the same way above, carries the file
+        // (the control) (Side effects).
+        expect(copy.From).toEqual({Name: EDITOR_DISPLAY, Address: mailOf(editor)});
+        expect((copyFull.Attachments || []).map((a) => a.FileName)).toEqual([]);
+        expect((declineFull.Attachments || []).map((a) => a.FileName)).toEqual([submissionFile]);
+
+        // ── The Author's workflow ────────────────────────────────────────
+        // Author: the submission opened from My Submissions holds no
+        // "Notifications" list, a Submission-stage decline's letter being
+        // listed on no screen of the Author's (Side effects). The page's
+        // heading and the submission file's row are the settled reads the
+        // absence is bounded by; S3 reads the heading present on a round.
+        const authorSide = await workflowAs(asUser, appContext, author, tag);
+        await authorSide.workflow.gotoAuthor(seeded.submissionId);
+        await authorSide.workflow.expectPageTitle('Submission');
+        await expect(authorSide.frame.dialog().getByText(submissionFile).first()).toBeVisible({timeout: 30_000});
+        await expect(authorSide.workflow.notificationsHeading()).toHaveCount(0);
+        await expect(authorSide.frame.dialog().getByText(SUBJECT.declined)).toHaveCount(0);
+
         // ── "Revert Decline" with the email skipped ──────────────────────
-        // The one-page wizard; "Skip this email": the notice with "Don't
-        // skip this email", the page staying since none follows; "Record
-        // Decision": the window "Submission Reactivated" with its sentence
-        // (Rules 3, 11).
+        // Editor: the one-page wizard; "Skip this email": the notice with
+        // "Don't skip this email", the page staying since none follows;
+        // "Record Decision": the window "Submission Reactivated" with its
+        // sentence (Rules 3, 11).
         await frame.actionButton('Revert Decline').click();
         await wizard.expectTitle('Revert Decline');
         await wizard.expectSteps(['Notify Authors']);

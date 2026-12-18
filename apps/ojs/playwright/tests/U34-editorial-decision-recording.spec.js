@@ -17,9 +17,14 @@
  *   the button on a declined submission only.
  * - A9 🐞 (a Section Editor's "Find Template" refused): S2 searches as the
  *   Editor, whose search works.
+ * - A13 🐞 (the "Move to Done", "Return to Workflow" and "Return to Done"
+ *   addresses' blank page): nothing types those addresses.
+ * - A14 🐞 (the contributor's copy calls every assigned Author "the
+ *   submitting author"): S7's submission has one assigned Author, whose
+ *   copy reads right; nothing assigns several.
  * - OJS1 🐞 ("Waive" requests the fee): S10 reads that "Waive" is offered and
  *   records with "Request publication fee" chosen; nothing presses "Waive".
- * - OPS2 🐞, OPS1 ✅: other apps' territory.
+ * - OPS2 🐞, OPS3 🐞, OPS1 ✅: other apps' territory.
  * - A1 ❓ ("New Review Round" heading), A2 ❓ (the wizard with no page), A11 ❓
  *   (a past round's number): nothing opens those wizards.
  * - A4 ❓ (the recommendation's discussion lists the deciding editor, not its
@@ -32,6 +37,8 @@
  *   message are not asserted.
  * - A8 ❓ ("Insert Content" rows as raw markup): S2 reads the title row and
  *   the row count; the signature row's text is not asserted.
+ * - A12 ❓ (the "Select Files" uploader line names a username): S1 reads the
+ *   line as the scenario writes it, marked.
  * - A10 ❓ (the "Email Templates" snippet after the language switch): S8
  *   reads the French subject and letter; the snippet's language is not
  *   asserted.
@@ -65,6 +72,7 @@
 const {test, expect} = require('../support/fixtures.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {ContributorsPanel} = require('../pages/ContributorPages.js');
 const {
     WorkflowPage,
@@ -1404,8 +1412,39 @@ test.describe('editorial decision recording (U34)', () => {
         expect(copyFull.Text).toContain(EDITED_LINE);
         expect(await pkpMail.count({to: contributorEmail})).toBe(1);
 
+        // ── The contributor's email, its sender and files ────────────────
+        // From the Editor's name and address, with no attached file, while
+        // the Author's email, read the same way above, carries the file
+        // (the positive control; Side effects).
+        expect(copy.From).toEqual({Name: EDITOR_DISPLAY, Address: mailOf(editor)});
+        expect((copyFull.Attachments || []).map((a) => a.FileName)).toEqual([]);
+        expect((declineFull.Attachments || []).map((a) => a.FileName)).toEqual([FIXTURE_PDF_NAME]);
+
+        // ── The Author's workflow ────────────────────────────────────────
+        // Author: the submission opened from My Submissions ("Declined"
+        // view, the row's "View"): no "Notifications" list holds the
+        // letter, the letter of a Submission-stage decline being listed on
+        // no screen of the Author's (Side effects). The decline's email has
+        // arrived (read above), and the stage's own "Submission Files" list
+        // with the file's row, read in the same dialog, is the positive
+        // control that the page has loaded (M4).
+        const authorContext = await asUser(author);
+        const authorPage = await authorContext.newPage();
+        const mySubmissions = new MySubmissionsPage(authorPage, tag);
+        await mySubmissions.goto();
+        await mySubmissions.openView('Declined');
+        const declinedRow = await mySubmissions.findRowByTag(tag);
+        await mySubmissions.viewButton(declinedRow).click();
+        await mySubmissions.expectWorkflowOpen();
+        const authorWorkflow = new WorkflowPage(authorPage, tag);
+        await authorWorkflow.frame.expectOpen(seeded.submissionId);
+        await authorWorkflow.expectPageTitle('Submission');
+        await expect(authorWorkflow.panelRow('Submission Files', FIXTURE_PDF_NAME)).toBeVisible({timeout: 30_000});
+        await expect(authorWorkflow.notificationsHeading()).toHaveCount(0);
+        await expect(authorWorkflow.frame.dialog()).not.toContainText(SUBJECT.declined);
+
         // ── "Revert Decline" with the email skipped ──────────────────────
-        // The one-page wizard; "Skip this email": the notice with "Don't
+        // Editor: the one-page wizard; "Skip this email": the notice with "Don't
         // skip this email", the page staying since none follows; "Record
         // Decision": the window "Submission Reactivated" with its sentence
         // (Rules 3, 11).

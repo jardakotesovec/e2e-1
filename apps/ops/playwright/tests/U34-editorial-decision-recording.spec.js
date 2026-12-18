@@ -20,7 +20,7 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): OPS2 🐞,
- * OPS3 🐞, A6 🐞, A9 🐞, A13 🐞, OJS1 🐞, A1 ❓, A2 ❓, A4 ❓, A5 ❓, A7 ❓, A8 ❓,
+ * OPS3 🐞, A6 🐞, A9 🐞, A13 🐞, A14 🐞, OJS1 🐞, A1 ❓, A2 ❓, A4 ❓, A5 ❓, A7 ❓, A8 ❓,
  * A10 ❓, A11 ❓, A12 ❓, and *Production stage*'s OPS2 🐞. OPS1 ✅ is what S9
  * asserts. The spec's Coverage section records everything else left out.
  *
@@ -39,6 +39,7 @@ const {test, expect} = require('../support/fixtures.js');
 const {DecisionPage} = require('../pages/DecisionPage.js');
 const {ComposerPage} = require('../pages/DecisionWizardPages.js');
 const {ProductionStagePage} = require('../pages/ProductionStagePages.js');
+const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
 
 /** The queued preprint's buttons, left to right (*Production stage* Rule 1). */
 const QUEUED_BUTTONS = ['Post the preprint', 'Decline Submission'];
@@ -334,11 +335,36 @@ test.describe('editorial decision recording (U34) — OPS', () => {
             NOT_PERMITTED_DECISION
         );
 
+        // ── The Author's workflow ────────────────────────────────────────
+        // The Author opens the preprint from My Submissions (the row's
+        // "View"): the workflow opens on a page of the preprint, its
+        // heading the control; no "Notifications" heading and no line
+        // carrying the decline's subject there, nor on any other page of
+        // the Author's menu, each page's own heading being the control
+        // read the same way (Side effects; footnote m). The mailbox's
+        // decline email above is the letter that would be listed.
+        const author = await productionAs(asUser, appContext, authorName, tag);
+        const mySubmissions = new MySubmissionsPage(author.page, tag);
+        await mySubmissions.goto();
+        const authorRow = await mySubmissions.findRowByTag(tag);
+        await author.workflow.openFromRow(authorRow, seeded.submissionId);
+        await author.workflow.expectVersionLoaded();
+        await expect(author.workflow.heading()).toHaveText(/^Preprint:/, {timeout: 30_000});
+        await expect(author.stage.notificationsHeading()).toHaveCount(0);
+        await expect(author.stage.letterText(DECLINE_SUBJECT)).toHaveCount(0);
+        const authorPages = await author.workflow.pagesUnderLatestVersion();
+        expect(authorPages.length).toBeGreaterThan(1);
+        for (const label of authorPages) {
+            await author.workflow.menuLink(label).click();
+            await expect(author.workflow.heading()).toContainText(label, {timeout: 30_000});
+            await expect(author.stage.notificationsHeading()).toHaveCount(0);
+            await expect(author.stage.letterText(DECLINE_SUBJECT)).toHaveCount(0);
+        }
+
         // ── The Author by address ────────────────────────────────────────
         // The Author types the "Decline Submission" address: the
         // access-denied page "The current role does not have access to
         // this operation." (Actors row 4).
-        const author = await productionAs(asUser, appContext, authorName, tag);
         await author.workflow.expectAccessDeniedPage(
             DecisionPage.recordUrl(tag, seeded.submissionId, DECISION_DECLINE),
             NO_ROLE_ACCESS

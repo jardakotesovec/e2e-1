@@ -117,6 +117,21 @@ exports.ProductionStagePage = class ProductionStagePage {
     }
 
     /**
+     * The "Notifications" list a journal's Author reads the decision
+     * letters on (U34 Side effects; *Review stage & rounds* Rule 16),
+     * found by its heading at any level: an absence read on a preprint
+     * server, whose Author pages list no letter.
+     */
+    notificationsHeading() {
+        return this.frame.dialog().getByRole('heading', {name: 'Notifications', exact: true});
+    }
+
+    /** Any text in the panel carrying a letter's subject (an absence read here). */
+    letterText(subject) {
+        return this.frame.dialog().getByText(subject);
+    }
+
+    /**
      * The panels the preprint server never renders are absent: no file
      * list, no "Upload", no notice heading and none of the notice texts.
      * The caller pairs it with the discussions panel as the control.
