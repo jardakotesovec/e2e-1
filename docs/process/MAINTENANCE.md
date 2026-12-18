@@ -232,7 +232,8 @@ morning:
 13. **End pushed.** Commit and push to pkp-e2e `main`, and post a
    one-paragraph summary to the channel, in the order of the steps:
    what was left over and is now finished; flake classes diagnosed; the
-   security findings refined and whether they wait for the maintainer;
+   security findings refined and, for each, whether its issue was
+   posted, it got none, or it waits for the maintainer's answer;
    filed issues closed, relabelled or newly tracked upstream, fixes
    merged upstream that still show, and anything "Filed issues" left to
    the maintainer; the build worked (feature, gate reached);
@@ -316,13 +317,17 @@ per session** (as many as are there), oldest first, by that repo's
 `CLAUDE.md` process, one at a time (serial: never parallel helpers
 on the shared apps). A refinement runs on Mythos 5.2: in a session on
 another model, `sec-report` agents do the judgment and the live checks
-(that repo's `CLAUDE.md`, "Who does what"). What follows
-depends on the release state (the security repo's policy, "Is it
-released?"): an `unreleased` finding's issue is posted right after
-(`bin/post-issue.mjs`, labels checked with `--dry-run` first); one in
-released code stays at `refined`, ready for the maintainer to check
-and say "post sec-NNN" — never posted unasked. Say in the summary
-what was refined and whether it waits for the maintainer. A
+(that repo's `CLAUDE.md`, "Who does what"). Each refinement ends
+with the posting filter of the security repo's policy ("The issue
+tracker"), which the analyst applies and records in the finding. It
+gives one of three outcomes, and the session acts on it unasked: the
+issue is posted right after (`bin/post-issue.mjs`, labels checked with
+`--dry-run` first), which is always the outcome for an `unreleased`
+finding; no issue, and the finding stays a file; or a question for
+the maintainer, and the finding waits. Say in the summary what was
+refined and the filter's outcome for each, with its reason in a few
+words. When the maintainer answers in the thread ("post sec-NNN", "no
+issue for sec-NNN"), the session that receives it does it. A
 refinement started is finished in the same session, like any unit
 here. While there, reconcile the tracker: one
 `gh issue list -R pkp/e2e-sec --state open --json number,labels`
