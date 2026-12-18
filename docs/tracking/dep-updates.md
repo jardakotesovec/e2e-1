@@ -22,7 +22,12 @@ repo: U09's image window finds TinyMCE 8's Source box
 (`input[inputmode="url"]`), and harness.md names Cypress 15 on `main`;
 merged once the set is. Walked on OJS:
 `shared/playwright/checks/sync/dep-update-2026-12-18/editors.js`. The
-descriptions are `docs/reports/dep-update/2026-12-18-*.md`.
+descriptions are `docs/reports/dep-update/2026-12-18-*.md`. The pull
+requests' own checks: green but Chromatic's UI Tests (30 changes, the
+reviewer's); a local screenshot of all 392 stories finds the update's own
+in 13 TinyMCE stories (TinyMCE 7's 1px header line under the toolbar
+gone) and corner anti-aliasing in 13 others. On the merge: delete this
+row and the forks' branches, and merge the companion.
 
 ## Held packages
 
