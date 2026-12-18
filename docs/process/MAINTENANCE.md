@@ -1283,6 +1283,10 @@ affected rows and in the next Mattermost summary.
   developer who made the change (Mattermost is
   private; the repo is public, so no trace of it there). **Never post**
   credentials or speculation presented as a finding.
+- **A tagging post is a message of its own.** Text written between tool
+  calls reaches the thread collapsed, its tags notifying no one: a post
+  that tags someone is the turn's last message or the caption of
+  `send_file`.
 - **Who is tagged.** A regression issue's post tags @beaug; a security
   finding's, and the post of an issue the configurations run files,
   tag @jarda.kotesovec. Each also tags the developer who made the
