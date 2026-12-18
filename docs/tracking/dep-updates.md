@@ -9,8 +9,8 @@ the set of pull requests waiting for review, and the packages held back. Only op
 `main`-only scope; the feasibility read is
 `docs/reports/dep-update/2026-12-18-stable-3_3_0-feasibility.md`):
 pkp/ui-library#1105 (the report), pkp/ojs#6296, pkp/omp#2678,
-pkp/ops#1607, each app `[dep update]` plus `Submodule update` to
-ui-library `ae0d2b7c`. 3.4's toolchain (vue-cli 5, eslint 7, less 4.1.3)
+pkp/ops#1607 (for pkp/pkp-lib#14066), each app `[dep update]` plus `Submodule update` to
+ui-library `0835635f`. 3.4's toolchain (vue-cli 5, eslint 7, less 4.1.3)
 with vue 2.7.16, dompurify 3.5.1, moment 2.31.0; `npm audit` 175 → 44
 per app. Branches `dep-update-2026-12-18-3_3_0` on `pkp-e2e-bot/ui-library`,
 `/ojs`, `/omp`, `/ops`. The apps' own Cypress and PHPUnit jobs are the
