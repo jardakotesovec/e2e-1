@@ -24,8 +24,9 @@ configuration on the old editor and on 8.12.0:
   edit) comes out byte-identical on 8 for 431 of the 434 values in the
   legacy fields. In the Vue fields, 432 have the same DOM (8 writes
   `<br>` where 4.x/5.x wrote `<br />`), and with `element_format: 'xhtml'`
-  those 432 are byte-identical too. The title field
-  matches on all 434.
+  those 432 are byte-identical too. The maintainer's ruling: the `<br>`
+  difference is no problem, so the port can keep 8's default. The title
+  field matches on all 434.
 - **Typing** (paragraphs, line breaks, bold and italic, superscript,
   links, `{$variable}` chips, lists, spaces) stores the same HTML, apart
   from two places where 8 is better and 4.x was buggy.
@@ -163,9 +164,11 @@ wanted.
   - its `rtl` lands on the second and third editors;
   - each editor gets the previous one's height.
 
-  This is a defect on 3.5 and main today. The port should set these per
-  editor (options built per textarea, or `editor.options.set` before
-  render).
+  This is a defect on 3.5 and main today, filed as
+  [pkp-e2e#1261](https://github.com/pkp/e2e/issues/1261)
+  ([docs/issues/2026-12-18-pkp-lib-10773.md](../../issues/2026-12-18-pkp-lib-10773.md)),
+  with a fix tried on `main`. The port should build these per editor,
+  as that fix does.
 - **Link conversion in the Vue field.** 3.5 dropped the default
   conversion from the `urlconverter_callback`, so relative links typed
   into Vue fields are now stored as typed. 3.3/3.4 make them absolute (a
@@ -173,6 +176,20 @@ wanted.
   and 3.4, keep the conversion: `options.unset('urlconverter_callback')`,
   `convertURL`, then `options.set` back (the harness's `urlConvKeep`;
   with it the six URL cases match).
+
+  The conversion was intended. pkp-lib#4890 (ui-library `0d4e01fc`,
+  2019) set `relative_urls: false`, `remove_script_host: false` and
+  `convert_urls: true` with the image upload support, to store absolute
+  URLs with the host. ui-library `da9b36a0` (2020) added the callback to
+  keep `{$variables}`, and pkp-lib#6761 (`f56988fa`, 2021) passed every
+  other URL to the default conversion. No `document_base_url` is set, so
+  the page's address supplies the scheme and host. That is right for
+  root-relative paths and uploads; a page-relative path resolves against
+  the back-office page. It applies on every route a link takes into the
+  field: the link dialog, a paste, and stored content opened and saved.
+  3.5's ui-library `b4c4d1ca` (pkp-lib#9366) removed the lines that used
+  the removed `this.settings` and gave no reason. Whether main and 3.5
+  should get the conversion back is the team's call.
 - **The title's `<div>` strip.** `replace(/<\/?div>/g, '')` gave the
   same output as 3.4 on all 434 values and all actions, because
   `valid_elements` blocks `div` in that field. It is safe as configured,
