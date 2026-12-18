@@ -8,8 +8,8 @@ the issue reporter (`issue-report.md`, MAINTENANCE "Issue reports") and its two 
 reads of a written report (`issue-read.md`, developer and triage), one for a
 flake class's diagnostician (`flake-diagnosis.md`, MAINTENANCE "Standing
 duties"), one for the two blind readers of a pkp-lib issue
-(`lib-read.md`, LIB-TRIAGE.md "The two reads") and one for the third read that settles their split (`lib-judge.md`), two for a plugin review's reader and drive (`plugin-read.md`,
-`plugin-drive.md`, MAINTENANCE "Plugin review"), plus three
+(`lib-read.md`, LIB-TRIAGE.md "The two reads") and one for the third read that settles their split (`lib-judge.md`), three for a plugin review's security read, fit read and drive (`plugin-read.md`,
+`plugin-fit.md`, `plugin-drive.md`, MAINTENANCE "Plugin review"), plus three
 shared blocks the templates point at, take as a slot or get appended
 (`frame.md`, `digest-block.md`, `version.md`). The orchestrator
 renders a brief by copying the role's template and filling its slots. It

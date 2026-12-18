@@ -230,7 +230,7 @@ Test files cite these by number, so the numbers are stable.
   that model; Agent `subagent_type: sec-report`, no `model`): the
   verification probe of step 11, a report of the private repo (its
   `CLAUDE.md`, "Who does what"), the check of a fix, a plugin review's
-  read and drive, and a security question someone asks the session
+  security read, and a security question someone asks the session
   (MAINTENANCE "Security assessment").
   `npm run check-models` allows that agent on that model. A stop in it
   follows the private repo's rule.

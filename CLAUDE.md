@@ -92,7 +92,7 @@ the clone folders and the `pkp-e2e#N` issue labels use.
   verdict of its own. That covers the probe that verifies what a
   session routed, work on a security report (the trace, the live
   checks, the fix, the report itself), the check of a fix, a plugin
-  review's read and drive, and any security question someone asks the
+  review's security read, and any security question someone asks the
   session: "is this a security problem?", "does this vulnerability in
   a dependency affect OJS, OMP or OPS?", a third party's report shared
   to learn whether it is real and already known, "does this fix close

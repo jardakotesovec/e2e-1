@@ -1798,27 +1798,37 @@ user can read.
    whose MD5 does not match, whose archive would unpack outside its
    folder or links elsewhere, or whose code differs from its tagged
    source is a finding before anything else, and is never staged.
-3. **Read, the gate.** One agent rendered from `briefs/plugin-read.md`
-   (a `sec-report` agent, like the drive's: whether a plugin is secure
-   is judged on Mythos 5.2, RUNBOOK "Model discipline")
-   over the unpacked releases and `integrity.md`: what dodgy things the
-   plugin does, its own security, whether it fits the versions it
-   claims, and its suspicions written as steps for the drive. Its gate
+3. **Read, the gate.** Two agents at the same time, over the unpacked
+   releases. The security read, rendered from `briefs/plugin-read.md`,
+   is a `sec-report` agent, and the review's only one: whether a
+   plugin is secure is judged on Mythos 5.2 (RUNBOOK "Model
+   discipline"), and the rest of the review runs on the session's
+   model. It reads `integrity.md` and all the code for what dodgy
+   things the plugin does and for its own security, and writes its
+   suspicions as steps for the drive, each with the result that
+   confirms it, the result that refutes it and its severity. Its gate
    is "run" or "do not run": code that fetches and runs code from
    elsewhere, obfuscated code, or anything aimed at the host is "do not
-   run", and the review ends as a read.
+   run", and the review ends as a read. The fit read, rendered from
+   `briefs/plugin-fit.md`, checks whether the plugin fits the versions
+   it claims.
 4. **Drive.** The session stages the release, allows the request's
    hosts and nothing else, and brings the pod up; one agent rendered
    from `briefs/plugin-drive.md` installs the plugin through the
    gallery, enables and configures it, uses it as its README says and
    as the read's suspicions ask, walks the core with it on, removes it,
-   and reads the snapshots, the egress report and the logs. The work is
+   and reads the snapshots, the egress report and the logs. It says
+   for each security suspicion which of the read's two results it saw,
+   and judges none of them. What the drive or the fit read lists under
+   "Seen, not judged" goes back to the security reader (the same
+   agent, resumed with SendMessage) for its verdict before the report
+   is written; the session judges none of it either. The work is
    maintainers reviewing a submission to PKP's own gallery; a safety
    stop follows RUNBOOK "Model discipline".
 5. **Report.** The session writes
    `../pkp-e2e-sec/plugin-reviews/<product>-<version>.md` in the shape
-   of that folder's README, from `read.md` and `drive.md`, keeping
-   their security verdicts and severities as they are. It opens with
+   of that folder's README, from `read.md`, `fit.md` and `drive.md`,
+   keeping the security read's verdicts and severities as they are. It opens with
    what the plugin does, so a reviewer who has never seen it knows its
    purpose before its findings: the read's description, then the
    drive's screenshots of each place it shows in the app, copied into
@@ -1861,8 +1871,8 @@ while the first drives, and stages and drives once `status` says
 Security is judged on Mythos 5.2 wherever it comes up
 (`../pkp-e2e-sec/security_policy.md` "Who judges"): a suspicion an
 agent routed is verified by the probe, a finding is refined, a fix is
-checked and a plugin is read by `sec-report` agents, as each of those
-sections says. This section is the remaining case, a question asked
+checked and a plugin's security is read by `sec-report` agents, as
+each of those sections says. This section is the remaining case, a question asked
 directly.
 
 Someone asks whether something is a security problem in OJS, OMP or
