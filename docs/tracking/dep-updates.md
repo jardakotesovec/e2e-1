@@ -9,10 +9,12 @@ the set of pull requests waiting for review, and the packages held back. Only op
 (tinymce/tinymce 8.12.0 in Composer, to be merged with it); no app pull
 request, none of their code changed. Ten entries: browserslist 4.29.6,
 ws 8.23.3, esbuild 0.28.2, the Storybook family 10.6.11 (with
-`.storybook/storybook.lock`, new), cypress 15.21.2, tinymce 8.12.0,
+`.storybook/storybook.lock` ignored and Storybook's telemetry off, two
+commits after the update, at the maintainer's word), cypress 15.21.2, tinymce 8.12.0,
 vue 3.5.48, jquery-ui 1.14.2, mathjax 4.1.3, @fastify/deepmerge 3.2.4;
 `npm audit` 28 → 14. Branches `dep-update-2026-12-18` on
-`pkp-e2e-bot/ui-library` (`76da1b2f94`), `/pkp-lib` (`993adf8daa`) and,
+`pkp-e2e-bot/ui-library` (`cf5837d02d`; the update commit `76da1b2f94`, which
+the apps' branches point at), `/pkp-lib` (`993adf8daa`) and,
 for the checks only, `/ojs` (`318c744500`), `/omp` (`2b360a8e90`),
 `/ops` (`b15a7d0e63`), each `main` plus `Submodule update`. CI
 [50295098686](https://github.com/pkp-e2e-bot/e2e/actions/runs/50295098686):
