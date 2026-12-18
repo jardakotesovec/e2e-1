@@ -527,6 +527,14 @@ in the footnote. <sup>s</sup>
      already in use by another user.", "The passwords do not match." and
      "The selected email address is already in use by another user."; the
      username stays as typed and both password boxes are empty.
+   - **The error list's links**: the page opens scrolled down so that
+     "Errors occurred processing this form:" is the first thing in the
+     window, and the address ends in "#formErrors". Press "The selected
+     username is already in use by another user.": the page scrolls to
+     "Username" and the cursor is in that box. Scroll back up to the list
+     and press "The passwords do not match.": the cursor is in "Password".
+     Scroll back up again and press "The selected email address is already
+     in use by another user.": the cursor is in "Email address".
    - **A password shorter than the minimum**: now type a new username, a
      new email and a password shorter than the site minimum, the same in
      both boxes, make sure the privacy consent is still ticked, and submit:
@@ -650,6 +658,16 @@ in the footnote. <sup>s</sup>
      two interests with a comma and a space between them. A preprint server
      shows the box too, though it offers no reviewer role
      [OPS1](#ops1); leave it empty there.
+   - **The seeded journal's consent line left unticked**: untick the
+     consent line under the seeded journal, fill the form and press
+     "Register": the page re-shows with "Errors occurred processing this
+     form:" and one line, "You must consent to the privacy statement for
+     any journal with which you are registering." (a press site shows a
+     bare code in its place [OMP1](#omp1)). Press that line, code or
+     sentence: the page scrolls to the seeded journal's consent box and
+     the cursor is in it. Tick the box again, make sure the two role boxes
+     and the other journal's consent line are still ticked, and type the
+     password in both password boxes once more, since they come back empty.
    - **"Register"**: fill the form and press "Register": "Registration
      complete" appears with "Edit My Profile" and "Continue Browsing" only.
    - **The profile's Roles tab**: "Edit My Profile" › Roles shows exactly
@@ -794,13 +812,6 @@ Left out of the scenarios above, by reason:
     ([A1](#a1); Rule 14): the guard the issue report
     (`docs/issues/U02-A1-activation-link-expires-before-validation-timeout.md`)
     proposes, once fixed [report 2026-10-04]
-  - a refused Register form opening scrolled to "Errors occurred
-    processing this form:", the address ending in "#formErrors", and a
-    press on its "already in use" username and email lines and on "The
-    passwords do not match." putting the cursor in "Username", "Email
-    address" and "Password"; on the site-level page each consent refusal
-    putting it in its consent box (*Fields & validation*, the Register
-    page) [incidental 2026-12-18]
 - **Nothing new to test**:
   - the "Register" link on the Login and lost-password pages (Rule 1; scenario 1's header entry opens the same page)
   - the header's "Register" on the Login page carrying no destination (Rule 9; scenario 1's link below the form)
@@ -814,6 +825,7 @@ Left out of the scenarios above, by reason:
 - **No seed**:
   - every journal closed: the site-level page closes and the site Login drops the link (Rule 2)
   - the site's own statement present: the site consent asked (Rule 5)
+  - the site's own consent refusal in the error list putting the cursor in the site's consent box (*Fields & validation*, the Register page): the same site statement
   - `sitewide_privacy_statement` on: only the site consent asked (Rule 5)
   - the Reviewer role closed to self-registration: box and interests gone (Rule 7): the test tooling cannot untick a role's "Allow user self-registration" on a scratch journal (Settings)
   - the self-registration flag deciding the site-level boxes per journal (Settings, Rule 8): the same reason
@@ -1901,7 +1913,11 @@ language on all three apps, `seed-facts.md`; the French page's own strings
 are not asserted), the profile's Identity and Contact tabs then read for the
 `[en]` boxes (note k). Scenario 2 reuses `reader.rosa`'s username and email
 as the taken values (typed `Reader.Rosa`, `READER.ROSA@MAIL.TEST`); the site
-minimum is 6 on the test installs. Scenario 3's absence control on OPS: the
+minimum is 6 on the test installs; its error-list bullet reads the
+address's `#formErrors` hash and the list at the window's top after the
+refusal, then clicks each of the three lines in turn (links to
+`#username`, `#password`, `#email`, note b) and reads the focused box.
+Scenario 3's absence control on OPS: the
 notification checkbox present, the reviewer box absent. Scenarios 4–6: a
 scratch context from `POST scenarios/context` (Journal Manager
 `manager.maya` or the scratch manager). Scenario 4's second half empties
@@ -1923,6 +1939,11 @@ browser context, where the disabled context's Register address, its Login
 page's header "Register" and the in-form "Register" link all answer
 `{disabled context}/login` (note g). Scenario 6 needs two open contexts,
 the seeded one plus the scratch one, and ticks the consent line under each;
+its refusal bullet unticks the seeded context's line before the first
+"Register", clicks the one refusal line (a link to
+`#privacyConsent[{id}]`, note b; on OMP its text is the bare code of
+OMP1 and only the focus is read), reads the focused box, then ticks the
+line and retypes both passwords;
 the site has no privacy statement of its own (`seed-facts.md`), so no site
 consent box is on the page; on OJS and OMP its first account types the two
 interests into the site-level `input#interests` (the

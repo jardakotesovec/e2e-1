@@ -309,6 +309,56 @@ exports.RegisterPage = class RegisterPage extends BasePage {
         await expect.poll(() => this.contextConsentLineOnScreen(name), {timeout: 30_000}).toBe(onScreen);
     }
 
+    /**
+     * One line of the refusal list by its whole message: each line is a
+     * link to `#{field}` (common/formErrors.tpl, spec fn-b).
+     *
+     * @param {string} message
+     */
+    errorLink(message) {
+        return this.errorBox.getByRole('link', {name: message, exact: true});
+    }
+
+    /**
+     * Where the refusal list sits in the window: its top edge's distance
+     * from the window's top (rounded px; null when it has no box) and how
+     * far the window is scrolled.
+     *
+     * @returns {Promise<{top: number|null, scrollY: number}>}
+     */
+    async errorListPlacement() {
+        const box = await this.errorBox.boundingBox();
+        const scrollY = await this.page.evaluate(() => Math.round(window.scrollY));
+        return {top: box === null ? null : Math.round(box.y), scrollY};
+    }
+
+    /**
+     * The page re-shown after a refusal opened at `#formErrors` with the
+     * list as the first thing in the window: its top at the window's top
+     * (within a pixel) and the window scrolled down to it, the jump the
+     * list's own script makes (`location.hash = "formErrors"`).
+     */
+    async expectErrorListAtWindowTop() {
+        await expect(this.page).toHaveURL(/#formErrors$/);
+        await expect
+            .poll(async () => {
+                const {top, scrollY} = await this.errorListPlacement();
+                return top !== null && Math.abs(top) <= 1 && scrollY > 0;
+            }, {timeout: 10_000})
+            .toBe(true);
+    }
+
+    /**
+     * Scroll back up to the refusal list, the way a reader returns to it,
+     * and press one of its lines by its whole message.
+     *
+     * @param {string} message
+     */
+    async pressErrorLink(message) {
+        await this.errorBox.scrollIntoViewIfNeeded();
+        await this.errorLink(message).click();
+    }
+
     /** Press "Register". Waits for nothing — the caller asserts the outcome. */
     async submit() {
         await this.registerButton.click();

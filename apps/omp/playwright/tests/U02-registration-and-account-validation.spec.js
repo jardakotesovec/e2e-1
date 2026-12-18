@@ -10,12 +10,8 @@
  * register findings, not scenarios.
  *
  * Not covered, by register ID (the spec's Coverage section is the record
- * of everything else left out): A1, A2 (the activation pages are asserted
- * by their sentences, never by a heading), A3, A4, A5, A6 (S7 sets the
- * technical support contact first, as fn-s says), A7, OMP1 (S6 never
- * provokes the site-level consent refusal), OMP2 (S6 asserts the press
- * shape the register describes, the consent lines on screen from the
- * start, without asserting when they appeared).
+ * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
+ * OMP1, OMP2.
  *
  * Seeding: scenario endpoints only. S1–S3 and S8 register throwaway
  * accounts on the read-only `publicknowledge` press (registering there
@@ -86,6 +82,27 @@ function makeRegistrant(tag, suffix = '') {
         password: `pw-${username}`,
         givenName: `Reg${tag}${suffix}`,
     };
+}
+
+/**
+ * The refusal list as the re-shown page opens: its top edge at the
+ * window's top, within a few pixels, the page scrolled down to it.
+ */
+async function expectAtWindowTop(register, locator) {
+    await expect(locator).toBeInViewport();
+    await expect.poll(() => register.topInWindow(locator)).toBeGreaterThanOrEqual(-2);
+    await expect.poll(() => register.topInWindow(locator)).toBeLessThanOrEqual(2);
+}
+
+/**
+ * A box a refusal line's link scrolled to: the page scrolled down from
+ * where it stood at the list (`fromY`) and the box in the window. The box
+ * reaches the window's top only where the page is long enough below it;
+ * the Register form's lower boxes stop short when the page bottoms out.
+ */
+async function expectScrolledTo(register, box, fromY) {
+    await expect.poll(() => register.scrollY()).toBeGreaterThan(fromY);
+    await expect(box).toBeInViewport();
 }
 
 /** The signed-out / signed-in user block of the reader-site header. */
@@ -324,6 +341,33 @@ test.describe('Registration & account validation (U02)', () => {
         // Everything else typed is kept.
         await expect(register.givenName).toHaveValue(who.givenName);
         await expect(register.email).toHaveValue('READER.ROSA@MAIL.TEST');
+
+        // The error list's links: the page opens scrolled down so that the
+        // list is the first thing in the window (the "Register" heading
+        // above it scrolled past), the address ending in "#formErrors".
+        await expect(page).toHaveURL(/#formErrors$/);
+        await expect.poll(() => register.scrollY()).toBeGreaterThan(0);
+        await expectAtWindowTop(register, register.errorList);
+        await expect(register.errorsHeading).toBeInViewport();
+        await expect(register.heading).not.toBeInViewport();
+        await expect(register.errorLinks).toHaveCount(3);
+
+        // Each line, pressed from the list, scrolls the page down to its box
+        // and puts the cursor in it; the box held no cursor before the
+        // press (fn-s).
+        const links = [
+            [MSG.usernameTaken, register.username],
+            [MSG.passwordsDiffer, register.password],
+            [MSG.emailTaken, register.email],
+        ];
+        for (const [i, [message, box]] of links.entries()) {
+            if (i > 0) await register.scrollToErrorList();
+            const atList = await register.scrollY();
+            await expect(box).not.toBeFocused();
+            await register.errorLink(message).click();
+            await expect(box).toBeFocused();
+            await expectScrolledTo(register, box, atList);
+        }
 
         // A fresh username and email, the same too-short password twice.
         await register.username.fill(who.username);
@@ -626,7 +670,37 @@ test.describe('Registration & account validation (U02)', () => {
         await register.siteInterests.fill(interests.join(', '));
         await expect(register.siteInterests).toHaveValue(`${interests[0]}, ${interests[1]}`);
 
+        // The seeded press's consent line left unticked: the page re-shows
+        // with one refusal line. On a press site that line is a bare code
+        // (OMP1), so its text is not read; its count and the box it leads
+        // to are (fn-s).
+        const pkConsent = register.contextConsent(PK_NAME);
+        await pkConsent.uncheck();
         await register.fillIdentity(who);
+        await register.submit();
+        await expect(register.errorsHeading).toHaveText(MSG.errorsHeading);
+        await expect(register.errorLines).toHaveCount(1);
+        await expect(register.errorLinks).toHaveCount(1);
+        // Pressing the line scrolls to the seeded press's consent box and
+        // puts the cursor in it; it held no cursor before the press.
+        await expectAtWindowTop(register, register.errorList);
+        const atList = await register.scrollY();
+        await expect(pkConsent).not.toBeFocused();
+        await register.errorLinks.first().click();
+        await expect(pkConsent).toBeFocused();
+        await expectScrolledTo(register, pkConsent, atList);
+        // Tick it again: the two role boxes and the other press's consent
+        // line are still ticked; both password boxes came back empty and
+        // the password is typed in both once more.
+        await expect(pkConsent).not.toBeChecked();
+        await pkConsent.check();
+        await expect(register.contextRoleBox(PK_NAME, 'Reader')).toBeChecked();
+        await expect(register.contextRoleBox(press.name, 'External Reviewer')).toBeChecked();
+        await expect(register.contextConsent(press.name)).toBeChecked();
+        await expect(register.password).toHaveValue('');
+        await expect(register.password2).toHaveValue('');
+        await register.password.fill(who.password);
+        await register.password2.fill(who.password);
         await register.submit();
 
         // Site-level completion: "Edit My Profile" and "Continue Browsing" only.

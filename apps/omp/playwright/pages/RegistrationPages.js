@@ -63,8 +63,40 @@ exports.RegisterPage = class RegisterPage extends BasePage {
         this.altchaWidget = this.form.locator('altcha-widget');
         this.submitButton = this.form.getByRole('button', {name: 'Register', exact: true});
         this.loginLink = this.form.getByRole('link', {name: 'Login', exact: true});
+        this.errorList = page.locator('#formErrors');
         this.errorsHeading = page.locator('#formErrors .pkp_form_error');
         this.errorLines = page.locator('#formErrors li');
+        // Each line of the refusal list is a link to its box (`#username`,
+        // `#privacyConsent[<id>]`, …; common/formErrors.tpl).
+        this.errorLinks = page.locator('#formErrors li a');
+    }
+
+    /** One line of the refusal list, pressed as the link it is, by its whole text. */
+    errorLink(message) {
+        return this.errorList.getByRole('link', {name: message, exact: true});
+    }
+
+    /**
+     * Where an element's top edge sits in the window, in pixels from the
+     * window's top (negative: scrolled past).
+     */
+    async topInWindow(locator) {
+        return locator.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    }
+
+    /** How far the page is scrolled down, in pixels. */
+    async scrollY() {
+        return this.page.evaluate(() => Math.round(window.scrollY));
+    }
+
+    /**
+     * Scroll back up to the refusal list, as a reader does after following
+     * one of its links (a scroll, not a navigation: the address keeps the
+     * link's fragment).
+     */
+    async scrollToErrorList() {
+        await this.errorList.evaluate((el) => el.scrollIntoView({block: 'start'}));
+        await expect(this.errorList).toBeInViewport();
     }
 
     /** Press-level Register address (Rule 1); scratch presses are single-locale. */

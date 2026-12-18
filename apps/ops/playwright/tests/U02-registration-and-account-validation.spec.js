@@ -18,11 +18,8 @@
  * (PRINCIPLES A8).
  *
  * Not covered, by register ID (the spec's Coverage section is the record
- * of everything else left out): A1, A2 (the activation pages are asserted
- * by their sentences, never by a heading), A3, A4, A5, A6 (S7 sets the
- * technical support contact first, as fn-s says), A7, OPS1 (S6 and S7 leave
- * the site-level interests box alone). Scenario 3 is {OJS OMP}: only its
- * absence control runs here (Rule 7).
+ * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
+ * OPS1.
  *
  * Every registration and every sign-in that follows one runs in a browser
  * context the test opens itself (`newVisitor`), never the shared `.auth`
@@ -57,6 +54,8 @@ const EMAIL_TAKEN = 'The selected email address is already in use by another use
 const PASSWORDS_DIFFER = 'The passwords do not match.';
 const PASSWORD_SHORT = 'The password must be at least 6 characters.';
 const CONSENT_REQUIRED = 'You must agree to the terms of the privacy statement.';
+const CONTEXT_CONSENT_REQUIRED =
+    'You must consent to the privacy statement for any server with which you are registering.';
 const CONSENT_LABEL = 'Yes, I agree to have my data collected and stored according to the privacy statement.';
 const CONTEXT_CONSENT_LABEL =
     "Yes, I agree to have my data collected and stored according to this server's privacy statement.";
@@ -294,6 +293,23 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(register.usernameInput).toHaveValue('Reader.Rosa');
         await expect(register.passwordInput).toHaveValue('');
         await expect(register.password2Input).toHaveValue('');
+
+        // The error list's links (fn-b): the page re-shown at "#formErrors"
+        // with the list first in the window; each line, pressed after
+        // scrolling back up to the list, brings its box into view with the
+        // cursor in it.
+        await register.expectErrorListAtWindowTop();
+        await expect(register.errorBox.locator('.pkp_form_error')).toHaveText(ERRORS_HEADING);
+        for (const [message, box, hash] of [
+            [USERNAME_TAKEN, register.usernameInput, '#username'],
+            [PASSWORDS_DIFFER, register.passwordInput, '#password'],
+            [EMAIL_TAKEN, register.emailInput, '#email'],
+        ]) {
+            await register.pressErrorLink(message);
+            await expect(page).toHaveURL(new RegExp(`${hash}$`));
+            await expect(box).toBeFocused();
+            await expect(box).toBeInViewport();
+        }
 
         // A fresh username and email with a password below the site minimum.
         await register.fill({username: r.username, email: r.email, password: 'abc', password2: 'abc'});
@@ -561,7 +577,28 @@ test.describe('registration & account validation (U2) — OPS', () => {
             await register.contextConsentBox(name).check();
         }
 
+        // The seeded server's consent line left unticked: one refusal line,
+        // a link to that server's consent box (fn-s, fn-b). OPS leaves the
+        // interests box empty (OPS1).
+        await register.contextConsentBox(PK_NAME).uncheck();
         await fillRegistrant(register, r);
+        await register.submit();
+        await expect(register.errorBox).toContainText(ERRORS_HEADING);
+        await expect(register.errorLines).toHaveText([CONTEXT_CONSENT_REQUIRED]);
+        await register.pressErrorLink(CONTEXT_CONSENT_REQUIRED);
+        await expect(register.contextConsentBox(PK_NAME)).toBeFocused();
+        await expect(register.contextConsentBox(PK_NAME)).toBeInViewport();
+        await expect(register.contextConsentBox(PK_NAME)).not.toBeChecked();
+        // Tick it again; the two role boxes and the other server's consent
+        // line came back ticked, both password boxes empty.
+        await register.contextConsentBox(PK_NAME).check();
+        for (const name of [PK_NAME, scratchName]) {
+            await expect(register.readerBox(name)).toBeChecked();
+        }
+        await expect(register.contextConsentBox(scratchName)).toBeChecked();
+        await expect(register.passwordInput).toHaveValue('');
+        await expect(register.password2Input).toHaveValue('');
+        await register.fill({password: r.password, password2: r.password});
         await register.submit();
 
         // Site-level completion: "Edit My Profile" and "Continue Browsing"

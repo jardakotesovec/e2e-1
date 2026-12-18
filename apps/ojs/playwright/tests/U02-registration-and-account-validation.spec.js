@@ -9,9 +9,10 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
- * A2 🐞, A3 🐞, A4 🐞, A5 ❓, A6 🐞, A7 ❓, A8 ❓. Where a test passes through one
- * (S7 walks the two activation pages, S5 opens the site-level page beside a
- * closed journal, S7 sets the support contact first) it asserts the effect
+ * A2 🐞, A3 🐞, A4 🐞, A5 ❓, A6 🐞, A7 ❓, A8 ❓, A9 🐞, A10 🐞. Where a test passes
+ * through one (S7 walks the two activation pages, S5 opens the site-level
+ * page beside a closed journal, S7 sets the support contact first, S4's
+ * journal-level consent refusal leaves its link unpressed) it asserts the effect
  * the spec states and leaves the finding's own claim unasserted either way.
  * The spec's Coverage section records everything else left out.
  *
@@ -46,6 +47,9 @@ const {waitForContextSettingsSave} = require('../pages/PublicationMetadataPages.
 const JOURNAL = 'publicknowledge';
 const JOURNAL_NAME = 'Journal of Public Knowledge';
 const CONSENT_ERROR = 'You must agree to the terms of the privacy statement.';
+// The site-level page's refusal for a journal's consent line left unticked.
+const CONTEXT_CONSENT_REFUSAL =
+    'You must consent to the privacy statement for any journal with which you are registering.';
 const USERNAME_TAKEN = 'The selected username is already in use by another user.';
 const EMAIL_TAKEN = 'The selected email address is already in use by another user.';
 const PASSWORDS_MISMATCH = 'The passwords do not match.';
@@ -301,6 +305,21 @@ test.describe('registration & account validation', () => {
         await expect(register.username).toHaveValue('Reader.Rosa');
         await expect(register.password).toHaveValue('');
         await expect(register.password2).toHaveValue('');
+
+        // The error list's links: the page opens at "#formErrors" with the
+        // list the first thing in the window; each line, pressed after
+        // scrolling back up to the list, scrolls down to its box and puts
+        // the cursor in it (Fields & validation, the Register page; note b).
+        await register.expectErrorListAtTop();
+        for (const [message, box] of [
+            [USERNAME_TAKEN, register.username],
+            [PASSWORDS_MISMATCH, register.password],
+            [EMAIL_TAKEN, register.email],
+        ]) {
+            await expect(box).not.toBeFocused();
+            const before = await register.followErrorLink(message);
+            await register.expectCursorMovedTo(box, before);
+        }
 
         // A fresh username and email with a password below the site minimum,
         // the same in both boxes: one line.
@@ -625,8 +644,33 @@ test.describe('registration & account validation', () => {
         await register.siteInterests.fill(interests.join(', '));
         await expect(register.siteInterests).toHaveValue(`${interests[0]}, ${interests[1]}`);
 
+        // The seeded journal's consent line left unticked: refused with the
+        // one line; pressing it scrolls down to that journal's consent box
+        // and puts the cursor in it (Fields & validation, the Register page;
+        // note b). The rest comes back as left (the two role boxes, the
+        // other journal's consent line, the interests), the two password
+        // boxes empty and retyped.
+        const seededConsentBox = register.contextConsentBox(seededBlock);
+        await seededConsentBox.uncheck();
         await register.fillProfile();
         await register.fillLogin(who);
+        await register.submitButton.click();
+        await register.expectErrors([CONTEXT_CONSENT_REFUSAL]);
+        await expect(seededConsentBox).not.toBeFocused();
+        const before = await register.followErrorLink(CONTEXT_CONSENT_REFUSAL);
+        await register.expectCursorMovedTo(seededConsentBox, before);
+        await expect(seededConsentBox).not.toBeChecked();
+        await seededConsentBox.check();
+        await expect(register.contextRoleBox(seededBlock, 'Reader')).toBeChecked();
+        await expect(register.contextRoleBox(scratchBlock, 'Reviewer')).toBeChecked();
+        await expect(register.contextConsentBox(scratchBlock)).toBeChecked();
+        await expect(register.siteInterests).toHaveValue(`${interests[0]}, ${interests[1]}`);
+        await expect(register.password).toHaveValue('');
+        await expect(register.password2).toHaveValue('');
+        await register.password.fill(who.password);
+        await register.password2.fill(who.password);
+
+        // "Register".
         await register.submitButton.click();
 
         // Site-level completion: two links only, no "Make a New Submission"

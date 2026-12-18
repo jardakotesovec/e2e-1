@@ -9,7 +9,9 @@
  *   or site-level (index/user/register), on any server (the fixed
  *   validation-variant server included, via an absolute origin). On the
  *   site-level page each journal's block is read by its name, its role
- *   boxes and the words only a screen reader gets before them.
+ *   boxes and the words only a screen reader gets before them. A refused
+ *   press's error list is read for where the page opens and where each of
+ *   its links puts the cursor.
  * - RegistrationCompletePage — the "Registration complete" landing.
  * - ProfileRolesTab — the profile's Roles tab (journal- or site-level), its
  *   role boxes and the "Reviewing interests" list.
@@ -339,6 +341,56 @@ exports.RegisterPage = class RegisterPage extends BasePage {
     async expectErrors(lines) {
         await expect(this.errors).toContainText('Errors occurred processing this form:');
         await expect(this.errorLines).toHaveText(lines);
+    }
+
+    /** One line of the refusal list, as the link it is (`#formErrors li a`, note b). */
+    errorLink(message) {
+        return this.errors.getByRole('link', {name: message, exact: true});
+    }
+
+    /** The window's vertical scroll offset. */
+    async scrollOffset() {
+        return this.page.evaluate(() => Math.round(window.scrollY));
+    }
+
+    /**
+     * The refused page as it opens: the address ends in "#formErrors" and
+     * the list is the first thing in the window, its top at the window's
+     * top and the page's "Register" heading above it scrolled out of view
+     * (the heading's presence the positive control of that read; note b).
+     */
+    async expectErrorListAtTop() {
+        await expect(this.page).toHaveURL(/#formErrors$/);
+        await expect(this.errors).toBeInViewport();
+        await expect
+            .poll(() => this.errors.evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top))))
+            .toBeLessThanOrEqual(1);
+        await expect(this.heading).toHaveCount(1);
+        await expect(this.heading).not.toBeInViewport();
+    }
+
+    /**
+     * Scroll back up to the refusal list and press one of its lines (the
+     * whole message, exact). Returns the window's scroll offset just before
+     * the press, for `expectCursorMovedTo()`.
+     */
+    async followErrorLink(message) {
+        await this.errors.scrollIntoViewIfNeeded();
+        const link = this.errorLink(message);
+        await expect(link).toBeInViewport();
+        const before = await this.scrollOffset();
+        await link.click();
+        return before;
+    }
+
+    /**
+     * After a press on a refusal line: the page scrolled down from where the
+     * list sat (`before`), the box is on screen and the cursor is in it.
+     */
+    async expectCursorMovedTo(box, before) {
+        await expect(box).toBeFocused();
+        await expect(box).toBeInViewport();
+        await expect.poll(() => this.scrollOffset()).toBeGreaterThan(before);
     }
 };
 
