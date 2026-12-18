@@ -280,12 +280,16 @@ the account's roles, never on which dashboard page it opens from:
        ([→ decisions](U26-review-stage-and-rounds.md#decisions));
      - revisions delivered: "Revisions submitted", plus "New review round
        to be created" when they answer a resubmit decision;
-     - all reviews confirmed: "All reviews are confirmed and a decision is
-       needed." Where the journal counts a minimum, it reads "Minimum
-       required number of reviews have been confirmed. A decision is
-       needed." instead. A round whose every reviewer was cancelled or
-       declined reads the all-confirmed sentence too, though it holds no
-       review ⚠ [A20](#a20);
+     - all reviews confirmed, with no minimum set: "All reviews are
+       confirmed and a decision is needed." A round whose
+       every reviewer was cancelled or declined reads this sentence too,
+       though it holds no review ⚠ [A20](#a20);
+     - a minimum of confirmed reviews set ("Reviews required", Settings
+       bullet 1): "Minimum required number of reviews have been
+       confirmed. A decision is needed." as soon as that many of the
+       round's reviews are confirmed, even with other reviewers still
+       outstanding. Below the minimum the cell shows the per-reviewer
+       indicators alone, even when every review of the round is confirmed;
      - otherwise: the per-reviewer indicators alone.
    - 9f. **In review, with recommending editors on board** {OJS OMP},
      checked before 9e.
@@ -313,15 +317,16 @@ the account's roles, never on which dashboard page it opens from:
 <a id="review-indicators"></a>
 10. **Per-reviewer activity indicators** {OJS OMP}. Wherever Rule 9e shows
     them, the cell carries one small round indicator per reviewer on the
-    current round, declined and cancelled ones included. For requests and
-    ongoing reviews it is a countdown ring with the days left (or overdue).
+    current round, declined and cancelled ones included ⚠ [OMP2](#omp2).
+    For requests and ongoing reviews it is a countdown ring with the days
+    left (or overdue).
     An overdue request's ring turns the attention color, the one the
     "Reviews overdue" badge carries (Rule 1); an overdue review shows
     instead as a disc filled with that color, its days inside. The days
     are calendar days in the site's time zone, the one the installation's
     configuration file sets (no screen shows or changes it): a date due
-    tomorrow reads 1 at any hour of today, whatever the browser's time
-    zone ⚠ [A21](#a21). Once there is an outcome (submitted,
+    tomorrow reads 1 whatever the browser's time zone, and at any hour of
+    the site's today ⚠ [A21](#a21). Once there is an outcome (submitted,
     confirmed, declined, cancelled) it is an icon. Clicking one opens a
     popover with the reviewer's name, the review type, a status sentence,
     and up to three buttons: <sup>k</sup>
@@ -333,7 +338,7 @@ the account's roles, never on which dashboard page it opens from:
     | "Ongoing review - request accepted" | "Edit Due Date" · "View details" · "Cancel Reviewer" |
     | "Review overdue by {days} days" | "Edit Due Date" · "View details" · "Cancel Reviewer" |
     | "Review completed on {date}" | "View unread recommendation" (then "View recommendation" once read; a review window closed within a moment of opening, before its mark as read is saved, can leave "View unread recommendation" until a page reload ⚠ [→ Reviewer assignment & management](U27-reviewer-assignment-and-management.md#a32)) |
-    | "Review was confirmed by editor" | "View recommendation" |
+    | "Review was confirmed by editor" (confirmed, or thanked by a decision's "Notify Reviewers" step) | "View recommendation" |
     | "Review Request declined on {date}" | "Resend Review Request" · "View details" · "Cancel Reviewer" |
     | "Review request cancelled by editor" | "Reinstate Reviewer" (it opens the window the Reviewers panel's "Reinstate Reviewer" opens) |
 
@@ -344,8 +349,8 @@ the account's roles, never on which dashboard page it opens from:
     assistant whose role has the review stage, declined and cancelled
     reviewers included.
     Every button opens the same window it would open from the workflow's
-    Reviewers panel, and the list refreshes afterwards. The flows
-    themselves are owned by *[Reviewer assignment & management](U27-reviewer-assignment-and-management.md)*
+    Reviewers panel [OMP2](#omp2), and the list refreshes afterwards. The
+    flows themselves are owned by *[Reviewer assignment & management](U27-reviewer-assignment-and-management.md)*
     ([deadlines](U27-reviewer-assignment-and-management.md#due-dates),
     [reading and confirming](U27-reviewer-assignment-and-management.md#read-review),
     [unassign vs cancel](U27-reviewer-assignment-and-management.md#unassign)). <sup>k</sup>
@@ -771,8 +776,7 @@ scenario's starting state are in its footnote.
      ([→ deadlines](U27-reviewer-assignment-and-management.md#due-dates));
      set its "Response Due Date" to tomorrow's date in the site's time
      zone (Rule 10) and save: back on the
-     list, the ring reads 1 (late in the site's day, or from a browser in
-     another time zone: [A21](#a21)).
+     list, the ring reads 1 (late in the site's day: [A21](#a21)).
    - **A request overdue**: click that ring again, press "Edit Due Date",
      set "Response Due Date" to yesterday's date and save: the ring turns
      the attention color, the one the "Reviews overdue" badge carries, and
@@ -1012,6 +1016,10 @@ Left out of the scenarios above, by reason:
     (`docs/issues/U23-A15-dashboard-sorted-header-not-announced.md`)
     proposes, once fixed [report 2026-10-21]
   - the guard for A10 (issue report `docs/issues/U23-A10-pager-next-lacks-spoken-label.md`): on a list with two pages, every pager button carries a "Go to …" name, "Go to Next" included [report 2026-10-04]
+  - revisions delivered: after "Request Revisions" and the Author's "Upload revisions", the row reads "Revisions submitted" and lists under "Author revisions submitted"; after the resubmit choice and the upload, it reads "Revisions submitted" with "New review round to be created" (Rule 9e, Rule 2) [incidental 2026-12-18]
+  - a minimum of confirmed reviews set: with a minimum of 1, one confirmed review beside a reviewer still outstanding gives the minimum sentence; with a minimum of 2 and one reviewer, that review confirmed leaves the indicator alone, no sentence (Rule 9e) [incidental 2026-12-18]
+  - a reviewer thanked by a decision's "Notify Reviewers" step, whose popover reads "Review was confirmed by editor" with "View recommendation" (Rule 10) [incidental 2026-12-18]
+  - a response due tomorrow read from a browser many hours ahead of the site, and from one many hours behind it: the ring reads 1 from both (Rule 10) [incidental 2026-12-18]
 - **Nothing new to test**:
   - the "Showing {first} to {last} of {total}" line under the list, and "Previous" and "Next" that cannot be pressed at the ends of the pager (Rule 5)
   - Site Administrator holding Journal Manager in the journal, journal-wide like the Journal Manager (Actors row 2; the Journal Manager's views, scenario 2)
@@ -1031,10 +1039,10 @@ Left out of the scenarios above, by reason:
   - A18 (a search address with no view, or one the account lacks, opening "Assigned to me" without its search; Rule 4)
   - A19 ("Loaded" heard before the rows arrive, and not at all at an address naming its view; Rule 5)
   - A20 (a round whose every reviewer was cancelled or declined reading "All reviews are confirmed and a decision is needed."; Rule 9e)
-  - A21 (a countdown ring's days late in the site's day, or read from a browser in another time zone; Rule 10)
+  - A21 (a countdown ring's days late in the site's day; Rule 10)
   - OMP1 (no series filter on a press)
+  - OMP2 (a book in External Review showing the Internal Review round's reviewers on its row, most of their buttons refused; Rule 10)
 - **No seed**:
-  - "Author revisions submitted" (Rule 2), "Revisions submitted" and "New review round to be created" (Rule 9e): no seed uploads the author's revisions
   - "An editorial recommendation has been received", "All editorial recommendations have been received, and a decision is required." and "Recommendation has been made by you." {OJS OMP} (Rule 9f): no seed records a recommendation
   - the monthly "Outstanding editorial tasks for {journal}" email: its recipients, up to 20 items, links and in-app notification {OJS OMP} (Actors row 8, Side effects)
   - nothing sent to editors with nothing outstanding, to opted-out or removed accounts, to assistants or to Site Administrators (Side effects, Settings)
@@ -1064,13 +1072,14 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | With strict mode on, every search from the sidebar's "Search submissions" box fails and shows "Search Results (0)" | 🐞 | low · crash: server | — |
 | [A1](#a1) | Section editors and assistants have no "Declined" view, so their declined submissions vanish from the dashboard | 🐞 | high | issues (claude), 2026-12-07 — re-verified |
 | [A19](#a19) | On the submissions dashboard a screen reader hears "Loaded" before the list arrives, and nothing on a reload | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [OMP2](#omp2) | A book in External Review shows the Internal Review round's reviewers on its dashboard row, most of their buttons refused | 🐞 | user-visible | — |
 | [A2](#a2) | Editors are offered "Complete submission" on other people's incomplete submissions, landing them in the author's wizard | ❓ | minor | — |
 | [A3](#a3) | The author/reviewer conflict notice always says "as a Journal Manager", whoever is looking, on presses and preprint servers too | ❓ | minor | — |
 | [A8](#a8) | The profile's opt-out for the monthly outstanding-tasks email is labelled "Weekly email of outstanding tasks", and a preprint server, which sends no such email, offers it too | ❓ | minor | — |
 | [A9](#a9) | A Site Administrator without Journal Manager in the journal is let in but listed by their journal role: with Reader or Reviewer only, an "Error" dialog over an empty list; with Author only, an empty list and no message | ❓ | minor | — |
 | [A18](#a18) | An address with a search phrase but no view, or a view the account lacks, opens "Assigned to me" with the phrase and filters dropped | ❓ | minor | — |
 | [A20](#a20) | A round whose every reviewer was cancelled or declined reads "All reviews are confirmed and a decision is needed." on the dashboard row | ❓ | user-visible | — |
-| [A21](#a21) | A countdown ring's days late in the site's day, or from a browser in another time zone, not read since the rule's change merged | ❓ | minor | — |
+| [A21](#a21) | A countdown ring's days late in the site's day, not read since the rule's change merged | ❓ | minor | — |
 | [OMP1](#omp1) | A press's filter panel never offers a series filter, however many series exist | ❓ | minor | — |
 
 ### All apps
@@ -1259,17 +1268,18 @@ is needed" can stand, "all reviews are confirmed" is wrong.
 Basis: test run + probe + code, 2026-11-12, 2026-11-13 and 2026-11-18. <sup>a20</sup>
 
 <a id="a21"></a>
-**A21 — A countdown ring's days late in the day or from another time zone, unread since the change** · ❓ · minor.
+**A21 — A countdown ring's days late in the site's day, unread since the change** · ❓ · minor.
 Rule 10 says a request or review due tomorrow reads 1 on its countdown
 ring at any hour of the site's today, whatever the browser's time zone.
-Since the change merged, the ring has been read only early in the site's day, from a browser
-in the site's own time zone: a response due tomorrow read 1. Late in the
-site's day, and from a browser many hours ahead of or behind the site,
-it was last read on the change that brought the rule, before its merge.
-Question: does the ring still read 1 for tomorrow late in the site's day
-and from a browser in another time zone? Lean: yes, as the reads at the
-change itself found.
-Basis: probe, 2026-10-08 and 2026-11-18. <sup>a21</sup>
+Since the change merged, the ring has been read only in the site's
+morning and early afternoon. There a response due tomorrow read 1, and
+the overdue request and review -1, from a browser in the site's own
+time zone, from one already in the site's tomorrow and from one many
+hours behind the site. Late in the site's day it was last read on the
+change that brought the rule, before its merge.
+Question: does the ring still read 1 for tomorrow late in the site's
+day? Lean: yes, as the reads at the change itself found.
+Basis: probe, 2026-10-08, 2026-11-18 and 2026-12-18. <sup>a21</sup>
 
 ### OMP
 
@@ -1284,6 +1294,27 @@ Question: is the missing series filter a product choice? Lean: intended. A
 series, unlike a section, is an optional shelf not every submission has.
 Worth a ruling since the shared machinery supports it.
 Basis: probe + code. <sup>omp1</sup>
+
+<a id="omp2"></a>
+**OMP2 — A book in External Review shows the Internal Review round's reviewers on its dashboard row** · 🐞 · user-visible.
+An editor expects a book's row to show the reviewers of the round its
+Stage cell names. A book sent from Internal Review round 1 to External
+Review round 1 shows, once the external round has a reviewer, an
+indicator for every reviewer of Internal Review round 1 as well,
+declined and cancelled ones included, each popover naming the internal
+reviewer and that review's status. The External Review stage's
+Reviewers panel lists only its own reviewers, and a book in External
+Review round 2 shows round 2's alone. From an internal reviewer's
+indicator, "Edit Due Date", "Unassign", "Resend Review Request" and
+"Cancel Reviewer" open windows reading "You have been denied access
+because you do not seem to be a valid reviewer for this monograph.";
+"View details" opens the internal review's "Review Details", and "View
+unread recommendation" opens it and marks the internal review read.
+The assigned Press Editor, Series Editor and Funding Coordinator and an
+unassigned Press Manager all see it, on "Assigned to me" and "Active
+submissions". Expected: the current round's reviewers alone, as a
+journal's round 2 row shows.
+Basis: probe, 2026-12-18. <sup>omp2</sup>
 
 ### Retired
 
@@ -1750,9 +1781,10 @@ read "Declined during the Review stage." / "Declined during the
 Production stage." (OPS) and kept "View"; the 9e revision and
 confirmation strings rendered verbatim — a resubmit row stacks "Revisions
 submitted" and "New review round to be created" as two lines in one
-cell — and the minimum-required sentence replaced the all-confirmed one
-once a required-reviews minimum was set (OJS + OMP; the
-confirmed-vs-minimum arc OJS); the recommending-editor arc rendered its
+cell — and, with a required-reviews minimum set, the minimum-required
+sentence showed in place of the all-confirmed one (OJS + OMP; the
+confirmed-vs-minimum arc OJS; how the minimum counts: the 2026-12-18
+probe below); the recommending-editor arc rendered its
 five strings byte-identically on journal and press — the closing "All
 editorial recommendations have been received…" sentence also shows to an
 unassigned journal-wide Journal Manager, not only a deciding editor;
@@ -1779,11 +1811,34 @@ this submission", no indicator, on all three; the recommending one's read
 one "Review completed on {date}" icon (formerly A14); an unassigned
 Journal Manager's read "Assign Reviewers" on the first and the sentence,
 no indicator, on the other two.
+Live-probed 2026-12-18 (OJS and OMP `main`, lib/pkp `1053851c56`,
+ui-library `e54cd430`, two runs, scratch journals and presses; Rule 9e).
+The minimum: `checkMinimumConsideredReviews()` counts the round's
+confirmed assignments against the context's minimum. With "Minimum
+Confirmed Reviews Required" at 1, a round with one confirmed review read
+"Minimum required number of reviews have been confirmed. A decision is
+needed.", and so did one with a confirmed review and an unanswered
+request, beside both indicators; at 2, a round whose one reviewer was
+confirmed read no sentence, the indicator alone. The revision sentences
+driven on screen: "Request Revisions" in the workflow panel with "Revisions
+will not be subject to a new round of peer reviews." (preselected) gave
+"Revisions requested from author", with "Revisions will be subject to a
+new round of peer reviews." the "Resubmit for Review" wizard and
+"Revisions requested from the author to be taken to a new review round";
+after the author's "Upload revisions" the rows read "Revisions submitted"
+and "Revisions submitted" over "New review round to be created", the
+same after a reload.
 
 <a id="fn-k"></a>
 **k — review activity indicators.**
-`DashboardCellSubmissionActivityReviews.vue` (one item per assignment in
-`getCurrentReviewAssignments` — active assignments of the current round)
+`DashboardCellSubmissionActivityReviews.vue` (one item per assignment
+that ui-library `src/composables/useSubmission.js`
+`getCurrentReviewAssignments()` keeps: every assignment whose round
+number equals the current round's, `reviewAssignment.round ===
+currentReviewRound.round`, declined and cancelled included, not the
+round's own `roundId`; a press numbers its Internal and External rounds
+each from 1, so the other review stage's round of that number comes too,
+fn-omp2)
 → `ReviewActivityIndicator` + `ReviewActivityIndicatorPopover.vue`;
 config per reviewer status in
 `useDashboardConfigReviewActivity.js::ConfigPerStatus` — indicator
@@ -1883,6 +1938,28 @@ a Funding Coordinator, and a Section Editor assigned to the submission
 only in an all-stage assistant role, both read "Review request cancelled
 by editor" and "Review Request declined on {date}" on the row, as
 `dbarnes` did.
+Live-probed 2026-12-18 (OJS and OMP `main`, lib/pkp `1053851c56`,
+ui-library `e54cd430`, two runs, scratch journals and presses; the
+assigned editor at manager level, an unassigned Journal Manager, the
+assigned Section Editor and Funding Coordinator). The attention color:
+the "Reviews overdue" badge's background, the overdue request's ring
+stroke and the overdue review's disc fill all `rgb(208, 10, 10)`, the
+other badges white. A declined reviewer's "Resend Review Request" sent
+from the popover (notice "Request to reconsider the review assignment
+was sent.") turned the icon into "Awaiting Response from the reviewer"
+("Review request has been reshared with reviewer."), the same after a
+reload. A reviewer thanked through "Request Revisions"' "Notify
+Reviewers" step (list answer `statusId` 9,
+`REVIEW_ASSIGNMENT_STATUS_THANKED`, which `ConfigPerStatus` maps to the
+confirmed look) read "Review was confirmed by editor" ("The review was
+accepted by the editor on {date}.") with "View recommendation". The
+assigned Section Editor's and Funding Coordinator's popover buttons each
+opened the manager's window, no refusal. The Reviewers panel's row menu
+for a declined reviewer: "Review Details", "Edit", "Cancel Reviewer",
+"Email Reviewer", "History", "Login As", "Editorial Notes", "Resend
+Review Request"; every close, saved or not, refetched `_submissions` and
+`_submissions/viewsCount`. A journal's Round 2 row listed only round 2's
+reviewer (the control of fn-omp2).
 
 <a id="fn-l"></a>
 **l — open in place.** `dashboardPageStore.js::openWorkflowModal()`: side
@@ -2313,9 +2390,9 @@ recommendation" opens (fn-k;
 The "Needs reviews" membership is asserted only on the journal with the
 minimum: at the default the view keeps the row too (fn-b: a setting of 0
 behaves as a floor of one), but that is a footnote fact the body does not
-state, so no scenario relies on it. Message strings: fn-j (the
-minimum-required sentence replaced the all-confirmed one once a minimum
-was set, OJS + OMP).
+state, so no scenario relies on it. Message strings: fn-j (with a
+minimum set, the minimum-required sentence once that many of the round's
+reviews are confirmed, OJS + OMP).
 
 <a id="fn-s18"></a>
 **s18 — scenario 18 seeding.** {OJS OMP} A scratch journal (OMP: press)
@@ -2641,9 +2718,14 @@ read 1 from browsers set to UTC+14 and UTC-11, and on a site a day
 ahead of the machine. Live-probed 2026-11-18 (OJS and OMP `main`, two
 runs, a scratch journal and press, browser and site on UTC): a response
 due date set to tomorrow through "Edit Due Date" at about 05:05 UTC read
-1 on the ring. The late hour of the site's day and a browser in another
-time zone were not driven on `main`. Settled by the same read from a
-browser set to UTC+14 and to UTC-11, late in the site's day.
+1 on the ring. Live-probed 2026-12-18 (OJS and OMP `main`, two runs, the
+site on UTC, `time_zone = "UTC"` in the fleets' configuration file,
+between 13:45 and 14:30 UTC): the same rows read from browsers set to
+UTC, to UTC+14 (`Pacific/Kiritimati`, its clock already on 19 December)
+and to UTC-11 (`Pacific/Pago_Pago`) gave 1 for the response due
+tomorrow and -1 for the overdue request and review. The late hour of the
+site's day was not driven on `main`. Settled by the same read late in
+the site's day.
 
 <a id="fn-omp1"></a>
 **omp1 — OMP1 evidence.** OMP's
@@ -2655,6 +2737,36 @@ preprint-server controls both listed the Section field the same day.
 Re-probed the same day on the editorial dashboard: the seeded two-series
 press's manager panel offered Assigned To Editor, Categories and "Days
 since last activity" — no series or section field.
+
+<a id="fn-omp2"></a>
+**omp2 — OMP2 evidence.** ui-library `src/composables/useSubmission.js`
+`getCurrentReviewAssignments()`, called from
+`useDashboardConfigEditorialActivity.js`, keeps the assignments whose
+`round` equals the current round's `round`, not its `roundId` (fn-k);
+the Internal and External rounds of a press are both numbered from 1.
+Live-probed 2026-12-18 (OMP `main`, lib/pkp `1053851c56`, ui-library
+`e54cd430`, two runs, scratch presses; the row's code is the same at
+ui-library `bb10ceeb`). Seeded rounds (`decisions:
+['sendInternalReview', 'sendExternalReview']` with `reviewRounds` for
+the internal and the external stage) and an all-screen walk alike: the
+internal reviewer cancelled from the row's popover, "Send to External
+Review", then the row's "Assign Reviewers" (offered with no indicator
+beside it until the external reviewer was added; the reviewer added,
+`update-reviewer` 200). The row then carried the internal round's
+declined, cancelled, awaiting, ongoing and completed reviewers beside
+the external one, on "Assigned to me" and "Active submissions", for the
+assigned Press Editor, an unassigned Press Manager, the assigned Series
+Editor and Funding Coordinator; the page's own `_submissions` answer
+held the internal assignment with `round` 1 and the `roundId` of the
+stage-2 round. The External Review panel listed its own reviewer only;
+an External round 2 (a third `reviewRounds` entry) showed its reviewer
+alone. The legacy windows behind "Edit Due Date", "Unassign", "Resend
+Review Request" and "Cancel Reviewer" were asked for at `stageId=3` and
+answered the denied sentence; "View details" opened the internal
+review's "Review Details: {title}", and "View unread recommendation"
+opened it and its `consider` call marked the internal review read. OJS
+control (one review stage): a Round 2 row listed round 2's reviewer, not
+round 1's declined or invited ones.
 
 
 ## Reference — entry points & surfaces
