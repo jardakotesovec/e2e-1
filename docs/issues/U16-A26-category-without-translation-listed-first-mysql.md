@@ -10,7 +10,7 @@
   - 3.3: none (code; the same)
 - **Environment** only on MySQL 8.0 and MariaDB 10.11 (walked on MySQL 8.0.46 and MariaDB 10.11.19 with PHP 8.3; the same result on PHP 8.2 in automated tests); not on PostgreSQL (walked on 18.6)
 - **Introduced** `pkp/pkp-lib#11243` for `pkp/pkp-lib#10404` · [198595800a](https://github.com/pkp/pkp-lib/commit/198595800a0bd40db5db4d41d1a7b34556894719) · 2025-05-12 · Taslan A. Graham (taslangraham)
-- **Upstream** none found (2026-11-16)
+- **Upstream** pkp/pkp-lib#14055 (open), the team's copy of this issue (2026-12-17). Before it: none found (2026-11-16)
 - **Tracked in** U16 [A26](https://github.com/pkp/e2e/blob/main/docs/specs/U16-categories.md#a26) · ci-triage row C-U16-1
 - **Checked** 2026-11-16, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

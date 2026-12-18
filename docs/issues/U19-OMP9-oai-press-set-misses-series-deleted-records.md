@@ -9,7 +9,7 @@
   - 3.4: OMP (code)
   - 3.3: OMP (code)
 - **Introduced** PKP bug `*7206*` (no PR) · [f22c5e4bc1](https://github.com/pkp/omp/commit/f22c5e4bc1f27e5a47f138271f89e0ca134136d0) · 2012-03-10 · Bruno Beghelli (beghelli)
-- **Upstream** pkp/pkp-lib#13566 (closed without a fix for this fault: the issue's text names it as left out, and its fix covers another fault in the same query)
+- **Upstream** pkp/pkp-lib#13903 (open), the team's copy of this issue (2026-11-27), which also carries U19 A2, A20, OPS1 and OMP3. Before it: pkp/pkp-lib#13566 (closed without a fix for this fault: the issue's text names it as left out, and its fix covers another fault in the same query)
 - **Tracked in** spec U19 [OMP9](https://github.com/pkp/e2e/blob/main/docs/specs/U19-oai-pmh.md#omp9)
 - **Checked** 2026-10-23, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

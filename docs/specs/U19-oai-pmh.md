@@ -2208,7 +2208,7 @@ Issue report: [pkp-e2e#254](https://github.com/pkp/e2e/issues/254), closed 2026-
 
 <a id="fn-f-a2"></a>
 **f-a2** — Live-probed 2026-09-26: note q11, the reads with a time. Code: note l.
-Issue report: [pkp-e2e#300](https://github.com/pkp/e2e/issues/300) ([docs/issues/U19-A2-oai-from-until-ignore-time-of-day.md](../issues/U19-A2-oai-from-until-ignore-time-of-day.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20 and OPS1.
+Issue report: [pkp-e2e#300](https://github.com/pkp/e2e/issues/300) ([docs/issues/U19-A2-oai-from-until-ignore-time-of-day.md](../issues/U19-A2-oai-from-until-ignore-time-of-day.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20, OPS1, OMP3 and OMP9.
 
 <a id="fn-f-a3"></a>
 **f-a3** — Live-probed 2026-09-26: note q11, `2026-13-01` as `from` and `until`, "2026-02-30", `T25:00:00Z` and the roll-over of "2026-09-31". Code: note l.
@@ -2277,7 +2277,7 @@ Issue report: [pkp-e2e#309](https://github.com/pkp/e2e/issues/309) ([docs/issues
 
 <a id="fn-f-a20"></a>
 **f-a20** — Live-probed 2026-09-26, OJS and OPS, two sweep runs: note q11, the last read; `publicknowledge`'s deleted records of the day (OJS 198, 447, 512; OPS 174, 227) were listed for `from=2030-01-01` at its own and the site-wide address. Code: note l.
-Issue report: [pkp-e2e#310](https://github.com/pkp/e2e/issues/310) ([docs/issues/U19-A20-oai-section-set-deleted-records-ignore-dates.md](../issues/U19-A20-oai-section-set-deleted-records-ignore-dates.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20 and OPS1.
+Issue report: [pkp-e2e#310](https://github.com/pkp/e2e/issues/310) ([docs/issues/U19-A20-oai-section-set-deleted-records-ignore-dates.md](../issues/U19-A20-oai-section-set-deleted-records-ignore-dates.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20, OPS1, OMP3 and OMP9.
 
 <a id="fn-f-a21"></a>
 **f-a21** — Live-probed 2026-09-26, OJS and OPS: note q19; the record headers read at `…/fr_CA/oai` named "{path}:ARTF". Code: note j (`getLocalizedAbbrev()` under the request's locale).
@@ -2304,7 +2304,7 @@ Issue report: [pkp-e2e#341](https://github.com/pkp/e2e/issues/341) ([docs/issues
 
 <a id="fn-f-omp3"></a>
 **f-omp3** — Live-probed 2026-09-26: note q10, the OMP part. Code: note j.
-Issue report: [pkp-e2e#299](https://github.com/pkp/e2e/issues/299) ([docs/issues/U19-OMP3-oai-unknown-set-lists-other-records.md](../issues/U19-OMP3-oai-unknown-set-lists-other-records.md)).
+Issue report: [pkp-e2e#299](https://github.com/pkp/e2e/issues/299) ([docs/issues/U19-OMP3-oai-unknown-set-lists-other-records.md](../issues/U19-OMP3-oai-unknown-set-lists-other-records.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20, OPS1, OMP3 and OMP9.
 
 <a id="fn-f-omp4"></a>
 **f-omp4** — Live-probed 2026-09-26: a book published with its abstract saved empty on "Title & Abstract" made the press's ListRecords, its GetRecord and the site-wide `set={press}` list answer 500, while the site-wide first page (without the book) and ListIdentifiers answered; the server log: `Dc11SchemaPublicationFormatAdapter::addLocalizedElements(): Argument #3 ($localizedValues) must be of type array, null given`. The book was unpublished again at once. Code: note f (`Dc11SchemaPublicationFormatAdapter::addLocalizedElements(…, array $localizedValues)` receives `$publication->getData('abstract')`, null when never set; OMP's "Title & Abstract" does not require the abstract). Fixed by pkp/omp#2490 (the `(array)` cast and `?array`, as pkp/ojs#5753 did for OJS): walked 2026-10-05 at the PR head `bd8c5a28c6`, before its merge, on the default dataset (the issue report's steps, its kept walk): after the abstract is emptied the press's ListRecords, the site-wide list with and without `set=publicknowledge` and GetRecord of book 14's format answer 200, book 14's record with 20 elements and no `dc:description`; the abstract typed back gives the 21st.
@@ -2323,11 +2323,11 @@ Issue report (the Search spec's OMP3 and OPS4, this entry under its "Reach"): [d
 
 <a id="fn-f-omp9"></a>
 **f-omp9** — Live-probed 2026-10-22 on a second press once A1 was fixed, `main` and 3.5: note q8a (`set=u19a1` at the press's address and the site-wide one listed the deleted record of the book in no series and not that of the book in the series `psy`). Not walked on the first press: on the test installs `publicknowledge` holds no published book, and its own ListIdentifiers answered "No matching records in this repository" on all three apps before and after the walk below. Live-probed 2026-10-05 (Rules 4b, 7b, 7d, 8; A1), OMP `main`, two runs, each on a scratch press seeded with a series `ser` and two published books, one in the series and one in none, both then unpublished with "Unpublish" as the press's Press Manager: before, ListSets named `{press}` and `{press}:ser`, the headers read `[{press}:ser]` and `[{press}]`, `set={press}:ser` listed the series book only and `set={press}` both, at both addresses; after, the site-wide list without a set gave the two deleted records with the same sets, while the press's own lists, `set={press}` and `set={press}:ser` at both addresses, answered "No matching records in this repository" and GetRecord at the press's address "No matching identifier in this repository" (A1). OPS control the same day: an unposted preprint's deleted record, set `{server}:PRE`, was listed under `set={server}` at the server's address and the site-wide one. Code: omp `APP\oai\omp\OAIDAO::getRecordsRecordSetQuery()` compares the tombstone's set with `where('dot.set_spec', '=', $set)`; OJS and OPS add `orWhere(…, 'like', $set . ':%')`; OMP on `stable-3_5_0` has the same exact match. First noted in the A1 issue report's "Left out" (2026-10-01). Kept walk: `shared/playwright/checks/U19/I05/i05.js`.
-Issue report: [pkp-e2e#1060](https://github.com/pkp/e2e/issues/1060) ([docs/issues/U19-OMP9-oai-press-set-misses-series-deleted-records.md](../issues/U19-OMP9-oai-press-set-misses-series-deleted-records.md)).
+Issue report: [pkp-e2e#1060](https://github.com/pkp/e2e/issues/1060) ([docs/issues/U19-OMP9-oai-press-set-misses-series-deleted-records.md](../issues/U19-OMP9-oai-press-set-misses-series-deleted-records.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20, OPS1, OMP3 and OMP9.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Live-probed 2026-09-26: note q11, the preprint server part. Code: note l; the column name `a.last-modified` came with ops `5df1969511` "pkp/pkp-lib#6963 Port OAI rewrite to Laravel to OPS" (2021-06-11). Postgres answers "column … does not exist".
-Issue report: [pkp-e2e#252](https://github.com/pkp/e2e/issues/252) ([docs/issues/U19-OPS1-preprint-server-oai-until-fails.md](../issues/U19-OPS1-preprint-server-oai-until-fails.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20 and OPS1.
+Issue report: [pkp-e2e#252](https://github.com/pkp/e2e/issues/252) ([docs/issues/U19-OPS1-preprint-server-oai-until-fails.md](../issues/U19-OPS1-preprint-server-oai-until-fails.md)). The team's copy is `pkp/pkp-lib#13903` (2026-11-27), one issue for A2, A20, OPS1, OMP3 and OMP9.
 
 <a id="fn-f-ops3"></a>
 **f-ops3** — Live-probed 2026-09-26: "Working Paper" typed in a section's "Identify items posted in this section as a(n)"; its preprint's record read the two eu-repo words only, and the preprint's page, signed out, did not show the words. Code: note f; ops `512707bc6d` "Additional changes to OAI in PPS" (2019-11-21) removed `getIdentifyType()` from the adapter; the section form still offers the field (`sectionForm.tpl`, `manager.sections.identifyType`).

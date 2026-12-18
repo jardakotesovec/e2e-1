@@ -132,7 +132,10 @@ function footnoteLinks() {
     const map = new Map();
     const tracker = String.raw`\[(pkp-e2e(?:-sec)?)#(\d+)\]\([^)]*\)`;
     const file = String.raw`\[docs\/issues\/([\w.-]+\.md)\]\([^)]*\)`;
-    const files = fs.readdirSync(path.join(root, 'docs/specs')).filter((x) => x.endsWith('.md')).map((f) => `docs/specs/${f}`);
+    // A version's copy of a spec keeps the footnote of a fault `main` lost (lines/<branch>/docs/specs/).
+    const specs = (dir) => (fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)) : []).filter((x) => x.endsWith('.md')).map((f) => `${dir}/${f}`);
+    const lines = fs.readdirSync(path.join(root, 'lines'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `lines/${d.name}/docs/specs`);
+    const files = ['docs/specs', ...lines].flatMap(specs);
     for (const f of [...files, 'docs/tracking/ci-triage.md', 'docs/tracking/pkp-lib-triage.md']) {
         const text = read(f);
         for (const m of text.matchAll(new RegExp(`${tracker}[\\s,(]+${file}`, 'g'))) map.set(m[3], { repo: BY_NAME[m[1]], number: +m[2] });
@@ -226,20 +229,24 @@ function cmdCopies() {
     // Issues and PRs are two searches: GitHub refuses one query without `is:issue` or `is:pull-request`.
     // The campaign's repos are in the pkp org themselves: their own issues are not copies.
     const search = (kind, address) => ghJson('search', kind, '--owner', 'pkp', '--limit', '1000',
-        '--json', 'url,state,createdAt,isPullRequest,body', '--', `${address} in:body`, `-repo:${REPO}`, `-repo:${SEC}`);
+        '--json', 'url,state,createdAt,isPullRequest,title,body', '--', `${address} in:body`, `-repo:${REPO}`, `-repo:${SEC}`);
     for (const i of [REPO, OLD_REPO].flatMap((address) => [...search('issues', address), ...search('prs', address)])) {
         const [, repo, n] = i.url.match(/github\.com\/(pkp\/[\w.-]+)\/(?:issues|pull)\/(\d+)/) || [];
-        if (repo && repo !== REPO && repo !== SEC) hits.set(`${repo}#${n}`, { state: i.state.toLowerCase(), created: i.createdAt.slice(0, 10), pr: i.isPullRequest, body: (i.body || '').replace(/\r/g, '') });
+        if (repo && repo !== REPO && repo !== SEC) hits.set(`${repo}#${n}`, { state: i.state.toLowerCase(), created: i.createdAt.slice(0, 10), pr: i.isPullRequest, title: i.title, body: (i.body || '').replace(/\r/g, '') });
     }
     for (const repo of PKP_REPOS) {
         for (const i of ghLines('api', `repos/pkp/${repo}/issues?state=all&since=${since}T00:00:00Z&per_page=100`, '--paginate', '--jq',
-            '.[] | select((.body // "") | test("jardakotesovec/pkp-e2e|github[.]com/pkp/e2e")) | {number, state, created: .created_at[:10], pr: (.pull_request != null), body}')) {
+            '.[] | select((.body // "") | test("jardakotesovec/pkp-e2e|github[.]com/pkp/e2e")) | {number, state, created: .created_at[:10], pr: (.pull_request != null), title, body}')) {
             hits.set(`pkp/${repo}#${i.number}`, { ...i, body: i.body.replace(/\r/g, '') });
         }
     }
+    // A copy titled exactly as a pkp-e2e issue copies that issue: its Tracked-in
+    // entries may be shared with another report (two halves of one entry).
+    const byTitle = new Map(issueList(REPO).map((i) => [norm(i.title), i.number]));
     const out = [];
     for (const [tag, hit] of [...hits].sort()) {
         const found = new Set();
+        const copied = byTitle.get(norm(hit.title || ''));
         // A copy is the report's text pasted, so its "Tracked in" bullet names the
         // entries it copies and its other links are the report's own asides.
         const own = bullet(hit.body, 'Tracked in');
@@ -252,6 +259,7 @@ function cmdCopies() {
         }
         const kind = `${hit.pr ? 'PR' : 'issue'}, ${hit.state}, ${hit.created}`;
         for (const r of found) {
+            if (copied && r.issue && short(r) !== `pkp-e2e#${copied}`) continue;
             if (!names(r.upstream, tag)) out.push(`new copy    ${tag} (${kind}) links ${r.issue ? short(r) : 'the report'} ${r.file}`);
         }
     }
