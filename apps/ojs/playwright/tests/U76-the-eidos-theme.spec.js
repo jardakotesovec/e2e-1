@@ -38,7 +38,9 @@
  * (`review.competingInterests`), without which no review shows that part.
  * S4's downloads are seeded on the 15th of the month before last and of
  * last month (`usage[].date`), so they always fall in two months, and the
- * article is published before them, as the chart counts from that date;
+ * article is published before them, on the 1st of the month three months
+ * back, as the chart counts from that date; its 4 earlier downloads are
+ * seeded on the 15th of the month four months back, before that day;
  * its "Metrics" chart is read through Chart.js's own instance once the
  * line has settled (`EidosSite.watchCharts`, `settledChart`), never from
  * a screenshot.
@@ -560,9 +562,15 @@ test.describe('the Eidos theme', () => {
                 // chart counts from the article's publication date
                 // (`ThemePlugin::downloadStatsCacheMiss()` `dateStart`), so
                 // the article is published before both: a version published
-                // on the seed's day shows twelve zeros.
+                // on the seed's day shows twelve zeros. The 4 downloads of
+                // the month four months back come before that day, so the
+                // chart counts none of them (Rule 35).
                 datePublished: monthsAgo(3, 1),
-                usage: [{date: monthsAgo(2, 15), fileViews: [3]}, {date: monthsAgo(1, 15), fileViews: [2]}],
+                usage: [
+                    {date: monthsAgo(4, 15), fileViews: [4]},
+                    {date: monthsAgo(2, 15), fileViews: [3]},
+                    {date: monthsAgo(1, 15), fileViews: [2]},
+                ],
             }),
             // No galley, and the "JATS XML" file made available with
             // publication (footnote s1; scenarios.md `jats`).
@@ -781,6 +789,14 @@ test.describe('the Eidos theme', () => {
         expect(chart.values, 'the line, a value a month').toEqual(used);
         expect(chart.readings, 'each point read against the scale').toEqual(used);
         expect(chart.yTicks.map(Number), 'the scale at the left reaches 3').toContain(3);
+        // Downloads made before the first publication: over the month that
+        // had 4 downloads, four months back, before "Tidal Patterns" was
+        // first published, the line stands at 0, read against the scale;
+        // the months of 3 and 2 above are the control read the same way
+        // (Rule 35).
+        expect(chart.values[7], 'the month of the 4 earlier downloads, its value').toBe(0);
+        expect(chart.readings[7], 'the month of the 4 earlier downloads, read against the scale').toBe(0);
+        expect(chart.months[7], 'that month, four months back').toBe(MONTHS[new Date(`${monthsAgo(4, 15)}T00:00:00Z`).getUTCMonth()]);
         // The chart's months: with "Default Theme" ticked (a scratch
         // journal's default), the last twelve months up to the current one,
         // oldest at the left, each its bare short name (Rule 35; Settings

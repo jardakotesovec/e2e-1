@@ -1263,8 +1263,9 @@ account. The footnote holds the accounts, passwords and tooling recipe.
    meeting.", a full-issue "PDF" galley and the article "Tidal Patterns"
    (section "Articles") by Ana Ruiz, whose ORCID iD is verified, and Ben
    Okafor, with the keywords "tides" and "estuaries", two references, a
-   "PDF" galley and, within the last twelve months, 3 downloads in one
-   month and 2 in a later one.
+   "PDF" galley and, within the last twelve months, 4 downloads in a
+   month before the article was first published, then, after that day,
+   3 downloads in one month and 2 in a later one.
 
    - **A signed-out visitor on the home page**: "Current Issue (Table of
      Contents)" lists "Tidal Patterns", labelled "Articles" (Rule 17).
@@ -1340,6 +1341,12 @@ account. The footnote holds the accounts, passwords and tooling recipe.
      then stands at 3 over the month that had 3 downloads and at 2 over
      the month that had 2, read against the numbers at the chart's left
      (Rule 35).
+   - **Downloads made before the first publication**: over the month
+     that had 4 downloads, before "Tidal Patterns" was first published,
+     the line, once it stops moving, stands at 0, read against the
+     numbers at the chart's left: the chart counts only the downloads
+     made on or after the day the article was first published (Rule
+     35).
    - **The chart's months**: with "Default Theme" ticked on the
      journal's Plugins list, its default, the twelve labels under the
      chart are the last twelve months up to and including the current
@@ -1791,10 +1798,6 @@ account. The footnote holds the accounts, passwords and tooling recipe.
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the "Metrics" chart of an article published after some of its
-    downloads were made, drawing none of those earlier downloads (Rule
-    35) [incidental 2026-12-18]
 - **Rarely met**:
   - menus placed in the "homepage" and "policy" areas, shown in the
     "About the Journal with Homepage Menu" block and the footer
@@ -3610,10 +3613,11 @@ scratch journal, seed facts); "Vol. 1 No. 2 (2025)" with `coverImage`,
 `contributors: [{givenName: 'Ben', familyName: 'Okafor', email: …}]`,
 `keywords: ['tides', 'estuaries']`, `citationsRaw` of two lines,
 `datePublished` the 1st of the month three months back and
-`usage: [{date: <the 15th of the month before last>, fileViews: [3]}, {date: <the 15th of last month>, fileViews: [2]}]`,
-two months on any day the test runs, both after `datePublished`, since
-the chart counts only downloads from the publication date on (Rule 35,
-note m). The chart is read once the line has settled, about a second
+`usage: [{date: <the 15th of the month four months back>, fileViews: [4]}, {date: <the 15th of the month before last>, fileViews: [3]}, {date: <the 15th of last month>, fileViews: [2]}]`,
+three months on any day the test runs: the first before
+`datePublished`, which the chart leaves at 0, the other two after it,
+since the chart counts only downloads from the publication date on
+(Rule 35, note m). The chart is read once the line has settled, about a second
 after the tab opens;
 "Storm Surges" with no `galleys` and `jats: {file: 'article.xml', makePublic: true}`
 (scenarios.md `jats`). Scenario 5: both issues with `coverImage` and no `description`,
