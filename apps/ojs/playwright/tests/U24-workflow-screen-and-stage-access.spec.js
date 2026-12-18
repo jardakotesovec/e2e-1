@@ -22,7 +22,8 @@
  * stage-set change on the Roles screen (it reaches every Copyeditor of the
  * journal at once), S11's Editorial Board Member (no roster account holds
  * it on OJS), S12's two-role account and Production editor (A7), S14's
- * journal-wide "Declined" count, the settings S15 (`payments`) and S16
+ * journal-wide "Declined" count (its throwaway Author also submits the
+ * second article and owns the draft), the settings S15 (`payments`) and S16
  * (`metadata`) seed through their passthrough keys (fn-s), and S17's
  * submissions with no editor assigned (a scratch journal auto-assigns none)
  * and its Section Editor who also holds the Copyeditor role (A7).
@@ -1131,6 +1132,9 @@ test.describe('workflow screen & stage access', () => {
             });
         const {submissionId} = await seedOn(tag, {decisions: ['decline']});
         const {submissionId: secondId} = await seedOn(secondTag);
+        // The same Author's unfinished draft (fn-s, revision seeds 2026-12-18).
+        const draftTag = makeTag('s14d', testInfo);
+        const {submissionId: draftId} = await seedOn(draftTag, {submitted: false});
         const authorMailbox = {to: `${author}@mail.test`, contains: tag};
         const mailBefore = await pkpMail.count(authorMailbox);
 
@@ -1186,6 +1190,23 @@ test.describe('workflow screen & stage access', () => {
         // submission." (Rule 3).
         await page.goto(staleAddress);
         await workflow.expectErrorShell(submissionId, ACCESS_DENIED.invalidSubmission);
+
+        // The Author's draft, typed at its dashboard address: the panel
+        // opens; each entry of the "Workflow" group, selected in turn, is
+        // open and offers no "Delete", the button the declined submission's
+        // "Submission" entry offered above, read there by the same locator
+        // (Rules 2c, 19; M4). The stage's decision buttons are left
+        // unpressed and unasserted (A17).
+        await workflow.gotoEditorial(draftId);
+        await expect(workflow.titleLine()).toHaveText(`Submission ${draftTag}`);
+        await expect(workflow.errorDialog()).toHaveCount(0);
+        expect(await workflow.stageLabels()).toEqual(OJS_STAGES);
+        for (const stage of OJS_STAGES) {
+            await workflow.selectStage(stage);
+            await workflow.expectSelected(stage);
+            await expectStageOpen(workflow);
+            await expect(workflow.actionButton('Delete')).toHaveCount(0);
+        }
 
         // The Author at My Submissions: the same shell and dialog over My
         // Submissions (Rule 3).

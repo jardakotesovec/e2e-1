@@ -742,7 +742,8 @@ test.describe('workflow screen & stage access', () => {
         const tag = makeTag('s14', testInfo);
         // A scratch preprint server the test alone feeds (the "Declined"
         // count is the side menu's): a throwaway Manager and Author, the
-        // Author's declined preprint and their second, submitted one.
+        // Author's declined preprint, their second, submitted one and an
+        // unfinished draft of theirs (fn-s, 2026-12-18).
         const managerName = `${tag}mg`;
         const authorName = `${tag}au`;
         const mailTo = `${authorName}@mail.test`;
@@ -755,13 +756,18 @@ test.describe('workflow screen & stage access', () => {
         });
         const declinedTitle = `Declined ${tag}`;
         const secondTitle = `Second ${tag}`;
-        const [declined, second] = await Promise.all([
+        const draftTitle = `Draft ${tag}`;
+        const [declined, second, draft] = await Promise.all([
             opsApi.createSubmission({
                 tag: `${tag}d`, context: tag, submitter: authorName, title: declinedTitle,
                 decisions: ['decline'],
             }),
             opsApi.createSubmission({
                 tag: `${tag}s`, context: tag, submitter: authorName, title: secondTitle,
+            }),
+            opsApi.createSubmission({
+                tag: `${tag}dr`, context: tag, submitter: authorName, title: draftTitle,
+                submitted: false,
             }),
         ]);
         const mailBefore = await pkpMail.count({to: mailTo});
@@ -821,6 +827,26 @@ test.describe('workflow screen & stage access', () => {
         // number in its header and "Error" / "Invalid submission." with "OK".
         await manager.page.goto(staleAddress);
         await expectErrorShell(manager.workflow, declined.submissionId, ACCESS_DENIED.invalidSubmission);
+
+        // The Author's draft (Rules 2c, 19): its dashboard address opens the
+        // panel; every entry of the "Workflow" group ("Production" alone on
+        // a preprint server) is selected in turn and none offers "Delete",
+        // the button the declined preprint's "Production" offered above
+        // (the positive control, PRINCIPLES M4). Each read settles on the
+        // stage heading and the Participants list holding the Author. The
+        // draft's decision buttons are register A17 ❓ and are neither
+        // pressed nor asserted.
+        await manager.workflow.gotoEditorial(draft.submissionId);
+        await manager.workflow.expectOpen(draft.submissionId);
+        await expect(manager.workflow.titleLine()).toHaveText(draftTitle);
+        await expect.poll(() => manager.workflow.stageLabels(), {timeout: 30_000}).toEqual(OPS_STAGES);
+        for (const stage of OPS_STAGES) {
+            await manager.workflow.selectStage(stage);
+            await manager.workflow.expectSelected(stage);
+            await expect(manager.workflow.secondaryColumn()).toContainText('Author', {timeout: 30_000});
+            await expect(manager.workflow.actionButton('Delete')).toHaveCount(0);
+            await expect(manager.workflow.dialog().getByRole('button', {name: 'Delete', exact: true})).toHaveCount(0);
+        }
 
         // The Author at My Submissions for the deleted preprint (Rule 3):
         // the same shell and dialog over My Submissions.

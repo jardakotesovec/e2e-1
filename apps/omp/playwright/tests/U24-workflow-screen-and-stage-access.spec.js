@@ -1297,7 +1297,8 @@ test.describe('workflow screen & stage access', () => {
         const tag = makeTag('s14', testInfo);
         // A scratch press the test alone feeds (the "Declined" count is the
         // side menu's): a throwaway Press Manager and Author, the Author's
-        // declined monograph and their second, submitted one.
+        // declined monograph, their second, submitted one and an unfinished
+        // draft of theirs.
         const managerName = `${tag}mg`;
         const authorName = `${tag}au`;
         const mailTo = `${authorName}@mail.test`;
@@ -1310,13 +1311,18 @@ test.describe('workflow screen & stage access', () => {
         });
         const declinedTitle = `Declined ${tag}`;
         const secondTitle = `Second ${tag}`;
-        const [declined, second] = await Promise.all([
+        const draftTitle = `Draft ${tag}`;
+        const [declined, second, draft] = await Promise.all([
             ompApi.createSubmission({
                 tag: `${tag}d`, context: tag, submitter: authorName, title: declinedTitle,
                 decisions: ['decline'],
             }),
             ompApi.createSubmission({
                 tag: `${tag}s`, context: tag, submitter: authorName, title: secondTitle,
+            }),
+            ompApi.createSubmission({
+                tag: `${tag}r`, context: tag, submitter: authorName, title: draftTitle,
+                submitted: false,
             }),
         ]);
         const mailBefore = await pkpMail.count({to: mailTo});
@@ -1341,6 +1347,10 @@ test.describe('workflow screen & stage access', () => {
         // "Delete", then "Cancel" (Rule 19): the dialog titled "Delete"
         // with its verbatim question, "Confirm" and then "Cancel" in red;
         // "Cancel" keeps the panel and the button.
+        // The button is the panel's one "Delete": the positive control for
+        // the draft's reads below, taken the same two ways (M4).
+        await expect(manager.workflow.actionButton('Delete')).toBeVisible({timeout: 30_000});
+        await expect(manager.workflow.dialog().getByRole('button', {name: 'Delete', exact: true})).toHaveCount(1);
         await manager.workflow.actionButton('Delete').click();
         const dialog = manager.workflow.confirmDialog('delete');
         await expect(dialog).toBeVisible({timeout: 30_000});
@@ -1374,6 +1384,27 @@ test.describe('workflow screen & stage access', () => {
         // number in its header and "Error" / "Invalid submission." with "OK".
         await manager.page.goto(staleAddress);
         await manager.workflow.expectErrorShell(declined.submissionId, ACCESS_DENIED.invalidSubmission);
+
+        // The Author's draft at its dashboard address (Rules 2c, 19): the
+        // panel opens; every entry of the "Workflow" group, selected in
+        // turn, offers no "Delete", the button the declined monograph's
+        // stage offered above. Each read is settled on the stage's heading
+        // and language line (Rule 14) and, on the four stages the draft has
+        // not reached, the "not yet been initiated" box (Rule 15a). The
+        // Submission stage's decision buttons are neither pressed nor
+        // asserted (A17).
+        await manager.workflow.gotoEditorial(draft.submissionId);
+        await expect(manager.workflow.titleLine()).toHaveText(draftTitle);
+        expect(await manager.workflow.stageLabels()).toEqual(OMP_STAGES);
+        for (const stage of OMP_STAGES) {
+            await manager.workflow.selectStage(stage);
+            await expectStageOpen(manager.workflow);
+            if (stage !== 'Submission') {
+                await manager.workflow.expectStatus(`The ${stage} stage has not yet been initiated.`);
+            }
+            await expect(manager.workflow.actionButton('Delete')).toHaveCount(0);
+            await expect(manager.workflow.dialog().getByRole('button', {name: 'Delete', exact: true})).toHaveCount(0);
+        }
 
         // The Author at My Submissions for the deleted monograph (Rule 3):
         // the same shell and dialog over My Submissions.
