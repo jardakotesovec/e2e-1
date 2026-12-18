@@ -105,7 +105,7 @@ page, outside the window, and nothing under the box: <sup>f</sup>
 | Same window: box "Reviewers required to complete item" | no | Off by default. On, the reviewer cannot submit the review with the item unanswered (Rule 15) |
 | Same window: box "Included in message to author" | no | On by default. Off, the item and its answer are left out of what the author gets to read (Rule 15) |
 | Same window: "Item type" | yes | A list: "Choose item type" (preselected, the empty choice), "Single word text box", "Single line text box", "Extended text box", "Checkboxes (you can choose one or more)", "Radio buttons (you can only choose one)", "Drop-down box". Saved with "Choose item type" still selected, the window is refused |
-| Same window: "Response Options" list with an "Add Item" link (no column heading) | no | Each row is one answer the reviewer can pick, per form language. "Add Item" is offered whatever the type, even before one is chosen: it adds an editable row at the bottom, one text box at a time, and fixes the previous row. Changing "Item type" shows no warning and the rows stay listed. Saved with a choice type, the item keeps its rows, except rows added before a save refused for an empty "Item": the next save stores none of them ⚠ [A17](#a17). Saved with a text type, the rows are dropped ⚠ [A5](#a5). A choice type saved with no row at all is accepted [A16](#a16) (Rule 14) |
+| Same window: "Response Options" list with an "Add Item" link (no column heading) | no | Each row is one answer the reviewer can pick, per form language. "Add Item" is offered whatever the type, even before one is chosen: it adds an editable row at the bottom, one text box at a time, and fixes the previous row. Changing "Item type" shows no warning and the rows stay listed. Saved with a choice type, the item keeps its rows, except rows added before a save refused for an empty "Item": the next save stores none of them ⚠ [A17](#a17). Saved with a text type, the rows are dropped ⚠ [A5](#a5). A choice type saved with no row at all is accepted [A16](#a16) (Rule 14). Each row carries a red "×" at its right: pressing it removes the row at once, with no question, and "Save" stores the rows left (what editors then read of the reviewers' answers: Rule 14b) |
 
 **"Reviewer Recommendations" tab {OJS}.** A table titled "Reviewer
 Recommendations" with the button "Add Recommendation", the columns
@@ -390,6 +390,22 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
       Text typed into "Item" alone does not count as a change: "Close"
       then asks nothing either ⚠ [A20](#a20). In every case nothing is
       saved, and "Form Items" lists no new item.
+    - 14b. **A deleted row and the answers.** The reviewer picks from the
+      rows an item has left. On a "Radio buttons" or "Checkboxes" item
+      that lost one row, not its last, the editor reads other answers than
+      the reviewer gave: a pick on the row right after the deleted one
+      reads as nothing, and a pick on any later row reads as the row above
+      it. This holds in the editor's
+      [→ Review Details window](U27-reviewer-assignment-and-management.md#read-review),
+      in its "Modify Review", and in the Activity Log's "View changes" of
+      an editor's change to the review. "Modify Review" refuses to save a
+      review with a pick on the row right after the deleted one, and the
+      editor's own pick of that row, saved there, reaches the reviewer and
+      the author as the row below it. The reviewer's own pages, the
+      author's "Read Review" and the reviews quoted in a decision email
+      read the reviewer's answer right, and a "Drop-down box" item that
+      lost a row reads right in "Review Details" and "Modify Review"
+      ⚠ [A22](#a22).
 
 15. **What an item does for the reviewer.** The wizard's step 3 shows the
     form's title, description and items instead of its two free-text boxes
@@ -518,7 +534,8 @@ read; the list below is what changes *these* screens.
   windows where the review mode, the deadlines, the public-visibility box
   and the "Review Form" list take effect; "Send Reminder" and the
   assignment's "Reminder" date; the editor's "Read Review" window with its
-  "Download Review Form" button and "Recommendation" line.
+  "Download Review Form" button and "Recommendation" line, and its "Modify
+  Review", where the review form's answers are read (Rule 14b).
 - **Reviewer's review**: the wizard where the guidelines, the
   competing-interests declaration, the restricted files, the one-click link,
   the review form's questions and the recommendation list appear.
@@ -538,7 +555,9 @@ read; the list below is what changes *these* screens.
 - **Emails management**: the two automated reminder templates, on the
   "Manage Emails" page.
 - **Submission activity log & notes**: the automatic-reminder row (no screen
-  shows it on the test installs, whose clock is off; Rule 9c).
+  shows it on the test installs, whose clock is off; Rule 9c), and the
+  "View changes" of an editor's change to a review form's answers (Rule
+  14b).
 - **Roles configuration** and **Languages & locales**: the settings access
   and the form languages listed under Settings.
 - **Article landing page & reading**: what "Publicly Show Reviewer Comments"
@@ -989,6 +1008,15 @@ Left out of the scenarios above, by reason:
     form saved on a "Review Forms" page opened before another manager
     created one lists both forms after the save, with no page error, and
     each row's arrow shows "Edit", "Copy", "Preview" and "Delete". [report 2026-12-02]
+  - a "Response Options" row removed by its red "×" at once, with no
+    question, and the item reopening after "Save" with the rows left
+    (Fields "Review Forms") [incidental 2026-12-18]
+  - the guard for A22 (issue report
+    `docs/issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md`):
+    a "Radio buttons" and a "Checkboxes" item that lost their second row,
+    answered on the rows after it, read in the editor's "Review Details"
+    as the reviewer picked them, and "Modify Review" saving the review;
+    waits for the fix [incidental 2026-12-18]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -1071,6 +1099,9 @@ Left out of the scenarios above, by reason:
     before another manager created a form leaving every listed form's
     controls unreachable until a reload or a "Create Review Form"; Rule
     13)
+  - A22 (a radio or checkbox item that lost a row read wrongly to the
+    editor in "Review Details", "Modify Review" and "View changes", and
+    "Modify Review" refusing the review or saving another row; Rule 14b)
   - OMP3 (the "Internal Review Guidelines" toolbar without quote and list
     buttons; Fields)
 - **No seed**:
@@ -1126,6 +1157,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | A review form question's answer options are lost after a "Save" refused for an empty question | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A21](#a21) | Saving, copying or (de)activating a review form after another manager added one breaks the "Review Forms" list | 🐞 | low · crash: script | issues (claude), 2026-12-07 — re-verified |
+| [A22](#a22) | Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted | 🐞 | high | — |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1408,6 +1440,34 @@ Nothing is lost. Reloading the page, or creating a form there with
 "Create Review Form", lists every form with its links again; going to
 another side tab and back does not.
 Basis: probe, 2026-12-07. <sup>f-a21</sup>
+
+<a id="a22"></a>
+**A22 — Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted** · 🐞 · high.
+An editor who opens a review made on a review form is shown other
+answers than the reviewer gave, on a "Radio buttons" or "Checkboxes"
+question that had one of its "Response Options" deleted. On a question
+of four options whose second was deleted, a reviewer who chose the
+fourth is shown as having chosen the third, one who chose the third as
+having chosen nothing, and one who ticked the third and the fourth as
+having ticked only the third. "Review Details", its "Modify Review",
+the Activity Log's "View changes" and the XML entries of "Download
+Review Form" all read the answers so, and nothing tells the editor.
+The reviewer's own pages, the author's "Read Review" and the reviews
+quoted in a decision email read them right.
+In "Modify Review" an answer on the third option shows blank, or that
+box unticked, and "Save Changes" is refused with "The form was not
+saved because 1 error(s) were encountered. Please correct these errors
+and try again." and nothing marked beside any question. Opened again,
+a radio question picked again saves; a checkbox question ticked afresh
+is refused again. An editor who picks the third option there and saves
+sends it to the reviewer's own review and to the decision email as the
+fourth.
+The deletion is the form editor's red "×", offered with no question
+until the form is first given to a reviewer, and again on every copy
+of the form, which carries the question over as it is. A "Drop-down
+box" question that lost an option reads right.
+Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-09 (issue report walk); probe, 2026-12-18. <sup>f-a22</sup>
+Report: refresh owed — the fold of 2026-12-18 walked "Modify Review" and the Activity Log, which the report read only in the code (Reach; Evidence's "'Modify Review' was not pressed"): `ReviewResource` fills "Modify Review" with the misread answers (an answer on the option right after the deleted one shows blank or unticked), and `EditReview`'s `array_key_exists()` check refuses the save (422, "The response submitted for the review question with element ID {n} is not valid."), also on a fresh window where a checkbox question still posts its unseen old position; a radio answer re-picked there saves as the option's key, which `reviewFormResponse.tpl` (the reviewer's own step 3) and `ReviewerComments::getReviewFormComments()` (the decision email) read as a position, one option down, so Impact's "Authors read the answers right" no longer holds for such a save; the log's "View changes" (`Repository::formatReviewFormElementResponseForLogEntry()`, `SubmissionReviewEventLogGridHandler::formatReviewFormOptions()`) shows the misread answers under both "UPDATED FORM RESPONSES" and "PREVIOUS FORM RESPONSES", and a reviewer's own submit writes no form-answer line, only an editor's save; the author's "Read Review" and the decision email, which Evidence lists as unverified, were walked and read right; `ReviewFormGridHandler::copyReviewForm()`'s copy keeps the gap, seen in the database (2026-12-18)
 
 ### OMP
 
@@ -1868,7 +1928,17 @@ window's heading a changed "Title" asked and an unchanged one closed at
 once; the `confirm()` at "Close" dismissed left the window open with the
 changed "Title"; with the "Title" changed and the window open, going to
 Settings › Website raised one `beforeunload` question, accepted, and the
-list and the reopened form kept the saved title.
+list and the reopened form kept the saved title. Live-probed 2026-12-18
+(Fields "Review Forms", Rules 12–15, A22; OJS and OMP `main`, three
+runs each on scratch contexts in open review mode, OPS as the
+no-"Review"-tab control; `shared/playwright/checks/U29/I1218/i1218.js`):
+Rules 12–15 and the "Response Options" row as stated; each option row's
+red "×" (the listbuilder's delete, `deleteItemHandler_`) removed the row
+with no `confirm()`, "Save" stored the rest under their old keys
+(`ReviewFormElementForm::deleteEntry()` unsets one, so a removed second
+row leaves `{"0":"Alpha","2":"Gamma","3":"Delta"}`), and the item
+reopened with the rows left; "Copy" stored the copy's options with the
+same keys. No response of 500 or more and no page error.
 
 <a id="fn-g"></a>
 **g** — OJS only. `ojs pages/management/SettingsHandler::
@@ -2653,6 +2723,56 @@ other form unlisted until a reload. The page's
 jQuery request counter stayed at 1, also after the whole-list redraw.
 No response of 500 or more.
 Issue report: [pkp-e2e#1130](https://github.com/pkp/e2e/issues/1130) ([docs/issues/U29-A21-review-form-save-stale-list-loses-controls.md](../issues/U29-A21-review-form-save-stale-list-loses-controls.md)).
+
+<a id="fn-f-a22"></a>
+**f-a22** — Footnote f: the reviewer's form posts a radio or checkbox
+answer as the option's position (`reviewFormResponse.tpl`,
+`value=$smarty.foreach.responses.index`), while
+`ReviewFormElementForm::deleteEntry()` unsets the deleted option's key
+and nothing renumbers the rest. `ReviewResource` (`main`, pkp-lib
+b5c86a8cb7, pkp/pkp-lib#13176, 2026-08-18) gives each option its stored
+key as `value`, so "Review Details" and "Modify Review" show the option
+whose key equals the stored position; `EditReview` accepts only an
+existing key (`array_key_exists()`), and the log's
+`Repository::formatReviewFormElementResponseForLogEntry()` and
+`SubmissionReviewEventLogGridHandler::formatReviewFormOptions()` read
+keys too. The XML download's key lookup came with d5d08a789a
+(pkp/pkp-lib#10226, 2024-11-14). `ReviewerComments::getReviewFormComments()`
+(the decision email) renumbers the options first and reads right; a
+drop-down posts the key. Issue walk 2026-12-09 (OJS and OMP `main`, the
+dataset's `publicknowledge`): Review Details and the XML download as in
+the entry, a drop-down that lost its second option read right.
+Live-probed 2026-12-18 (Rule 14b; OJS and OMP `main`, three runs, scratch
+contexts in open review mode with throwaway manager, editors, author and
+reviewers; `shared/playwright/checks/U29/I1218/i1218.js`, parts
+`review`, `editor`, `after` and `mr2`): Q1 and Q2 radio buttons, Q3 checkboxes
+and Q4 a drop-down, each with Alpha, Beta, Gamma, Delta, Beta removed
+by its "×" and saved (stored `{"0":"Alpha","2":"Gamma","3":"Delta"}`;
+the copy made by "Copy" stored the same keys); a reviewer's Delta on
+Q1-Q4 read Gamma, Gamma, Gamma, Delta in Review Details and in "Modify
+Review", another's Gamma on Q1 read nothing, Delta on Q2 Gamma,
+Gamma+Delta on Q3 Gamma and Delta on Q4 Delta; Q5, a radio with nothing
+deleted, read right. A reviewer's submit logged only "…has been completed.";
+"The following was modified in this review: Review Form. Select "View
+changes" …" came only from an editor's "Modify Review" save, whose
+"View changes" showed Gamma for the Delta answers under both "UPDATED
+FORM RESPONSES" and "PREVIOUS FORM RESPONSES", and Q1 with nothing
+checked and Q3 as Gamma for a reviewer's Gamma and Delta. "Modify
+Review" on the reviewer with Gamma answers opened Q1 blank and Q3 with
+Gamma ticked; "Save Changes" posted `POST …/reviewAssignments/{id}/review`,
+answered 422 "The response submitted for the review question with
+element ID {n} is not valid." for Q1 and Q3, the page notice as in the
+entry, the window's foot "Please correct one error." with "Jump to next
+error", and the button then disabled; a fresh window with Q1 re-picked
+Gamma and Q3 re-ticked Gamma+Delta still posted Q3 as `[1,2,3]` and was
+refused, nothing stored. On the other review, Q1 re-picked Gamma after
+"Cancel" saved with "Your changes have been saved." (stored 2): "Review
+Details" and "View changes" then read Gamma, the reviewer's own step 3
+showed Delta and the "Decline Submission" email quoted "I1218 Q1 radio
+Delta". The reviewer's own step 3, the author's "Read Review" and the
+decline email read every reviewer's own answers right. No response of
+500 or more and no page error.
+Issue report: [pkp-e2e#1212](https://github.com/pkp/e2e/issues/1212) ([docs/issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md](../issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the
