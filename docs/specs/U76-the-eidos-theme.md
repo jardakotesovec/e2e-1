@@ -480,7 +480,10 @@ Name" carries "* Required"; what each accepts and refuses is
     column beside the tabs, under "Download", "Cite" and "Share". The
     "Metrics" block, "{views} views and {downloads} downloads since
     {date}.", shows only for an article whose views or downloads are
-    zero, and not for one that has both ⚠ [A26](#a26). <sup>l</sup>
+    zero, and not for one that has both ⚠ [A26](#a26). Its {date} is
+    the day the article was first published, and its figures also count
+    the views and downloads made before that day ⚠ [A87](#a87).
+    <sup>l</sup>
 33. **The tabs.** Under the title stand the tabs "Article", "Peer Review",
     "Comments", "Metrics" and "Metadata"; the page opens on "Article".
     "Peer Review" is there while the journal's "Publicly Show Reviewer
@@ -509,10 +512,12 @@ Name" carries "* Required"; what each accepts and refuses is
     "Metrics" block shows only as Rule 32 says [A26](#a26). "Metrics"
     shows a line chart of the article's downloads by month over the last
     twelve months, each month under its short name ("Oct", "Nov",
-    "Dec"). The line draws itself in over about a second, starting in
-    the chart's top left corner. An article never downloaded shows the
-    line flat at 0, never "Download data is not yet available."; whether
-    it should is a question
+    "Dec"). The chart counts only the downloads made on or after the day
+    the article was first published: an article published today draws
+    twelve zeros, whatever was downloaded before. The line draws itself
+    in over about a second, starting in the chart's top left corner. An
+    article never downloaded shows the line flat at 0, never "Download
+    data is not yet available."; whether it should is a question
     [Article landing page & reading](U13-article-landing-page-and-reading.md#a3)
     records. <sup>m</sup>
     - 35a. **With "Default Theme" unticked.** While "Default Theme" is
@@ -1786,6 +1791,10 @@ account. The footnote holds the accounts, passwords and tooling recipe.
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the "Metrics" chart of an article published after some of its
+    downloads were made, drawing none of those earlier downloads (Rule
+    35) [incidental 2026-12-18]
 - **Rarely met**:
   - menus placed in the "homepage" and "policy" areas, shown in the
     "About the Journal with Homepage Menu" block and the footer
@@ -1882,6 +1891,8 @@ Left out of the scenarios above, by reason:
     none submitted; Rule 36e)
   - A86 ("Default Theme" unticked on a journal using Eidos; Settings
     bullet 29; Rule 35a)
+  - A87 (the "Metrics" block of an article published after some of its
+    downloads were made; Rule 32)
 - **No seed**:
   - a review's "Cite this peer review: {DOI}" line and a round's
     "Author Response" row on the "Peer Review" tab: no key seeds a
@@ -2000,6 +2011,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A74](#a74) | The site's "Recent Issues" names no journal | ❓ | minor | — |
 | [A77](#a77) | A click on the person icon or "About" after the pointer rests on it closes the drop-down | ❓ | minor | — |
 | [A85](#a85) | "Completed on" links to a peer review record with nothing in it | ❓ | minor | — |
+| [A87](#a87) | The "Metrics" block counts downloads from before the date it names | ❓ | minor | — |
 
 ### All apps
 
@@ -2346,6 +2358,7 @@ loses its masthead today. On a journal it needs the Eidos theme and
 new journal. Under the Default Theme the same page shows the reviewer
 with the ORCID icon.
 Since: 2026-12-01 (new) · Basis: probe, 2026-12-14. <sup>f-a37</sup>
+Report: refresh owed — the fold of 2026-12-18 counted the masthead's `Undefined array key "dateEnd"` warnings (`frontend/pages/editorialMasthead.blade`): two for each role holder listed, the error page with its one editor logging its two before the fatal error; the report's last Evidence bullet says "for each role holder" and reads "twice for each role holder" (2026-12-18)
 
 <a id="a38"></a>
 **A38 — Masthead and history ORCID icons all link to one made-up iD; reviewers get an empty link** · 🐞 · user-visible.
@@ -2805,6 +2818,19 @@ belongs to; with "Default Theme" ticked each month shows its short name
 ("Jan" … "Dec").
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a86</sup>
 
+<a id="a87"></a>
+**A87 — The "Metrics" block counts downloads from before the date it names** · ❓ · minor.
+An article published today whose 6 downloads were all made earlier
+shows, on "Metadata", "0 views and 6 downloads since December 18,
+2026.", the day it was published, while its "Metrics" chart, which
+counts from that day, draws twelve zeros. The reader is told of 6
+downloads since a day on which none was made. This happens whenever an
+article's publication date is later than some of its downloads, as
+after the date is changed or on imported content.
+Question: should the block count from the date it names, as the chart
+does? Lean: yes; the sentence says "since" that date.
+Since: 2026-12-01 (new) · Basis: probe. <sup>f-a87</sup>
+
 ### Retired
 
 <a id="a63"></a>
@@ -3140,8 +3166,9 @@ link. On a journal with no published issue the home page logs
 (`homepage-blocks/issue-summary.blade`, `issue-toc.blade`), and "No
 Current Issue" logs "$issue" (`frontend/pages/issue.blade`),
 "$description" twice, "$pageId" and "$subtitle"
-(`components/layout/basic.blade`, whose "$subtitle" "About the Journal"
-and an announcement's page log too); "All Issues" logs "$description"
+(`components/layout/basic.blade`, whose "$subtitle" "About the Journal",
+an announcement's page, "Editorial Masthead" and "Editorial History" log
+too, note r); "All Issues" logs "$description"
 (`components/layout/index.blade`); each page answers 200 with nothing
 wrong on screen.
 
@@ -3346,8 +3373,12 @@ The "Metrics" chart (Rules 35, 35a; Settings bullet 29):
 `noStatsMessage`), drawn as a Chart.js line chart with its drawing
 animation on. The chart counts any data as data, and a published
 article's months always hold a zero each, so `noStatsMessage` never
-shows. Live-probed 2026-12-14 (OJS `a3434179fb`, two runs, a visitor
-and a Reader, the tab pressed and opened by `?section=metrics`): an
+shows. `ThemePlugin::downloadStatsCacheMiss()` sets the query's
+`dateStart` to the first publication's `datePublished`, so the chart
+counts only downloads on or after it. The twelve months count back from
+the reader's computer date (ui-library `usePkpUsageChartStore.js`), not
+the server's. Live-probed 2026-12-14 (OJS `a3434179fb`, two runs, a
+visitor and a Reader, the tab pressed and opened by `?section=metrics`): an
 article with file downloads seeded 40 and 10 days before, "Jan" …
 "Dec", 3 in November and 2 in December, its abstract views not
 counted; 150 ms after the tab opened the line spanned only the plot's
@@ -3359,7 +3390,16 @@ left frame in four of six trials, every read 2.5 s later the line at
 scale; the screenshot of 2026-12-03 behind the retired A63 shows that
 frame. An article never downloaded: twelve zeros, a flat line and no
 text in the tab, though the page carries `noStatsMessage` "Download data
-is not yet available.".
+is not yet available.". Live-probed 2026-12-18 (OJS `4c408499cf`, three
+runs, a visitor and a Reader; Rule 35): downloads seeded 4 on November
+8 and 2 on December 8, with 5 abstract views on December 8: the article
+published December 18 drew twelve zeros, one published November 28
+drew 0 in November and 2 in December (the page's `statsData`
+`{"2026":{"11":0,"12":2}}`), one published ninety days before 4 and 2;
+none drew the abstract views. Opened by `?section=metrics` with the
+browser's clock set to June 15, 2026, the third article's chart read
+"Jul" … "Jun" and twelve zeros, its November and December downloads
+nowhere; on the real clock "Jan" … "Dec" with 4 and 2.
 
 <a id="fn-n"></a>
 **n — the viewers.** Eidos `templates/plugins/generic/pdfJsViewer/templates/display.blade`
@@ -3444,13 +3484,25 @@ does not give), `components/masthead-user.blade`
 `hasVerifiedOrcid="…"` unbound, a non-empty string; reviewers pass none,
 so their icon is the unauthenticated one, from an unassigned
 `$orcidUnauthenticatedIcon`, which leaves the link empty),
-`plugins.themes.eidos.fromUntilCurrent`. "Editorial History" logs
-`Undefined array key "dateStart"` and `"dateEnd"` on each load, the page
-answering 200. Live-probed 2026-12-03 (two runs; Rules 45–46): "Journal
-editor" with "(2024 – current)" and an affiliation, "View the full
-editorial history." opening "Editorial History", "Peer Reviewers in
-Previous Year" with the listing on and gone with it off; "Editorial
-History" with its intro, the former member, "Details" and the text.
+`plugins.themes.eidos.fromUntilCurrent`. "Editorial Masthead" logs
+`Undefined array key "dateEnd"` twice for each role holder it lists
+(`frontend/pages/editorialMasthead.blade`), and
+`Undefined variable $description` twice and `$subtitle` once
+(`components/layout/basic.blade`); its reviewer list adds no `dateEnd`
+but one `Undefined variable $orcidUnauthenticatedIcon`
+(`components/orcid-link.blade`, one reviewer listed). "Editorial
+History" logs `$subtitle` once, and, with one former member listed,
+`Undefined array key "dateStart"` and `"dateEnd"` twice each. Each page
+answers 200 with nothing wrong on screen. Live-probed 2026-12-03 (two
+runs; Rules 45–46): "Journal editor" with "(2024 – current)" and an
+affiliation, "View the full editorial history." opening "Editorial
+History", "Peer Reviewers in Previous Year" with the listing on and
+gone with it off; "Editorial History" with its intro, the former
+member, "Details" and the text. Live-probed 2026-12-18 (OJS
+`4c408499cf`, two runs, a visitor and a Reader): both pages as Rules
+45–46 give them, and the warnings above; a masthead of three role
+holders logged six `dateEnd`, one of a single editor two; the Default Theme's pages (a twin journal on OJS, and
+publicknowledge on OJS, OMP and OPS) logged none of these.
 
 <a id="fn-s"></a>
 **s — panels.** Eidos `components/system/layout.blade` (no header or
@@ -3559,10 +3611,9 @@ scratch journal, seed facts); "Vol. 1 No. 2 (2025)" with `coverImage`,
 `keywords: ['tides', 'estuaries']`, `citationsRaw` of two lines,
 `datePublished` the 1st of the month three months back and
 `usage: [{date: <the 15th of the month before last>, fileViews: [3]}, {date: <the 15th of last month>, fileViews: [2]}]`,
-two months on any day the test runs; the chart counts downloads only
-from the article's publication date (`ThemePlugin::downloadStatsCacheMiss()`
-`dateStart`), so an article published on the seed's day draws twelve
-zeros. The chart is read once the line has settled, about a second
+two months on any day the test runs, both after `datePublished`, since
+the chart counts only downloads from the publication date on (Rule 35,
+note m). The chart is read once the line has settled, about a second
 after the tab opens;
 "Storm Surges" with no `galleys` and `jats: {file: 'article.xml', makePublic: true}`
 (scenarios.md `jats`). Scenario 5: both issues with `coverImage` and no `description`,
@@ -4070,7 +4121,12 @@ with the date lists alone, each result reading title and authors.
 holding a verified iD and an access token, `{journal}/about/editorialMasthead`
 answered 500 with an empty page, logging "Call to a member function
 getData() on string (View: …/editorialMasthead.blade)"; the Default
-Theme's page shows, the reviewer with the icon.
+Theme's page shows, the reviewer with the icon. Live-probed again
+2026-12-18 (OJS `4c408499cf`, two runs, a visitor and a Reader): the
+same 500, empty page and log line, after the page's two
+`Undefined array key "dateEnd"` for its one role holder (note r); the
+Default Theme's twin lists "Ola Orcidreviewer" with the icon to her own
+iD.
 Issue report: [pkp-e2e#1253](https://github.com/pkp/e2e/issues/1253) ([docs/issues/U76-A37-eidos-masthead-reviewer-orcid-error.md](../issues/U76-A37-eidos-masthead-reviewer-orcid-error.md)).
 
 <a id="fn-f-a38"></a>
@@ -4472,6 +4528,19 @@ plugin?", then "The plugin "Default Theme" has been disabled."), the
 key slanted under the chart and the plot in its upper right, the
 figures unchanged (3 in November, 2 in December); ticked again, "Jan"
 … "Dec".
+
+<a id="fn-f-a87"></a>
+**f-a87** — Notes l and m: the block's figures are `metricsByType`, which
+`ArticleHandler::view()` reads from `getTotalsByType()` with no start or
+end date (all time), while `metadata-blocks/metrics.blade` prints the
+first publication's `datePublished` as {date}; the chart starts at that
+date (note m). Live-probed 2026-12-18 (OJS `4c408499cf`, two runs, a
+visitor): an article published that day with downloads seeded 4 forty
+days and 2 ten days before, no abstract views, showed on "Metadata" "0
+views and 6 downloads since December 18, 2026." and on "Metrics" twelve
+zeros; an article published the same day with 5 abstract views and the
+same downloads, all before that day, showed no block (both figures
+above zero, A26).
 
 ## Reference — entry points & surfaces
 
