@@ -18,7 +18,9 @@ check; Snyk is red on the apps (serialize-javascript 6.0.2, new with
 vue-cli 5, fix needs Node 20). Descriptions:
 `docs/reports/dep-update/2026-12-18-3_3_0-*.md`. On the merge or close:
 delete this row and the forks' branches; after ui-library's merge the
-apps' pointer moves to the merged commit.
+apps' pointer moves to the merged commit. Regression read of both sets (asked in the thread,
+2026-12-18): `docs/reports/pr-review/2026-12-18-pkp-lib-14066.md`, deleted
+with this row.
 
 **2026-12-18, `stable-3_4_0`** (asked in the thread, same issue and
 strategy): pkp/ui-library#1106 (the report), pkp/ojs#6297,
