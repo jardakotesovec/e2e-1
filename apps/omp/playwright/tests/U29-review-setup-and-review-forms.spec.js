@@ -17,7 +17,7 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * - A1 🐞, A2 ❓, A3 ❓, A4 ❓, A5 🐞, A8 ❓, A9 🐞, A10 ❓, A16 🐞, A17 🐞, A19 🐞,
- *   A20 ❓, A21 🐞, OMP3 🐞.
+ *   A20 ❓, A21 🐞, A22 🐞, OMP3 🐞.
  * - A6, A7, A11, A12, A14, A15: all on a journal's "Reviewer
  *   Recommendations", which a press does not have.
  * - OMP4 ✅ retired.
@@ -613,16 +613,49 @@ test.describe('review setup & review forms', () => {
         await expect(forms.itemRows().nth(0)).toContainText(question);
         await expect(forms.itemRows().nth(1)).toContainText('Other remarks');
 
+        // A removed option (Fields "Review Forms"; Rule 14). The radio
+        // item's "Edit" (the window headed "Edit") lists "Yes" and "No";
+        // "Maybe" added with "Add Item" and fixed with Enter lists third.
+        // Its red "×" takes the row away with no question: no browser
+        // question and no "Confirm" window (settled: both are raised by
+        // the press itself, before the row goes; the controls, read the
+        // same ways, are the item "Delete"'s "Confirm" window and the
+        // item window's "Close" question below). "Save" closes the window
+        // with the notice (recorded from here on, so a notice that came
+        // and went is still read); the item reopened lists "Yes" and "No"
+        // only, and "Cancel" closes it.
+        await recordNotices(page);
+        const optionAsked = recordBrowserDialogs(page);
+        await forms.openItemEdit(forms.itemRow(question));
+        await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No'], {timeout: 30_000});
+        await forms.addResponseOption('Maybe');
+        await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No', 'Maybe']);
+        await forms.removeResponseOption('Maybe');
+        await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No'], {timeout: 30_000});
+        await expect(forms.responseOptionRow('Maybe')).toHaveCount(0);
+        await expect(page.getByRole('dialog', {name: 'Confirm'})).toHaveCount(0);
+        expect(optionAsked.messages).toEqual([]);
+        optionAsked.stop();
+        const optionSaveAt = await pageNow(page);
+        await forms.saveOpenItem();
+        await expect.poll(async () => (await noticesShownSince(page, optionSaveAt)).texts, {timeout: 30_000}).toContain(SAVED);
+        await expect(forms.itemRows()).toHaveCount(2);
+        await forms.openItemEdit(forms.itemRow(question));
+        await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No'], {timeout: 30_000});
+        await forms.cancelItemWindow();
+        await expect(forms.itemRows()).toHaveCount(2);
+
         // Edit an item: a third item, its "Edit" window headed "Edit", the
-        // reworded text saved with the notice and listed. The notices are
-        // recorded from here: the reword's, read that way, is the control
-        // for the delete's silence below.
+        // reworded text saved with the notice and listed. The reword's
+        // notice, read through the recording, is the control for the
+        // delete's silence below.
         await forms.openCreateItem();
         await forms.saveItem({question: scratch, type: TEXTFIELD_TYPE});
         await expect(forms.itemRows()).toHaveCount(3);
         await forms.openItemEdit(forms.itemRow(scratch));
         await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
-        await recordNotices(page);
         const rewordAt = await pageNow(page);
         await forms.retypeItem(reworded);
         await expect(forms.savedNotice()).toBeVisible({timeout: 30_000});

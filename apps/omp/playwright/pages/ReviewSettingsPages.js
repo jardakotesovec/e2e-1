@@ -248,6 +248,39 @@ class PressReviewFormsList extends shared.ReviewFormsList {
         await expect(this.itemRow(question)).toBeVisible({timeout: 30_000});
     }
 
+    /**
+     * The item window's "Response Options" labels, one per listed row, in
+     * screen order (read with `toHaveText([...])`, which waits). A row
+     * whose red "×" was pressed stays listed while it fades out (a jQuery
+     * `fadeOut(500)`, which the harness's motion cut does not reach).
+     */
+    responseOptionLabels() {
+        return this.itemForm.locator('#elementOptionsListbuilderContainer tbody tr.gridRow .gridCellDisplay .label');
+    }
+
+    /**
+     * Press the red "×" at the right of a "Response Options" row (an icon
+     * link with no name, `.pkp_linkaction_delete`); the caller reads the
+     * row gone with `responseOptionLabels()`. A "Save" pressed before the
+     * row has faded out still sends it (probe tompr1218, 2026-12-18), so a
+     * save waits for the row to go.
+     */
+    async removeResponseOption(text) {
+        await this.responseOptionRow(text).locator('.pkp_linkaction_delete').first().click();
+    }
+
+    /**
+     * Press an open item window's "Save" and wait for the window to close:
+     * throws when the server refused the save.
+     */
+    async saveOpenItem() {
+        if (await this.saveItemRefused()) {
+            throw new Error('The item window refused the save');
+        }
+        await expect(this.itemForm).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
     /** Press an item row's "Delete" and answer its "Confirm" window with "OK". */
     async deleteItem(row) {
         const controls = await this.rowControls(row);

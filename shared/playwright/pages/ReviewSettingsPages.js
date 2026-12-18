@@ -583,6 +583,38 @@ class ReviewFormsList extends BasePage {
         return this.itemForm.locator('#elementOptionsListbuilderContainer tbody tr.gridRow').filter({hasText: text});
     }
 
+    /** Every fixed "Response Options" row, top to bottom (read their texts with `useInnerText`). */
+    responseOptionRows() {
+        return this.itemForm.locator('#elementOptionsListbuilderContainer tbody tr.gridRow');
+    }
+
+    /**
+     * A fixed "Response Options" row's red "×" at its right (the
+     * listbuilder's row delete, `.pkp_linkaction_delete`, no text or title):
+     * the row goes at once, with no question.
+     */
+    responseOptionRemove(text) {
+        return this.responseOptionRow(text).locator('.pkp_linkaction_delete').first();
+    }
+
+    /**
+     * Press the open item window's "Save" with the window as it stands (no
+     * box retyped) and wait for the window to close; throws on a refused
+     * save. Arm `nextNoticeFetch()` before the call to read its notice.
+     */
+    async saveOpenItem() {
+        await this.awaitItemWindowReady();
+        const saved = this.page.waitForResponse((r) => r.url().includes('/update-review-form-element') && r.request().method() === 'POST');
+        await this.itemSaveButton.click();
+        const result = await (await saved).json().catch(() => null);
+        if (result && result.status === false) {
+            const text = String(result.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            throw new Error(`The item window refused the save: ${text.slice(0, 400)}`);
+        }
+        await expect(this.itemForm).toBeHidden({timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+    }
+
     /** The item window (headed "Create New Item" or "Edit"), as a dialog. */
     itemWindow() {
         return this.page.getByRole('dialog').filter({has: this.itemForm}).last();

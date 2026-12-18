@@ -9,8 +9,8 @@
  *
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked, not a gap): A1, A2, A3, A4, A5, A6, A7, A8, A9,
- * A10, A11, A12, A14, A15, A16, A17, A19, A20, A21; OMP1–OMP3 are the OMP
- * tree's.
+ * A10, A11, A12, A14, A15, A16, A17, A19, A20, A21, A22; OMP1–OMP3 are the
+ * OMP tree's.
  * The spec's Coverage section is the record of the rest.
  *
  * Seeding: scenario endpoints only. S1–S10 and S13 run on their own scratch
@@ -552,6 +552,42 @@ test.describe('review setup & review forms', () => {
         await expect(forms.itemRows().nth(0)).toContainText(question);
         await expect(forms.itemRows().nth(1)).toContainText('Other remarks');
 
+        // A removed option (Fields "Review Forms"; Rule 14): the radio
+        // item's "Edit" (headed "Edit"), "Add Item" with "Maybe" fixed by
+        // Enter: three rows. Its red "×": the row goes at once, with no
+        // question: no browser question (the recorder, armed here; control:
+        // the item window's "Close" below asks, read by the same recorder)
+        // and no "Confirm" window (the page's windows still the form's and
+        // the item's, counted the same way before the press). "Save": the
+        // window closes with the notice (its fetch carries it). "Edit"
+        // again: "Yes" and "No" only; "Cancel" closes the window. The item
+        // has no answers, so A22 is not in play.
+        const dialogs = recordBrowserDialogs(page);
+        const windows = page.getByRole('dialog');
+        await forms.control(await forms.rowControls(forms.itemRow(question)), 'Edit').click();
+        await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No'], {useInnerText: true, timeout: 30_000});
+        await forms.addResponseOption('Maybe');
+        await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No', 'Maybe'], {useInnerText: true});
+        await expect(windows).toHaveCount(2);
+        await forms.responseOptionRemove('Maybe').click();
+        await expect(forms.responseOptionRow('Maybe')).toHaveCount(0, {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No'], {useInnerText: true});
+        await expect(windows).toHaveCount(2);
+        await expect(forms.itemForm).toBeVisible();
+        expect(dialogs.messages).toEqual([]);
+        const optionNotices = forms.nextNoticeFetch();
+        await forms.saveOpenItem();
+        expect((await optionNotices).join(' ')).toContain(SAVED_NOTICE);
+        await expect(forms.pageNotices().filter({hasText: SAVED_NOTICE}).first()).toBeVisible({timeout: 30_000});
+        await expect(forms.itemRows()).toHaveCount(2);
+        await forms.control(await forms.rowControls(forms.itemRow(question)), 'Edit').click();
+        await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No'], {useInnerText: true, timeout: 30_000});
+        await forms.cancelItemWindow();
+        expect(dialogs.messages).toEqual([]);
+        await expect(forms.itemRows()).toHaveCount(2);
+
         // Edit an item: a third item's "Edit" window (headed "Edit") saves
         // the reworded question with the notice (its notice fetch carries
         // it: the positive control of the delete's no-notice read below).
@@ -589,7 +625,6 @@ test.describe('review setup & review forms', () => {
         // way) and nothing is added. Typed again with "Single line text box"
         // chosen, then the window's "Close": the browser asks, "OK" goes on,
         // the window closes and "Form Items" still lists the two items.
-        const dialogs = recordBrowserDialogs(page);
         await forms.openCreateItem();
         await forms.fillItem({question: draft});
         await forms.cancelItemWindow();
