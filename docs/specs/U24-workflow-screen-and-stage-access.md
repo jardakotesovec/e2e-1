@@ -95,7 +95,7 @@ role's stage set. The rows spell that out per capability.
 | **"Library"** (header) | • Everyone who can open the screen, the Author included. The library is *Submission & Publisher Libraries* <sup>f</sup> |
 | **"Return to Workflow"** (header, Rule 18) | • [Deciding editors](GLOSSARY.md#roles-and-access), while the submission rests in Done. A recommending editor (a Section Editor whose assignment is limited to recommendations) is offered it too, and "Confirm" is refused ⚠ [A14](#a14)<br>• Assistant roles; Author: never <sup>m</sup> |
 | **"Return to Done"** (header, Rule 18) | • The same deciding editors, on the active stage, once the submission has been returned from Done and still has a published version<br>• Assistant roles; Author: never <sup>m</sup> |
-| **Confirm the "Delete" dialog** (Rule 19) | • Journal Manager; Editor; Site Administrator (holding Journal Manager in the journal; without it, untried [A8](#a8)). An assigned Section Editor (a Moderator on a preprint server) is not offered the button. Which stage offers it, and when, is the stage feature's rule (*[Submission stage](U25-submission-stage.md#delete)*, *Review stage & rounds*, *Production stage*). Behind the dialog the system refuses the deletion for any other role <sup>n</sup> |
+| **Confirm the "Delete" dialog** (Rule 19) | • Journal Manager; Editor; Site Administrator (holding Journal Manager in the journal; without it, untried [A8](#a8)). An assigned Section Editor (a Moderator on a preprint server) is not offered the button. Which stage offers it, and when, is the stage feature's rule (*[Submission stage](U25-submission-stage.md#delete)*, *Review stage & rounds*, *Production stage*). Behind the dialog the system refuses the deletion for any other role, except an Author deleting their own unfinished draft from My Submissions (Rule 19) <sup>n</sup> |
 | **Change the submission language / choose a version / create a version** (publication controls, Rules 9 and 17) | • Owned elsewhere: [→ change language](U40-publication-metadata.md), *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*. A version is chosen by selecting its node in the side menu; the page itself offers no version switcher (Rule 17) |
 
 ## Fields & validation
@@ -115,7 +115,9 @@ from the menu belongs to its own feature.
    to the list, refreshed. The list-side mechanics of opening and closing
    are the lists' own
    ([→ dashboard](U23-submissions-dashboard.md#open-in-place),
-   [→ My Submissions](U22-my-submissions.md)). <sup>a</sup>
+   [→ My Submissions](U22-my-submissions.md)). At 400 % browser zoom
+   the panel shows its header and nothing below it ⚠ [A18](#a18).
+   <sup>a</sup>
 <a id="workflow-addresses"></a>
 2. **Typed and bookmarked addresses.** Older address shapes still work:
    the editorial workflow address and the two stage-naming shapes (2a), and
@@ -173,11 +175,10 @@ from the menu belongs to its own feature.
      incomplete submission is restricted." with "OK" ⚠ [A3](#a3). On a
      preprint server the Author opening their draft by its My
      Submissions address gets the panel under an "Error" dialog
-     ⚠ [OPS4](#ops4), and the Journal
-     Manager finds "Post the preprint" and "Decline Submission" on the
-     draft's panel, as on a submitted preprint; pressing "Post the
-     preprint" opens the draft's "Preprint: Title & Abstract" page under
-     that same "Error" dialog ⚠ [OPS5](#ops5). <sup>b</sup>
+     ⚠ [OPS4](#ops4). On every app the draft's panel offers the
+     Journal Manager the decision buttons a submitted submission shows
+     on its stage, and each decision is refused with that same "Error"
+     dialog, nothing recorded ⚠ [A17](#a17). <sup>b</sup>
    - 2d. **Older addresses that do not forward:**
      - the stage-numbered form with its stage number left off, or with a
        number no app uses (9, say): the access-denied page "A workflow
@@ -256,7 +257,9 @@ from the menu belongs to its own feature.
    modify behavior; *Payments & APCs*); **"View"** while the submission
    rests in Done, or **"Preview"** while it is not published and sits in
    Copyediting or Production (on a preprint server, every preprint that is
-   [queued](GLOSSARY.md#workflow) or declined); both open the
+   [queued](GLOSSARY.md#workflow) or declined, and also an author's
+   unfinished draft, whose "Preview" opens a bare "404 Not Found" page
+   ⚠ [OPS7](#ops7)); both open the
    submission's public page, the one a site visitor reads, in the same tab,
    and "Preview"'s page carries the notice "This is a preview and has not
    been published."; neither appears while the
@@ -561,12 +564,18 @@ from the menu belongs to its own feature.
     address and returns to the refreshed list, from which the submission is
     gone, its "Declined" view included. Nothing is emailed. Behind the
     dialog the system refuses the deletion for anyone who is not a
-    manager-level role or Site Administrator; that refusal is a safeguard,
-    not something the screen offers, because the Journal Manager, Editor
-    and Site Administrator are the only roles ever shown the button
-    (Actors). A stale dashboard address to the deleted submission then
-    behaves as Rule 3 says; the older addresses of Rule 2a show a bare
-    "404 Not Found" page instead ⚠ [A9](#a9). <sup>n</sup>
+    manager-level role or Site Administrator, except an Author deleting
+    their own unfinished draft with My Submissions' "Delete Incomplete
+    Submissions" ([→ My Submissions](U22-my-submissions.md), its Rule
+    9). That refusal is a safeguard, not something the screen offers,
+    because the Journal Manager, Editor and Site Administrator are the
+    only roles ever shown the button (Actors). A stale dashboard address
+    to a deleted submission behaves as Rule 3 says; the older addresses
+    of Rule 2a show a bare "404 Not Found" page instead ⚠ [A9](#a9).
+    A draft's panel offers no "Delete" on any stage entry, not even to
+    the Journal Manager; a draft is deleted from the lists instead
+    ([→ dashboard](U23-submissions-dashboard.md#bulk-delete),
+    [→ My Submissions](U22-my-submissions.md)). <sup>n</sup>
 <a id="author-manager"></a>
 20. **A manager who is the submission's Author.** A Journal Manager or
     Editor can also be one of a submission's Authors, assigned to it only
@@ -1336,6 +1345,7 @@ Left out of the scenarios above, by reason:
   - the review stage's own entry ("Review"; "Internal Review" or "External Review" on a press) only folding and unfolding its rounds, the selected round's page staying, for the editor and the author ([A6](#a6); Rules 8a, 8b): the guard the issue report proposes, once fixed [report 2026-10-02]
   - scenario 4's version node on a press listing "Media" for the Funding Coordinator ([OMP2](#omp2); Rule 10) {OMP}: the press's suite leaves "Media" out of the list it compares; waits for OMP2's ruling [sweep 2026-11-19]
   - scenario 9's Control, the Funding Coordinator still seeing "Media" on a press ([OMP2](#omp2); Rule 10) {OMP}: unasserted for the same reason; waits for OMP2's ruling [sweep 2026-11-19]
+  - a draft's panel, opened by the Journal Manager at its dashboard address, offering no "Delete" on any stage entry (Rule 19) [incidental 2026-12-18]
 - **Rarely met**:
   - the language line gone once a second version exists (Rule 17): a
     second version comes from "Create New Version"
@@ -1407,6 +1417,10 @@ Left out of the scenarios above, by reason:
     refused on "Confirm"; Actors row 9, Rule 18a)
   - A16 (no decision button and no sentence for a Section Editor on a
     stage with no editor assigned; Rule 21b; scenario 17 marks it)
+  - A17 (a draft's panel offering the stage's decision buttons and
+    refusing each decision with an "Error" dialog; Rule 2c)
+  - A18 (the panel at 400 % browser zoom showing its header and nothing
+    below it; Rule 1)
   - OMP3 (a press keeping "Identifiers" after the plugin is turned off;
     Settings)
   - OPS2 (a preprint declined at Production landing on "Title &
@@ -1415,11 +1429,10 @@ Left out of the scenarios above, by reason:
     scenario 6 marks it)
   - OPS4 (a preprint server's author opening their own draft to an
     "Error" dialog over the panel; Rule 2c)
-  - OPS5 (a preprint server's draft panel offering the manager "Post the
-    preprint", which opens the draft's "Title & Abstract" page under an
-    "Error" dialog; Rule 2c)
   - OPS6 ("Post the preprint" doing nothing for a manager who is the
     preprint's Author; Rule 20c)
+  - OPS7 (a preprint server's draft offering "Preview", which opens a
+    bare "404 Not Found" page; Rule 6)
 - **No seed**:
   - the deletion refused behind the dialog for a role never shown the
     button (Actors row 11, Rule 19)
@@ -1432,6 +1445,8 @@ Left out of the scenarios above, by reason:
     versions*)
   - "OK" leaving the empty shell open behind the "Error" dialog (Rule 3;
     *Submission stage*)
+  - an Author deleting their own drafts with "Delete Incomplete
+    Submissions" (Rule 19; *My Submissions*)
   - the "Delete" button withheld from an assigned Section Editor on a
     declined submission (Actors row 11; *Submission stage*, scenario 6)
   - the contents of the stages and pages, the header windows, the
@@ -1456,9 +1471,11 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A12](#a12) | A manager who is the submission's Author gets an "Error" dialog, "You are not allowed to access these files.", over its review round | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
 | [A13](#a13) | A manager who is the submission's Author is offered its decision buttons, and the decision is then refused | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
 | [A14](#a14) | An editor limited to recommendations is offered "Return to Workflow" on a published submission, and "Confirm" is refused | 🐞 | low | issues (claude), 2026-11-13 — re-verified |
+| [A18](#a18) | At 400 % browser zoom the workflow panel shows only its header: the side menu, the page and the stage's buttons cannot be reached | 🐞 | user-visible | — |
 | [OMP3](#omp3) | On a press, disabling the URN plugin leaves URNs on public book pages and an empty "Identifiers" workflow page | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS3](#ops3) | A preprint server labels an unfinished submission "Production", not "Incomplete", in the lists and the workflow header | 🐞 | low | issues (claude), 2026-11-19 — re-verified |
 | [OPS6](#ops6) | "Post the preprint" does nothing for a manager who is the preprint's Author | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
+| [OPS7](#ops7) | A preprint server's unfinished draft offers "Preview", which opens a bare "404 Not Found" page | 🐞 | minor | — |
 | [A1](#a1) | A bookmarked stage address opens the workflow at its usual landing entry, not at the stage the address names | ❓ | minor | — |
 | [A2](#a2) | An assigned assistant off the active stage, or a manager who is the submission's Author, sees the "Publication" heading with nothing under it | ❓ | minor | — |
 | [A3](#a3) | An incomplete submission's workflow opens by the dashboard address but is refused by the stage-naming address | ❓ | latent | — |
@@ -1466,10 +1483,10 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A7](#a7) | A submission published straight from the Submission stage shows no status box on "Submission" or "Copyediting" while in Done | ❓ | minor | — |
 | [A8](#a8) | A Site Administrator without Journal Manager in the journal opens every submission's workflow with Section Editor left, and none with Reader left | ❓ | latent | claim check (claude), 2026-09-28 — narrowed: a role-less administrator does not occur |
 | [A16](#a16) | A Section Editor who reaches a stage with no editor assigned through another role finds no decision buttons and no word on why | ❓ | minor | regression check (claude), 2026-12-03 |
+| [A17](#a17) | A draft's panel offers the stage's decision buttons, and every decision is then refused with an "Error" window | ❓ | minor | — |
 | [OMP2](#omp2) | A press lists the "Media" page without Production access; a journal and a preprint server require it | ❓ | minor | — |
 | [OPS2](#ops2) | A declined preprint's workflow lands on "Title & Abstract", not on the stage holding "Revert Decline" | ❓ | minor | — |
 | [OPS4](#ops4) | A preprint server's author opening their own draft's panel gets an "Error" dialog over an otherwise open panel | ❓ | minor | — |
-| [OPS5](#ops5) | A preprint server offers the manager "Post the preprint" on a draft's panel, then refuses it with an "Error" window | ❓ | minor | — |
 | [OMP1](#omp1) | A press adds an Internal Review stage, a Marketing group and Chapters / Publication Formats pages, none described here | ✅ | — | — |
 | [OPS1](#ops1) | A preprint server has one stage, no assistant with stage access, and an author's view without a "Workflow" group | ✅ | — | — |
 
@@ -1514,7 +1531,8 @@ for incomplete submission is restricted.". Inside the panel the
 draft's publication pages refuse the manager the same way: "Title &
 Abstract" opens under an "Error" dialog reading "Workflow access for
 incomplete submission is restricted.". The panel is reachable; the
-restriction guards the oldest door and the pages inside it.
+restriction guards the oldest door, the pages inside it and the
+decisions its buttons would record [A17](#a17).
 Question: is workflow access to a draft intended (in which case the older
 address should forward too) or not (in which case the other doors should
 refuse as well)? Lean: intended; the *Submission wizard* relies on it to
@@ -1749,6 +1767,58 @@ without an assignment, and the Section Editor's case needs a role the
 default roles do not combine.
 Basis: probe, 2026-12-03. <sup>[f-a16](#fn-a16)</sup>
 
+<a id="a17"></a>
+**A17 — A draft's panel offers decision buttons, then refuses every decision** · ❓ · minor.
+A Journal Manager who opens an author's unfinished draft by its
+dashboard address (Rule 2c) finds the decision buttons a submitted
+submission shows on its stage:
+- a journal: "Schedule For Publication", "Send for Review", "Accept
+  and Skip Review", "Decline Submission";
+- a press: "Send to External Review", "Accept and Skip Review",
+  "Decline Submission", "Send to Internal Review";
+- a preprint server: "Post the preprint", "Decline Submission".
+
+An assigned Section Editor and the Site Administrator find the same
+buttons. Each decision's window opens, and its "Record Decision"
+brings up an "Error" window reading "Workflow access for incomplete
+submission is restricted." with "OK". The decision window stays on its
+last step and nothing is recorded: the bubble still reads "Incomplete"
+("Production" on a preprint server) and the panel offers the same
+buttons. "Schedule For Publication" and "Post the preprint" open the
+draft's "Title & Abstract" page instead, under the same "Error"
+window. Expected: a draft's panel offers no decision the app then
+refuses.
+Question: should a draft's panel offer decision buttons? Lean: no;
+hide them until the author finishes the submission, whichever way
+[A3](#a3) is settled.
+Basis: probe, 2026-12-18. <sup>[f-a17](#fn-a17)</sup>
+
+<a id="a18"></a>
+**A18 — At 400 % browser zoom the workflow panel shows only its header** · 🐞 · user-visible.
+At 400 % browser zoom (a 1280-pixel window laid out 320 pixels wide
+and 256 high) the workflow panel opens over the page, 298 pixels wide,
+but its header (the number, the contributors' line, the title, the
+stage bubble and the header buttons) takes the whole height of the
+window. The area below the header, which holds the side menu, the page
+heading and the stage's buttons, is 0 pixels tall: none of it comes
+into view, and neither the mouse wheel nor scrolling the page moves
+it.
+
+The header buttons stand in one row that runs past the panel's right
+edge: on a published submission the row is 623 pixels wide on a
+journal or preprint server and 770 on a press, whose work-type control
+adds to it. Only the first button ("View", "Preview" or "Activity
+Log") shows whole, and moving keyboard focus to the last one does not
+bring it into view. The Author's panel, whose header holds "Library"
+alone, fits the width but has the same 0-pixel area below the header.
+At 200 % the panel works, but "Return to Workflow" still sits past the
+right edge.
+
+Someone who needs a high zoom cannot work in a submission's workflow
+at all. Expected: the panel fits 320 pixels and scrolls down only, the
+side menu, the page and the header buttons included.
+Basis: probe, 2026-12-18. <sup>[f-a18](#fn-a18)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1861,22 +1931,6 @@ or let it open without the error; the half-open panel is the worst of the
 three.
 Basis: probe. <sup>[f-ops4](#fn-ops4)</sup>
 
-<a id="ops5"></a>
-**OPS5 — A draft's panel offers "Post the preprint", then refuses it** · ❓ · minor.
-On a preprint server the Journal Manager who opens an author's
-unfinished draft by its dashboard address (Rule 2c) gets a panel that
-offers "Post the preprint" and "Decline Submission", the buttons a
-submitted preprint shows. Pressing "Post the preprint" opens the
-draft's "Preprint: Title & Abstract" page, which raises an "Error"
-window reading "Workflow access for incomplete submission is
-restricted." with an "OK" button, and nothing is posted. Expected: a
-draft's panel offers no decision the app then refuses. "Decline
-Submission" on a draft was not pressed.
-Question: should a draft's panel offer the decision buttons? Lean: no;
-hide them until the author finishes the submission, whichever way
-[A3](#a3) is settled.
-Basis: probe, 2026-11-19. <sup>[f-ops5](#fn-ops5)</sup>
-
 <a id="ops6"></a>
 **OPS6 — "Post the preprint" does nothing for a manager who is the preprint's Author** · 🐞 · medium.
 On a preprint server, a Preprint Server Manager who is one of a
@@ -1893,6 +1947,20 @@ somewhere. On a journal or press the same reader's decision buttons
 end on a refusal instead [A13](#a13).
 Basis: probe, 2026-10-21. <sup>[f-ops6](#fn-ops6)</sup>
 
+<a id="ops7"></a>
+**OPS7 — A draft's "Preview" opens a bare "404 Not Found" page** · 🐞 · minor.
+On a preprint server, the Journal Manager who opens an author's
+unfinished draft by its dashboard address (Rule 2c) finds "Preview" in
+the header before "Activity Log" and "Library", as on a queued
+preprint; an assigned Section Editor and the Site Administrator find
+it too. Pressing it opens the preprint's public address in the same
+tab, and that address answers with a bare "404 Not Found" page, not a
+preview. A journal's or press's draft sits at the Submission stage,
+where no "Preview" is offered. Expected: no "Preview" for a draft, or
+a preview page carrying "This is a preview and has not been
+published.". The bare page itself is [A9](#a9)'s finding.
+Basis: probe, 2026-12-18. <sup>[f-ops7](#fn-ops7)</sup>
+
 ### Retired
 
 <a id="a10"></a>
@@ -1900,6 +1968,9 @@ Basis: probe, 2026-10-21. <sup>[f-ops6](#fn-ops6)</sup>
 
 <a id="a15"></a>
 **A15 — An editor assigned to a returned submission is refused "Return to Done"** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13804).
+
+<a id="ops5"></a>
+**OPS5 — A draft's panel offers "Post the preprint", then refuses it** · ✅ · retired. Duplicate of A17.
 
 ---
 
@@ -1949,7 +2020,7 @@ Basis: probe, 2026-10-21. <sup>[f-ops6](#fn-ops6)</sup>
 **m** — Done: `WORKFLOW_STAGE_ID_DONE` (= 6, `lib/pkp/classes/core/PKPApplication.php`, label `submission.done` "Done"; excluded from `getApplicationStages()` until 2026-09-08, and since pkp/pkp-lib#13109 (ojs `3bfe1f9f68` / omp `5d2b2fea7` / ops `16bbd9b90e`) listed after Production by every app's `getApplicationStages()`; removed again by pkp/pkp-lib#13312 "Use DONE stage only for auth checks" (lib/pkp `65901c4f7a` + `716419c770`, merge `0356122fdc`; ojs `0dbb274a45` / omp `ce63a5cd8` / ops `97d8a0d2e8`, merged 2026-09-12), which adds `PKPApplication::getNonWorkflowStages()` = `[WORKFLOW_STAGE_ID_DONE]` and `getValidStages()` = the app stages plus Done, the list `WorkflowStageRequiredPolicy` and `Schema::getPropertyStages()` iterate since). `ApplyDoneWorkflowStage` listener (`lib/pkp/classes/observers/listeners/`) on `PublicationPublished` / `PublicationUnpublished`: a published version of record (`VersionStage::finalVersionStage()`) and stage ≠ Done → records `Decision::MOVE_TO_DONE` (`MoveToDone`: new stage Done, status published; log `editor.submission.decision.moveToDone.log` "{$editorName} moved this submission to the Done stage."); zero published versions of record and stage = Done → records `RETURN_TO_WORKFLOW`. `Schema::getPropertyStages()` adds a synthetic Done stage entry (`returnStageId` = the stage of the latest `MOVE_TO_DONE`/`RETURN_TO_DONE` decision, default Production) so no app stage is active (no stripe); that block is untouched by the 2026-09-08 change (its comment still says Done is excluded from `getApplicationStages()`, true again since 2026-09-12), and since then every submission's `stages` carries a Done entry from the app list as well: live 2026-09-09 (OJS), a submission in the Submission stage answered five `stages` entries, the fifth `{id: 6, label: "Done", isActiveStage: false}`, and the discussion attacher's "Select submission stage" listed a disabled "Done". Re-run 2026-09-14 on a reset OJS at the tips carrying pkp/pkp-lib#13312 (ojs `f0cde27fda`, lib/pkp `1967e76f38`; the kept reproduction `shared/playwright/checks/sync/pkp-lib-13109/regressions.js`, outputs `.reports/sync/s14-13109/`): `GET submissions/{id}` still answers five `stages` entries, the fifth `{id: 6, label: "Done", isActiveStage: false}`, now from `getValidStages()` by design (the synthetic Done block for a submission resting in Done unchanged), the picker still lists Submission, Review, Copyediting, Production and a disabled "Done"; Statistics › Editorial Activity lists no "Done" row any more and the Roles grid no "Done" column (note p). Buttons: `addItemIf(... isDecisionAvailable(submission, DECISION_RETURN_TO_WORKFLOW | DECISION_RETURN_TO_DONE))`; `availableEditorialDecisions` is built per app by `APP\submission\maps\Schema::getAvailableEditorialDecisions()` for the active stage: Done → `[ReturnToWorkflow]` when `canMakeDecision`; any other active stage → `ReturnToDone` when `canMakeDecision`, `Repo::decision()->hasDoneHistory()` and a `STATUS_PUBLISHED` publication exists (three forked copies, identical Done branches). Actions (`useWorkflowActions.js`): `workflowDecisionReturnToWorkflow` → dialog `editor.submission.decision.returnToWorkflow` / "Return this submission to the workflow stage it occupied before it was moved to Done.", Confirm (primary) / Cancel, then `POST submissions/{id}/decisions {decision: DECISION_RETURN_TO_WORKFLOW}` (`ReturnToWorkflow::getNewStageId()` = the stage of the latest into-Done decision, else Production; status `STATUS_QUEUED`; log "{$editorName} returned this submission to the workflow."); `workflowDecisionReturnToDone` → dialog "Return this submission to the Done stage.", then `POST submissions/{id}/returnToDone` (`PKPSubmissionController::returnToDone()`; records `RETURN_TO_DONE`, stage Done, status published; log "{$editorName} returned this submission to the Done stage."). Both refetch. Live-probed 2026-09-02 (OJS, OMP, OPS, `manager.maya`, `editor.diana`, `sectioneditor.ana`): the seeded `published: true` submissions rest in Done on every app (bubble "Published", no stripe, "View" and "Return to Workflow", "Production" reading "Status" / "Submission published."; version "Version of Record 1.0", OPS "Author's Original 1.0"); both dialogs verbatim with "Confirm" filled first and "Cancel" second; "Cancel" changed nothing; "Confirm" gave bubble "Production", "Preview" + "Return to Done", "Production" without a box, and the log row "Maya Manager returned this submission to the workflow." (seed passed through Production; on OJS and OMP a seed published straight from Submission returned to "Submission" with neither "View" nor "Preview" and "Production" reading "not yet been initiated"; OPS always to Production); "Return to Done" restored Done and logged "… returned this submission to the Done stage.". Unpublishing (from Done or after a return) removed "Return to Done" and Done in the same moment; publishing again moved the submission straight back to Done. Per role in Done: assigned Section Editor / Moderator "View", "Activity Log", "Library", "Return to Workflow"; assigned Layout Editor "View", "Library"; Author "Library"; after the return the Section Editor / Moderator "Preview", "Activity Log", "Library", "Return to Done", the Layout Editor "Preview", "Library". Both dialogs style "Cancel" in red (`text-negative`) like the Delete dialog's. Email: a Mailpit search for the submission's title and for `author.alex`'s address found 0 messages before and 0 after each return on all three apps; no positive control exists (the seeded submissions send no mail at all), so the check would be settled by returning a submission published through the screens, whose publish mail is the control; the decision types carry no email template. Re-probed 2026-11-11 (Actors rows "Return to Workflow" and "Return to Done", Rules 18a, 18b; PKP's default dataset as installed, two runs per app on a reset install): both dialogs verbatim as above; "Confirm" on "Return to Workflow" by an assigned deciding editor (OJS `dbuskins` Section editor without limit and `dbarnes` Journal editor on submission 1, OMP `dbarnes` Press editor on book 14, OPS `dbuskins` Moderator on preprint 2) put the submission back in Production, queued, with the published version untouched, and swapped "View" / "Return to Workflow" for "Preview" / "Return to Done", the same after a reload; in Done the assigned Layout Editor (OJS `shellier`) saw "View", "Library" and the Author (`amwandenga`) "Library". A recommending Section Editor is offered "Return to Workflow" and refused on "Confirm" ([f-a14](#fn-a14)). "Return to Done" works for an editor assigned to the submission since pkp/pkp-lib#13804 (lib/pkp `9c8405a258`, merged 2026-11-13; ojs `73265cdf8b`, omp `9b55d2cf3`, ops `7d1bc52c21`), which guards `PKPSubmissionController::returnToDone` with `DecisionWritePolicy` for `Decision::RETURN_TO_DONE` in place of `DecisionAllowedPolicy` alone: walked 2026-11-13 on PKP's default dataset (OJS `dbarnes` on submission 1, OMP `dbarnes` on book 14, OPS `dbuskins` on preprint 2) "Return to Workflow" then "Return to Done" each answered 200, bubble "Published" with "Return to Workflow" again, the same after a reload; the unassigned Journal Manager `rvaca` still returns and re-dones on all three apps, and the recommending `sberardo` (OJS) is offered no "Return to Done" after a return. Before the fix the route answered such an editor 401 `user.authorization.roleBasedAccessDenied`, "The current role does not have access to this operation.". Drift sweep 2026-11-19: the return dialogs' mail was not read; the claim rests on the readings above and on the suites, which count the author's mail before and after each return, still without a positive control. Which stages the "Attach Workflow Files" step offers is read on the *Tasks & discussions* screens, not here.
 
 <a id="fn-n"></a>
-**n** — `useWorkflowActions.js::workflowDeleteSubmission()`: dialog `common.delete` "Delete", message `editor.submissionArchive.confirmDelete` "Are you sure you want to permanently delete this submission?", "Confirm" (primary) / "Cancel", `modalStyle: 'negative'`; confirm → `DELETE api/v1/{context}/_submissions/{id}` then `store.closeWorkflowModal()` (the dashboard's `onClose` refetches the list). The endpoint (`PKPBackendSubmissionsController::delete()`) enforces `Repo::submission()->canCurrentUserDelete()` = Manager (context) or Site Administrator, or the Author of an incomplete submission; refusal text `api.submissions.403.unauthorizedDeleteSubmission` "You do not have permission to delete this submission.". The button offers: the Submission and External Review stage blocks (OJS, OMP) and the Production block (OPS) of the editorial configs, each guarded by the stage's revert-decline availability **and** `hasCurrentUserAtLeastOneAssignedRoleInAnyStage(submission, [MANAGER, SITE_ADMIN])` (the stage specs'). Live-probed 2026-09-02 (OJS, OMP, OPS, `manager.maya` on a declined seed): dialog verbatim, "Confirm" filled first, "Cancel" in negative (red) text second; "Cancel" kept the panel, address and button; "Confirm" closed the panel, dropped `workflowSubmissionId` from the address, refreshed the list, the request answering 200, and the submission was gone from "Declined"; the stale address then gave "Error" / "Invalid submission." over the shell (note c). `sectioneditor.ana` (assigned Section Editor; OPS Moderator) was not offered "Delete" on any app; `editor.diana` (Journal editor / Press editor, a `ROLE_ID_MANAGER` group) on a declined submission (OJS, OMP) was offered "Schedule For Publication" (OJS), "Revert Decline", "Delete", and the same dialog opened ("Cancel" kept the panel and the button); `admin` confirmed one on OPS. The browser sends the delete as `POST …/api/v1/_submissions/{id}` (the DELETE route by method override), answered 200. A delete confirmed from within the "Declined" view removed the row and lowered the heading ("Declined (8)" → "Declined (7)", OPS). The side-menu counts followed at once ("6 Declined" → "5 Declined" before any reload, all three apps; a `viewsCount` request fires on the panel's close, throttled to once per five seconds, so a count read inside that window is up to five seconds stale). Email: Mailpit 0 before and 0 after on all three apps, no positive control (note m). Stale addresses after the delete: the dashboard address gave the "Error" / "Invalid submission." shell (note c); `workflow/access/{id}` answered HTTP 404 with the bare body "404 Not Found" (basis of A9). Live-probed 2026-11-19 (drift sweep; OJS, OMP, OPS, two runs): the author's address held 0 messages 8 seconds after "Delete" › "Confirm", again without a positive control (a mail the same action would surely send does not exist; a control mail to the same address after the delete, such as a discussion with the author ticked, would settle it). The "Declined" view no longer listed the submission; the side menu's count was not read on that day, and the suites read it one lower after the delete on every run.
+**n** — `useWorkflowActions.js::workflowDeleteSubmission()`: dialog `common.delete` "Delete", message `editor.submissionArchive.confirmDelete` "Are you sure you want to permanently delete this submission?", "Confirm" (primary) / "Cancel", `modalStyle: 'negative'`; confirm → `DELETE api/v1/{context}/_submissions/{id}` then `store.closeWorkflowModal()` (the dashboard's `onClose` refetches the list). The route (`PKPBackendSubmissionsController`, `DELETE _submissions/{submissionId}`) admits only `ROLE_ID_SITE_ADMIN`, `ROLE_ID_MANAGER` and `ROLE_ID_AUTHOR` (`roleAuthorizer`), so any other role is refused at the route with 401 `user.authorization.roleBasedAccessDenied` "The current role does not have access to this operation."; past that gate and `SubmissionAccessPolicy`, `delete()` enforces `Repo::submission()->canCurrentUserDelete()` = Manager (context) or Site Administrator, or the Author of an incomplete submission (the exception Rule 19 names, which My Submissions' "Delete Incomplete Submissions" uses), refusing with 403 `api.submissions.403.unauthorizedDeleteSubmission` "You do not have permission to delete this submission.". The button offers: the Submission and External Review stage blocks (OJS, OMP) and the Production block (OPS) of the editorial configs, each guarded by the stage's revert-decline availability **and** `hasCurrentUserAtLeastOneAssignedRoleInAnyStage(submission, [MANAGER, SITE_ADMIN])` (the stage specs'). Live-probed 2026-09-02 (OJS, OMP, OPS, `manager.maya` on a declined seed): dialog verbatim, "Confirm" filled first, "Cancel" in negative (red) text second; "Cancel" kept the panel, address and button; "Confirm" closed the panel, dropped `workflowSubmissionId` from the address, refreshed the list, the request answering 200, and the submission was gone from "Declined"; the stale address then gave "Error" / "Invalid submission." over the shell (note c). `sectioneditor.ana` (assigned Section Editor; OPS Moderator) was not offered "Delete" on any app; `editor.diana` (Journal editor / Press editor, a `ROLE_ID_MANAGER` group) on a declined submission (OJS, OMP) was offered "Schedule For Publication" (OJS), "Revert Decline", "Delete", and the same dialog opened ("Cancel" kept the panel and the button); `admin` confirmed one on OPS. The browser sends the delete as `POST …/api/v1/_submissions/{id}` (the DELETE route by method override), answered 200. A delete confirmed from within the "Declined" view removed the row and lowered the heading ("Declined (8)" → "Declined (7)", OPS). The side-menu counts followed at once ("6 Declined" → "5 Declined" before any reload, all three apps; a `viewsCount` request fires on the panel's close, throttled to once per five seconds, so a count read inside that window is up to five seconds stale). Email: Mailpit 0 before and 0 after on all three apps, no positive control (note m). Stale addresses after the delete: the dashboard address gave the "Error" / "Invalid submission." shell (note c); `workflow/access/{id}` answered HTTP 404 with the bare body "404 Not Found" (basis of A9). Live-probed 2026-11-19 (drift sweep; OJS, OMP, OPS, two runs): the author's address held 0 messages 8 seconds after "Delete" › "Confirm", again without a positive control (a mail the same action would surely send does not exist; a control mail to the same address after the delete, such as a discussion with the author ticked, would settle it). The "Declined" view no longer listed the submission; the side menu's count was not read on that day, and the suites read it one lower after the delete on every run. Live-probed 2026-12-18 (Rule 19, Actors row "Confirm the "Delete" dialog"; OJS, OMP, OPS `main`, scratch contexts, two runs; the Journal Manager on a declined submission at its stage entry, "Submission" on OJS and OMP, "Production" on OPS): dialog, "Cancel" and "Confirm" as above (`POST _submissions/{id}` with the DELETE override, 200; the panel closed, `workflowSubmissionId` dropped, the submission gone from the list, from "Declined" and from the database); the author's address held 0 messages 6 seconds after, again without a positive control; the stale dashboard address gave "Error" / "Invalid submission." (`GET submissions/{id}` 404) and `workflow/access/{id}` the bare "404 Not Found" (HTTP 404). The Editor (OJS, OMP) was offered "Delete" and its dialog, "Cancel" kept it; `admin` confirmed one; the assigned Section editor / Series editor / Moderator was offered none. Direct check, as that assigned Section editor / Series editor / Moderator on a declined submission, both runs, all three apps: `POST …/_submissions/{id}` with the DELETE override answered 401 `user.authorization.roleBasedAccessDenied` (the route's role gate), before `canCurrentUserDelete()`'s 403 `api.submissions.403.unauthorizedDeleteSubmission` could answer, and the submission stayed. A draft (`submitted: false`) opened by the Journal Manager at the dashboard address showed no "Delete" after every stage entry was pressed (OJS "Submission", "Review", "Copyediting", "Production"; OMP also "Internal Review" and "External Review"; OPS "Production"). The Author's exception was read in `canCurrentUserDelete()`, not driven here (*My Submissions* drives it). Kept check `shared/playwright/checks/U24/I1218/i1218.js` (phases `del` and `draft`).
 
 <a id="fn-r"></a>
 **r** — Rule 20. `Schema::getPropertyStages()` gives a user's stage assignments precedence over the manager fallback (note j): the author's Author assignment maps the Author role onto every stage, so `currentUserAssignedRoles` holds no editorial role, `canAccessPublication` and `canAccessEditorialHistory` are false (empty "Publication" group, no "Activity Log"), and no stage shows the no-access box. The dashboard page itself admits the user by their manager-level group (`PKPDashboardHandler`, note a), and the stage config renders the editorial panels for the editorial dashboard. Server side, `Repo::user()->getAccessibleWorkflowStages()` returns the Author role alone for the same reason, so `UserAccessibleWorkflowStageRequiredPolicy(WORKFLOW_TYPE_EDITORIAL)` refuses the older addresses (note b). The "Error" dialog, the refused decision and the dead "Post the preprint" are notes f-a12, f-a13 and f-ops6. Live-probed 2026-10-19 (Actors rows 1–3, 6–8; Rules 2a, 2b, 6, 13, 20; OJS, OMP, OPS `main`, PKP's default test dataset, pkp/datasets `eaf024c5`, two runs each on a reset fleet): the role given on screen by `admin` (Users & Roles › "Invite to a role", accepted from the email) to an author assigned to their own submission only as its Author: OJS `ccorino` "Journal editor" on submission 2 (Review Round 1); OMP `afinkel` "Press editor" on submission 2 (External Review Round 1, an edited volume, no editor assigned); OPS `ccorino` "Preprint Server manager" (OPS has no other manager-level group) on preprint 1 (Production). Before the grant `dashboard/editorial?workflowSubmissionId={id}` gave the access-denied page "The current role does not have access to this operation."; after it, the panel in the editorial view: headings and panels on every stage entry (OJS "Submission", "Review", "Review Round 1", "Copyediting", "Production"; OMP also "Internal Review" and "External Review"; OPS "Production"), never the no-access box; header "Library" (OMP plus "Edited Volume", its menu "Edited Volume" / "Monograph"; OPS plus "Preview", which went to `/preprint/view/1`), no "Activity Log"; "Library" opened "Submission Library" (OMP adding "Contracts"); "Participants" with no "Assign" and row menus "Notify", "Login As" (OMP: the author alone, "Notify"); decision buttons as notes f-a13 and f-ops6. `dashboard/mySubmissions?workflowSubmissionId={id}` gave the author's view (note f-a2). `workflow/access/{id}`, `workflow/index/{id}/{n}` for every stage the app has and the per-stage word forms (`submission`, `externalReview`, `editorial`, `production`; OMP `internalReview`) → `user/authorizationDenied?message=user.authorization.accessibleWorkflowStage`, all three apps, both runs; control: `workflow/access/{other}` and `workflow/index/{other}/5` for a submission not theirs (OJS 4, OMP 3, OPS 2) forwarded to the panel. `authorDashboard/submission/{id}` forwarded to My Submissions with the author's view open. The same user on a submission not theirs got the full editorial screen ("Activity Log", every publication page, "Create New Version"). No server error; the page script errors seen on pressing "Review" were note f-a6's.
@@ -2016,6 +2087,12 @@ Issue report: [pkp-e2e#1093](https://github.com/pkp/e2e/issues/1093) ([docs/issu
 <a id="fn-a16"></a>
 **f-a16** — The decision area is `workflowConfigEditorial{OJS,OMP,OPS}.js` (ui-library), which adds each button with `addItemIf(…, isDecisionAvailable(submission, …))` and nothing when none is available. `isDecisionAvailable()` reads `submission.availableEditorialDecisions`, which pkp-lib `Schema::getAvailableEditorialDecisions()` fills only when `checkDecisionPermissions()` finds the reader's non-recommend-only manager or sub-editor assignment on the stage, or, unassigned, a manager-level group. The sentence's last renderer, `templates/workflow/editorialLinkActions.tpl` (`{elseif !$editorsAssigned && …}`), was unreachable from 3.5's Vue page; pkp/pkp-lib#10766 (`fca196cf22` on `main`, `0daad598b6` on `stable-3_5_0`) removed `PKPWorkflowHandler::editorDecisionActions()`, and `aa21077eb7` the template. On 3.4 that template's first branch, `{if count($decisions) || count($recommendations)}`, is taken whenever the stage has decisions, and since pkp/pkp-lib#7631 (`f75706ba57`, 2022-01-18, for pkp/pkp-lib#7265) `$decisions` is `getStageDecisionTypes($stageId)` whether an editor is assigned or not; on 3.3 the decisions were built only `if (!empty($editorsStageAssignments) …)`. The recommending editor's sentence `editor.submission.recommendation.noDecidingEditors` moved to `WorkflowRecommendOnlyControls.vue` and still shows (U34 note p). Live-probed 2026-12-03 on `main`, `stable-3_5_0` and `stable-3_4_0`, PKP's default test dataset (pkp/datasets `994f19cf`), with every manager-level and Section Editor assignment removed from the submission and `dbuskins` given the Copyeditor role and assigned as Copyeditor (written in the database); kept check `shared/playwright/checks/U24/A16/walk.js`. OJS submission 3 and OMP submission 1 (Copyediting): the unassigned Journal / Press Manager `rvaca` got "Send To Production" and "Move to Review" (3.5 and 3.4 "Send To Production" and "Cancel Copyediting"), `dbuskins` an empty decision area, on all three lines, and no sentence anywhere. OPS preprint 1 (Production, queued): `rvaca` got "Post the preprint" and "Decline Submission" on all three lines. OPS preprint 2 (posted): `main` no button, 3.5 "Post the preprint", 3.4 the sentence "Assign an editor to enable the editorial decisions for this stage." in the decision box, the one place it showed.
 
+<a id="fn-a17"></a>
+**f-a17** — The buttons come from `Schema::getAvailableEditorialDecisions()` (note f-a13), which does not look at whether the submission is complete; `PKPSubmissionController::authorize()` adds `SubmissionCompletePolicy` for `addDecision`, so `POST api/v1/{context}/submissions/{id}/decisions` answers 401 `user.authorization.submission.incomplete.workflowAccessRestrict`, shown as the "Error" window (note c). "Schedule For Publication" (OJS) and "Post the preprint" (OPS) move the panel to `workflowMenuKey=publication_{id}_titleAbstract`, whose form request is refused by the same policy (notes b, f-ops4). Walked 2026-10-02, OPS `main` (ops c8af945bb7, lib/pkp 3dc90c81a6, ui-library 280f98c5), PKP's default test dataset (pkp/datasets e8dafbc, PostgreSQL), by `WALK=act` of `shared/playwright/checks/issues/preprint-draft-labelled-production/walk.js`: `ccorino` began "u24d draft" in "Make a Submission" and left the wizard; `dbarnes` typed `dashboard/editorial?workflowSubmissionId={id}`; the panel opened (bubble "Production", [OPS3](#ops3)) and offered "Post the preprint" and "Decline Submission"; pressing "Post the preprint" opened an "Error" window "Workflow access for incomplete submission is restricted." / "OK". The same buttons were offered with the OPS3 report's fix applied. Recorded in the OPS3 issue report's Impact and Evidence ([docs/issues/U24-OPS3-preprint-draft-labelled-production.md](../issues/U24-OPS3-preprint-draft-labelled-production.md)). Live-probed 2026-11-19 (drift sweep; OPS, two runs, scratch server; the Journal Manager): pressing "Post the preprint" on a draft's "Production" entry moved the panel to "Preprint: Title & Abstract", where "Error" / "Workflow access for incomplete submission is restricted." / "OK" opened. Live-probed 2026-12-18 (Rule 2c; OJS, OMP, OPS `main` at ojs 4c408499cf, lib/pkp 1053851c56, ui-library e54cd430; scratch contexts, two runs, one `submitted: false` draft per button, submitter the context's Author; kept check `shared/playwright/checks/U24/I1218/i1218.js`, phase `draft`): the Journal Manager at `dashboard/editorial?workflowSubmissionId={id}` found OJS "Schedule For Publication", "Send for Review", "Accept and Skip Review", "Decline Submission"; OMP "Send to External Review", "Accept and Skip Review", "Decline Submission", "Send to Internal Review"; OPS "Post the preprint", "Decline Submission". Each decision button opened its page at `decision/record/{id}?decision={n}` ("Decline Submission" with the one step "Record Decision"; "Send for Review", "Accept and Skip Review", "Send to External Review", "Send to Internal Review" with "Continue" then "Record Decision"); "Record Decision" sent `POST …/submissions/{id}/decisions`, answered 401 as above, and the "Error" window opened over the page; it was read after "Record Decision", after "OK", after a reload of the decision page and after reopening the panel: the decision page stayed, no `edit_decisions` row was written, the `submissions` row was unchanged with `submission_progress` still `start`, and the panel showed the same bubble ("Incomplete"; OPS "Production") and buttons. "Schedule For Publication" (OJS) and "Post the preprint" (OPS) moved the panel to "Publication: Title & Abstract" / "Preprint: Title & Abstract" under the same "Error" window, nothing written. The assigned Section editor / Series editor / Moderator was offered the same buttons and their "Decline Submission" got the same 401; the Site Administrator (holding Journal Manager) was offered the same buttons. No server error.
+
+<a id="fn-a18"></a>
+**f-a18** — The panel's body is ui-library `src/components/Modal/SideModalLayoutMenu2Columns.vue`: a 16rem menu, the content and a `w-96` column side by side under `min-w-fit` (549 pixels on a publication page, 1063 on a stage page), below a header whose row of buttons (`WorkflowPage.vue` header slots, note f) does not wrap; the header sits outside the panel's scrolling area, which takes what height is left. A separate fault from the back office's side menu at the same zoom, whose reach section names it (`docs/issues/pkp-lib-12559-backend-no-reflow-at-400-zoom.md`, "Reach"; pkp/pkp-lib#12559). Live-probed 2026-12-18 (Rules 1, 6, 7; OJS, OMP, OPS `main` at ojs 4c408499cf, lib/pkp 1053851c56, ui-library e54cd430; scratch contexts, two runs; kept check `shared/playwright/checks/U24/I1218/i1218.js`, phase `zoom`; a viewport of 320 × 256 CSS pixels standing for a 1280 × 1024 window at 400 %, with 640 × 512 for 200 % and 1280 × 1024 as control): the Journal Manager on a published submission resting in Done, one in Copyediting (OPS: a queued preprint) and one at the Submission stage (OJS, OMP), and the Author on the published one. At 400 % the panel was 298 pixels wide at x 22; its scroll width 623 (OJS, OPS) and 770 (OMP) on the published submission, 481 / 628 in Copyediting and 473 on the queued preprint, 381 / 528 on the Submission stage (OJS / OMP), 298 for the Author; the header 201 to 233 pixels tall in a 256-pixel viewport, the scrolling area below it 0 pixels tall on every read; a mouse-wheel turn over the panel left its scroll position at 0, scrolling the page left the header buttons where they were; header buttons outside the window but the first: "View" (193–252) shown, "Activity Log", "Library", (OMP "Monograph"), "Return to Workflow" (to 645; OMP 792) outside; focusing the last header button did not bring it into view. At 200 % the scrolling area was 191 pixels tall, the menu and page reachable, and only "Return to Workflow" outside (506–668; OMP 653–815). At 1280 × 1024 everything fitted (panel 1190 wide, scrolling area 795). Not driven on `stable-3_5_0` (its probe servers were stopped); 3.5's `SideModalLayoutMenu2Columns.vue` has the same layout in the code, and the pkp-lib-12559 report's walk of 2026-12-11 read the same overflow there.
+
 <a id="fn-omp2"></a>
 **f-omp2** — Note h: `useWorkflowNavigationConfigOMP.js::getPublicationItemsEditorial()` pushes `media` before the settings-gated pages and outside the `permissions.canAccessProduction` block; `…OJS.js` and `…OPS.js` push it inside that block. Live-probed 2026-09-02: `assistant.rita` as Funding Coordinator on a monograph in External Review Round 1 saw "Title & Abstract", "Contributors", "Chapters", "Metadata", "Publication Formats", "Media", "References", "Funding" and no "Catalog Entry" or "Permissions & Disclosure"; the same role on a journal article in Review Round 1 saw "Title & Abstract", "Contributors", "Metadata", "References", "Funding", "JATS XML" and no "Media".
 
@@ -2036,12 +2113,12 @@ Issue report: [docs/issues/U24-OPS3-preprint-draft-labelled-production.md](../is
 <a id="fn-ops4"></a>
 **f-ops4** — Note b (the OPS author's draft) and note i (the OPS author always lands on "Title & Abstract", whose form is served by a publication component route guarded by `SubmissionCompletePolicy`); on a journal or press the author's draft lands on the Submission stage entry, whose panels make no guarded request. Live-probed 2026-09-02 (OPS, `author.alex`, `dashboard/mySubmissions?workflowSubmissionId={draft}`): panel with bubble "Production", heading "Preprint: Title & Abstract" and the author's page list, an "Error" dialog "Workflow access for incomplete submission is restricted." / "OK" on top, the page's own request answering 401; after "OK" the panel stayed on the same heading. The Journal Manager opening the same draft on OPS, and the author opening theirs on OJS and OMP, got no dialog. The old author-dashboard link reaches the same panel (*[My Submissions](U22-my-submissions.md#a5)*).
 
-<a id="fn-ops5"></a>
-**f-ops5** — Walked 2026-10-02, OPS `main` (ops c8af945bb7, lib/pkp 3dc90c81a6, ui-library 280f98c5), PKP's default test dataset (pkp/datasets e8dafbc, PostgreSQL), by `WALK=act` of `shared/playwright/checks/issues/preprint-draft-labelled-production/walk.js`: `ccorino` began "u24d draft" in "Make a Submission" and left the wizard; `dbarnes` typed `dashboard/editorial?workflowSubmissionId={id}`; the panel opened (bubble "Production", [OPS3](#ops3)) and offered "Post the preprint" and "Decline Submission"; pressing "Post the preprint" opened an "Error" window "Workflow access for incomplete submission is restricted." / "OK". The same buttons were offered with the OPS3 report's fix applied. Recorded in the OPS3 issue report's Impact and Evidence ([docs/issues/U24-OPS3-preprint-draft-labelled-production.md](../issues/U24-OPS3-preprint-draft-labelled-production.md)). Not driven: "Decline Submission" on a draft, the Moderator, an OJS or OMP draft's decision buttons, and `stable-3_5_0`. The refusal's request was not traced; the message is `user.authorization.submission.incomplete.workflowAccessRestrict`, the `SubmissionCompletePolicy` denial of notes b and f-ops4. Live-probed 2026-11-19 (drift sweep; OPS, two runs, scratch server; the Journal Manager): pressing "Post the preprint" on a draft's "Production" entry moved the panel to "Preprint: Title & Abstract" (`workflowMenuKey=publication_{id}_titleAbstract`), where "Error" / "Workflow access for incomplete submission is restricted." / "OK" opened; the same dialog opens on pressing "Title & Abstract" directly (A3).
-
 <a id="fn-ops6"></a>
 **f-ops6** — On OPS the "Post the preprint" action moves the panel to the preprint's "Title & Abstract" page (`workflowMenuKey=publication_{id}_titleAbstract`), where posting starts; for this reader the editorial publication items are not built (`canAccessPublication` false, notes h and r), so the move has no page to land on and nothing happens. The decision buttons render through the manager fallback of note f-a13. Live-probed 2026-10-19 (Rule 20; OPS `main`, `ccorino` given "Preprint Server manager", preprint 1 in Production, assigned as its Author, with the moderators `dbuskins` and `sberardo`; two runs, as note r): "Post the preprint" and "Decline Submission" on "Production"; pressing "Post the preprint" opened no window and no notice and left `workflowMenuKey=workflow_5`; control `dbarnes` (Preprint Server manager, not an author of it): the same press went to `workflowMenuKey=publication_1_titleAbstract`, "Preprint: Title & Abstract". "Decline Submission" was not pressed. No request failed and no page error was logged.
 Issue report: [pkp-e2e#1041](https://github.com/pkp/e2e/issues/1041) ([docs/issues/U24-A12-A13-OPS6-author-editor-editorial-view-refused.md](../issues/U24-A12-A13-OPS6-author-editor-editorial-view-refused.md)).
+
+<a id="fn-ops7"></a>
+**f-ops7** — Note f: `workflowConfigEditorialOPS.js::getHeaderItems()` adds "Preview" when the submission is not published and its stage is Copyediting or Production, and a preprint server creates every submission at Production (note f-ops3), so a draft qualifies; the button opens `submission.urlPublished`, which for an unpublished preprint the reader's page refuses. Live-probed 2026-12-18 (Rule 6; OPS `main`, scratch server, two runs; kept check `shared/playwright/checks/U24/I1218/i1218.js`, phases `draft` and `draftpv`): a `submitted: false` draft opened at `dashboard/editorial?workflowSubmissionId={id}` showed the header "Preview", "Activity Log", "Library" for the Journal Manager, the assigned Moderator and `admin`; the Journal Manager's "Preview" opened `…/en/preprint/view/{id}` in the same tab (one page in the context), answered HTTP 404 with the bare body "404 Not Found" and no preview notice. On OJS and OMP the same draft sat at the Submission stage with "Activity Log", "Library" (OMP also "Monograph") and no "Preview".
 
 ## Reference — entry points & surfaces
 

@@ -21,8 +21,8 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * A5, A6, A9, A11, A12, A13, A14, OPS3, OPS6 (🐞); A1, A2, A3, A4, A7, A8,
- * A16, OPS2, OPS4, OPS5 (❓); OMP2, OMP3 (no preprint-server surface).
+ * A5, A6, A9, A11, A12, A13, A14, A18, OPS3, OPS6, OPS7 (🐞); A1, A2, A3, A4, A7, A8,
+ * A16, A17, OPS2, OPS4 (❓); OMP2, OMP3 (no preprint-server surface).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own preprint with a unique

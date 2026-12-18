@@ -12,7 +12,7 @@
  * as the contract, a ❓ is parked, not a gap): A1 ❓, A2 ❓, A3 ❓, A4 ❓,
  * A5 🐞, A6 🐞, A7 ❓, A8 ❓, A9 🐞, A11 🐞, A12 🐞, A13 🐞, A14 🐞, A16 ❓
  * (its missing sentence; S17 reads the decision buttons only), OMP1 ✅,
- * OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓, OPS5 ❓, OPS6 🐞.
+ * OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓, OPS6 🐞, OPS7 🐞, A17 ❓, A18 🐞.
  * The spec's Coverage section records everything else left out.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster are

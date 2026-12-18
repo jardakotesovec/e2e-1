@@ -19,7 +19,7 @@
  * the Submission stage only, never on a round, and presses no decision),
  * A14 🐞, A16 ❓ (S17 asserts only that no decision button shows, never
  * what shows in its place), OMP1 ✅, OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓,
- * OPS5 ❓, OPS6 🐞. The spec's Coverage section records everything else left
+ * OPS6 🐞, OPS7 🐞, A17 ❓, A18 🐞. The spec's Coverage section records everything else left
  * out.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster are
