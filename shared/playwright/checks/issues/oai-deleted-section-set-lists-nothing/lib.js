@@ -12,8 +12,10 @@ const controls = (page) => page.locator('[data-cy="workflow-controls-right"]');
 
 /** Per app: the workflow page that holds "Section" (its menu key and its name on `main` / on 3.5) and the publish word. */
 const WORDS = {
-    ojs: {key: 'issue', page: {main: 'Publication Settings', old: 'Issue'}, publish: /^(Schedule For Publication|Publish)$/},
-    ops: {key: 'preprintEntry', page: {main: 'Preprint entry', old: 'Preprint entry'}, publish: /^Post$/},
+    ojs: {key: 'issue', page: {main: 'Publication Settings', old: 'Issue'}, publish: /^(Schedule For Publication|Publish)$/,
+        noun: 'Journal', hosted: 'Hosted Journals', table: 'Journals', create: 'Create Journal', unpublish: 'Unpublish'},
+    ops: {key: 'preprintEntry', page: {main: 'Preprint entry', old: 'Preprint entry'}, publish: /^Post$/,
+        noun: 'Server', hosted: 'Hosted Servers', table: 'Servers', create: 'Create Server', unpublish: 'Unpost'},
 };
 
 /** One OAI address read as a harvester (no session): the error, the record headers, the sets with their names. */
@@ -85,12 +87,13 @@ async function deleteSection(page, title) {
 }
 
 /**
+ * openPublicationPage: a submission's workflow on the publication page that holds "Section"; setSection: there, "Section" chosen.
  * A submission's workflow on the publication page that holds "Section" ("Publication Settings" on
  * OJS, "Issue" on OJS 3.5, "Preprint entry" on OPS): the section chosen by its title, "Save".
  * On `main` the page is reached as a person does, by its entry in the workflow's menu; on 3.5 by
  * the entry's address (its key, `publication_issue` / `publication_preprintEntry`).
  */
-async function setSection(page, app, sid, title) {
+async function openPublicationPage(page, app, sid) {
     const w = WORDS[app.name];
     const old = !!app.line && app.line !== 'main';
     const base = `/index.php/publicknowledge/en/dashboard/editorial?workflowSubmissionId=${sid}`;
@@ -105,6 +108,13 @@ async function setSection(page, app, sid, title) {
         await entry.click();
         await idle(page).catch(() => {});
     }
+    return old ? w.page.old : w.page.main;
+}
+
+async function setSection(page, app, sid, title) {
+    const w = WORDS[app.name];
+    const old = !!app.line && app.line !== 'main';
+    await openPublicationPage(page, app, sid);
     const sel = page.locator('select[name="sectionId"]').first();
     await sel.waitFor({state: 'visible', timeout: T});
     await sleep(800);
@@ -153,4 +163,53 @@ async function publish(page, app) {
     return out;
 }
 
-module.exports = {T, sleep, flat, WORDS, ask, line, sectionsTab, setAbbreviation, createSection, deleteSection, setSection, publish};
+// The next two were copied from oai-own-address-loses-deleted-records/lib.js (U19 A1's walk), so
+// this folder stays self-contained.
+
+/**
+ * Administration › Hosted Journals (Servers) › "Create …", filled, "Enable this journal to appear
+ * publicly on the site" ticked, saved. Returns the save's status.
+ */
+async function createPublicContext(page, app, {name, initials, path: urlPath, email}) {
+    const {HostedJournalsPage} = require('../../../pages/HostedJournalsPages.js');
+    const hosted = new HostedJournalsPage(page, WORDS[app.name]);
+    await page.goto(app.url('/index.php/index/en/admin/contexts'));
+    await hosted.expectOpen();
+    const win = await hosted.openCreate();
+    await win.type(win.title('en'), name);
+    await win.type(win.initials('en'), initials);
+    await win.type(win.contactName, name);
+    await win.type(win.contactEmail, email);
+    await win.country.selectOption({label: 'Canada'});
+    await win.type(win.path, urlPath);
+    if (await win.languageBox('en').count()) {
+        await win.setBox(win.languageBox('en'), true);
+        await win.setBox(win.primaryChoice('en'), true);
+    }
+    await win.setBox(win.enableBox, true);
+    const r = await win.pressSave();
+    await page.waitForURL(/\/admin\/wizard\/\d+/, {timeout: T}).catch(() => {});
+    return r.status();
+}
+
+/** A submission's workflow › "Unpublish" ("Unpost"), confirmed. Returns the request's status and the question asked. */
+async function unpublish(page, app, ctx, sid) {
+    const word = WORDS[app.name].unpublish;
+    await page.goto(app.url(`/index.php/${ctx}/en/dashboard/editorial?workflowSubmissionId=${sid}`));
+    await idle(page).catch(() => {});
+    const button = page.getByRole('dialog').getByRole('button', {name: word, exact: true}).first();
+    await button.waitFor({timeout: T});
+    await sleep(1000);
+    await button.click();
+    const win = page.getByRole('dialog').filter({hasText: /Are you sure/}).last();
+    await win.waitFor({timeout: T});
+    const question = flat(await win.innerText(), 300);
+    const w = page.waitForResponse((x) => /\/unpublish/.test(x.url()) && x.request().method() !== 'GET', {timeout: T}).catch(() => null);
+    await win.getByRole('button', {name: word, exact: true}).click();
+    const r = await w;
+    await idle(page).catch(() => {});
+    await sleep(1000);
+    return {status: r ? r.status() : null, question};
+}
+
+module.exports = {T, sleep, flat, WORDS, ask, line, sectionsTab, setAbbreviation, createSection, deleteSection, setSection, publish, createPublicContext, unpublish, openPublicationPage};

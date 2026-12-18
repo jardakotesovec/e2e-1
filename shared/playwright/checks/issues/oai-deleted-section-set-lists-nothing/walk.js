@@ -20,18 +20,25 @@
 // only with the fix of U19 A20 beside this one), and a second journal (server), "Second Journal
 // u19a19", path u19a19b, created on Administration > Hosted Journals: at its address the first
 // journal's sets must list nothing.
+// A section first named by its number (added 2026-12-18, after pkp/pkp-lib#13144), continuing; the
+// report numbers these steps 11-14 (its steps 11 and 12 are not the reads 11 and 12 here):
+//  13. "Sections" › "Articles" ("Preprints") › "Edit": "Abbreviation" "+", "Save"; ListSets names it "{path}:section-{id}"
+//  14. the submission's page of step 6: "Schedule For Publication" ("Post"), confirmed; "Unpublish" ("Unpost"), confirmed;
+//      set=publicknowledge:section-{id} (control: lists the deleted record)
+//  15. "Sections" › "Articles" ("Preprints") › "Edit": "Abbreviation" ARTZ (PREZ), "Save"
+//  16. ListSets; ListRecords with set=publicknowledge:section-{id}, and with set=publicknowledge:ARTZ (PREZ)
 //
-// Reset first:  npm run fleet-prep -- --feature issues-a19 --dataset 1 --reset
-// Run (main):   PROBE_FEATURE=issues-a19 PROBE_AGENT=a19 node bin/probe.js ojs,ops shared/playwright/checks/issues/oai-deleted-section-set-lists-nothing/walk.js
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-a19-3_5 --dataset 1 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-a19-3_5 PROBE_AGENT=a19 node bin/probe.js ojs,ops shared/playwright/checks/issues/oai-deleted-section-set-lists-nothing/walk.js
+// Reset first:  npm run fleet-prep -- --feature issues --dataset 1 --reset
+// Run (main):   PROBE_FEATURE=issues PROBE_AGENT=walk node bin/probe.js ojs,ops shared/playwright/checks/issues/oai-deleted-section-set-lists-nothing/walk.js
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-3_5 --dataset 1 --reset
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-3_5 PROBE_AGENT=walk node bin/probe.js ojs,ops shared/playwright/checks/issues/oai-deleted-section-set-lists-nothing/walk.js
 const {forEachApp, launch, signIn, record} = require('../../../probe');
-const {unpublish, createPublicContext, WORDS} = require('../oai-own-address-loses-deleted-records/lib');
 const L = require('./lib');
+const {unpublish, createPublicContext, WORDS} = L;
 
 const APPS = {
-    ojs: {id: 17, section: 'Articles', abbrev: 'ART', renamed: 'ARTX'},
-    ops: {id: 19, section: 'Preprints', abbrev: 'PRE', renamed: 'PREX'},
+    ojs: {id: 17, section: 'Articles', abbrev: 'ART', renamed: 'ARTX', third: 'ARTZ'},
+    ops: {id: 19, section: 'Preprints', abbrev: 'PRE', renamed: 'PREX', third: 'PREZ'},
 };
 const NEW = {title: 'Notes u19a19', abbrev: 'U19A19', path: 'u19a19'};
 const CTX = 'publicknowledge';
@@ -113,7 +120,26 @@ forEachApp(async (app) => {
         await read(`12 second: set ${SECOND}`, SECOND, `${LIST}&set=${SECOND}`);
         await read(`12 site-wide: set ${SECOND}:${NEW.abbrev}`, 'index', `${LIST}&set=${SECOND}:${NEW.abbrev}`);
         await read(`12 site-wide: set ${CTX}:${NEW.abbrev}:x`, 'index', `${LIST}&set=${CTX}:${NEW.abbrev}:x`);
-        await read('12 second: no set (U19 A1 on OJS)', SECOND, LIST);
+        await read('12 second: no set', SECOND, LIST);
+        // 13-16: a section first named by its number, then given an abbreviation
+        fact('13 abbreviation +', await L.setAbbreviation(page, A.section, '+'));
+        const sets13 = await read('13 ListSets', CTX, 'verb=ListSets');
+        const numbered = ((sets13.sets || []).find((s) => /:section-\d+ = /.test(s) && s.endsWith(`= ${A.section}`)) || '').split(' = ')[0];
+        fact('13 numbered set', numbered || null);
+        if (!numbered) throw new Error('no "{path}:section-{id}" set listed for the section');
+        fact('14 page', await L.openPublicationPage(page, app, A.id));
+        fact('14 publish', await L.publish(page, app));
+        fact('14 unpublish', await unpublish(page, app, CTX, A.id));
+        await read(`14 set ${numbered} (section still so named)`, CTX, `${LIST}&set=${numbered}`);
+        fact('15 abbreviation', await L.setAbbreviation(page, A.section, A.third));
+        await read('16 ListSets', CTX, 'verb=ListSets', true);
+        await read(`16 set ${numbered} (the deleted record's)`, CTX, `${LIST}&set=${numbered}`, true);
+        await read(`16 site-wide set ${numbered}`, 'index', `${LIST}&set=${numbered}`);
+        await read(`16 ListIdentifiers set ${numbered}`, CTX, `verb=ListIdentifiers&metadataPrefix=oai_dc&set=${numbered}`);
+        await read(`16 set ${A.third} (the section's now)`, CTX, `${LIST}&set=${CTX}:${A.third}`);
+        await read('16 control: journal set', CTX, `${LIST}&set=${CTX}`);
+        await read(`16 neighbour: set ${CTX}:section-999999`, CTX, `${LIST}&set=${CTX}:section-999999`);
+        await read(`16 second: set ${numbered}`, SECOND, `${LIST}&set=${numbered}`);
     } catch (e) {
         f.error = String(e.stack || e.message).slice(0, 800);
         console.log(`[walk] ${app.name} ERROR ${f.error}`);

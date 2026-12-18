@@ -1812,7 +1812,6 @@ withdrawn article and is not told. The journal's own set and a list
 without a set do carry the deleted records. A press's series were not
 checked on screen.
 Basis: probe, 2026-10-01. <sup>f-a19</sup>
-Report: refresh owed — pkp/pkp-lib#13144 (ojs `2fa13d285b`, ops `f25ed30cfb`, 2026-12-16) names the set of a section whose abbreviation leaves nothing "{journal path}:section-{section ID}" and makes `OAIDAO::getSetJournalSectionId()` (OJS) and `getSetServerSectionId()` (OPS) match a set through `OAIDAO::setSpec()`; the fold of 2026-12-16 saw a section named that way and then given an abbreviation leave its earlier deleted records in the old set, which lists nothing, a path the report's reach does not list (2026-12-16)
 
 <a id="a20"></a>
 **A20 — Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say** {OJS OPS} · 🐞 · low.
