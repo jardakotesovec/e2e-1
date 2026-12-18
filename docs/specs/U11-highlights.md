@@ -200,6 +200,30 @@ filled. <sup>d</sup> <sup>e</sup>
     Journal Manager and the Site Administrator and refused to a visitor
     who is not signed in. The panel never reads one highlight on its own,
     so no screen meets this. <sup>p</sup>
+16. **A press upgraded from OMP 3.4** {OMP}. OMP 3.4 promoted books and
+    series on a press's home page with "spotlights", where 3.5 has
+    highlights; OJS and OPS had none. The upgrade to 3.5 or later turns
+    each spotlight it keeps (Rule 16a) into one of the press's highlights,
+    in the spotlights' order. Each carries the spotlight's title and
+    description in every language the spotlight had them, "Read More" as
+    "Button Label" in every form language ("En lire davantage" in
+    French), and as "URL" the full address of a catalog page in English,
+    whatever language the visitor reads in. It has no picture when the
+    series or book it opens has none. <sup>q</sup>
+
+16a. **Which spotlights the upgrade keeps** {OMP}. A book's spotlight
+    should become a highlight that opens that book's page, and a series'
+    spotlight one that opens that series' page. Instead the upgrade keeps
+    a book's spotlight only when a series has the same number as the book
+    (the number the upgrade's messages below print), and the highlight
+    then opens that series' page; it keeps a series' spotlight only when a
+    published book has the same number as the series, and the highlight
+    then opens that book's page ⚠ [OMP1](#omp1). Every other spotlight is
+    dropped. Nothing on the press's screens says so; only the upgrade's
+    output does, one line per spotlight: "Unable to upgrade spotlight {id}
+    to a highlight because the series {id} does not exist in the press
+    {id}." or "Unable to upgrade spotlight {id} to a highlight because the
+    submission {id} does not exist in the press {id}." <sup>q</sup>
 
 ## Side effects
 
@@ -471,6 +495,10 @@ Left out of the scenarios above, by reason:
     `main`): the Site Administrator adds and orders a site
     highlight on a two-journal site, and a signed-out visitor sees it as
     the site's carousel with its button [other 2026-11-05]
+  - the guard for OMP1 (Rules 16, 16a) {OMP}: once fixed, a press
+    upgraded from OMP 3.4 with a book's and a series' spotlight has two
+    highlights, each with the spotlight's title, "Read More" and a button
+    opening the same book or series; waits for the fix [incidental 2026-12-18]
 - **Nothing new to test**:
   - a file over the server's upload limit refused in the "Image" box
     (Fields): the same box's refusal scenario 1 meets with a text file,
@@ -507,6 +535,9 @@ Left out of the scenarios above, by reason:
     the old one; Rule 10)
   - A12 (past 100 highlights, an add or a "Save Order" leaving the list
     at its first 100 rows until a reload; Rule 5)
+  - OMP1 (a press upgraded from OMP 3.4 losing its book and series
+    spotlights or getting them as highlights of the wrong series or
+    book; Rule 16a)
 - **No seed**:
   - a one-journal site with no site "Highlights" tab (Rule 12): the
     install stops being a one-journal site once its first scratch journal
@@ -537,6 +568,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A10](#a10) | Through the programming interface, a highlight cannot be read back from the address listed with it: a journal's points at the site, where every read fails | 🐞 | low · crash: server | issues (claude), 2026-11-09 — re-verified |
 | [A11](#a11) | A manager's refused replacement picture deletes a highlight's old picture and leaves its home page slide empty | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
 | [A12](#a12) | Highlights list shows only its first 100 rows after adding a highlight or saving the order | 🐞 | low | issues (claude), 2026-11-09 — re-verified |
+| [OMP1](#omp1) | A press upgraded from OMP 3.4 loses its book and series spotlights, or gets them as highlights of the wrong series or book | 🐞 | user-visible | — |
 | [A2](#a2) | "URL" accepts any text although its hint asks for a full web address, so a slide's button can point nowhere | ❓ | user-visible | — |
 | [A6](#a6) | The carousel's dots do nothing when pressed and have no name for a screen reader | ❓ | minor | — |
 | [A8](#a8) | A refused "Save Order" (an empty list, or a listed highlight deleted in another tab) shows the generic "An unexpected error has occurred…" dialog | ❓ | minor | — |
@@ -705,6 +737,21 @@ API that answers at most 100 highlights, and the page replaces its rows
 with that answer.
 Basis: probe, 2026-11-06; 2026-11-09. <sup>f-a12</sup>
 
+### OMP
+
+<a id="omp1"></a>
+**OMP1 — A press upgraded from OMP 3.4 loses its book and series spotlights, or gets them as highlights of the wrong series or book** · 🐞 · user-visible.
+A Press Manager whose press is upgraded from 3.4 expects each spotlight
+to become a highlight that opens the same book or series. Instead a
+book's spotlight is dropped unless a series happens to share the book's
+number, and then becomes a highlight whose "Read More" button opens that
+series; a series' spotlight is dropped unless a published book happens
+to share the series' number, and then opens that book (Rule 16a).
+Nothing on the press's screens says spotlights were dropped; only the
+upgrade's output names them. Series numbers are small, so on an older
+press a series' spotlight most often lands on one of its first books.
+Since: 2023-10-11 · Basis: probe, 2026-12-18. <sup>f-omp1</sup>
+
 ### Retired
 
 <a id="a7"></a>
@@ -741,7 +788,8 @@ lib/pkp controller. No app overrides `getHighlightsListPanel()`. Nothing on eith
 offers a schedule, a toggle or a visibility choice, and the record has no such property: `lib/pkp/schemas/highlight.json`
 has nine properties (`_href`, `contextId`, `description`, `id`, `image`,
 `sequence`, `title`, `url`, `urlText`) and nothing else. The migration
-`I9262_Highlights` dates the feature to the 3.5 line. Code read
+`I9262_Highlights` dates the feature to the 3.5 line; on OMP it also
+turns a 3.4 press's spotlights into highlights (Rules 16, 16a; OMP1). Code read
 2026-09-16. Live-probed 2026-09-16 (Purpose; Rules 5, 14), OJS, OMP and
 OPS: the side tab reads "Highlights", fifth under Setup between
 "Announcements" and "Lists" (fourth on OPS, whose Setup has no
@@ -1121,6 +1169,51 @@ and OPS: the panel's "Save" sends the add to `{journal}/api/v1/highlights`
 (answered 200), and the journal's list reads from the same address
 (note f-a10).
 
+<a id="fn-q"></a>
+**q — the upgrade from OMP 3.4.** OMP's
+`APP\migration\upgrade\v3_5_0\I9262_Highlights::up()` (after lib/pkp's
+migration of the same name, which creates the highlights tables) walks
+3.4's `spotlights` rows: a kept spotlight becomes a highlight of its
+press, `sequence` from `getNextSequence()` in the order the rows are
+read, `url` built by the dispatcher as the press's
+`catalog/series/{path}` or `catalog/book/{urlPath or id}` page;
+`migrateSettings()` copies every `spotlight_settings` row (`title`,
+`description`, per locale) and adds `urlText` `common.readMore` in each
+of the press's `supportedFormLocales`. A series' `image` or a book's
+`coverImage` (the primary locale's first) is copied into the public
+files' `highlights/` folder as the picture when there is one (code only:
+the probe's series and books had none). The step then drops
+`spotlight_settings` and `spotlights` and deletes the press setting
+`displayInSpotlight`. OJS and OPS 3.4 have no `classes/spotlight/`, so
+their upgrade has nothing to convert. Code read 2026-12-18, OMP `main`
+`c0cae0ae9` and `stable-3_5_0` `1cd9cfbb7` (the file byte-identical).
+Live-probed 2026-12-18 (Rules 16, 16a), OMP `main` and
+`stable-3_5_0`, twice each: PKP's stable-3_4_0 dataset loaded
+un-upgraded (press `publicknowledge`, English and French), four
+spotlights written as 3.4's `SpotlightDAO` stores them (English and
+French titles, an English description): 21 a book spotlight on book 14
+(published; no series 14), 22 a series spotlight on series 2 "Political
+Economy" (book 2 not published), 23 a book spotlight on book 5 "Bomb
+Canada and Other Unkind Remarks in the American Media" (published;
+series 5 "Psychology" exists), 24 a series spotlight on series 5. The
+upgrade exited 0 ("Successfully upgraded to version 3.6.0.0" on `main`,
+"3.5.0.7" on 3.5) and logged "Unable to upgrade spotlight 21 to a
+highlight because the series 14 does not exist in the press 1." and
+"Unable to upgrade spotlight 22 to a highlight because the submission 2
+does not exist in the press 1."; the spotlight tables were gone and two
+highlights remained, both of the press: "Book 5 spotlight" with "URL"
+`…/index.php/publicknowledge/en/catalog/series/psy` and "Series 5
+spotlight" with `…/publicknowledge/en/catalog/book/5`. Settings ›
+Website › Setup › Highlights, as the press manager `rvaca` and as
+`admin`, listed exactly those two rows in that order; each "Edit
+Highlight" showed Title, Description, URL, Button Label, Image (empty)
+and Save, "Title" and "Button Label" "2/2 languages completed",
+"Description" "1/2", "Button Label" "Read More" and, behind "French",
+"En lire davantage". Signed out, the press's home page showed the two
+slides with "Read More" buttons opening the Psychology series page and
+the book "Bomb Canada and Other Unkind Remarks in the American Media"
+(both answered 200). Kept check `shared/playwright/checks/U11/I1218/i1218.js`.
+
 <a id="fn-s1"></a>
 **s1 — scenario 1 seeding.** `POST scenarios/context` with `users[]`
 `manager`, `sectionEditor`, `author` and `reader` (passwords: the
@@ -1413,6 +1506,24 @@ nothing (code). The fix (the cap dropped in `getMany()` and `order()`)
 tried on `main`.
 Issue report: [pkp-e2e#1088](https://github.com/pkp/e2e/issues/1088) ([docs/issues/U11-A12-highlights-list-drops-past-100.md](../issues/U11-A12-highlights-list-drops-past-100.md)).
 
+<a id="fn-f-omp1"></a>
+**f-omp1 — OMP1 evidence.** OMP `I9262_Highlights::up()` tests
+`$row->assoc_type === self::SPOTLIGHT_TYPE_BOOK` (3) and sends that
+branch to the `series` lookup by `series_id = assoc_id`, building a
+`catalog/series` address; every other type, `SPOTLIGHT_TYPE_SERIES` (4)
+included, goes to the `submissions` lookup by `submission_id = assoc_id`
+(published only), building a `catalog/book` address. 3.4's
+`Spotlight::getSpotlightItem()` reads type 3 as a book and 4 as a
+series, so each branch body is right for the other type: the test
+should name `SPOTLIGHT_TYPE_SERIES` (the fix). The test dates from
+`328d82267` (2023-10-11, pkp/pkp-lib#9262) and is in every 3.5.0 tag
+(`3_5_0-0` to `3_5_0-7`); byte-identical on `main` and `stable-3_5_0`.
+Live-probed 2026-12-18 as note q tells, OMP `main` `c0cae0ae9` and
+`stable-3_5_0` `1cd9cfbb7`, twice each: book spotlight 21 (no series 14)
+and series spotlight 22 (book 2 unpublished) dropped with the two log
+lines; book spotlight 23 kept as a highlight opening series 5's page,
+series spotlight 24 kept as one opening book 5's page.
+
 ## Reference — entry points & surfaces
 
 | Entry | Path | Atom |
@@ -1458,6 +1569,8 @@ Issue report: [pkp-e2e#1088](https://github.com/pkp/e2e/issues/1088) ([docs/issu
   `getSwiperI18n()`), `js/main.js`, `styles/components/swiper.less`.
 - `lib/pkp/classes/services/PKPContextService.php` (`delete()`) — the
   journal-deletion cascade.
+- `omp/classes/migration/upgrade/v3_5_0/I9262_Highlights.php` — a 3.4
+  press's spotlights turned into highlights on upgrade (Rules 16, 16a).
 - Strings: `lib/pkp/locale/en/manager.po` (`manager.highlights.*`),
   `common.po` (`common.highlights`, `common.order`, `common.orderUp`,
   `common.orderDown`, `common.altText`, `common.upload.*`),
