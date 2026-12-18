@@ -70,7 +70,7 @@ list of completed reviews appears is owned by
 | **See declined and cancelled rows** | • Review managers, and assistant-level participants assigned to the review stage, with the rows' entries (Rule 3). Any other assistant-level participant (a Copyeditor) gets neither row <sup>a</sup> |
 | **Add a reviewer** (search & select, "Add Reviewer") | • Review managers: on any round, including past rounds, using the search, the filters, the list's further pages and the selection<br>• Assistant-level participants: on any round, including past rounds, but only by selecting from the list as the window opens. The search, the filters and the list's further pages answer "Error" / "The current role does not have access to this operation." / "OK" ⚠ [A51](#a51)<br>• The past-round oddity is recorded with the [→ round machinery](U26-review-stage-and-rounds.md#rounds) <sup>a</sup> |
 | **"Create New Reviewer" / "Enroll Existing User"** | • Journal Manager, Editor, assigned Section Editor and Guest Editor: the two links inside the Add Reviewer window. A Site Administrator's access runs through such a journal role (see the preamble)<br>• Assistant-level participants: the two links never appear <sup>a</sup> |
-| **Manage an assignment** (row actions: "Read Review", "Send Reminder", "Thank Reviewer", "Revert Decision", and the menu's "Review Details", "Edit", "Unassign Reviewer"/"Cancel Reviewer", "Email Reviewer", "History", "Resend Review Request", "Log Response", "Reinstate Reviewer") | • Review managers and assistant-level participants, depending on the assignment's state. Rule 3 says when each action appears and in which order the menu lists them; the operations are Rules 12–21; the Email Reviewer window is described under Fields<br>• Inside the Review Details window (Rules 14a–14d): the rating stars and "Mark as Complete" work for both groups. Saving in "Modify Review" is a review manager's. An assistant-level participant is offered the button, its dialog and the edit window all the same, but "Save Changes" answers "Error" / "The current role does not have access to this operation." / "OK" and nothing is saved ⚠ [A31](#a31) <sup>a</sup> |
+| **Manage an assignment** (row actions: "Read Review", "Send Reminder", "Thank Reviewer", "Revert Decision", and the menu's "Review Details", "Edit", "Unassign Reviewer"/"Cancel Reviewer", "Email Reviewer", "History", "Resend Review Request", "Log Response", "Reinstate Reviewer") | • Review managers and assistant-level participants, depending on the assignment's state. Rule 3 says when each action appears and in which order the menu lists them; the operations are Rules 12–21; the Email Reviewer window is described under Fields<br>• Inside the Review Details window (Rules 14a–14d): the rating stars and "Mark as Complete" work for both groups. Saving in "Modify Review" is a review manager's. An assistant-level participant is offered the button, its dialog and the edit window all the same, but "Save Changes" answers "Error" / "The current role does not have access to this operation." / "OK" and nothing is saved, while the same window's "Upload" (Rule 14b) works for them and the file is kept ⚠ [A31](#a31) <sup>a</sup> |
 | **"Editorial Notes"** | • Site Administrator, Journal Manager, Editor, Section Editor, Guest Editor: about a user holding a Reviewer role. They never meet their own row, because a reviewer of the submission is kept off its stages (see the preamble)<br>• Assistant-level participants: the entry is absent <sup>l</sup> |
 | **"Login As" the reviewer** | • Whoever may impersonate that reviewer. The row entry appears only then. The rule is [→ who may impersonate whom](U01-login-and-sessions.md#who-may-impersonate) <sup>l</sup> |
 | **Author on the workflow screen** | • None of the above. An assigned Author gets none of these entries, even when they also hold an editorial role on the submission, because the panel itself is absent (see the preamble). The server-side refusals behind that, including the read operations for anonymous review types, are recorded in the footnote <sup>a</sup> |
@@ -390,14 +390,27 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     "Declaration" reads "I do not have any competing interests", or "I may
     have competing interests" followed by "Competing Interests" and the
     statement. Where nothing was answered, "Declaration" reads "-": on a
-    request not yet reviewed (Rule 14c), and on a review an editor
+    request whose reviewer has not yet answered step 1 of their review
+    (Rule 14c), and on a review an editor
     submitted without recording an answer (Rule 14d). Without a
     policy and without an answer the group is absent. Next come the
-    "Reviewer Comments": the review form answers, or "For author and editor" and,
-    separately, the editor-only comments, headed "For editor" {OJS} /
-    "For editor only" {OMP}. A "Drop-down box" question the reviewer left
-    blank reads there as the question's first option ⚠ [A57](#a57). It
-    shows the "Reviewer Files" the reviewer attached, read-only. {OJS} It also shows a
+    "Reviewer Comments": "For author and editor" and, separately, the
+    editor-only comments, headed "For editor" {OJS} / "For editor only"
+    {OMP}. On a review with a review form, the form stands in place of
+    both comment blocks, and no "Reviewer Comments" heading shows: the
+    form's title, the line "The questions this journal asks reviewers to
+    answer." ([OMP6](#omp6) on a press) and each question with its
+    answer. A "Drop-down box"
+    question the reviewer left blank reads there as the question's first
+    option ⚠ [A57](#a57). The "Reviewer Files" group follows, read-only:
+    the files the reviewer attached and any an editor added in "Modify
+    Review" (Rule 14b). Each file's name is a link that downloads it. Its
+    row's "More Actions" holds one entry, "More Information", which opens
+    the file's [→ "Information Center"](U36-submission-files.md#more-information)
+    window; an assistant-level participant meets two browser alerts there
+    and a "History" tab that stays at "Loading"
+    ⚠ [→ Submission files A3](U36-submission-files.md#a3),
+    [A27](U36-submission-files.md#a27). {OJS} It also shows a
     display-only "Reviewer Recommendation" group, so the recommendation
     appears twice, under two labels ⚠ [A23](#a23). Last comes a "Reviewer
     rating" star row ("No rating" or 1–5, under "Rate the quality of the
@@ -478,7 +491,12 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       "2. Review Details", "3. Confirm"). Once that completes, the file is
       in "Reviewer Files" at once and stays whether or not the edit window
       is saved: after "Cancel", which then asks nothing, the view window
-      lists it (Side effects).
+      lists it (Side effects). The file is kept as soon as step 1's upload
+      finishes ([→ stored at step 1](U36-submission-files.md#stored-at-step-1)):
+      closing the upload window there with its "Close" asks nothing, and
+      the edit window lists the file at once. After the edit window's
+      "Cancel", the view window leaves that file out until it is opened
+      again or the page is reloaded ⚠ [A61](#a61).
     - {OJS} A required "Recommendation" select, preset to the submitted
       recommendation (below for one the journal has since switched off).
     - The competing-interests answer, where the journal has a
@@ -556,10 +574,12 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     - "Request Declined: …" on a declined request.
 
     "For author and editor" and the editor-only block each read "-",
-    "Reviewer Files" reads "No Items", {OJS} the "Reviewer Recommendation"
-    group reads "Recommendation -", and a review form's questions show
-    unanswered. Where the "Competing Interests" group shows (Rule 14a), its
-    "Declaration" reads "-". The "Download Review Form" menu, the rating row
+    {OJS} the "Reviewer Recommendation" group reads "Recommendation -",
+    each question of a review form reads "-" (Rule 14a), and "Reviewer
+    Files" reads "No Items". Where the "Competing Interests" group shows
+    (Rule 14a), its "Declaration" reads "-". On an accepted request the
+    reviewer fills some of these in before submitting (below). The
+    "Download Review Form" menu, the rating row
     and the three footer buttons are all there, and a star saves with
     "Reviewer rating saved" although nothing was reviewed. "Modify Review"
     is enabled in each of these states (Rule 14d). "Mark as Complete" sits
@@ -567,14 +587,23 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     complete yet." in each of them, with or without a review form, because
     nothing was submitted. The reviewer's request stays open: signed in,
     the reviewer still finds it with "Respond to request" (unanswered) or
-    "Finish review" (accepted).
+    "Finish review" (accepted). <sup>i</sup>
 
-    Once the reviewer of an accepted request has pressed "Save for Later"
-    on step 3 of their review, the window shows that unsent draft in place
-    of the "-": the comment typed in "For author and editor", {OJS}
-    "Recommendation {the one picked}", and the "Declaration" the reviewer
-    gave on step 1. The dated line still reads "Request Accepted: …", and
-    "Mark as Complete" stays disabled with the same message.
+    On an accepted request, the window shows what the reviewer has given
+    so far, in place of the "-" or "No Items", before they submit
+    anything: <sup>i</sup>
+    - once they have answered step 1 of their review, their "Declaration",
+      with or without a "Save for Later": "I do not have any competing
+      interests", or "I may have competing interests" followed by
+      "Competing Interests" and the statement; <sup>i</sup>
+    - under "Reviewer Files", read-only, the files they have uploaded on
+      step 3 so far, newest first; a file they delete is gone from it; <sup>i</sup>
+    - once they have pressed "Save for Later" on step 3, the comment typed
+      in "For author and editor" and {OJS} "Recommendation {the one
+      picked}". <sup>i</sup>
+
+    The dated line still reads "Request Accepted: …", and "Mark as
+    Complete" stays disabled with the same message.
     <sup>i</sup>
 14d. <a id="submit-for-reviewer"></a> **Submitting a review for the
     reviewer.** On a request whose review is not submitted, "Modify Review"
@@ -827,8 +856,13 @@ under the prompt "Record the response on behalf of the reviewer". Submit
   "View changes" shows for a changed review-form answer is open
   ⚠ [A48](#a48). A file added through the window's "Upload"
   is logged at once, saved or not, as 'Revision "{file}" was uploaded for
-  file {N}.' under the editor's name. {OJS} Changing the recommendation on
-  the reviewer's behalf runs through this window. <sup>i</sup>
+  file {N}.' under the editor's name. On a request whose review is not
+  submitted, that file also shows in the reviewer's own "Reviewer Files"
+  on step 3 of their review, first in the list, with the same row
+  controls as their own files
+  ([→ the reviewer's step 3](U28-reviewers-review.md#step-3)). {OJS}
+  Changing the recommendation on the reviewer's behalf runs through this
+  window. <sup>i</sup>
 - **Submitting a review for the reviewer** (Rule 14d) → the same rows
   under the editor's name, one for each part the save changed: {OJS} a
   recommendation picked alone leaves only "…Reviewer Recommendation.". A
@@ -1697,6 +1731,11 @@ Left out of the scenarios above, by reason:
     Form Shows All Review Sections (XML)" and "Author-Only Sections
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
+  - the Review Details window of an accepted request whose reviewer answered step 1 and has not pressed "Save for Later": the "Declaration" reads their answer, and a file they delete on step 3 is gone from "Reviewer Files" (Rule 14c) [incidental 2026-12-18]
+  - a "Reviewer Files" row in the Review Details window: its name downloads the file, and its "More Actions" holds only "More Information" (Rule 14a) [incidental 2026-12-18]
+  - the Review Details window of a request with a review form: the form's title and "The questions this journal asks reviewers to answer." with each question reading "-", and no "Reviewer Comments" heading (Rules 14a, 14c) [incidental 2026-12-18]
+  - a file the editor uploads in "Modify Review" on an accepted request with no review listed first under "Reviewer Files" on the reviewer's step 3 (Rule 14b, Side effects) [incidental 2026-12-18]
+  - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1741,7 +1780,7 @@ Left out of the scenarios above, by reason:
   - A28 (a never-assigned reviewer dropping out of the search while "Reviews completed" is enabled; Rule 6)
   - A29 ("Modify Review" worded as an edit on a request with no review; Rule 14d)
   - A30 ("Modify Review" offered on a declined request and its save refused; Rule 14d)
-  - A31 (an assistant-level participant offered "Modify Review" and refused on "Save Changes"; Actors row 5)
+  - A31 (an assistant-level participant offered "Modify Review" and refused on "Save Changes", while its "Upload" goes through; Actors row 5)
   - A32 (a Review Details window closed within a moment of opening, before the mark is saved, leaving the row "Review Submitted"; Rule 14a)
   - OMP6 (the review-form block saying "this journal" on a press; Rule 14b)
   - A36 (a reviewer assigned today reading "Yesterday" in the reviewer search; Rule 5)
@@ -1766,6 +1805,7 @@ Left out of the scenarios above, by reason:
   - A58 (both XML entries failing with an "Error" window on a form with a choice question saved without options; Rule 15)
   - A59 ({OJS} the required "Recommendation" opening empty when the review's own recommendation is switched off, and the save keeping it; Rule 14b)
   - A60 ({OJS} the older recommendation request no screen sends failing on a recommendation the journal does not have, after logging it as set; Rule 14b)
+  - A61 (a file whose upload is closed at step 1 in "Modify Review" left out of the Review Details window until it is opened again; Rule 14b)
 - **No seed**:
   - the automatic reminder emails from the principal contact at the configured day-offsets, with their "Reviewer Reminded" and log stamps (Rule 13, Side effects, Settings)
   - a section's default "Review Form" preselected in the Add Reviewer window (Rule 10, Settings): the seed sets no default review form on a section
@@ -1786,7 +1826,8 @@ Left out of the scenarios above, by reason:
   - adding a suggested reviewer, and the window opened from a suggestion (Side effects, Settings; *Reviewer suggestions*)
   - the one-click keyed link in request and reminder emails (Settings; *Reviewer's review*)
   - an unassigned or cancelled reviewer leaving the submission's discussions (Side effects; *Tasks & discussions*, scenario 11)
-  - the reviewer's own file listed under "Reviewer Files", read-only, in the Review Details window (Rule 14a; *Reviewer's review*, scenario 7)
+  - the reviewer's own file listed under "Reviewer Files", read-only, in the Review Details window, before the submit and after it (Rules 14a, 14c; *Reviewer's review*, scenarios 6 and 7)
+  - the "Information Center" window a "Reviewer Files" row's "More Information" opens, and the two alerts and the "Loading" an assistant-level participant meets there (Rule 14a; *Submission files*, its findings A3 and A27)
   - new reviewers no longer asked about competing interests once the "Competing Interests" policy is emptied (Settings; *Reviewer's review*, scenario 13)
 
 ## Findings register
@@ -1812,7 +1853,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OMP2](#omp2) | {OMP} A press's "Add Reviewer" list opens with both review stages' reviewers, and the other stage's reviewer can be added | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A26](#a26) | A reviewer removed with "Unassign Reviewer" gets the email under the subject "Your review … has been cancelled" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A30](#a30) | "Modify Review" is offered on a "Request Declined" row, and its "Save Changes" is refused with "This review not editable because it was declined." | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
-| [A31](#a31) | An assistant-level participant is offered "Modify Review", and "Save Changes" answers "The current role does not have access to this operation." | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A31](#a31) | An assistant-level participant is offered "Modify Review", and "Save Changes" answers "The current role does not have access to this operation.", while its "Upload" goes through | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [OMP6](#omp6) | {OMP} On a press, the Review Details windows introduce a review form with "The questions this journal asks reviewers to answer." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A32](#a32) | A Review Details window closed within a moment of opening, before its mark as viewed is saved, can leave the row "Review Submitted", and the dashboard's "View unread recommendation", until a page reload | 🐞 | minor | @blessie 2026-09-24 · risk accepted, not fixing |
 | [A36](#a36) | "Add Reviewer" list says "Yesterday" for a reviewer who was sent a request today | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1831,6 +1872,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A57](#a57) | A drop-down question the reviewer left blank reads as its first option in Review Details and the XML exports | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A58](#a58) | On a review form with a drop-down or radio question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
+| [A61](#a61) | A file whose upload is closed at step 1 in "Modify Review" is kept, but the Review Details window leaves it out until it is opened again | 🐞 | minor | — |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
 | [A23](#a23) | {OJS} The Review Details window shows the recommendation twice, under two different labels | ❓ | minor | — |
@@ -2123,10 +2165,15 @@ the edit window opens with its fields, the competing-interests answer
 (Rule 14b) included, and takes entries; "Save Changes" then answers "Error" /
 "The current role does not have access to this operation." / "OK". Nothing
 is saved, the row is unchanged, and leaving asks the unsaved-changes
-warning (Rule 14b). The refusal is right and the offer is not: the button
-should not be shown to a role that may not save.
-Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-10-03.
-<sup>[f-a31](#fn-a31)</sup>
+warning (Rule 14b). The edit window's "Upload" (Rule 14b) does work for
+them: the three-step upload window completes, and the file stays in
+"Reviewer Files" after "Cancel" and a reload, so a file is the one
+change to the review the window lets them make. The refusal is right
+and the offer is not: the button, and the upload with it, should not be
+shown to a role that may not save.
+Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-10-03;
+the upload, 2026-12-18. <sup>[f-a31](#fn-a31)</sup>
+Report: refresh owed — the 2026-12-18 claim check found the edit window's "Upload" going through for an assigned Funding Coordinator on OJS and OMP `main` (the three steps complete, the file listed and kept after "Cancel" and a reload), so the report's Summary and Reach ("They may not change reviews"; "Assistants: the rating and "Mark as Complete" save for them") miss a change that does save, and its Proposed fix (hiding "Modify Review" in `ReviewDetailsModal.vue` through `useReviewDetails.js`) also removes that upload, which goes through the file-upload wizard and not `ReviewAssignmentController::editReview()`; that upload is an assistant's by design (`ReviewAssignmentFileWritePolicy` allows the review stage's assistants, as 3.3–3.5's review-attachments grid did), so the fix should keep it (2026-12-18)
 
 <a id="a32"></a>
 **A32 — A review window closed quickly can leave the review unread on screen** · 🐞 · minor.
@@ -2570,6 +2617,18 @@ built by hand. A press handles the same request without a
 recommendation and only marks the review complete.
 
 Basis: probe, 2026-11-30. <sup>[f-a60](#fn-a60)</sup>
+
+<a id="a61"></a>
+**A61 — An upload closed at step 1 in "Modify Review" is kept, but the Review Details window leaves it out** · 🐞 · minor.
+An editor in the "Modify Review" window presses "Upload", attaches a
+file and closes the upload window on "1. Upload File" with its "Close".
+Nothing asks, and the edit window lists the file at once. After the
+edit window's "Cancel", the Review Details window behind it does not
+list the file, though a file uploaded through all three steps is listed
+there at once (Rule 14b). The file shows only once the window is opened
+again or the page is reloaded. An editor who closed the upload to drop
+it reads that the file is gone, while it stays with the review.
+Basis: probe, 2026-12-18. <sup>[f-a61](#fn-a61)</sup>
 
 ### OMP
 
@@ -3466,6 +3525,53 @@ the window open with the choice kept; on OMP the same after typing.
 Every control save closed the window with no notice on both apps (on OMP
 the save sends `reviewerRecommendationId: null`, 200). Kept script
 `shared/playwright/checks/U27/I27I/i27i.js` (`PARTS=modify`).
+Driven 2026-12-18 (Rules 14a–14c, Side effects; OJS and OMP `main`,
+scratch contexts with a "Competing Interests" policy, three runs per
+app; the Journal editor or Press editor, an assigned Section Editor or
+Series Editor, an assigned Funding Coordinator and the Site
+Administrator; OPS read as a control, its workflow with no Reviewers
+panel). A reviewer who had accepted answered step 1 ("Save and
+continue": "I may have competing interests" with a statement in two
+runs per app, the step's preset "I do not have any competing interests"
+in the first) and uploaded four files on step 3 with no "Save for
+Later". Every account's Review Details then read "Request Accepted:
+…", the answer under "Declaration" and the four files newest first,
+also after a reload, with "Mark as Complete" disabled beside the
+incomplete message and "Modify Review" enabled; the row was unchanged.
+Each file's name downloaded the file in a second tab, and its row's
+"More Actions" held only "More Information", which opened "Information
+Center: {file name}" on "History" with the reviewer's upload and
+metadata rows; for the Funding Coordinator it opened with the two
+browser alerts and "Loading" (two runs per app). After the reviewer
+deleted one file ("Removed file."), typed a comment, {OJS} picked
+"Accept Submission" and pressed "Save for Later", the editor's and the
+Section or Series Editor's windows read the comment, {OJS}
+"Recommendation Accept Submission", the Declaration and the three
+files. On the unanswered, declined, reminded and re-sent requests and
+on one carrying a review form, "Reviewer Files" read "No Items"; the
+form request read its title, "The questions this journal asks reviewers
+to answer." and "{question} -" with no "Reviewer Comments" heading, as
+the window of a review submitted on a form had read on 2026-11-23 (the
+form's group in its place, with the answers, on both apps). A cancelled
+row's menu held no "Review Details". The "Upload" of Rule 14b, by the
+editor, the Section or Series Editor and the Funding Coordinator on
+three submitted reviews: no "Upload" in the view window, one in the
+edit window, the three tabs, the file listed at once, "Cancel" asking
+nothing, the file in the view window on the same page and after a
+reload. The editor's upload on the accepted request was listed first
+on the reviewer's own step 3, with the row arrow of the reviewer's
+files. The 2026-09-17 "No Items" and the 2026-11-16 draft readings
+above were taken on requests holding no reviewer file. Mechanism: the
+window's "Reviewer Files" is a file manager of the review-attachment
+file stage for the assignment (`useReviewDetailsForm.js`, `FileManager`,
+`readOnly` in the view window), listing whatever files the assignment
+holds, submitted or not; its upload opens the legacy wizard with the
+reviewer's role as uploader (`useFileManagerActions.js`,
+`uploaderRoles` `ROLE_ID_REVIEWER`). On a review form
+`useReviewContentFields.js` replaces the "Reviewer Comments" group's
+label with the form's title and its description with the form's own or
+`editor.review.reviewerForm.description.default`. Kept script
+`shared/playwright/checks/U27/I1218/i1218.js`.
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):
@@ -4263,6 +4369,15 @@ the "Competing Interests" group with "Modify Review" enabled, the edit
 window offered the competing-interests radios, and "Save Changes" answered
 401 with the same "Error" dialog; "Cancel" asked the unsaved-changes
 warning and the row was unchanged.
+Driven 2026-12-18 (OJS and OMP `main`, scratch contexts, three runs
+per app): an assigned Funding Coordinator's "Upload" in the edit window
+of a submitted review completed its three steps (the upload answered
+200), the file was listed in the edit window at once, and in the view
+window after "Cancel", which asked nothing, and again after a reload.
+The upload goes through the legacy file-upload wizard
+(`wizard/file-upload/file-upload-wizard`, file stage 5 on the
+assignment), not through `editReview`; the refused save was not driven
+again that day.
 Issue report: [pkp-e2e#702](https://github.com/pkp/e2e/issues/702) ([docs/issues/U27-A30-A31-modify-review-offered-then-refused.md](../issues/U27-A30-A31-modify-review-offered-then-refused.md)).
 
 <a id="fn-a32"></a>
@@ -4905,6 +5020,23 @@ was ignored, and the op marked the review considered: the row read
 "Review Completed: …", one `log.review.reviewConfirmed` event. Kept
 script as f-a58 (`PARTS=legacy`).
 Issue report: [pkp-e2e#1116](https://github.com/pkp/e2e/issues/1116) ([docs/issues/U27-A60-unknown-recommendation-logged-then-server-error.md](../issues/U27-A60-unknown-recommendation-logged-then-server-error.md)).
+
+<a id="fn-a61"></a>
+**f-a61** — Driven 2026-12-18 (OJS and OMP `main`, scratch contexts,
+the Journal editor or Press editor, three runs per app, on a submitted
+review that already held one file uploaded through all three steps):
+"Modify Review" › "Upload", a file attached on "1. Upload File" (the
+upload answered 200), then the upload window's "Close": no browser
+dialog, no question on the page and no notice; the edit window listed
+the new file above the earlier one. After the edit window's "Cancel"
+the view window, on the same page, listed only the earlier file; opened
+again (two runs per app) and after a reload (three runs per app) it
+listed both. The window's "Reviewer Files" is a file manager
+(`fileManagerStore.js`) that fetches its list when it opens and again
+when the window it opened reports a change (`useDataChanged`); why the
+view window's list is not refreshed after a step-1 close was not
+traced. Kept script `shared/playwright/checks/U27/I1218/i1218.js`
+(phase `upload`).
 
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: recommendation roster passed only
