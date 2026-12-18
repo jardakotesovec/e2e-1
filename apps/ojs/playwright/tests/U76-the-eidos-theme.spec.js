@@ -596,8 +596,8 @@ test.describe('the Eidos theme', () => {
         await expect(menu.locator('.user-options-language')).toHaveText(['English', 'français']);
         await expect(menu.locator('.user-options-language-selected')).toHaveText(whole('English'));
         await expect(menu.getByRole('link', {name: 'Login or Register'})).toBeVisible();
-        const languages = await menu.locator('.user-options-language').evaluateAll((a) => a.map((x) => x.getBoundingClientRect().y));
-        const loginY = await menu.getByRole('link', {name: 'Login or Register'}).evaluate((a) => a.getBoundingClientRect().y);
+        const languages = await site.tops(menu.locator('.user-options-language'));
+        const loginY = (await site.box(menu.getByRole('link', {name: 'Login or Register'}))).y;
         expect(Math.max(...languages)).toBeLessThan(loginY);
         await menu.getByRole('link', {name: 'français'}).click();
         await expect(visitor.locator('html')).toHaveAttribute('lang', /^fr/);
@@ -658,7 +658,10 @@ test.describe('the Eidos theme', () => {
         await expect(site.authors.nth(0).locator('a.orcid-link')).toHaveAttribute('href', new RegExp(`orcid\\.org/${ORCID}$`));
         await expect(site.authors.nth(1)).toContainText('Ben Okafor');
         await expect(site.authors.nth(1).locator('a.orcid-link')).toHaveCount(0);
-        const authorsRow = await site.authors.evaluateAll((li) => li.map((l) => Math.round(l.getBoundingClientRect().y)));
+        // Read once the page's style sheets are in: the page came from a
+        // link, and before them every author stands on a line of its own
+        // (`EidosSite.tops()`).
+        const authorsRow = await site.tops(site.authors);
         expect(new Set(authorsRow).size, 'the authors on one line').toBe(1);
         await expect(visitor.getByRole('link', {name: 'View author roles and details'})).toBeVisible();
         const doi = site.metadataBlock('doi', site.highlighted);

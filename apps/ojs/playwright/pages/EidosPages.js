@@ -285,6 +285,20 @@ class EidosSite extends BasePage {
     }
 
     /**
+     * The tops of a list's items in page coordinates, rounded, in page
+     * order: the lines they stand on (one distinct value for items side by
+     * side), once the page's style sheets are in. A page reached by a link
+     * is laid out without the theme's rules until then, so the authors'
+     * flex row reads one line per author (patterns.md parallel lesson 16;
+     * `.reports/flake-1218/u76-eidos/diagnosis.md` H1).
+     */
+    async tops(locator) {
+        await this.stylesApplied();
+        await expect(locator.first()).toBeVisible({timeout: T});
+        return locator.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().y + window.scrollY)));
+    }
+
+    /**
      * The background colour an element stands on: its own, else the first
      * ancestor's that is not transparent.
      */

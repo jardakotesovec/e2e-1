@@ -440,8 +440,11 @@ over.
 16. **A computed style is settled only once the page's stylesheets are in.**
     On a reader-facing page only `page.goto()` and `reload()` wait for
     the theme's stylesheet; a link's `click()`, a heading assertion and
-    `toHaveURL` do not. A page-object reader of styles or geometry, and a
-    scroll helper (`scrollIntoViewIfNeeded()`, `toBeInViewport()`), calls
+    `toHaveURL` do not. A test reads styles and geometry only through a
+    page-object reader, never by a raw `getBoundingClientRect()`,
+    `getComputedStyle()` or `boundingBox()` in its body (an unstyled flex
+    row reads one line per item); that reader, and a scroll helper
+    (`scrollIntoViewIfNeeded()`, `toBeInViewport()`), calls
     `BasePage.stylesApplied()` first, inside the helper and in all three
     apps' twins of it; a reader that is a plain function waits with
     `page.waitForLoadState('load')`, and a poll covers the sheet only
