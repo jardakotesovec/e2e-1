@@ -575,8 +575,9 @@ under the prompt "Record the response on behalf of the reviewer". Submit
 
     "For author and editor" and the editor-only block each read "-",
     {OJS} the "Reviewer Recommendation" group reads "Recommendation -",
-    each question of a review form reads "-" (Rule 14a), and "Reviewer
-    Files" reads "No Items". Where the "Competing Interests" group shows
+    a review form's "Extended text box" question reads "-" and its
+    "Single word text box" question reads nothing (Rule 14a), and
+    "Reviewer Files" reads "No Items". Where the "Competing Interests" group shows
     (Rule 14a), its "Declaration" reads "-". On an accepted request the
     reviewer fills some of these in before submitting (below). The
     "Download Review Form" menu, the rating row
@@ -1293,17 +1294,22 @@ are in the footnote. <sup>s</sup>
 10. **Download the review**
 
     Given: Editor, in the "Review Details" window of a submitted review
-    made without a review form, with both comment blocks, on a round where
-    a second Reviewer submitted a review on a review form of two text
-    questions: "Strengths", ticked "Included in message to author" and
-    answered "A clear argument.", and "Concerns", not ticked and answered
-    "Check the sample size.".
+    made without a review form, with both comment blocks and the file
+    "reviewer-report.pdf" the reviewer attached, on a round where a second
+    Reviewer submitted a review on a review form of two text questions:
+    "Strengths", ticked "Included in message to author" and answered "A
+    clear argument.", and "Concerns", not ticked and answered "Check the
+    sample size.", and a third Reviewer's request on the same form is
+    unanswered.
 
     - **"Download Review Form"**: open it and fetch "Author-Only Sections
       Displayed (PDF)" and "Editor Form Shows All Review Sections (PDF)":
       both download.
     - **The author-only file**: omits the editor-only remarks and shows the
       reviewer anonymized.
+    - **"Reviewer Files"**: the group lists "reviewer-report.pdf". Press
+      its name: the file downloads. Open its row's "More Actions": it holds
+      one entry, "More Information".
     - **The review form's XML files**: press "Cancel", then the second
       Reviewer's "Read Review" in the Reviewers panel. Open "Download Review Form" and fetch
       "Author-Only Sections Displayed (XML)" and "Editor Form Shows All
@@ -1314,6 +1320,13 @@ are in the footnote. <sup>s</sup>
       XML entries fail until a review PDF is downloaded ⚠ [A49](#a49);
       this review's PDF entries are not pressed, because on a review made
       with a review form they fail ⚠ [A55](#a55).
+    - **The form request not yet answered**: press "Cancel", then open the
+      third Reviewer's "More Actions" › "Review Details": the window shows
+      the form's title, {OJS} the line "The questions this journal asks
+      reviewers to answer." (a press's line is not checked: it names a
+      journal ⚠ [OMP6](#omp6)), and its two single-word questions
+      "Strengths" and "Concerns" with nothing under either, and no
+      "Reviewer Comments" heading.
     - **Control**: the first review's full PDF file carries both comment
       blocks and the reviewer's name.
 
@@ -1575,7 +1588,12 @@ App-specific:
     request answering "I do not have any competing interests" on step 1 of
     their review, then typed "The methods need a second look." in "For
     author and editor" on step 3 ({OJS}: and picked a "Recommendation") and
-    pressed "Save for Later".
+    pressed "Save for Later", and a fifth Reviewer accepted the request
+    choosing "I may have competing interests" on step 1 with the statement
+    "I advised the author's doctoral thesis.", then on step 3 uploaded
+    "first-notes.pdf" and "second-notes.pdf" under "Reviewer Files" and
+    deleted "first-notes.pdf", typing nothing and pressing no "Save for
+    Later".
 
     - **The submitted review**: its row reads "Review Submitted" with no
       "Competing Interests" badge. Press "Read Review": a "Competing
@@ -1633,11 +1651,33 @@ App-specific:
     - **The unanswered request**: open the second Reviewer's "More Actions"
       › "Review Details": its "Competing Interests" group's "Declaration"
       reads "-". Press "Cancel".
-    - **The policy emptied**: on Settings › Workflow › Review, "Reviewer
-      Guidance", empty "Competing Interests" and save it. Back on the
-      submission's review stage, the first Reviewer's row still carries the
-      "Competing Interests" badge, and its "Review Details" still shows the
-      "Competing Interests" group with the statement.
+    - **A reviewer's answers before "Save for Later"**: open the fifth
+      Reviewer's "More Actions" › "Review Details": the dated line reads
+      "Request Accepted: {date and time}", the "Competing Interests" group's
+      "Declaration" reads "I may have competing interests" followed by
+      "Competing Interests" and "I advised the author's doctoral thesis.",
+      and "Reviewer Files" lists "second-notes.pdf" alone, with no
+      "first-notes.pdf".
+    - **An upload for the reviewer**: in the same window press "Modify
+      Review" and confirm "Modify this review?". In the "Modify Review"
+      window press "Upload" under "Reviewer Files", attach
+      "editor-notes.pdf" and complete the upload window's three steps,
+      "1. Upload File", "2. Review Details" and "3. Confirm":
+      "editor-notes.pdf" is listed in "Reviewer Files" at once. Press
+      "Cancel": the "Modify Review" window closes without asking, and the
+      view window lists "editor-notes.pdf" under "Reviewer Files". Press
+      "Cancel": the submission's activity log lists 'Revision
+      "editor-notes.pdf" was uploaded for file {N}.' attributed to the
+      Journal Manager.
+    - **The upload on the reviewer's step 3**: fifth Reviewer: sign in,
+      open the request with "Finish review" and go to step 3: "Reviewer
+      Files" lists "editor-notes.pdf" first, above "second-notes.pdf", with
+      the same row controls as the reviewer's own "second-notes.pdf".
+    - **The policy emptied**: Journal Manager: on Settings › Workflow ›
+      Review, "Reviewer Guidance", empty "Competing Interests" and save it.
+      Back on the submission's review stage, the first Reviewer's row still
+      carries the "Competing Interests" badge, and its "Review Details"
+      still shows the "Competing Interests" group with the statement.
     - **The answer still editable**: press "Modify Review" and confirm: the
       "Competing Interests" group is still offered. Choose "I do not have
       any competing interests" and press "Save Changes": the view window's
@@ -1731,10 +1771,6 @@ Left out of the scenarios above, by reason:
     Form Shows All Review Sections (XML)" and "Author-Only Sections
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
-  - the Review Details window of an accepted request whose reviewer answered step 1 and has not pressed "Save for Later": the "Declaration" reads their answer, and a file they delete on step 3 is gone from "Reviewer Files" (Rule 14c) [incidental 2026-12-18]
-  - a "Reviewer Files" row in the Review Details window: its name downloads the file, and its "More Actions" holds only "More Information" (Rule 14a) [incidental 2026-12-18]
-  - the Review Details window of a request with a review form: the form's title and "The questions this journal asks reviewers to answer." with each question reading "-", and no "Reviewer Comments" heading (Rules 14a, 14c) [incidental 2026-12-18]
-  - a file the editor uploads in "Modify Review" on an accepted request with no review listed first under "Reviewer Files" on the reviewer's step 3 (Rule 14b, Side effects) [incidental 2026-12-18]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
@@ -1752,7 +1788,6 @@ Left out of the scenarios above, by reason:
   - the chooser's refill on a pick (Fields): needs an alternate template a journal seldom adds
   - the blank list sections omitted (Rule 5): seen only in an expanded entry
   - "Modify Review" on a review with a review form: the questions editable, an empty required one refused (Rule 14b): the comment's path is the one scenario 16 walks
-  - a file added through "Upload" in "Modify Review", kept and logged without a save (Rule 14b, Side effects): an editor attaches a file for a reviewer in a rare week
   - the unsaved-changes "Warning" on leaving "Modify Review" with something changed, a comment typed or {OJS} another recommendation chosen, and "No" keeping the change (Rule 14b): a close control
   - "View changes" opened to its "View Review" window (Side effects): scenario 16 reads the action, not the window behind it
   - "Cancel" in the Add Reviewer window with a reviewer chosen and its "Review Due Date" changed, and in the "Edit Review" window with a due date changed, closing without a question (Fields): a close control
@@ -3571,7 +3606,11 @@ reviewer's role as uploader (`useFileManagerActions.js`,
 `useReviewContentFields.js` replaces the "Reviewer Comments" group's
 label with the form's title and its description with the form's own or
 `editor.review.reviewerForm.description.default`. Kept script
-`shared/playwright/checks/U27/I1218/i1218.js`.
+`shared/playwright/checks/U27/I1218/i1218.js`. The "-" of an
+unanswered question was read on an "Extended text box" question; the
+revision's suites of 2026-12-18 read a "Single word text box" question
+empty on OJS (two runs) and OMP, the short-text display passing the
+API's empty value on so its "-" default never applies.
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):
@@ -3855,7 +3894,10 @@ both comment blocks (a review seeded `completed` with `comments` carries
 the "For author and editor" block only, and no seed key sets the
 editor-only one), the second with `reviewForm` naming the form, answering
 both questions (a review seeded `completed` on a form saves no answers,
-finding A56). 16: on a press, a roster reviewer seeded `completed` with
+finding A56); the first attaches "reviewer-report.pdf" under "Reviewer
+Files" on step 3 before the submit (*Reviewer's review*'s upload), and a
+third throwaway `externalReviewer` is seeded `invited` with `reviewForm`
+naming the same form. 16: on a press, a roster reviewer seeded `completed` with
 `comments`; on a journal, a scratch journal, because the Journal Manager
 switches off one of its recommendations, a setting every test on
 `publicknowledge` shares: a throwaway `manager`, `editor`, `author` and
@@ -3902,7 +3944,11 @@ that submits a review for the reviewer), and a fourth seeded `invited`
 who signs in, accepts on step 1 with "I do not have any competing
 interests", types the comment on step 3, {OJS} picks a recommendation, and
 presses "Save for Later" (the wizard is *Reviewer's review*; no scenario
-key seeds a draft); the policy is emptied on screen in "Reviewer
+key seeds a draft), and a fifth seeded `invited` who signs in, accepts on
+step 1 with "I may have competing interests" and the statement (no
+scenario key seeds a declared statement), uploads the two files on step 3
+and deletes the first, with no "Save for Later"; the editor's
+"editor-notes.pdf" is uploaded in "Modify Review" on screen; the policy is emptied on screen in "Reviewer
 Guidance" (the screen is *Review setup & review forms*).
 Claim check 2026-08-02: scenario 1 driven end-to-end as a Section
 Editor (previously covered by other roles); scenarios 8–14 re-driven as a

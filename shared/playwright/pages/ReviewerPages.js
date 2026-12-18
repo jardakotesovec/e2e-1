@@ -697,6 +697,35 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
     }
 
     /**
+     * Every "Reviewer Files" file row in screen order (the grid's
+     * `tr.gridRow`; its controls rows and the empty-state row left out).
+     * Read through a locator assertion (`toHaveText`, `toHaveCount`).
+     */
+    reviewerFileRows() {
+        return this.reviewerFilesGrid.locator('tbody tr.gridRow');
+    }
+
+    /**
+     * Delete a "Reviewer Files" row through its "Delete" control and the
+     * question "Are you sure you wish to delete this item? This action
+     * cannot be undone." answered "OK"; returns once the row is gone.
+     */
+    async deleteReviewerFile(name) {
+        const row = this.reviewerFileRow(name);
+        const controls = await this.reviewerFileActions(row);
+        await controls.getByRole('link', {name: 'Delete', exact: true}).click();
+        const question = this.page
+            .getByRole('dialog')
+            .filter({hasText: 'Are you sure you wish to delete this item? This action cannot be undone.'})
+            .last();
+        await expect(question).toBeVisible({timeout: 30_000});
+        await question.getByRole('button', {name: 'OK', exact: true}).click();
+        await expect(question).toBeHidden({timeout: 30_000});
+        await expect(row).toHaveCount(0, {timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
+    /**
      * Reveal a "Reviewer Files" row's controls (behind the legacy grid's
      * "Settings" toggle) and return the controls row; read its links by
      * accessible name (`getByRole('link', {name: 'Edit', exact: true})`).

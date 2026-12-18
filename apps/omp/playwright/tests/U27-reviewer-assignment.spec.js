@@ -13,12 +13,16 @@
  * S21's scratch press gets its "Competing Interests" policy through the
  * same `review` passthrough, and the scenario's own step empties it on
  * screen; its fourth reviewer's "Save for Later" draft is made in that
- * reviewer's own wizard (no scenario key seeds a draft). The editor-side read window is the Vue "Review Details" modal with its
+ * reviewer's own wizard (no scenario key seeds a draft), as are its fifth
+ * reviewer's declared interest and step-3 files (two uploaded, one
+ * deleted); the editor's file is uploaded in "Modify Review". The editor-side read window is the Vue "Review Details" modal with its
  * "Modify Review" partner (pkp/pkp-lib#13156 — Rules 14a/14b). S20's
  * scratch press is created with the context's `review` passthrough (the
  * press's Settings › Workflow › Review, never driven on screen). S10's
  * scratch press carries an active review form (`reviewForms[]`) that its
- * second reviewer answers in their own wizard; the PDFs are read with the
+ * second reviewer answers in their own wizard (the first attaches
+ * "reviewer-report.pdf" on step 3, a third request on the form stays
+ * unanswered); the PDFs are read with the
  * app's own pdf.js (`pdfText`), the form review's XML files only after
  * the first review's PDFs (A49), never that review's PDFs (A55).
  *
@@ -26,8 +30,8 @@
  * everything else left out; 🐞 findings are never asserted as contract):
  * A1, A2, A4, A7, A12, A13, A15, A16, A17, A18, A19, A21, A22, A23,
  * A26, A28, A29, A30, A31, A32, A36, A37, A38, A39, A42, A43, A44,
- * A45, A46, A47, A48, A49, A50, A51, A52, A53, A54, A55, A56, A57, OMP2,
- * OMP6.
+ * A45, A46, A47, A48, A49, A50, A51, A52, A53, A54, A55, A56, A57, A58,
+ * A61, OMP2, OMP6.
  *
  * Seeding: scenario endpoints only. Tests that read a server-fed notice
  * ("{name} was assigned…", "Reviewer removed.") or a reviewer's mailbox or
@@ -134,6 +138,17 @@ const {
     clearCompetingInterestsPolicy,
     reviewDetailsText,
     cancelReviewer,
+    reviewFormAnswer,
+    reviewerFilesGroup,
+    reviewerFileLinks,
+    downloadReviewerFile,
+    openReviewerFileMenu,
+    closeReviewerFileMenu,
+    uploadModifyReviewFile,
+    cancelModifyReview,
+    reviewerStepFileRows,
+    reviewerStepFileControls,
+    deleteReviewerStepFile,
 } = require('../pages/ReviewerAssignmentPages.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {
@@ -1589,22 +1604,29 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // not. The first reviewer submits without a form, both comment
         // blocks, on their own screen; the second, whose request carries
         // the form, answers both questions on theirs (a review seeded
-        // `completed` on a form saves no answers, A56).
+        // `completed` on a form saves no answers, A56). The first attaches
+        // "reviewer-report.pdf" under step 3's "Reviewer Files" before the
+        // submit; a third reviewer's request on the same form is seeded
+        // unanswered.
         const formTitle = `Form ${tag}`;
         const strengths = 'A clear argument.';
         const concerns = 'Check the sample size.';
+        const reportFile = 'reviewer-report.pdf';
         const first = `rva${tag}`;
         const second = `rvb${tag}`;
+        const third = `rvc${tag}`;
         const {manager, seeded} = await seedScratchPress(
             ompApi,
             tag,
             [
                 {username: first, roles: ['externalReviewer'], givenName: `Free${tag}`, familyName: 'Reviewer'},
                 {username: second, roles: ['externalReviewer'], givenName: `Form${tag}`, familyName: 'Reviewer'},
+                {username: third, roles: ['externalReviewer'], givenName: `Wait${tag}`, familyName: 'Reviewer'},
             ],
             [
                 {username: first, status: 'accepted'},
                 {username: second, status: 'accepted', reviewForm: formTitle},
+                {username: third, status: 'invited', reviewForm: formTitle},
             ],
             {
                 context: {
@@ -1622,11 +1644,13 @@ test.describe('Reviewer assignment & management (U27)', () => {
         );
         const firstName = `Free${tag} Reviewer`;
         const secondName = `Form${tag} Reviewer`;
+        const thirdName = `Wait${tag} Reviewer`;
 
         const firstPage = await (await asUser(first)).newPage();
         await completeReview(firstPage, tag, seeded.submissionId, {
             comment: shared,
             privateComment: priv,
+            files: [reportFile],
         });
         const secondPage = await (await asUser(second)).newPage();
         await submitFormReview(secondPage, tag, seeded.submissionId, {
@@ -1662,6 +1686,21 @@ test.describe('Reviewer assignment & management (U27)', () => {
         expect(authorText).not.toContain(`Free${tag}`);
         expect(authorText).toMatch(/Reviewer:[A-Z]/);
 
+        // "Reviewer Files": the group lists "reviewer-report.pdf" alone; its
+        // name downloads the file, and its row's "More Actions" holds one
+        // entry, "More Information".
+        await expect(reviewerFileLinks(readModal)).toHaveText([reportFile]);
+        const {download: report, path: reportPath} = await downloadReviewerFile(page, readModal, reportFile);
+        expect(report.suggestedFilename()).toBe(reportFile);
+        expect(fs.statSync(reportPath).size).toBeGreaterThan(0);
+        await expect(readModal).toBeVisible();
+        const fileMenu = await openReviewerFileMenu(page, readModal, reportFile);
+        await expect(menuEntries(fileMenu.menu)).toHaveText(['More Information']);
+        await closeReviewerFileMenu(fileMenu);
+        // (Positive control for the form request's missing heading below:
+        // this review's window carries the "Reviewer Comments" group.)
+        await expect(readModal.getByRole('group', {name: 'Reviewer Comments', exact: true})).toBeVisible();
+
         // The review form's XML files: "Cancel", then the second
         // reviewer's "Read Review"; both XML entries download (fetched
         // after the first review's PDFs, A49; this review's PDF entries
@@ -1671,6 +1710,10 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await cancelReviewDetails(readModal);
         await pastWindowCloseSlot(page);
         readModal = await openReadReview(page, modal, secondName);
+        // (Positive control for the unanswered request's empty answers
+        // below: this review's window shows each answer under its question.)
+        await expect(reviewFormAnswer(readModal, 'Strengths')).toHaveText(strengths);
+        await expect(reviewFormAnswer(readModal, 'Concerns')).toHaveText(concerns);
         const authorXml = await downloadReviewExport(page, readModal, 'Author-Only Sections Displayed (XML)');
         expect(authorXml.suggestedFilename()).toMatch(/\.xml$/i);
         const authorXmlText = fs.readFileSync(await authorXml.path(), 'utf8');
@@ -1685,6 +1728,30 @@ test.describe('Reviewer assignment & management (U27)', () => {
         expect(authorXmlText).toContain(strengths);
         expect(authorXmlText).not.toContain('Concerns');
         expect(authorXmlText).not.toContain(concerns);
+
+        // The form request not yet answered: "Cancel", then the third
+        // reviewer's "More Actions" › "Review Details": the form's title,
+        // then its two single-word questions "Strengths" and "Concerns" with
+        // nothing under either (the second review's window above showed
+        // the answers the same way), and no "Reviewer Comments" heading
+        // (the first review's window above carried it). The press's line
+        // under the title is not read: it names a journal (OMP6).
+        await cancelReviewDetails(readModal);
+        await pastWindowCloseSlot(page);
+        readModal = await openRowReviewDetails(page, reviewerRow(modal, thirdName));
+        await expect(readModal).toContainText(
+            new RegExp(`${formTitle}[\\s\\S]*\\bStrengths\\b[\\s\\S]*\\bConcerns\\b[\\s\\S]*Reviewer Files`),
+            {useInnerText: true}
+        );
+        await expect(readModal.getByRole('heading', {name: 'Strengths', exact: true})).toBeVisible();
+        await expect(readModal.getByRole('heading', {name: 'Concerns', exact: true})).toBeVisible();
+        await expect(reviewFormAnswer(readModal, 'Strengths')).toHaveCount(1);
+        await expect(reviewFormAnswer(readModal, 'Strengths')).toHaveText('');
+        await expect(reviewFormAnswer(readModal, 'Concerns')).toHaveCount(1);
+        await expect(reviewFormAnswer(readModal, 'Concerns')).toHaveText('');
+        await expect(readModal.getByRole('group', {name: 'Reviewer Comments', exact: true})).toHaveCount(0);
+        await expect(readModal.getByRole('heading', {name: 'Reviewer Comments', exact: true})).toHaveCount(0);
+        await expect(readModal.getByText('Reviewer Comments', {exact: true})).toHaveCount(0);
     });
 
     test('S11: unassign before, cancel after', async ({ompApi, asUser, pkpMail}, testInfo) => {
@@ -2559,12 +2626,14 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // "Reviewer Guidance", never driven to set it): the first reviewer's
         // `completed` review records "I do not have any competing
         // interests" (scenarios.md `reviewRounds[]`); the second and third
-        // requests are unanswered; the fourth reviewer's request is seeded
-        // unanswered and answered on screen below (no key seeds a draft).
+        // requests are unanswered; the fourth and fifth reviewers' requests
+        // are seeded unanswered and answered on screen below (no key seeds
+        // a draft or a declared statement).
         const answered = `rva${tag}`;
         const unanswered = `rvb${tag}`;
         const third = `rvc${tag}`;
         const drafter = `rvd${tag}`;
+        const declarer = `rve${tag}`;
         const {manager, seeded} = await seedScratchPress(
             ompApi,
             tag,
@@ -2573,12 +2642,14 @@ test.describe('Reviewer assignment & management (U27)', () => {
                 {username: unanswered, roles: ['externalReviewer'], givenName: `Una${tag}`, familyName: 'Reviewer'},
                 {username: third, roles: ['externalReviewer'], givenName: `Thr${tag}`, familyName: 'Reviewer'},
                 {username: drafter, roles: ['externalReviewer'], givenName: `Drf${tag}`, familyName: 'Reviewer'},
+                {username: declarer, roles: ['externalReviewer'], givenName: `Dec${tag}`, familyName: 'Reviewer'},
             ],
             [
                 {username: answered, status: 'completed'},
                 {username: unanswered, status: 'invited'},
                 {username: third, status: 'invited'},
                 {username: drafter, status: 'invited'},
+                {username: declarer, status: 'invited'},
             ],
             {context: {review: {competingInterests: {en: `Disclose any relationship with the authors ${tag}.`}}}}
         );
@@ -2586,8 +2657,13 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const unansweredName = `Una${tag} Reviewer`;
         const thirdName = `Thr${tag} Reviewer`;
         const drafterName = `Drf${tag} Reviewer`;
+        const declarerName = `Dec${tag} Reviewer`;
         const managerName = `Mgr${tag} Manager`;
         const draft = 'The methods need a second look.';
+        const declaredStatement = "I advised the author's doctoral thesis.";
+        const firstNotes = 'first-notes.pdf';
+        const secondNotes = 'second-notes.pdf';
+        const editorNotes = 'editor-notes.pdf';
 
         // The fourth reviewer, signed in, accepts the request answering "I
         // do not have any competing interests" on step 1, types the draft
@@ -2602,6 +2678,26 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await wizard.continueToStep3();
         await wizard.typeComments(draft);
         await wizard.saveForLater();
+
+        // The fifth reviewer, signed in, accepts choosing "I may have
+        // competing interests" with the statement on step 1, uploads
+        // "first-notes.pdf" and "second-notes.pdf" under step 3's
+        // "Reviewer Files" and deletes the first, typing nothing and
+        // pressing no "Save for Later" (the Given).
+        const declarerPage = await (await asUser(declarer)).newPage();
+        const declarerWizard = new ReviewWizardPage(declarerPage, tag, {privateBoxLabel: 'For editor only'});
+        await declarerWizard.goto(seeded.submissionId);
+        await declarerWizard.expectStep(1);
+        await declarerWizard.hasCompetingInterestsRadio.check();
+        await expect(declarerWizard.competingInterestsBody).toBeVisible({timeout: 30_000});
+        await declarerWizard.typeInto(declarerWizard.competingInterestsBody, declaredStatement);
+        await declarerWizard.accept();
+        await declarerWizard.continueToStep3();
+        await declarerWizard.expectReviewerFilesSettled();
+        await declarerWizard.uploadReviewerFile(firstNotes);
+        await declarerWizard.uploadReviewerFile(secondNotes);
+        await deleteReviewerStepFile(declarerPage, declarerWizard, firstNotes);
+        await expect(reviewerStepFileRows(declarerWizard)).toHaveText([new RegExp(secondNotes.replace('.', '\\.'))]);
 
         const page = await (await asUser(manager)).newPage();
         let modal = await openEditorial(page, tag, seeded.submissionId);
@@ -2732,6 +2828,69 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(group.getByRole('heading', {name: 'Declaration'})).toBeVisible();
         await expect(group).toHaveText(/Declaration\s*-\s*$/);
         await cancelReviewDetails(readModal);
+
+        // A reviewer's answers before "Save for Later": the fifth reviewer's
+        // "Review Details" reads "Request Accepted: {date and time}", the
+        // "Declaration" "I may have competing interests" followed by
+        // "Competing Interests" and the statement, and "Reviewer Files"
+        // lists "second-notes.pdf" alone, the deleted "first-notes.pdf"
+        // gone.
+        const declarerRow = reviewerRow(modal, declarerName);
+        await expect(statusTitle(declarerRow, 'Request Accepted')).toBeVisible({timeout: 20_000});
+        readModal = await openRowReviewDetails(page, declarerRow);
+        await datedLine(readModal, 'Request Accepted');
+        await expect(readModal.getByRole('heading', {name: 'Review Submitted:'})).toHaveCount(0);
+        group = competingInterestsGroup(readModal);
+        await expect(group).toHaveText(
+            /Declaration\s*I may have competing interests\s*Competing Interests\s*I advised the author's doctoral thesis\.\s*$/,
+            {useInnerText: true}
+        );
+        await expect(reviewerFileLinks(readModal)).toHaveText([secondNotes]);
+        await expect(reviewerFilesGroup(readModal).getByText(firstNotes)).toHaveCount(0);
+
+        // An upload for the reviewer: "Modify Review", confirmed; "Upload"
+        // under "Reviewer Files" and the upload window's three steps:
+        // "editor-notes.pdf" is listed in the edit window at once. "Cancel"
+        // closes it without asking, and the view window lists the file;
+        // closed, the activity log lists 'Revision "editor-notes.pdf" was
+        // uploaded for file {N}.' attributed to the Press Manager.
+        editModal = await openModifyReviewWindow(page, readModal);
+        await expect(reviewerFileLinks(editModal)).toHaveText([secondNotes]);
+        const uploadTabs = await uploadModifyReviewFile(page, editModal, editorNotes);
+        expect(uploadTabs).toEqual(['1. Upload File', '2. Review Details', '3. Confirm']);
+        await expect(reviewerFileLinks(editModal)).toHaveText([editorNotes, secondNotes], {timeout: 20_000});
+        const askedOnCancel = await cancelModifyReview(page, editModal);
+        expect(askedOnCancel).toEqual([]);
+        await expect(readModal).toBeVisible();
+        await expect(reviewerFileLinks(readModal)).toContainText([editorNotes], {timeout: 20_000});
+        await cancelReviewDetails(readModal);
+        log = await openActivityLog(page);
+        const uploadRow = activityLogRow(log, `Revision "${editorNotes}" was uploaded for file`);
+        await expect(uploadRow).toContainText(
+            new RegExp(`Revision "${editorNotes.replace('.', '\\.')}" was uploaded for file \\d+\\.`),
+            {timeout: 30_000}
+        );
+        await expect(uploadRow).toContainText(managerName);
+        await log.getByRole('button', {name: 'Close', exact: true}).click();
+        await expect(log).toBeHidden({timeout: 20_000});
+
+        // The upload on the reviewer's step 3: the fifth reviewer opens the
+        // request with "Finish review" and goes to step 3: "Reviewer Files"
+        // lists "editor-notes.pdf" first, above "second-notes.pdf", with
+        // the same row controls as the reviewer's own file.
+        const declarerList = new ReviewerAssignmentsPage(declarerPage, tag);
+        await declarerList.goto('actionRequired');
+        await declarerList.openWizard(declarerList.row(`Submission ${tag}`), 'Finish review');
+        await declarerWizard.expectStep(3);
+        await expect(declarerWizard.step3Form).toBeVisible({timeout: 30_000});
+        await declarerWizard.expectReviewerFilesSettled();
+        await expect(reviewerStepFileRows(declarerWizard)).toHaveText([
+            new RegExp(editorNotes.replace('.', '\\.')),
+            new RegExp(secondNotes.replace('.', '\\.')),
+        ]);
+        const ownControls = await reviewerStepFileControls(declarerWizard, secondNotes);
+        expect(ownControls.length).toBeGreaterThan(0);
+        expect(await reviewerStepFileControls(declarerWizard, editorNotes)).toEqual(ownControls);
 
         // The policy emptied on Settings › Workflow › Review › "Reviewer
         // Guidance" (the scenario's own step, driven on screen): the first

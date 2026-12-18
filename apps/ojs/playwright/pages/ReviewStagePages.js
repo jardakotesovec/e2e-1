@@ -2160,5 +2160,92 @@ exports.lastModifiedLine = function lastModifiedLine(modal) {
     return modal.getByText(/^Last modified by /);
 };
 
+// ---------------------------------------------------------------------------
+// "Reviewer Files" in the Review Details and "Modify Review" windows, and a
+// review form's block there (U27 revision 2026-12-18, claim check I1218)
+// ---------------------------------------------------------------------------
+
+/**
+ * The window's "Reviewer Files" group: a table "Reviewer Files" with a
+ * header row, then one row per file (its number, the name as a download
+ * link, the date, "More Actions"), or a "No Items" row. The edit window
+ * adds an "Upload" button; the view window has none.
+ *
+ * @param {import('@playwright/test').Locator} modal the Review Details or "Modify Review" window
+ */
+exports.reviewerFilesGroup = function reviewerFilesGroup(modal) {
+    return modal.getByRole('group', {name: 'Reviewer Files'});
+};
+
+/**
+ * The group's file rows (each carries the file name as its row header; the
+ * header row and the "No Items" row have none). Read through a locator
+ * assertion (`toHaveText`, `toHaveCount`).
+ *
+ * @param {import('@playwright/test').Locator} modal the window
+ */
+exports.reviewerFilesRows = function reviewerFilesRows(modal) {
+    return exports.reviewerFilesGroup(modal).getByRole('row').filter({has: modal.page().getByRole('rowheader')});
+};
+
+/** One file's row in the group, by file name. */
+exports.reviewerFilesRow = function reviewerFilesRow(modal, name) {
+    return exports.reviewerFilesRows(modal).filter({has: modal.page().getByRole('rowheader', {name, exact: true})});
+};
+
+/** The file's name link (it downloads the file, through a second tab). */
+exports.reviewerFilesLink = function reviewerFilesLink(modal, name) {
+    return exports.reviewerFilesGroup(modal).getByRole('link', {name, exact: true});
+};
+
+/**
+ * The file's number as the group's "No" cell prints it (the number the
+ * activity log's 'Revision "{name}" was uploaded for file {N}.' names).
+ *
+ * @param {import('@playwright/test').Locator} modal the window
+ * @param {string} name the file name
+ * @returns {Promise<string>}
+ */
+exports.reviewerFilesNumber = async function reviewerFilesNumber(modal, name) {
+    const cell = exports.reviewerFilesRow(modal, name).getByRole('cell').first();
+    await expect(cell).toHaveText(/^\s*\d+\s*$/, {timeout: 30_000});
+    return (await cell.innerText()).trim();
+};
+
+/**
+ * In the "Modify Review" window: press "Upload" under "Reviewer Files",
+ * attach the file and walk the upload window's three steps ("1. Upload
+ * File", "2. Review Details", "3. Confirm"; no file-type list) to
+ * "Complete". Returns the step tabs' names as the window showed them, once
+ * the window is gone and the edit window lists the file.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} editModal from openModifyReview
+ * @param {string | {name: string, mimeType: string, buffer: Buffer}} file a fixture path or an `inMemoryFile()` payload
+ * @returns {Promise<string[]>}
+ */
+exports.uploadModifyReviewFile = async function uploadModifyReviewFile(page, editModal, file) {
+    await exports.reviewerFilesGroup(editModal).getByRole('button', {name: 'Upload', exact: true}).click();
+    const dialog = uploadWizardDialog(page);
+    const tabs = exports.uploadWizardSteps(dialog);
+    await expect(tabs.first()).toBeVisible({timeout: 30_000});
+    const names = (await tabs.allInnerTexts()).map((t) => t.trim());
+    await exports.uploadViaWizard(page, {file});
+    await expect(exports.reviewerFilesRow(editModal, fileName(file))).toBeVisible({timeout: 30_000});
+    return names;
+};
+
+/**
+ * A review form's group in the Review Details window, named by the form's
+ * title: the title, the form's description line, then each question (an
+ * `h2`) with the answer beneath ("-" while unanswered).
+ *
+ * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
+ * @param {string} title the form's title
+ */
+exports.reviewFormGroup = function reviewFormGroup(modal, title) {
+    return modal.getByRole('group', {name: title, exact: true});
+};
+
 module.exports.waitForJQueryIdle = waitForJQueryIdle;
 module.exports.waitForLegacyFormSettled = waitForLegacyFormSettled;

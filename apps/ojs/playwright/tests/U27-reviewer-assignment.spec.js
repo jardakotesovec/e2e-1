@@ -12,8 +12,8 @@
  * the record of everything else left out):
  * - 🐞 A1, A2, A7, A12, A13, A15, A16, A18, A19, A21, A22, A26, A30, A31,
  *   A32, A36, A37, A39, A43, A44, A45, A46, A47, A49, A50, A51, A54, A55,
- *   A57.
- * - ❓ A4, A17, A23, A28, A29, A38, A42, A48, A52, A53, A56.
+ *   A57, A58, A60, A61.
+ * - ❓ A4, A17, A23, A28, A29, A38, A42, A48, A52, A53, A56, A59.
  *
  * Seeding: scenario endpoints only; publicknowledge and the 18 seeded users
  * are read-only. Tests that mutate roles/accounts (S2–S4), need a private
@@ -91,6 +91,13 @@ const {
     reviewerCommentsGroup,
     lastModifiedLine,
     cancelReviewer,
+    reviewerFilesGroup,
+    reviewerFilesRows,
+    reviewerFilesRow,
+    reviewerFilesLink,
+    reviewerFilesNumber,
+    uploadModifyReviewFile,
+    reviewFormGroup,
     waitForJQueryIdle,
     waitForLegacyFormSettled,
 } = require('../pages/ReviewStagePages.js');
@@ -99,6 +106,7 @@ const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/Ed
 const {ReviewerAssignmentsPage, ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {ReviewSettingsPage} = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
 const {legacyAnswerApplied} = require('../support/legacy.js');
+const {captureDownload} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 
 const JOURNAL = 'publicknowledge';
 const REVIEW_PENDING = 'Review pending.';
@@ -1549,12 +1557,15 @@ test.describe('reviewer-assignment', () => {
 
     test('S10: download the review', async ({asUser, browser, baseURL, ojsApi}, testInfo) => {
         test.slow();
-        test.setTimeout(300_000);
+        test.setTimeout(420_000);
         const tag = makeTag('s10', testInfo);
         const editor = `mgr${tag}`;
         const author = `au${tag}`;
         const freeReviewer = {username: `rev${tag}`, givenName: 'Noor', familyName: `Noform${tag}`};
         const formReviewer = {username: `revb${tag}`, givenName: 'Fay', familyName: `Formed${tag}`};
+        const waitingReviewer = {username: `revc${tag}`, givenName: 'Wim', familyName: `Waiting${tag}`};
+        const waitingName = `${waitingReviewer.givenName} ${waitingReviewer.familyName}`;
+        const REPORT = 'reviewer-report.pdf';
         const freeName = `${freeReviewer.givenName} ${freeReviewer.familyName}`;
         const formName = `${formReviewer.givenName} ${formReviewer.familyName}`;
         const title = `Submission ${tag}`;
@@ -1570,6 +1581,7 @@ test.describe('reviewer-assignment', () => {
                 {username: author, roles: ['author']},
                 {...freeReviewer, roles: ['externalReviewer']},
                 {...formReviewer, roles: ['externalReviewer']},
+                {...waitingReviewer, roles: ['externalReviewer']},
             ],
             reviewForms: [{
                 title: formTitle,
@@ -1583,21 +1595,34 @@ test.describe('reviewer-assignment', () => {
         // first without a form, with both comment blocks (a `completed` seed
         // carries the author-and-editor block only); the second on the form,
         // answering both questions (a `completed` seed on a form saves no
-        // answers, A56).
+        // answers, A56). The third Reviewer's request on the same form
+        // stays unanswered.
         const {submissionId} = await seedInReview(ojsApi, tag, {
             context: tag,
             submitter: author,
             reviewers: [
                 {username: freeReviewer.username, status: 'accepted'},
                 {username: formReviewer.username, status: 'accepted', reviewForm: formTitle},
+                {username: waitingReviewer.username, status: 'invited', reviewForm: formTitle},
             ],
         });
 
+        // The first Reviewer attaches "reviewer-report.pdf" under "Reviewer
+        // Files" on step 3 before the submit (Reviewer's review's upload).
         const freePage = await (await asUser(freeReviewer.username)).newPage();
-        await performReview(freePage, tag, submissionId, {
-            comments: `Shared comment ${tag}`,
-            privateComments: `Private remark ${tag}`,
-        });
+        const freeWizard = new ReviewWizardPage(freePage, tag);
+        await freeWizard.goto(submissionId);
+        await freeWizard.expectStep(1);
+        await freeWizard.saveAndContinueButton.click();
+        await freeWizard.expectStep(2);
+        await freeWizard.continueToStep3();
+        await freeWizard.expectReviewerFilesSettled();
+        await freeWizard.uploadReviewerFile(REPORT);
+        await freeWizard.typeComments(`Shared comment ${tag}`);
+        await freeWizard.typePrivateComments(`Private remark ${tag}`);
+        await freeWizard.chooseRecommendation('Accept Submission');
+        await freeWizard.submitReview();
+        await freeWizard.expectCompleted();
 
         const formPage = await (await asUser(formReviewer.username)).newPage();
         const wizard = new ReviewWizardPage(formPage, tag);
@@ -1645,6 +1670,7 @@ test.describe('reviewer-assignment', () => {
         await awaitReviewDetailsSettled(freeModal);
         await expect(freeModal.getByText(`Shared comment ${tag}`)).toBeVisible();
         await expect(freeModal.getByText(`Private remark ${tag}`)).toBeVisible();
+        await expect(reviewerCommentsGroup(freeModal)).toBeVisible();
         const pdfs = {};
         for (const label of [
             'Author-Only Sections Displayed (PDF)',
@@ -1671,6 +1697,21 @@ test.describe('reviewer-assignment', () => {
         expect(squeezed(editorPdf)).toContain(squeezed(`Private remark ${tag}`));
         expect(squeezed(editorPdf)).toContain(squeezed(`Reviewer: ${freeName}`));
 
+        // "Reviewer Files": the group lists "reviewer-report.pdf" alone; its
+        // name downloads the file; its row's "More Actions" holds one
+        // entry, "More Information".
+        await expect(reviewerFilesRows(freeModal)).toHaveCount(1);
+        await expect(reviewerFilesRow(freeModal, REPORT)).toHaveCount(1);
+        const {download: report} = await captureDownload(editorPage, () =>
+            reviewerFilesLink(freeModal, REPORT).click()
+        );
+        expect(report.suggestedFilename()).toBe(REPORT);
+        await expect(freeModal).toBeVisible();
+        const fileRow = reviewerFilesRow(freeModal, REPORT);
+        const fileMenu = await openRowMenu(editorPage, fileRow);
+        await expect(fileMenu.getByRole('menuitem')).toHaveText(['More Information']);
+        await closeRowMenu(editorPage, fileRow);
+
         // The review form's XML files: "Cancel", then the second reviewer's
         // "Read Review"; both XML entries download (after the first
         // review's PDFs, A49; this review's PDF entries are never pressed,
@@ -1695,6 +1736,35 @@ test.describe('reviewer-assignment', () => {
         const editorXml = await xmlOf('Editor Form Shows All Review Sections (XML)');
         expect(editorXml).toMatch(formItem('Strengths', STRENGTHS));
         expect(editorXml).toMatch(formItem('Concerns', CONCERNS));
+
+        // The form request not yet answered: "Cancel", then the third
+        // Reviewer's "More Actions" › "Review Details": the form's title,
+        // {OJS} its line "The questions this journal asks reviewers to
+        // answer.", "Strengths" and "Concerns" with nothing under either,
+        // and no "Reviewer Comments" heading (the first review's window
+        // showed that group, the control taken the same way; the form's
+        // group in this settled window the positive read).
+        await closeReviewDetails(editorPage, formModal);
+        const waitingRow = workflow.panelRow('Reviewers', waitingName);
+        await expect(statusTitle(waitingRow)).toHaveText('Request Sent');
+        const waitingModal = await openReviewDetailsFromMenu(editorPage, waitingRow);
+        const formGroup = reviewFormGroup(waitingModal, formTitle);
+        await expect(formGroup).toBeVisible({timeout: 30_000});
+        // The two single-word questions show with nothing under either: the
+        // group's whole text ends at "Concerns", with no answer after either
+        // question (the first review's window, read the same way, showed
+        // its comment blocks: the control).
+        await expect(formGroup).toHaveText(
+            new RegExp(
+                `^\\s*${formTitle}\\s*The questions this journal asks reviewers to answer\\.` +
+                    '\\s*Strengths\\s*Concerns\\s*$'
+            )
+        );
+        await expect(formGroup.getByRole('heading', {name: 'Strengths', exact: true})).toBeVisible();
+        await expect(formGroup.getByRole('heading', {name: 'Concerns', exact: true})).toBeVisible();
+        await expect(reviewerCommentsGroup(waitingModal)).toHaveCount(0);
+        await expect(waitingModal.getByRole('heading', {name: 'Reviewer Comments'})).toHaveCount(0);
+        await closeReviewDetails(editorPage, waitingModal);
     });
 
     test('S11: unassign before, cancel after, reinstate', async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -2515,7 +2585,7 @@ test.describe('reviewer-assignment', () => {
 
     test('S21: a journal that asks about competing interests', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
-        test.setTimeout(420_000);
+        test.setTimeout(600_000);
         const tag = makeTag('s21', testInfo);
         const manager = `mgr${tag}`;
         const managerName = `Mgr${tag} Manager`;
@@ -2524,6 +2594,11 @@ test.describe('reviewer-assignment', () => {
         const unanswered = `revb${tag}`;
         const third = `revc${tag}`;
         const drafter = `revd${tag}`;
+        const declarer = `reve${tag}`;
+        const declaredStatement = "I advised the author's doctoral thesis.";
+        const FIRST_NOTES = 'first-notes.pdf';
+        const SECOND_NOTES = 'second-notes.pdf';
+        const EDITOR_NOTES = 'editor-notes.pdf';
         const policy = `Disclose any competing interests ${tag}.`;
         const statement = 'I co-authored a paper with the author.';
         const draftComment = 'The methods need a second look.';
@@ -2546,6 +2621,7 @@ test.describe('reviewer-assignment', () => {
                 {username: unanswered, roles: ['externalReviewer']},
                 {username: third, roles: ['externalReviewer']},
                 {username: drafter, roles: ['externalReviewer']},
+                {username: declarer, roles: ['externalReviewer']},
             ],
             review: {competingInterests: {en: policy}},
         });
@@ -2557,6 +2633,7 @@ test.describe('reviewer-assignment', () => {
                 {username: unanswered, status: 'invited'},
                 {username: third, status: 'invited'},
                 {username: drafter, status: 'invited'},
+                {username: declarer, status: 'invited'},
             ],
         });
 
@@ -2575,6 +2652,28 @@ test.describe('reviewer-assignment', () => {
         await wizard.chooseRecommendation(draftRecommendation);
         await wizard.saveForLater();
 
+        // The fifth Reviewer, signed in: step 1 chooses "I may have
+        // competing interests" with the statement and accepts (no scenario
+        // key seeds a declared statement); step 3 uploads "first-notes.pdf"
+        // and "second-notes.pdf" under "Reviewer Files" and deletes the
+        // first, typing nothing and pressing no "Save for Later".
+        const declarerContext = await asUser(declarer);
+        const declarerPage = await declarerContext.newPage();
+        const declarerWizard = new ReviewWizardPage(declarerPage, tag);
+        await declarerWizard.goto(submissionId);
+        await declarerWizard.expectStep(1);
+        await declarerWizard.hasCompetingInterestsRadio.check();
+        await expect(declarerWizard.competingInterestsFrame).toBeVisible({timeout: 30_000});
+        await declarerWizard.typeInto(declarerWizard.competingInterestsBody, declaredStatement);
+        await declarerWizard.accept();
+        await declarerWizard.continueToStep3();
+        await declarerWizard.expectReviewerFilesSettled();
+        await declarerWizard.uploadReviewerFile(FIRST_NOTES);
+        await declarerWizard.uploadReviewerFile(SECOND_NOTES);
+        await declarerWizard.deleteReviewerFile(FIRST_NOTES);
+        await expect(declarerWizard.reviewerFileRows()).toHaveText([new RegExp(SECOND_NOTES.replace('.', '\\.'))]);
+        await declarerPage.close();
+
         const managerPage = await (await asUser(manager)).newPage();
         const workflow = new WorkflowPage(managerPage, tag);
         await workflow.gotoEditorial(submissionId);
@@ -2582,6 +2681,7 @@ test.describe('reviewer-assignment', () => {
         const secondRow = workflow.panelRow('Reviewers', unanswered);
         const thirdRow = workflow.panelRow('Reviewers', third);
         const draftRow = workflow.panelRow('Reviewers', drafter);
+        const declarerRow = workflow.panelRow('Reviewers', declarer);
         const badge = (r) => statusCell(r).getByText('Competing Interests', {exact: true});
         const ciLogRows = (log) => log.getByRole('row').filter({hasText: ciLogLine});
 
@@ -2769,6 +2869,85 @@ test.describe('reviewer-assignment', () => {
             /^\s*Competing Interests\s*Declaration\s*-\s*$/
         );
         await closeReviewDetails(managerPage, unansweredModal);
+
+        // A reviewer's answers before "Save for Later": the fifth Reviewer's
+        // "Review Details" reads "Request Accepted: {date and time}", the
+        // step-1 declaration with its statement, and "Reviewer Files" lists
+        // "second-notes.pdf" alone, with no "first-notes.pdf".
+        await expect(statusTitle(declarerRow)).toHaveText('Request Accepted');
+        const declarerModal = await openReviewDetailsFromMenu(managerPage, declarerRow);
+        await expect(datedLine(declarerModal, 'Request Accepted')).toHaveText(
+            new RegExp(`^Request Accepted:\\s*${DATE_TIME}$`)
+        );
+        await expect(competingInterestsGroup(declarerModal)).toHaveText(
+            new RegExp(
+                '^\\s*Competing Interests\\s*Declaration\\s*I may have competing interests\\s*' +
+                    `Competing Interests\\s*${declaredStatement.replace('.', '\\.')}\\s*$`
+            )
+        );
+        await expect(reviewerFilesRows(declarerModal)).toHaveCount(1, {timeout: 30_000});
+        await expect(reviewerFilesRow(declarerModal, SECOND_NOTES)).toHaveCount(1);
+        await expect(reviewerFilesGroup(declarerModal).getByText(FIRST_NOTES)).toHaveCount(0);
+
+        // An upload for the reviewer: "Modify Review", confirmed; "Upload"
+        // under "Reviewer Files" walks the three-step window and the edit
+        // window lists "editor-notes.pdf" at once. "Cancel" closes it
+        // without asking (no browser question, no in-page warning: the view
+        // window is back), and the view window lists the file.
+        const declarerEdit = await openModifyReview(managerPage, declarerModal);
+        await expect(reviewerFilesGroup(declarerEdit)).toBeVisible({timeout: 30_000});
+        const uploadSteps = await uploadModifyReviewFile(managerPage, declarerEdit, inMemoryFile(EDITOR_NOTES));
+        expect(uploadSteps).toEqual(['1. Upload File', '2. Review Details', '3. Confirm']);
+        await expect(reviewerFilesRow(declarerEdit, EDITOR_NOTES)).toHaveCount(1);
+        const asked = [];
+        const onAsk = (dialog) => {
+            asked.push(dialog.message());
+            dialog.dismiss().catch(() => {});
+        };
+        managerPage.on('dialog', onAsk);
+        await cancelModifyReview(managerPage, declarerEdit);
+        managerPage.off('dialog', onAsk);
+        expect(asked).toEqual([]);
+        await expect(reviewerFilesRow(declarerModal, EDITOR_NOTES)).toHaveCount(1, {timeout: 30_000});
+        await expect(reviewerFilesRow(declarerModal, SECOND_NOTES)).toHaveCount(1);
+        const editorNotesNumber = await reviewerFilesNumber(declarerModal, EDITOR_NOTES);
+        // "Cancel": the activity log lists the upload's line under the
+        // Journal Manager's name.
+        await closeReviewDetails(managerPage, declarerModal);
+        const uploadLog = await openActivityLog(managerPage);
+        const uploadRows = uploadLog
+            .getByRole('row')
+            .filter({hasText: `Revision "${EDITOR_NOTES}" was uploaded for file ${editorNotesNumber}.`});
+        await expect(uploadRows).toHaveCount(1, {timeout: 30_000});
+        await expect(uploadRows.first()).toContainText(managerName);
+        await closeSideWindow(uploadLog);
+
+        // The upload on the reviewer's step 3: the fifth Reviewer opens the
+        // request with "Finish review" and reaches step 3: "Reviewer Files"
+        // lists "editor-notes.pdf" first, above "second-notes.pdf", with the
+        // same row controls as the reviewer's own "second-notes.pdf".
+        const stepPage = await declarerContext.newPage();
+        const assignments = new ReviewerAssignmentsPage(stepPage, tag);
+        await assignments.goto('actionRequired');
+        const assignmentRow = assignments.row(`Submission ${tag}`);
+        await expect(assignmentRow).toHaveCount(1);
+        await assignments.openWizard(assignmentRow, 'Finish review');
+        const stepWizard = new ReviewWizardPage(stepPage, tag);
+        await stepWizard.expectStep(3);
+        await expect(stepWizard.step3Form).toBeVisible({timeout: 30_000});
+        await stepWizard.expectReviewerFilesSettled();
+        await expect(stepWizard.reviewerFileRows()).toHaveText([
+            new RegExp(EDITOR_NOTES.replace('.', '\\.')),
+            new RegExp(SECOND_NOTES.replace('.', '\\.')),
+        ]);
+        const ownControls = await stepWizard.reviewerFileActions(stepWizard.reviewerFileRow(SECOND_NOTES));
+        const ownLinks = ownControls.getByRole('link');
+        await expect(ownLinks.first()).toBeVisible();
+        const ownNames = (await ownLinks.allInnerTexts()).map((t) => t.trim());
+        expect(ownNames.length).toBeGreaterThan(0);
+        const editorControls = await stepWizard.reviewerFileActions(stepWizard.reviewerFileRow(EDITOR_NOTES));
+        await expect(editorControls.getByRole('link')).toHaveText(ownNames);
+        await stepPage.close();
 
         // The policy emptied on Settings › Workflow › Review, "Reviewer
         // Guidance" (the box holds the policy first, the positive read).

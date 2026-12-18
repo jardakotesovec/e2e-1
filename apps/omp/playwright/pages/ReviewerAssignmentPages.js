@@ -292,12 +292,14 @@ function dateAltField(scope, fieldName) {
  * Complete a review as the signed-in reviewer, filling the shared
  * ("For author and editor") comment and, optionally, the editor-only one.
  * Adapted from the U26 helper; the extra field is this feature's Rule 14.
+ * `files` names in-memory files uploaded under step 3's "Reviewer Files"
+ * before the submit.
  */
 async function completeReview(
     page,
     contextPath,
     submissionId,
-    {comment, privateComment = null}
+    {comment, privateComment = null, files = []}
 ) {
     await page.goto(
         `/index.php/${contextPath}/en/reviewer/submission/${submissionId}`
@@ -321,6 +323,16 @@ async function completeReview(
         await saveContinue.click();
     }
     await page.getByRole('button', {name: 'Continue to Step #3'}).click();
+    if (files.length) {
+        // Step 3's "Reviewer Files" uploads, each through the reviewer's own
+        // three-step upload window, before the comments are typed.
+        const wizard = new ReviewWizardPage(page, contextPath, {privateBoxLabel: 'For editor only'});
+        await wizard.expectStep(3);
+        await wizard.expectReviewerFilesSettled();
+        for (const name of files) {
+            await wizard.uploadReviewerFile(name);
+        }
+    }
     const fillRichText = async (frameSelector, text) => {
         const iframe = page.locator(frameSelector).first();
         const body = iframe.contentFrame().locator('body');
@@ -1216,7 +1228,202 @@ async function clearCompetingInterestsPolicy(page, contextPath) {
     await settings.guidance.save();
 }
 
+// ---------------------------------------------------------------------
+// "Reviewer Files" (Rules 14a, 14b, 14c)
+// ---------------------------------------------------------------------
+
+/**
+ * The "Reviewer Files" group of a Review Details or Modify Review window
+ * (screen notes cci1218f): a header row, then per file its number, a
+ * download link named by the file and a "More Actions" button; "No Items"
+ * while there is none. The Modify Review window adds an "Upload" button.
+ */
+function reviewerFilesGroup(scope) {
+    return scope.getByRole('group', {name: 'Reviewer Files', exact: true}).first();
+}
+
+/** The file-name links of a window's "Reviewer Files", in screen order (newest first). */
+function reviewerFileLinks(scope) {
+    return reviewerFilesGroup(scope).getByRole('link');
+}
+
+/** One file's row of a window's "Reviewer Files", by its exact name. */
+function reviewerFileRow(scope, fileName) {
+    return reviewerFilesGroup(scope)
+        .getByRole('row')
+        .filter({has: scope.page().getByRole('link', {name: fileName, exact: true})});
+}
+
+/**
+ * Press a file's name in a window's "Reviewer Files" and resolve with the
+ * download it starts. The link opens a second tab that downloads the file
+ * (screen notes cci1218f), so the download is caught on either page and
+ * the second tab closed once the file is saved.
+ *
+ * @returns {Promise<{download: import('@playwright/test').Download, path: string}>}
+ */
+async function downloadReviewerFile(page, scope, fileName) {
+    const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
+    const context = page.context();
+    const opened = [];
+    const onPage = (p) => opened.push(p);
+    context.on('page', onPage);
+    const onOpener = page.waitForEvent('download', {timeout: 30_000});
+    const inPopup = context
+        .waitForEvent('page', {timeout: 30_000})
+        .then((popup) => popup.waitForEvent('download', {timeout: 30_000}));
+    onOpener.catch(() => {});
+    inPopup.catch(() => {});
+    try {
+        await reviewerFilesGroup(scope).getByRole('link', {name: fileName, exact: true}).click();
+        const download = await Promise.any([onOpener, inPopup]);
+        const path = await download.path();
+        return {download, path};
+    } finally {
+        context.off('page', onPage);
+        for (const p of opened) {
+            await closeTab(p);
+        }
+    }
+}
+
+/**
+ * Open a file row's "More Actions" menu in a window's "Reviewer Files" and
+ * return `{menu, button}`; read the entries with `menuEntries(menu)`, and
+ * shut it with `closeReviewerFileMenu` (its own button toggles it; Escape
+ * would close the window under it too).
+ */
+async function openReviewerFileMenu(page, scope, fileName) {
+    const button = reviewerFileRow(scope, fileName).getByRole('button', {name: 'More Actions'});
+    await button.click();
+    const menu = page.getByRole('menu').last();
+    await expect(menu.getByRole('menuitem').first()).toBeVisible({timeout: 20_000});
+    return {menu, button};
+}
+
+/** Shut a file row's menu opened by openReviewerFileMenu. */
+async function closeReviewerFileMenu({menu, button}) {
+    await button.click();
+    await expect(menu).toBeHidden({timeout: 20_000});
+}
+
+/**
+ * "Upload" under the Modify Review window's "Reviewer Files": attach an
+ * in-memory file and complete the upload window's three steps ("1. Upload
+ * File", "2. Review Details", "3. Confirm"; no file-type list), resolving
+ * once the window has gone. The caller reads the Modify Review window's
+ * list. Returns the upload window's tab names, read on step 1.
+ *
+ * @returns {Promise<string[]>}
+ */
+async function uploadModifyReviewFile(page, editModal, fileName) {
+    const {legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
+    await reviewerFilesGroup(editModal).getByRole('button', {name: 'Upload', exact: true}).click();
+    const wizard = page
+        .getByRole('dialog')
+        .filter({has: page.getByRole('tab', {name: '1. Upload File'})})
+        .last();
+    await expect(wizard.getByRole('tab', {name: '1. Upload File'})).toBeVisible({timeout: 30_000});
+    const tabs = (await wizard.getByRole('tab').allInnerTexts()).map((t) => t.trim());
+    await page.locator('input[type="file"]').last().setInputFiles({
+        name: fileName,
+        mimeType: 'text/plain',
+        buffer: Buffer.from(`Editor file ${fileName}`),
+    });
+    await expect(wizard.getByRole('button', {name: /Change File/})).toBeVisible({timeout: 30_000});
+    await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
+    await legacyTabLoaded(wizard, '2. Review Details');
+    await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
+    await legacyTabLoaded(wizard, '3. Confirm');
+    await wizard.getByRole('button', {name: 'Complete', exact: true}).click();
+    await expect(wizard).toBeHidden({timeout: 30_000});
+    return tabs;
+}
+
+/**
+ * Press the Modify Review window's "Cancel" and resolve once it has gone,
+ * with the browser questions the press raised (none expected: an empty
+ * list with the window gone is "closes without asking"; an in-page
+ * question would keep the window open and fail the wait).
+ *
+ * @returns {Promise<string[]>}
+ */
+async function cancelModifyReview(page, editModal) {
+    const asked = [];
+    const onDialog = (dialog) => {
+        asked.push(dialog.message());
+        dialog.dismiss().catch(() => {});
+    };
+    page.on('dialog', onDialog);
+    try {
+        await editModal.getByRole('button', {name: 'Cancel', exact: true}).click();
+        await expect(editModal).toBeHidden({timeout: 20_000});
+    } finally {
+        page.off('dialog', onDialog);
+    }
+    return asked;
+}
+
+/**
+ * The rows of the reviewer wizard's step-3 "Reviewer Files" grid, in
+ * screen order (newest first); read through a locator assertion.
+ */
+function reviewerStepFileRows(wizard) {
+    return wizard.reviewerFilesGrid.locator('tbody tr.gridRow');
+}
+
+/**
+ * The control names of one step-3 "Reviewer Files" row ("Edit",
+ * "Delete"), revealed behind its "Settings" toggle.
+ *
+ * @returns {Promise<string[]>}
+ */
+async function reviewerStepFileControls(wizard, fileName) {
+    const controls = await wizard.reviewerFileActions(wizard.reviewerFileRow(fileName).first());
+    await expect(controls.getByRole('link').first()).toBeVisible({timeout: 20_000});
+    return (await controls.getByRole('link').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+}
+
+/**
+ * Delete a file the reviewer uploaded on step 3: the row's "Delete",
+ * confirmed in "Are you sure you wish to delete this item? …" by "OK";
+ * resolves once the row is gone from the grid.
+ */
+async function deleteReviewerStepFile(page, wizard, fileName) {
+    const controls = await wizard.reviewerFileActions(wizard.reviewerFileRow(fileName).first());
+    await controls.getByRole('link', {name: 'Delete', exact: true}).click();
+    const dialog = page
+        .getByRole('dialog')
+        .filter({hasText: 'Are you sure you wish to delete this item? This action cannot be undone.'});
+    await dialog.getByRole('button', {name: 'OK', exact: true}).click();
+    await expect(dialog).toHaveCount(0, {timeout: 20_000});
+    await expect(wizard.reviewerFileRow(fileName)).toHaveCount(0, {timeout: 20_000});
+}
+
+/**
+ * The answer line under a review-form question in a Review Details window:
+ * the question is a level-2 heading, its answer the paragraph of the block
+ * after it (ui-library FormDisplayItemBasic); read it with toHaveText.
+ */
+function reviewFormAnswer(readModal, question) {
+    return readModal
+        .getByRole('heading', {name: question, exact: true, level: 2})
+        .locator('xpath=following-sibling::div[1]/p');
+}
+
 module.exports = {
+    reviewFormAnswer,
+    reviewerFilesGroup,
+    reviewerFileLinks,
+    reviewerFileRow,
+    downloadReviewerFile,
+    openReviewerFileMenu,
+    closeReviewerFileMenu,
+    uploadModifyReviewFile,
+    cancelModifyReview,
+    reviewerStepFileRows,
+    reviewerStepFileControls,
+    deleteReviewerStepFile,
     reviewerPanel,
     pastWindowCloseSlot,
     pressTopClose,
