@@ -130,7 +130,23 @@ forEachApp(async (app) => {
             await page.waitForTimeout(1500);
             facts.typesGrid = (await page.locator('main, body').first().innerText()).split('\n').filter((l) => /lev|Probe|BGN|currency/i.test(l));
             await shot(page, 'observe-types');
+            // The type select of a new individual subscription (getSummaryString()).
+            try {
+                await page.goto(app.url(`/index.php/${C}/payments`));
+                await idle(page);
+                await page.getByRole('tab', {name: 'Individual Subscriptions'}).or(page.getByRole('link', {name: 'Individual Subscriptions', exact: true})).first().click();
+                await page.waitForTimeout(1500);
+                await page.getByRole('link', {name: /Create New Subscription/i}).first().click();
+                const sub = page.locator('select[name="typeId"]');
+                await sub.waitFor({timeout: 15000});
+                facts.subscriptionTypeOptions = await sub.locator('option').allInnerTexts();
+                await shot(page, 'observe-subscription-form');
+                await page.keyboard.press('Escape');
+            } catch (e) {
+                facts.subscriptionTypeOptions = 'not read: ' + String(e.message || e).split('\n')[0];
+            }
             // Edit the type and save it unchanged.
+            await typesTab();
             const row = page.locator('tr').filter({hasText: TYPE_NAME}).first();
             await row.locator('a.show_extras').first().click();
             await page.locator('a.pkp_linkaction_edit[id*="subscriptiontypesgrid-row"]').first().click();
