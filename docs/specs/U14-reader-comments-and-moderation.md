@@ -42,7 +42,9 @@ in to the journal, whatever its roles: a Reader, an Author, a Reviewer, a
 Section Editor and a Journal Manager all get the same offer on the landing
 page. Every row below assumes the journal has public comments switched on
 (Rule 2); with the setting off, the landing page offers nothing and the
-Comments page is refused (Rule 2b).
+Comments page is refused (Rule 2b). On an article with a version
+published as "Author's Original", the landing page offers nothing
+either ⚠ [A26](#a26).
 <sup>a</sup>
 
 | Action | Who may, and when |
@@ -115,12 +117,15 @@ Comments page is refused (Rule 2b).
      comments, their reports and the moderators' tasks stay kept;
      switching on again lists them on the Comments page and shows them on
      the landing pages exactly as before.
-3. **The two blocks on the landing page.** <sup>d</sup>
+3. **The two blocks on the landing page.** On an article with a version
+   published as "Author's Original" (shown as "Author's Original 1.0"),
+   the current version or an earlier one, both blocks stay empty
+   ⚠ [A26](#a26). <sup>d</sup>
    - 3a. **The main block.** Under the article's abstract and details, a
      section headed "Comments on this publication" holds one collapsible
-     part per published version, newest version first, headed
-     "{version} ({number of comments})" — "Version of Record 1.0 (2)". The
-     newest version's part is open when the page loads and the older ones
+     part per published version, newest version first ⚠ [A27](#a27),
+     headed "{version} ({number of comments})" — "Version of Record 1.0 (2)".
+     The newest version's part is open when the page loads and the older ones
      are closed, and one part is open at a time: pressing a closed heading
      opens its part and closes the open one, pressing the open heading
      closes it. Inside a part: the
@@ -138,6 +143,14 @@ Comments page is refused (Rule 2b).
      group also holds "Issues", on a press "Catalog", and on a preprint
      server the group exists only while comments are on and holds
      "Comments" alone. The group shows for moderators only.
+   - 3d. **An article not yet published.** Before any version is
+     published, a Journal Manager can open the article's page at its
+     address (the journal's address, then "/article/view/" and the
+     submission's number); the page opens with the line "This is a
+     preview and has not been published.". There the main block shows
+     its heading "Comments on this publication" with no part and no
+     comment box under it, and the sidebar block reads
+     "All Comments (0)".
 4. **Only the latest version takes comments.** <sup>f</sup>
    - 4a. A signed-in visitor sees the comment box and "Submit" in the
      newest version's part only. An older version's part shows, in place
@@ -145,8 +158,9 @@ Comments page is refused (Rule 2b).
      comment on the latest version above." with an alert icon; its
      comments stay readable and keep their "…" menus (Rule 7), so a report
      is still filed from there. Publishing a new version moves the box to
-     the new version's part and closes the previous one this way, with its
-     comments still under its own heading (the versions themselves are
+     the new version's part [A27](#a27) and closes the previous one this
+     way, with its comments still under its own heading (the versions
+     themselves are
      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*'s).
      The blocks are the article's, not a version's: an older version's own
      page (its address names the version) shows the same parts, with the
@@ -988,6 +1002,8 @@ Left out of the scenarios above, by reason:
 - **Planned**:
   - the guard for A14 (issue report `docs/issues/U14-A14-refused-comment-report-loses-reason.md`): once fixed, a reader whose report is refused because the session ended keeps "Report Comment" open with the typed reason under the "Error" window, and a report on a comment hidden meanwhile drops the comment from the list. [report 2026-10-26]
   - the Comments page's browser tab reading "Comments | {journal}" on each of its lists and after a reload (Rule 10; A13) [report 2026-10-04]
+  - the guard for A26 (issue report `docs/issues/U76-A65-author-original-article-comments-never-show.md`): once fixed, an article published as "Author's Original" with public comments on shows both blocks, its part headed "Author's Original 1.0 (0)" with the comment box, and its page's script runs without failing; waits for the fix (Rule 3; A26) [report 2026-12-18]
+  - an article not yet published, opened by the Journal Manager at its address: the heading "Comments on this publication" with no part and no box, and "All Comments (0)" (Rule 3d) [incidental 2026-12-18]
 - **Rarely met**:
   - an Editor whose role does not permit settings changes, refused the "Comments" tab and still opening the Comments page {OJS OMP} (Actors rows 5 and 6; a preprint server has no second manager-level role to untick): unticking "Permit changes to Settings" on a role is a setup few journals make, not a state an editor meets in an ordinary week
   - a Site Administrator holding no manager role in the journal, with no task row in their Tasks panel (Actors row 7): the state needs the Site Administrator's manager role ended on their own edit page, a setup no journal makes in an ordinary week
@@ -1009,6 +1025,8 @@ Left out of the scenarios above, by reason:
   - A15 (the verified and the unverified ORCID icon under a comment sharing one name and no text; Rule 6b)
   - A24 (the two warnings per comment in the server's error log on each load of an article's landing page; Side effects)
   - A25 (the two warnings in the server's error log on each "Approve Comment" or "Hide Comment"; Side effects)
+  - A26 (an article with an "Author's Original" version among its published versions: both blocks empty and the page's script failing; Rule 3, Actors)
+  - A27 (an "Author's Original" published after a "Version of Record": the order of the parts and where the box sits; Rules 3a, 4a)
   - OMP1 and OPS1 (the Site Administrator holding no manager role: the Comments page open on a journal, refused on a press and a preprint server; Rules 17a, 17c)
 - **Owned by another feature**:
   - the Tasks panel's own controls on a comment task, Mark Read and Delete (Cross-feature interactions; *Notifications center & email preferences*, scenario 2)
@@ -1033,6 +1051,7 @@ Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A14](#a14) | A reader's comment report the server refuses closes the "Report Comment" window and loses the typed reason | 🐞 | low | @jarda.kotesovec 2026-10-22 · handled separately; issues (claude), 2026-10-26 — re-verified |
 | [A24](#a24) | Each load of an article's page writes two PHP warnings to the error log per comment shown | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A25](#a25) | A moderator's "Approve Comment" or "Hide Comment" writes two PHP warnings to the server's error log | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
+| [A26](#a26) | With public comments on, an article with an "Author's Original" version shows no comments and no way to comment | 🐞 | medium · crash: script | — |
 | [A1](#a1) | A hidden comment reads to its writer exactly like one awaiting approval | ❓ | minor | — |
 | [A2](#a2) | Approving or hiding a comment leaves every moderator's "pending review" task in place | ❓ | minor | — |
 | [A3](#a3) | The report dialog neither refuses an empty reason with a message nor confirms a filed report, and the same person can report the same comment again | ❓ | minor | — |
@@ -1041,6 +1060,7 @@ Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A8](#a8) | Closing the report panel wipes the open comment's number from the address too | ❓ | minor | — |
 | [A9](#a9) | A Site Administrator whose only journal role is Reader gets an "Error" dialog on every editorial page, the Comments page included | ❓ | minor | claim check (claude), 2026-09-28 — the dialog is the side menu's |
 | [A15](#a15) | Under a comment, nothing but the icon's fill tells an unverified ORCID iD from a verified one, and the iD is no longer written out | ❓ | minor | — |
+| [A27](#a27) | An "Author's Original" published after a "Version of Record" would be listed below it, the comment box staying with the "Version of Record" | ❓ | latent | — |
 | [OMP1](#omp1) | On a press, a Site Administrator holding no manager role is offered Content › Comments but the page answers the access-denied page | ❓ | minor | — |
 | [OPS1](#ops1) | On a preprint server, a Site Administrator holding no manager role is offered Content › Comments but the page answers the access-denied page | ❓ | minor | — |
 
@@ -1219,6 +1239,47 @@ the two settings that record who approved it and when. Opening the
 Comments page, its panels and its reports, and deleting a report, write
 none. Expected a clean log; observed two warnings per press.
 Basis: probe, 2026-12-15. <sup>f-a25</sup>
+
+<a id="a26"></a>
+**A26 — With public comments on, an article with an "Author's Original" version shows no comments and no way to comment** {OJS} · 🐞 · medium · crash: script.
+With public comments on, a visitor opening an article that has a
+version published with the stage "Author's Original" (shown as "Author's
+Original 1.0"), the current version or an earlier one, gets a page whose
+script fails as it loads. Under the abstract the comments section is
+empty: no "Comments on this publication" heading, no version part, no
+comment box and no "Sign in to leave a comment". The sidebar block shows
+its heading "Comments" and nothing under it, no "All Comments ({count})".
+It is the same for every visitor, signed in or not, and on the earlier
+version's own page. Comments the article had before such a version was
+published stay stored but no longer show to anyone, so nobody can read,
+write, report or delete a comment there. The apostrophe in the stage's
+name sets it off: an article whose published versions are all "Version
+of Record" shows both blocks. Expected the two blocks as on any other
+article; observed both empty. The same fault under the Eidos theme is
+*[The Eidos theme](U76-the-eidos-theme.md#a65)*'s A65.
+Since: 2026-10-08 · Basis: probe, 2026-12-18. <sup>f-a26</sup>
+Report: refresh owed — the fold of 2026-12-18 makes this entry the Default Theme's half of the report, whose "Tracked in" names only The Eidos theme's A65; the Summary, the Default Theme's Observed and the Cause say only that the comments section is lost, where the drive saw the sidebar block lose "All Comments ({count})" and "Sign in to leave a comment" too (the throw on the comments section's root stops `VueRegistry.initVueFromAttributes()` before it mounts the sidebar's root in `templates/frontend/objects/article_details.tpl`), and saw that an article published as "Version of Record" loses every comment it shows once an "Author's Original" version is published after it; `UserCommentComponent::__construct()` is unchanged (2026-12-18)
+
+<a id="a27"></a>
+**A27 — An "Author's Original" published after a "Version of Record" would be listed below it, the comment box staying with the "Version of Record"** {OJS} · ❓ · latent.
+When an article's "Version of Record 1.0" is published and an "Author's
+Original 1.0" version is published after it, the app keeps the "Version
+of Record" as the article's current version: the article's page lists
+"Version of Record 1.0" first on its "Versions" line, and the "Author's
+Original" opens at a version address of its own. The comments follow
+that order: the main block would show the "Version of Record" part
+first and open, with the comment box, and the newer "Author's Original"
+part below it, closed, under "Discussion is closed on this version,
+please comment on the latest version above." No screen shows the blocks
+yet, since such an article's blocks stay empty ([A26](#a26)).
+Question: should the comment box sit under the version published last,
+or under the version the app takes as current, as now? Lean: as now;
+the app ranks a "Version of Record" above an "Author's Original"
+whatever the order of publishing (which version is current is
+*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*'s),
+and the comments follow the current version. The blocks show it once
+A26 is fixed.
+Basis: probe, 2026-12-18. <sup>f-a27</sup>
 
 ### OMP
 
@@ -1425,7 +1486,9 @@ non-latest part), `PkpCommentsNew` (signed in and latest), the messages,
 `PkpCommentsShowMore`. The sidebar `PkpScrollToComments` holds
 `PkpScrollToCommentsAllComments` (an `<a href="#public-comments">` reading
 `userComment.allComments` "All Comments ({$commentCount})" from
-`allCommentsCount`, never refreshed) and `PkpScrollToCommentsLogInto`
+`allCommentsCount`, which the store lowers by one when a delete it sends
+succeeds on an approved comment (`usePkpCommentsStore.js`,
+`comment.isApproved`), and never raises) and `PkpScrollToCommentsLogInto`
 (signed out). Side menu: each app's `classes/template/TemplateManager.php`
 (`setupBackendPage`) adds a `content` menu group for manager or site-admin
 roles; the `userComments` entry (`manager.userComment.comments`
@@ -1445,9 +1508,16 @@ version above." with an icon and no box; publishing 1.1 through "Create
 New Version" and "Publish" moved the box to the new part, the older
 version's own page showing the same parts. The sidebar count read 3 with
 three approved comments over both versions, 2 after a hide, and stayed
-put after a submit or a delete until the next load. Side menu on the
+put after a submit and after deleting one's own pending comment;
+deleting one's own approved comment lowered it by one at once
+(live-probed 2026-12-18, twice). Side menu on the
 three apps, as the manager, a Section Editor and the Site Administrator
-with the setting on and off: as Rule 3c.
+with the setting on and off: as Rule 3c. Live-probed 2026-12-18 (Rule
+3d), twice, on OJS `main` `4c408499cf`: the Journal Manager opening
+`…/article/view/{id}` of a submission never published got the page with
+"This is a preview and has not been published.", the heading "Comments
+on this publication" over an empty region "Comments" (no part, no box),
+and the sidebar's "All Comments (0)"; no page error, no request failed.
 
 <a id="fn-e"></a>
 **e — who sees which comment.** `UserCommentController::getManyPublic()`
@@ -2462,6 +2532,56 @@ zzedd's, two warnings each, the request answering 200 and the notice
 `main`, "Approve Comment" and "Hide Comment" on a comment the tooling
 wrote (those apps have no comment box), two each.
 Issue report: [pkp-e2e#1100](https://github.com/pkp/e2e/issues/1100) ([docs/issues/U14-A25-approve-hide-comment-logs-warnings.md](../issues/U14-A25-approve-hide-comment-logs-warnings.md)).
+
+<a id="fn-f-a26"></a>
+**f-a26 — A26.** `templates/frontend/objects/article_details.tpl` prints
+`<pkp-comments v-bind='{$userCommentsInitConfig|json_encode}'>` inside
+`<section id="public-comments" data-vue-root>`; PHP's `json_encode()`
+leaves `'` as it is, and `UserCommentComponent` lists every published
+version's `versionString` under `publications`, so "Author's Original
+1.0" ends the single-quoted attribute and Vue's in-browser compile fails.
+`VueRegistry.initVueFromAttributes()` mounts the page's `[data-vue-root]`
+elements in one `forEach`, so the throw on the comments section's root
+also leaves the sidebar's root, the template's `<pkp-scroll-to-comments>`
+section, unmounted. The stage's name took its apostrophe with
+pkp/pkp-lib#13478 (2026-10-08, "Author Original" renamed "Author's
+Original"). Fix as f-a65 of *The Eidos theme*: the Smarty modifier
+`json_encode_html_attribute`. Live-probed 2026-12-18 on OJS `main`
+`4c408499cf` (lib/pkp `1053851c56`, ui-library `e54cd430`), scratch
+journals under the Default Theme with public comments on, three runs:
+articles published on screen as "Author's Original" alone, as "Author's
+Original 1.0" then "Version of Record 1.0", and a seeded "Version of
+Record 1.0" with two approved comments then "Author's Original 1.0",
+each read signed out, as a Reader and as the Journal Manager, and the
+earlier version's address signed out: every load one uncaught page error
+"Invalid or unexpected token", no server error, the section under the
+abstract empty, the sidebar block "Comments" alone; the Version of Record
+articles beside them showed both blocks. The control on OPS, a preprint
+published as "Author's Original 1.0" with comments on, carries no
+comments element and no page error.
+Issue report: [pkp-e2e#1255](https://github.com/pkp/e2e/issues/1255) ([docs/issues/U76-A65-author-original-article-comments-never-show.md](../issues/U76-A65-author-original-article-comments-never-show.md)).
+
+<a id="fn-f-a27"></a>
+**f-a27 — A27.** `UserCommentComponent::getConfig()` passes
+`publications` (`getPublishedPublications()` reversed) and
+`latestPublicationId` (`getCurrentPublication()`); the current version
+is set by `PKP\submission\Repository::getCurrentPublicationIdByPublications()`,
+the last published one with the versions ordered by stage (AO, PMUR,
+VoR), then major, then minor number.
+Live-probed 2026-12-18, twice: on an article with a seeded "Version of
+Record 1.0" and an "Author's Original 1.0" version published after it on
+screen, the comments element as the server sent it listed "Version of
+Record 1.0" then "Author's Original 1.0", `latestPublicationId` the
+Version of Record's, its `url` the article's own address and the
+Author's Original's `…/article/view/{id}/version/{publicationId}`;
+the article's "Versions" line read "{date} (Version of Record 1.0)
+{date} (Author's Original 1.0)", and the workflow's version list ranked
+them the same. The screen showed nothing (A26). A
+"Published Manuscript Under Review" version, which would show the same
+ranking with a page that loads, could not be published: the publish is
+refused without an associated review round ("A PMUR version cannot be
+published without an associated review round…"), and the round is
+greyed for a version created after it.
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1.** Footnote m: `omp/pages/management/SettingsHandler::__construct()`
