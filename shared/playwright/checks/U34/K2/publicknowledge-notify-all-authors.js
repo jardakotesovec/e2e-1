@@ -1,4 +1,4 @@
-const {forEachApp, launch, signIn, screen, record, idle, loc} = require('/Users/jarda/git/pkp/pkp-main/pkp-e2e/shared/playwright/probe');
+const {forEachApp, launch, signIn, screen, record, idle, loc} = require('../../../probe');
 forEachApp(async (app) => {
     const {page, close} = await launch(app);
     try {

@@ -393,9 +393,9 @@ validation-variant server (harness.md) covers the config-file settings.
   "Category" type; `publicknowledge` has both. A book goes into a series
   through `POST scenarios/submission` `series: <path>`.
 - "Notify All Authors" (Settings › Workflow › Emails) arrives at "Send an
-  email notification to all authors of the submission." on a scratch journal;
-  there is no passthrough key, so a probe flips it on the screen and a test
-  cannot. OJS.
+  email notification to all authors of the submission." on `publicknowledge`
+  and on every scratch context; there is no passthrough key, so a probe
+  flips it on the screen and a test cannot. OJS, OMP and OPS.
 - A fresh context asks for keywords, references and funders at "request" by
   install default, so the seeded context's Details step shows an optional
   "Keywords" field, a references box and a Funders section on all three apps;
