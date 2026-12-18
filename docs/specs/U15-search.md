@@ -98,17 +98,24 @@ shared. <sup>b</sup>
    keeps listing it, so the result is a dead link for readers; a decline
    afterwards changes nothing ⚠ [OMP3](#omp3) ⚠ [OPS4](#ops4). The decline
    itself is described in [Submission stage](U25-submission-stage.md). <sup>c</sup>
-3. **What text is searched.** The words are looked for in the article's
-   title (with its prefix and subtitle), its abstract and the names of its
-   contributors. The text of the article's galleys is not searched: the
-   site is built to read plain-text and HTML galleys (and PDF, PostScript
-   and Word galleys through a converter the system administrator
-   configures, Settings that modify behavior), but as built no galley text
-   reaches the index, so a word that appears only in a galley finds nothing
-   ⚠ [A11](#a11). Every language the article carries metadata in is
-   searched, whatever language the site is being read in. Keywords,
-   subjects, section names and funders are not searched by the box (but
-   see Rule 14). <sup>c</sup>
+3. **What text is searched.** The search box finds words in the texts
+   the first bullet below names, in every language the article carries
+   metadata in, whatever language the site is being read in. <sup>c</sup>
+   - **Searched**: the article's title (with its prefix and subtitle),
+     its abstract and the names of its contributors as the article shows
+     them: a contributor's Preferred Public Name when one is set,
+     otherwise their given and family names. Once a contributor has a
+     Preferred Public Name, their given and family names no longer find
+     the article ⚠ [A22](#a22).
+   - **Not searched**: the text of the article's galleys. The site is
+     built to read plain-text and HTML galleys (and PDF, PostScript and
+     Word galleys through a converter the system administrator
+     configures, Settings that modify behavior), but as built no galley
+     text reaches the index, so a word that appears only in a galley
+     finds nothing ⚠ [A11](#a11).
+   - **Not searched by the box**: keywords, subjects, section names and
+     funders (but see Rule 14). On release 3.5 a keyword or a subject
+     typed into the box found the article ⚠ [A23](#a23).
 4. **How words match.** Matching is on words, not fragments: "publi" does
    not find "Publications" and "quarterl" does not find "quarterly". An
    irregular form does not find another: "child" does not find
@@ -438,6 +445,9 @@ configuration file (config.inc.php), search section; no screen shows them.
   *Issues* owns publishing and unpublishing an issue (Rule 12).
 - *Appearance & theming* owns "Items per page", on Settings › Website ›
   Setup › Lists (Rule 8).
+- [Contributors & affiliations](U41-contributors-and-affiliations.md)
+  owns a contributor's names and "Preferred Public Name", which decide
+  the names the search box finds (Rule 3, [A22](#a22)).
 - [Funding](U43-funding.md) records the funders the address-only funder
   refinement matches (Rule 14).
 - *Search-engine metadata & analytics* owns the "Search Indexing" tab of
@@ -800,6 +810,8 @@ Left out of the scenarios above, by reason:
   - a Search address asking for the sort by published date, newest or oldest first, lists the results in date order (Rule 14; A12) [report 2026-10-03]
   - a Search address whose page number is not a number, on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
+  - a contributor given a Preferred Public Name on an article, book or preprint that is then published again is found by that name once the queue has run (Rule 3); waits for A21's fix [incidental 2026-12-18]
+  - that contributor is found by their given and family names too (Rule 3; A22): the guard, waits for the fix [incidental 2026-12-18]
 - **Rarely met**:
   - "Items per page" changed on Settings › Website › Setup › Lists, the
     results per page following it (Rule 8, Settings): the Journal Manager
@@ -826,6 +838,10 @@ Left out of the scenarios above, by reason:
     and re-indexing every one; Side effects)
   - A11 (galley text never searched, and the galley converters having no
     reachable effect; Rule 3, Settings)
+  - A22 (a contributor with a Preferred Public Name no longer found by
+    their given or family name; Rule 3)
+  - A23 (a keyword or subject typed into the box finding nothing, where
+    3.5 found the article; Rule 3)
   - A5 (words matching and combining differently by database: several
     words all matching on PostgreSQL, any one on MySQL and MariaDB, and
     quotation marks a phrase there; Rule 4, Settings)
@@ -913,6 +929,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A18](#a18) | On a site east of UTC, the Search page's "Published After" and "Published Before" apply the day before the chosen date | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | An article, book or preprint imported already published with Native XML is never found by search | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
 | [A21](#a21) | Every Search page and every category page shows an empty error page | 🐞 | high · crash: server | issues (claude), 2026-12-18 — re-verified |
+| [A22](#a22) | A contributor who has a Preferred Public Name is no longer found by their given or family name | 🐞 | user-visible | — |
 | [OJS1](#ojs1) | Screen readers hear a raw code, or "Found one item.", when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OJS2](#ojs2) | On the site-wide Search page, "By Journal" limits the first page only and never shows as chosen | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS4](#ojs4) | Rebuilding one journal's search index by its path leaves Search empty on every other journal until a full rebuild | 🐞 | medium | — |
@@ -932,6 +949,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A15](#a15) | The Year lists follow the dates entered on unpublished articles too | ❓ | minor | — |
 | [A16](#a16) | Whether a journal's own configuration should govern its presence on the site-wide Search page | ❓ | latent | — |
 | [A20](#a20) | A search-index job still waiting when its article is deleted fails and is listed among the failed jobs | ❓ | minor · crash: server | — |
+| [A23](#a23) | A keyword or subject typed into the search box no longer finds the article | ❓ | user-visible | — |
 | [OJS3](#ojs3) | On a journal that does not publish online, a visitor is sent to Login instead of being told | ❓ | minor | — |
 | [OPS2](#ops2) | A server's does-not-post gate cannot be reached from its settings, and would show a raw code if it were | ❓ | minor | — |
 | [OMP2](#omp2) | The press's Search page is a different page: one box at the foot, no filters, its own wording | ✅ | user-visible | — |
@@ -1252,6 +1270,39 @@ search and with OpenSearch. The fix is a few lines in pkp-lib, in the
 way the two search engines read the search's conditions. (Rule 1)
 Since: 2026-12-17. Basis: probe, 2026-12-18. <sup>f-a21</sup>
 
+<a id="a22"></a>
+**A22 — A contributor who has a Preferred Public Name is no longer found by their given or family name** · 🐞 · user-visible.
+A reader who searches for the given or family name of a contributor who
+has a Preferred Public Name does not find the article; only the
+Preferred Public Name finds it. The search index holds that name alone
+for the contributor, so once the Search page works again ([A21](#a21))
+the reader gets "No Results" ("No titles were found…" on a press).
+
+The article's own page gives search engines the contributor's given
+and family names ([Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md)),
+so a reader who found the article elsewhere under that name cannot find
+it here. Emptying the Preferred Public Name brings the given and family
+names back once the article is unpublished and published again (Rule
+12). Release 3.5 finds the article by all three names: it worked there
+and broke in the 2025 search rewrite, so this reads as decay, not
+choice.
+Since: 2025-08 (about a year). Basis: probe, 2026-12-18. <sup>f-a22</sup>
+
+<a id="a23"></a>
+**A23 — A keyword or subject typed into the search box no longer finds the article** · ❓ · user-visible.
+A reader who types an article's keyword or subject into the search box
+gets "No Results" ("No titles were found…" on a press), unless the word
+is also in its title, abstract or a contributor's name. On release 3.5
+the same keyword or subject typed into the box listed the article. Since
+the 2025 search rewrite a keyword or subject matches only as an exact
+refinement carried in the page's address, which no control on the page
+offers ([A8](#a8)), so a site that upgrades from 3.5 loses it.
+Question: should the search box find an article by its keywords and
+subjects, as it did on 3.5?
+Lean: yes (🐞): it worked on 3.5 and was lost in the 2025 search
+rewrite, which reads as decay rather than a choice.
+Since: 2025-08 (about a year). Basis: probe, 2026-12-18. <sup>f-a23</sup>
+
 ### OJS
 
 <a id="ojs1"></a>
@@ -1516,10 +1567,16 @@ and OPS subclasses are empty. Index content:
 `submissions_fulltext` row per (submission, publication, locale) with
 `title` = `getFullTitles()` (through `getLocalizedFullTitle()` and
 `getLocalizedTitle()`, which puts the prefix before the title; no app's
-`Publication` overrides them; read in the code 2026-12-14, the prefix
-of Rule 3 not yet searched on screen), `abstract`, `authors` = concatenated
-`getFullNames()`, and `body` meant to hold galley text (never filled,
-f-a11). No locale filter in the query, so every language row matches.
+`Publication` overrides them; read in the code 2026-12-14; the prefix
+of Rule 3 not yet searched on screen on `main`, A21, but held in `title`
+and matched there 2026-12-18, below), `abstract`, `authors` =
+concatenated `getFullNames()` (`Identity::getFullNames()` returns the
+Preferred Public Name alone when one is set, so the given and family
+names are then not indexed, A22; 3.5's `ArticleSearchIndex`,
+`MonographSearchIndex` and `PreprintSearchIndex` index the given name,
+the family name and the Preferred Public Name), and `body` meant to hold
+galley text (never filled, f-a11). No locale filter in the query, so
+every language row matches.
 Keywords/subjects/sections/categories/funders are filters (`whereIn`), not
 searched text. Live-probed 2026-09-02, all three apps: a word placed only
 in the abstract, a family name placed only on a contributor, the title word
@@ -1548,6 +1605,33 @@ scratch journal seeded with `publishingMode: subscription` and two issues
 article and the open one were listed with the same markup, and the
 restricted article's landing page opened for the visitor, its PDF galley
 link marked "Requires Subscription".
+Index read 2026-12-18 (Rule 3), two runs on each of OJS, OMP and OPS
+`main`, the Search page answering 500 on every address (A21): a
+published item whose every searchable part carried its own made-up word
+(two contributors, title, prefix, subtitle, abstract, French title,
+keyword, subject, an HTML galley, OMP an HTML publication format, and
+the section's or series' name), unpublished, its first contributor
+given a Preferred Public Name in Contributors › "Edit" and its second
+given one that was then emptied, published again and the queue drained.
+The `en` row's `title` held "{prefix} {title}: {subtitle}", `abstract`
+the abstract, `authors` the first contributor's Preferred Public Name
+and the second's given and family names (before the Preferred Public
+Name: all four names), `body` nothing; the `fr_CA` row the French
+title. Matched as `DatabaseEngine::buildQuery()` asks
+(`to_tsvector('english', …) @@ plainto_tsquery('english', ?)` over
+title, abstract, body and authors, no locale filter; the second run on
+all three apps, the first by hand on OJS), the title,
+prefix, subtitle, abstract and French title words, the Preferred Public
+Name's words and the second contributor's names matched; the first
+contributor's given and family names, the emptied Preferred Public
+Name, the galley word, the keyword, the subject and the section or
+series name did not. `author_settings` kept all three of the first
+contributor's names. On `stable-3_5_0` (two runs, signed out, each word
+typed into the Search page's box): the given name, the family name and
+the Preferred Public Name each listed the item on all three apps, the
+emptied one gave "No Results" ("No titles were found…" on OMP); the
+French title word with the site read in English, and the English title
+word and the first family name with the site read in French, listed it.
 
 <a id="fn-d"></a>
 **d — word matching.** `DatabaseEngine::buildQuery()` applies
@@ -2516,6 +2600,41 @@ pkp/ops [50218852055](https://github.com/pkp/ops/actions/runs/50218852055),
 red in U15, U16, U08 S1 and S11, U13 S1 and the serial summaries, U10
 S9, U76 S2 and S7 (the search and category pages).
 Issue report: [pkp-e2e#1260](https://github.com/pkp/e2e/issues/1260) ([docs/issues/2026-12-18-pkp-lib-54fe299d4f.md](../issues/2026-12-18-pkp-lib-54fe299d4f.md)).
+
+<a id="fn-f-a22"></a>
+**f-a22** — fn-c: `PKP\jobs\submissions\UpdateSubmissionSearchJob::handle()`
+concatenates each author's `getFullNames()` into `authors`;
+`Identity::getFullNames()` (with its default `$preferred = true`)
+returns the `preferredPublicName` array alone when it is not empty.
+3.5's `ArticleSearchIndex`, `MonographSearchIndex` and
+`PreprintSearchIndex` merge each author's `givenName`, `familyName` and
+`preferredPublicName` into the author index. Introduced by pkp/pkp-lib
+`b44cf27793` (pkp/pkp-lib#8920, Laravel Scout and OpenSearch,
+2025-08-01); `OpenSearchEngine` indexes the same `getFullNames()`
+(code). Index read 2026-12-18 and the `stable-3_5_0` drive: fn-c. The
+first contributor's Preferred Public Name was set on screen: "Unpublish"
+("Unpost" on OPS), Contributors › "Edit", "Preferred Public Name"
+typed, "Save", then "Publish" ("Post") and the queue drained. The
+landing page read signed out the same day, both `main` runs: the contributors' line
+showed the Preferred Public Name, while `citation_author` carried the
+given and family names on all three apps and `DC.Creator.PersonalName`
+on OJS and OMP (they read `getFullName(false, …)`).
+
+<a id="fn-f-a23"></a>
+**f-a23** — fn-c, fn-m: on `main` `keywords` and `subjects` are
+`whereIn` filters of `SubmissionSearchResult::builderFromRequest()`,
+never written to `submissions_fulltext`; 3.5's `ArticleSearchIndex`,
+`MonographSearchIndex` and `PreprintSearchIndex` index them as text
+(`SUBMISSION_SEARCH_KEYWORD`, `SUBMISSION_SEARCH_SUBJECT`), which the
+box's query searches. Since pkp/pkp-lib `b44cf27793` (2025-08-01).
+Live-probed 2026-12-14 on OJS and OPS `main`: the keyword and the
+subject typed into the box gave "No Results" (fn-m); index read
+2026-12-18, three apps: neither matched (fn-c). On `stable-3_5_0`, two
+runs, signed out, each typed into the Search page's box: the keyword
+and the subject each listed the item on OJS and OPS, the keyword on OMP
+(no subject was seeded on 3.5's press); the section's or series' name
+gave "No Results" ("No titles were found…" on OMP) on all three, as on
+`main`.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`
