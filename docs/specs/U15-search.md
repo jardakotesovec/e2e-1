@@ -82,7 +82,7 @@ shared. <sup>b</sup>
    the search box, the Advanced filters (on a journal or server) and the
    "Search" button, with the results below. The header link belongs to the
    site chrome (*Navigation menus & site chrome*); this spec owns the page it
-   opens. <sup>a</sup>
+   opens ⚠ [A21](#a21). <sup>a</sup>
 2. **Only published articles are found.** An article is in the results only
    while it has a published version (the one its landing page shows; Rule
    12 for what happens when a newer version is unpublished). A submission still in the
@@ -912,6 +912,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | A Search link naming a sort that main does not know, such as a typo or 3.5's "publicationDate", shows an empty error page | 🐞 | low · crash: server | issues (claude), 2026-10-07 — re-verified |
 | [A18](#a18) | On a site east of UTC, the Search page's "Published After" and "Published Before" apply the day before the chosen date | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | An article, book or preprint imported already published with Native XML is never found by search | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
+| [A21](#a21) | Every Search page and every category page shows an empty error page | 🐞 | high · crash: server | issues (claude), 2026-12-18 — re-verified |
 | [OJS1](#ojs1) | Screen readers hear a raw code, or "Found one item.", when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OJS2](#ojs2) | On the site-wide Search page, "By Journal" limits the first page only and never shows as chosen | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS4](#ojs4) | Rebuilding one journal's search index by its path leaves Search empty on every other journal until a full rebuild | 🐞 | medium | — |
@@ -1231,6 +1232,25 @@ Question: should a job whose submission is gone finish quietly?
 Lean: yes; it has nothing left to do, and a failed job sends the
 administrator looking for a fault that does not exist.
 Since: 2025-08 (about a year). Basis: probe, 2026-12-14. <sup>f-a20</sup>
+
+<a id="a21"></a>
+**A21 — Every Search page and every category page shows an empty error page** · 🐞 · high · crash: server.
+The application fails on a journal's, press's or preprint server's
+Search page and on every category's page: the visitor gets an empty
+page (HTTP 500). This covers the header's "Search" link, any search
+results address and the site-wide Search page. A press's series pages
+are not affected.
+
+Readers can neither search nor browse by category. Published articles,
+books and preprints can still be reached from the home page, the
+archive or the catalog.
+
+Only `main` carries it, since the Composer dependency update of
+2026-12-17; no released version does (3.5 and older have no Laravel
+Scout). Every install of `main` meets it, with the default database
+search and with OpenSearch. The fix is a few lines in pkp-lib, in the
+way the two search engines read the search's conditions. (Rule 1)
+Since: 2026-12-17. Basis: probe, 2026-12-18. <sup>f-a21</sup>
 
 ### OJS
 
@@ -2467,6 +2487,35 @@ read "No Results" at once); the queue run then failed that job with
 {n} failed job(s).") listed a new
 `PKP\jobs\submissions\UpdateSubmissionSearchJob` row with "Try Again",
 "Delete" and "Details".
+
+<a id="fn-f-a21"></a>
+**f-a21** — Introduced by pkp/pkp-lib `54fe299d4f` ("Bump composer
+dependencies", asmecher, 2026-12-17, a direct commit to `main`; in the
+apps through ojs `ed229c4c6d`; omp `d0b459e09` and ops `8bfd658e2f` moved lib/pkp
+from `d57a0287af` straight to `1053851c56`):
+`laravel/scout` v10.15.0 → v11.11.0. Scout 11's `Builder::where()`
+appends `['field' => …, 'operator' => …, 'value' => …]` to `$wheres`
+(Scout's UPGRADE.md, "Builder `wheres` Property and Custom Engines");
+`PKP\search\engines\DatabaseEngine::buildQuery()` still runs
+`foreach ($builder->wheres as $field => $value)` into a `match($field)`
+with no integer arm, so `$field` 0 throws `UnhandledMatchError:
+Unhandled match case of type int` (`DatabaseEngine.php:62`).
+`SubmissionSearchResult::builderFromRequest()` always adds seven
+`where()` calls, and `PKPCatalogHandler::category()` builds its list
+through it, so every request of both pages throws.
+`OpenSearchEngine` (`isset($builder->wheres['title'])`, the
+`foreach … as $field => $value` at line 280) reads the old shape too
+(code). Live-probed 2026-12-18 on OJS at ojs `e41a73badf`, lib/pkp
+`1053851c56`: OJS U08 S1 red at the Search link, the server log
+`PHP Fatal error: Uncaught UnhandledMatchError: Unhandled match case
+of type int in …/classes/search/engines/DatabaseEngine.php:62` for
+`GET /index.php/publicknowledge/en/search`. CI: the apps' hook runs at
+the tips, pkp/ojs [50218613802](https://github.com/pkp/ojs/actions/runs/50218613802),
+pkp/omp [50218756966](https://github.com/pkp/omp/actions/runs/50218756966),
+pkp/ops [50218852055](https://github.com/pkp/ops/actions/runs/50218852055),
+red in U15, U16, U08 S1 and S11, U13 S1 and the serial summaries, U10
+S9, U76 S2 and S7 (the search and category pages).
+Issue report: docs/issues/2026-12-18-pkp-lib-54fe299d4f.md.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`

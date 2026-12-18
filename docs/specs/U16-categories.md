@@ -125,7 +125,7 @@ right under the heading "Select Categories": a table with the column
 bold, each with a box, and every branch open; then "Save". <sup>f</sup>
 <sup>td4</sup>
 
-**A category's page** (the visitor's side). Top to bottom: <sup>g</sup>
+**A category's page** (the visitor's side) ⚠ [A28](#a28). Top to bottom: <sup>g</sup>
 
 | Part | Shows | Rules |
 |------|-------|-------|
@@ -1063,6 +1063,7 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
+| [A28](#a28) | A category's page shows an empty error page (the fault of [Search](U15-search.md#a21), its A21) | 🐞 | high · crash: server | issues (claude), 2026-12-18 — re-verified |
 | [A1](#a1) | A visitor opening an empty category sees "0 Items" and no "Nothing has been published" message | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A2](#a2) | A category's "Order of articles" has no effect: its public page keeps one order whatever is chosen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | A category's picture is not a link; its full-size version is unreachable from the page | 🐞 | low | issues (claude), 2026-11-10 — re-verified |
@@ -1409,6 +1410,12 @@ longer claims to belong there, and the editor can take it off only by
 unpublishing the earlier version. Released versions list an article by
 its current version's categories alone: regression, not choice.
 Since: 2026-01-09 · Basis: probe, 2026-12-04; the regression, code reading. <sup>f-a27</sup>
+
+<a id="a28"></a>
+**A28 — A category's page shows an empty error page** · 🐞 · high · crash: server.
+Every category's page fails with HTTP 500 on `main` since 2026-12-17:
+the fault of [Search](U15-search.md#a21), its A21, which owns it.
+Basis: probe, 2026-12-18.
 
 ### OMP
 
