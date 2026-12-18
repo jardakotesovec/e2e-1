@@ -1265,7 +1265,6 @@ of Record" shows both blocks. Expected the two blocks as on any other
 article; observed both empty. The same fault under the Eidos theme is
 *[The Eidos theme](U76-the-eidos-theme.md#a65)*'s A65.
 Since: 2026-10-08 · Basis: probe, 2026-12-18. <sup>f-a26</sup>
-Report: refresh owed — the fold of 2026-12-18 makes this entry the Default Theme's half of the report, whose "Tracked in" names only The Eidos theme's A65; the Summary, the Default Theme's Observed and the Cause say only that the comments section is lost, where the drive saw the sidebar block lose "All Comments ({count})" and "Sign in to leave a comment" too (the throw on the comments section's root stops `VueRegistry.initVueFromAttributes()` before it mounts the sidebar's root in `templates/frontend/objects/article_details.tpl`), and saw that an article published as "Version of Record" loses every comment it shows once an "Author's Original" version is published after it; `UserCommentComponent::__construct()` is unchanged (2026-12-18)
 
 <a id="a27"></a>
 **A27 — An "Author's Original" published after a "Version of Record" would be listed below it, the comment box staying with the "Version of Record"** {OJS} · ❓ · latent.

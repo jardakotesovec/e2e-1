@@ -5,7 +5,10 @@
 //   openTab, saveForm, themeSelect, chooseTheme, setTheme, GRID, openPlugins, themeRows, rowLoc,
 //     pressBox, tickEidos: ../full-issue-pdf-downloads-under-eidos/lib.js;
 //   enableComments: ../landing-page-logs-warnings-per-comment/lib.js;
-//   wf, openWorkflow, openEntry, publishOJS: ../published-early-version-language-change-refused/lib.js.
+//   wf, openWorkflow, openEntry, publishOJS: ../published-early-version-language-change-refused/lib.js
+//     (publishOJS gained the `assign` option here);
+//   createVersion, openLatestTitleAbstract: ../amendment-notice-shown-to-no-reader/lib.js
+//     (createVersion, publishLatest's first half).
 const path = require('path');
 const {idle, screen, serverLog} = require('../../../probe');
 
@@ -179,10 +182,11 @@ async function openEntry(page, name) {
 
 /**
  * OJS: on an open Publication page, "Publish" › "Review Publishing Details" ("Publication Stage" =
- * `stage`, "Don't Assign To An Issue") › "Confirm" › "Publish" in the question. On a line whose
+ * `stage`, "Don't Assign To An Issue" unless `assign`, which leaves the issue as it is) › "Confirm" ›
+ * "Publish" in the question. On a line whose
  * publish opens no stage list (3.5), records what opened and publishes nothing. Returns what it saw.
  */
-async function publishOJS(page, app, stage) {
+async function publishOJS(page, app, stage, {assign = false} = {}) {
     const {PublicationScreen} = require(path.join(app.suiteDir, 'pages', 'PublicationMetadataPages.js'));
     const pub = new PublicationScreen(page, app.contextPath);
     const o = {stage};
@@ -196,7 +200,7 @@ async function publishOJS(page, app, stage) {
     o.stageOptions = await sel.evaluate((s) => [...s.options].map((x) => x.innerText.trim()).filter(Boolean)).catch(() => null);
     await sel.selectOption(stage);
     await sleep(400);
-    if ((await pub.issueAssignmentGroup(panel).count()) > 0) {
+    if (!assign && (await pub.issueAssignmentGroup(panel).count()) > 0) {
         await panel.getByRole('radio', {name: "Don't Assign To An Issue"}).check();
         o.assignment = "Don't Assign To An Issue";
     }
@@ -215,6 +219,86 @@ async function publishOJS(page, app, stage) {
     return o;
 }
 
+// -- Comments: write one, approve it -------------------------------------------------------------
+
+/** On the article's page: type `text` in the newest version's box and press "Submit". */
+async function writeComment(page, app, sid, text) {
+    const {ArticleCommentsPage} = require(path.join(app.suiteDir, 'pages', 'ReaderCommentsPages.js'));
+    const art = new ArticleCommentsPage(page, app.contextPath);
+    await art.goto(sid);
+    await idle(page).catch(() => {});
+    const parts = await art.partLabels().catch(() => null);
+    const id = await art.writeComment(text);
+    await sleep(800);
+    return {parts, id, mainBlock: flat(await art.mainBlock().innerText().catch(() => null), 500)};
+}
+
+/** Content › Comments, "Hidden/Needs Approval": the row holding `text`, "…" › "View Comment" › "Approve Comment". */
+async function approveComment(page, app, text) {
+    const {CommentsPage} = require(path.join(app.suiteDir, 'pages', 'ReaderCommentsPages.js'));
+    const cp = new CommentsPage(page, app.contextPath);
+    await cp.goto();
+    await cp.openTab('Hidden/Needs Approval');
+    const row = cp.row(text).first();
+    await row.waitFor({timeout: T});
+    const before = await cp.cells(row);
+    await cp.viewComment(row);
+    await cp.setApproval('Approve Comment');
+    await cp.openTab('Approved');
+    const after = await cp.row(text).count();
+    return {before, inApproved: after};
+}
+
+// -- A new version -------------------------------------------------------------------------------
+
+function workflowFrame(page, app) {
+    const {WorkflowPage} = require('../../../pages/WorkflowPage.js');
+    return new WorkflowPage(page, app.contextPath, {labels: {publicationGroup: app.name === 'ops' ? 'Preprint' : 'Publication'}});
+}
+
+/** On an open workflow: "Create New Version", its window confirmed as it opens. Returns the window's selects and the answer. */
+async function createVersion(page, app) {
+    const {expect} = require('@playwright/test');
+    const frame = workflowFrame(page, app);
+    const item = await frame.revealPublicationEntry('Create New Version');
+    await frame.expectVersionLoaded().catch(() => {});
+    await item.click();
+    const dialog = page.getByRole('dialog').filter({has: page.locator('select[name="versionIsMinor"]')}).last();
+    await expect(dialog.locator('select[name="versionIsMinor"]')).toBeVisible({timeout: T});
+    const out = {};
+    out.window = flat(await dialog.innerText().catch(() => null), 600);
+    out.selects = await dialog
+        .locator('select')
+        .evaluateAll((ss) => ss.map((s) => ({name: s.name, value: s.value, options: [...s.options].map((o) => o.text.trim())})));
+    const created = page.waitForResponse((r) => /\/publications\/\d+\/version/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
+    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+    const r = await created;
+    out.status = r.status();
+    if (r.ok()) {
+        const j = await r.json();
+        out.id = j.id;
+        out.version = `${j.versionStage} ${j.versionMajor}.${j.versionMinor}`;
+    }
+    await expect(dialog).toHaveCount(0, {timeout: T});
+    await idle(page).catch(() => {});
+    return out;
+}
+
+/** The newest version's "Title & Abstract" page of the open workflow. */
+async function openLatestTitleAbstract(page, app) {
+    const {expect} = require('@playwright/test');
+    const frame = workflowFrame(page, app);
+    const pages = frame.menuLink('Title & Abstract');
+    await expect(frame.latestVersionNode()).toBeVisible({timeout: T});
+    if (!(await pages.last().isVisible().catch(() => false))) await frame.latestVersionNode().click();
+    await expect(pages.last()).toBeVisible({timeout: T});
+    await pages.last().click();
+    await frame.expectVersionLoaded().catch(() => {});
+    await idle(page).catch(() => {});
+    await sleep(1200);
+    return true;
+}
+
 // -- The article's page --------------------------------------------------------------------------
 
 /**
@@ -225,7 +309,7 @@ async function publishOJS(page, app, stage) {
  * server sent it (the response body) and as the browser parsed it (the DOM before Vue mounts
  * is gone, so the body is read).
  */
-async function readArticle(page, app, sid) {
+async function readArticle(page, app, sid, {locale = 'en'} = {}) {
     const errors = [];
     const onErr = (e) => errors.push({type: 'pageerror', text: flat(e.message, 300)});
     const onConsole = (m) => { if (m.type() === 'error') errors.push({type: 'console', text: flat(m.text(), 300)}); };
@@ -233,7 +317,7 @@ async function readArticle(page, app, sid) {
     page.on('console', onConsole);
     const log = serverLog(app);
     const from = log.mark();
-    const response = await page.goto(app.url(`/index.php/${app.contextPath}/en/article/view/${sid}`));
+    const response = await page.goto(app.url(`/index.php/${app.contextPath}/${locale}/article/view/${sid}`));
     await page.locator('h1').first().waitFor({timeout: T}).catch(() => {});
     await idle(page).catch(() => {});
     await sleep(1500);
@@ -260,6 +344,10 @@ async function readArticle(page, app, sid) {
     const block = page.locator('#public-comments');
     o.defaultBlock = await block.count();
     if (o.defaultBlock) o.defaultBlockText = flat(await block.first().innerText().catch(() => null), 600);
+    // Default Theme: the sidebar's "Comments" block.
+    const side = page.locator('.entry_details .item.comments');
+    o.sidebarBlock = await side.count();
+    if (o.sidebarBlock) o.sidebarText = flat(await side.first().innerText().catch(() => null), 300);
     const signInLink = page.getByRole('button', {name: 'Sign in to leave a comment', exact: true}).or(page.getByRole('link', {name: 'Sign in to leave a comment', exact: true}));
     o.signInOffered = await signInLink.count();
     // Raw custom elements left unmounted (a Vue root that failed to mount leaves them in the DOM).
@@ -273,4 +361,38 @@ async function readArticle(page, app, sid) {
     return o;
 }
 
-module.exports = {T, sleep, flat, rel, openTab, saveForm, themeSelect, chooseTheme, setTheme, GRID, openPlugins, themeRows, rowLoc, pressBox, tickEidos, enableComments, wf, openWorkflow, openEntry, publishOJS, readArticle};
+/**
+ * Eidos: open the article's page, read the sidebar's "Cite" button's `data-cite` attribute as the
+ * server sent it, press "Cite" and read whether a window opened and what it says.
+ */
+async function readCite(page, app, sid) {
+    const errors = [];
+    const onErr = (e) => errors.push({type: 'pageerror', text: flat(e.message, 300)});
+    page.on('pageerror', onErr);
+    const response = await page.goto(app.url(`/index.php/${app.contextPath}/en/article/view/${sid}`));
+    await page.locator('h1').first().waitFor({timeout: T}).catch(() => {});
+    await idle(page).catch(() => {});
+    await sleep(1500);
+    const body = response ? await response.text().catch(() => '') : '';
+    const m = body.match(/<button class="article-sidebar-cite-button"[^>]*>/);
+    const o = {url: rel(page.url()), status: response ? response.status() : null, title: flat(await page.locator('h1').first().innerText().catch(() => null), 200)};
+    o.citeButtonAsSent = m ? m[0].slice(0, 600) : null;
+    o.citeAttrInDom = flat(await page.locator('.article-sidebar-cite-button').first().getAttribute('data-cite').catch(() => null), 300);
+    const btn = page.locator('.article-sidebar-cite-button').first();
+    o.citeButton = await btn.count();
+    if (o.citeButton) {
+        o.citeButtonText = flat(await btn.innerText().catch(() => null), 60);
+        await btn.click();
+        await sleep(1500);
+        const dlg = page.locator('[role="dialog"]:visible').last();
+        o.dialogOpened = await dlg.count();
+        o.dialogText = o.dialogOpened ? flat(await dlg.innerText().catch(() => null), 400) : null;
+        o.screen = await screen(page);
+        if (o.dialogOpened) await page.keyboard.press('Escape').catch(() => {});
+    }
+    page.off('pageerror', onErr);
+    o.errors = errors;
+    return o;
+}
+
+module.exports = {T, sleep, flat, rel, openTab, saveForm, themeSelect, chooseTheme, setTheme, GRID, openPlugins, themeRows, rowLoc, pressBox, tickEidos, enableComments, wf, openWorkflow, openEntry, publishOJS, writeComment, approveComment, workflowFrame, createVersion, openLatestTitleAbstract, readArticle, readCite};
