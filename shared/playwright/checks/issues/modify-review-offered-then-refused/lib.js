@@ -32,7 +32,8 @@ const CASES = {
 const wf = (page) => page.locator('[data-cy="active-modal"]').first();
 const panel = (page) => wf(page).locator('[data-cy="reviewer-manager"]');
 const row = (page, name) => panel(page).getByRole('row').filter({hasText: name});
-const details = (page) => page.getByRole('dialog', {name: /^Review Details:/});
+// main's window is "Review Details: …"; 3.5's older one "Review Details: …" or "Review: …"
+const details = (page) => page.getByRole('dialog', {name: /^Review( Details)?:/});
 const editWin = (page) => page.getByRole('dialog', {name: /^Modify Review/});
 const confirmDlg = (page, text) => page.locator('[data-cy="dialog"]').filter({hasText: text});
 
@@ -66,7 +67,8 @@ async function readRow(page, name) {
 async function settleDetails(page) {
     const d = details(page);
     await d.waitFor({timeout: 20_000});
-    await d.getByRole('button', {name: 'Cancel', exact: true}).waitFor({timeout: 20_000});
+    // 3.5's older window has no such button: not waited for there
+    await d.getByRole('button', {name: 'Cancel', exact: true}).waitFor({timeout: 20_000}).catch(() => {});
     await idle(page);
     await page.waitForFunction(() => !document.querySelector('[role="dialog"] .pkpSpinner'), null, {timeout: 20_000}).catch(() => {});
     await sleep(500);
@@ -237,6 +239,62 @@ async function openDetailsFromDashboard(page, app, title, reviewerName) {
     return label;
 }
 
+/**
+ * A window's "Reviewer Files": the group's text, the file names listed and the upload control
+ * ("Upload" on main, 3.5's grid link "Upload File") counted.
+ */
+async function reviewerFiles(scope) {
+    const grp = scope.getByRole('group', {name: 'Reviewer Files'});
+    const n = await grp.count();
+    const text = n
+        ? await grp.first().innerText().catch(() => null)
+        : await scope.evaluate((el) => { const t = el.innerText; const i = t.indexOf('Reviewer Files'); return i >= 0 ? t.slice(i, i + 600) : null; }).catch(() => null);
+    const upload = n ? await grp.first().getByRole('button', {name: 'Upload', exact: true}).count() : await scope.getByRole('link', {name: /^Upload File$/}).count();
+    return {groupFound: n, text: flat(text, 600), files: (text || '').match(/u27ir1218c[\w-]*\.txt/g) || [], upload};
+}
+
+/**
+ * In a window (the "Modify Review" window, or the "Review Details" window when it offers one): the
+ * "Reviewer Files" upload, its three steps ("1. Upload File" with the file chosen, "Continue",
+ * "2. Review Details" "Continue", "3. Confirm" "Complete"). Records the wizard's requests and the
+ * files listed afterwards; returns {upload: 0} when the window offers no upload.
+ */
+async function uploadReviewerFile(page, scope, fileName) {
+    const before = await reviewerFiles(scope);
+    if (!before.upload) return {before, upload: 0};
+    const net = [];
+    const onResp = (r) => { if (/file-upload-wizard|\/files\/review\//.test(r.url())) net.push({m: r.request().method(), status: r.status(), url: r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 160)}); };
+    page.on('response', onResp);
+    try {
+        const grp = scope.getByRole('group', {name: 'Reviewer Files'});
+        const button = before.groupFound ? grp.first().getByRole('button', {name: 'Upload', exact: true}) : scope.getByRole('link', {name: /^Upload File$/});
+        await button.first().click();
+        const wz = page.getByRole('dialog').filter({has: page.getByRole('tab', {name: /Upload File/})}).last();
+        await wz.waitFor({timeout: T});
+        await idle(page);
+        const tabs = (await wz.getByRole('tab').allInnerTexts().catch(() => [])).map((x) => flat(x, 40));
+        await page.locator('input[type="file"]').last().setInputFiles({name: fileName, mimeType: 'text/plain', buffer: Buffer.from(`U27 A31 ${fileName}`)});
+        await wz.getByRole('button', {name: /Change File/}).waitFor({timeout: T}).catch(() => {});
+        await wz.getByRole('button', {name: 'Continue', exact: true}).click();
+        await wz.getByRole('tab', {name: /Review Details/}).and(page.locator('[aria-selected="true"]')).waitFor({timeout: T}).catch(() => {});
+        await idle(page); await sleep(800);
+        await wz.getByRole('button', {name: 'Continue', exact: true}).click();
+        await wz.getByRole('tab', {name: /Confirm/}).and(page.locator('[aria-selected="true"]')).waitFor({timeout: T}).catch(() => {});
+        await idle(page); await sleep(800);
+        await wz.getByRole('button', {name: 'Complete', exact: true}).click();
+        await wz.waitFor({state: 'hidden', timeout: T}).catch(() => {});
+        await idle(page); await sleep(1500);
+        return {before, tabs, after: await reviewerFiles(scope), net};
+    } finally {
+        page.off('response', onResp);
+    }
+}
+
+/** The review attachments stored on the assignment (file stage 5) whose name holds the tag. */
+function storedFiles(app, reviewId, tag) {
+    return Number(sql(app, `select count(*) from submission_files sf join submission_file_settings s on s.submission_file_id = sf.submission_file_id and s.setting_name = 'name' where sf.file_stage = 5 and sf.assoc_id = ${Number(reviewId) || 0} and s.setting_value like '%${tag}%'`));
+}
+
 /** The assignment as stored: declined, completed, last modified, its review comments holding the tag. */
 function stored(app, id, username, tag) {
     const ra = sql(
@@ -340,4 +398,4 @@ async function resend(page, modal, name, response, review) {
     return {http: s ? s.status() : null, notice};
 }
 
-module.exports = {T, sleep, flat, CASES, details, editWin, openWorkflow, openRound, openDetailsFromDashboard, readRow, openDetailsFromMenu, openDetailsFromReadReview, footer, openModify, enterReview, pressSave, okDialog, leaveWindows, stored, giveRoleAsAdmin, assignAs, day, decline, resend};
+module.exports = {T, sleep, flat, CASES, details, editWin, reviewerFiles, uploadReviewerFile, storedFiles, openWorkflow, openRound, openDetailsFromDashboard, readRow, openDetailsFromMenu, openDetailsFromReadReview, footer, openModify, enterReview, pressSave, okDialog, leaveWindows, stored, giveRoleAsAdmin, assignAs, day, decline, resend};

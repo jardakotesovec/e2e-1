@@ -1,6 +1,7 @@
 // U27 A30 and A31 issue walk (docs/issues/U27-A30-A31-modify-review-offered-then-refused.md): the
 // Review Details window offers "Modify Review" where its "Save Changes" is refused, on a declined
-// request (A30) and to a Funding coordinator (A31). On PKP's default test dataset (a dataset fleet,
+// request (A30) and to a Funding coordinator (A31), whose "Upload" in the "Modify Review" window does
+// go through (and must stay theirs under a fix). On PKP's default test dataset (a dataset fleet,
 // harness.md "Dataset fleets"), journal or press `publicknowledge`. The kit builds nothing. A
 // preprint server has no review: not walked. Every step is recorded and none throws, so the same
 // script reads the state a fix brings (the button disabled or gone) and the 3.5 screens.
@@ -12,15 +13,22 @@
 //   A31, OJS submission 7 / OMP 16: admin gives svogt "Funding coordinator" (Administration > Hosted
 //   Journals/Presses > Settings wizard > Users > Edit User); dbarnes assigns Sarah Vogt as Funding
 //   coordinator; svogt opens the workflow, "Read Review" on Paul Hudson's / Adela Gallego's row, the
-//   footer; "Modify Review" > "Modify Review"; types; "Save Changes"; "OK"; leaves both windows;
-//   then opens the same review's window from the dashboard's review indicator, the footer.
+//   footer and "Reviewer Files"; "Modify Review" > "Modify Review"; types; "Save Changes"; "OK";
+//   "Reviewer Files" > "Upload" (three steps) in whichever window offers it (the edit window, or
+//   with a fix the "Review Details" window itself); leaves both windows; reloads, "Read Review",
+//   "Reviewer Files"; then the same review's window from the dashboard's review indicator, the footer.
 // MODE=nb, the neighbours alone (with a fix in and out):
-//   dbarnes on the submitted review (OJS 7 / OMP 16): the footer, "Modify Review" opens the window;
+//   dbarnes on the submitted review (OJS 7 / OMP 16): the footer, both windows' "Reviewer Files"
+//   upload control counted, "Modify Review" opens the window;
 //   {OJS} dbuskins, the assigned Section editor, the same; dbarnes from the dashboard's review
 //   indicator, the footer; admin gives gcox "Production editor", dbarnes assigns Graham Cox as
 //   Production editor on OJS 5 / OMP 4 (Production), gcox opens the review round and "Review
 //   Details" on Paul Hudson's / Al Zacharia's row, the footer; jjanssen declines OJS 12 / OMP 17,
 //   dbarnes "Resend Review Request", then "Review Details": the footer, and the save goes through.
+//
+// MODE=closed, the editor's upload on a declined request alone (with a fix in): jjanssen declines OJS
+//   12 / OMP 17; dbarnes opens "Review Details" on the row, the footer and "Reviewer Files"; uploads
+//   there when the window offers it; reloads, "Review Details" again, "Reviewer Files".
 //
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 // Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js ojs,omp shared/playwright/checks/issues/modify-review-offered-then-refused/walk.js
@@ -31,6 +39,7 @@ const H = require('./lib.js');
 
 const MODE = process.env.MODE || 'walk';
 const TAG = 'u27n16i';
+const FILE_TAG = 'u27ir1218c';
 
 forEachApp(async (app) => {
     const c = H.CASES[app.name];
@@ -48,9 +57,10 @@ forEachApp(async (app) => {
     /** The window reached, then "Modify Review" and a save of `text`; each part recorded, none thrown. */
     const modifyAndSave = async (prefix, text, recommendation, {okError = false} = {}) => {
         const f = await H.footer(page);
-        const out = {footer: f};
+        const out = {footer: f, viewFiles: await H.reviewerFiles(H.details(page))};
         if (f.states['Modify Review'] !== 'enabled') return out;
         out.modify = await H.openModify(page);
+        out.editFiles = await H.reviewerFiles(H.editWin(page));
         record(`a30a31-${MODE}-${prefix}-window`, await screen(page));
         await shot(page, `a30a31-${MODE}-${prefix}-window`).catch(() => {});
         out.entered = await H.enterReview(page, text, recommendation);
@@ -61,15 +71,42 @@ forEachApp(async (app) => {
         return out;
     };
     try {
-        if (MODE === 'nb') {
+        if (MODE === 'closed') {
+            await step('clDecline', async () => {
+                await signIn(page, c.declined.user);
+                return H.decline(page, app, c.declined.id);
+            });
+            await step('clDetails', async () => {
+                await signIn(page, 'dbarnes');
+                await H.openWorkflow(page, app, c.declined.id);
+                const row = await H.readRow(page, c.declined.name);
+                const opened = await H.openDetailsFromMenu(page, c.declined.name);
+                if (!opened) return {row, opened};
+                const footer = await H.footer(page);
+                const up = await H.uploadReviewerFile(page, H.details(page), `${FILE_TAG}-editor-declined.txt`);
+                await H.leaveWindows(page);
+                return {row, opened, footer, ...up};
+            });
+            await step('clKept', async () => {
+                await H.openWorkflow(page, app, c.declined.id);
+                const row = await H.readRow(page, c.declined.name);
+                const opened = await H.openDetailsFromMenu(page, c.declined.name);
+                const viewFiles = opened ? await H.reviewerFiles(H.details(page)) : null;
+                await H.leaveWindows(page);
+                const s = H.stored(app, c.declined.id, c.declined.user, TAG);
+                return {row, opened, viewFiles, stored: s, storedFiles: H.storedFiles(app, s.reviewId, FILE_TAG)};
+            });
+        } else if (MODE === 'nb') {
             await step('nbEditor', async () => {
                 await signIn(page, 'dbarnes');
                 await H.openWorkflow(page, app, c.submitted.id);
                 const opened = await H.openDetailsFromReadReview(page, c.submitted.name);
                 const f = opened ? await H.footer(page) : null;
+                const viewFiles = opened ? await H.reviewerFiles(H.details(page)) : null;
                 const m = f && f.states['Modify Review'] === 'enabled' ? await H.openModify(page) : null;
+                const editFiles = m ? await H.reviewerFiles(H.editWin(page)) : null;
                 await H.leaveWindows(page);
-                return {opened, footer: f, windowOpened: !!m, buttons: m && m.buttons};
+                return {opened, footer: f, viewFiles, windowOpened: !!m, buttons: m && m.buttons, editFiles};
             });
             if (c.submitted.sectionEditor) {
                 await step('nbSectionEditor', async () => {
@@ -77,8 +114,9 @@ forEachApp(async (app) => {
                     await H.openWorkflow(page, app, c.submitted.id);
                     const opened = await H.openDetailsFromReadReview(page, c.submitted.name);
                     const f = opened ? await H.footer(page) : null;
+                    const viewFiles = opened ? await H.reviewerFiles(H.details(page)) : null;
                     await H.leaveWindows(page);
-                    return {opened, footer: f};
+                    return {opened, footer: f, viewFiles};
                 });
             }
             await step('nbDashboard', async () => {
@@ -169,10 +207,27 @@ forEachApp(async (app) => {
                 if (!opened) return {opened};
                 return {opened, ...(await modifyAndSave('a31', `${TAG} assistant edit`, null, {okError: true}))};
             });
-            await step('a31After', async () => {
+            await step('a31Upload', async () => {                                      // 10
+                const inEdit = await H.editWin(page).isVisible().catch(() => false);
+                const inView = !inEdit && (await H.details(page).isVisible().catch(() => false));
+                if (!inEdit && !inView) return {window: null};
+                const up = await H.uploadReviewerFile(page, inEdit ? H.editWin(page) : H.details(page), `${FILE_TAG}-assistant.txt`);
+                record(`a31-${MODE}-upload-after`, await screen(page));
+                await shot(page, `a30a31-${MODE}-a31Upload-after`).catch(() => {});
+                return {window: inEdit ? 'Modify Review' : 'Review Details', ...up};
+            });
+            await step('a31After', async () => {                                       // 11
                 const left = await H.leaveWindows(page);
+                return {left};
+            });
+            await step('a31Kept', async () => {                                        // 12
                 await H.openWorkflow(page, app, c.submitted.id);
-                return {left, row: await H.readRow(page, c.submitted.name), stored: H.stored(app, c.submitted.id, c.submitted.user, TAG)};
+                const row = await H.readRow(page, c.submitted.name);
+                const opened = await H.openDetailsFromReadReview(page, c.submitted.name);
+                const viewFiles = opened ? await H.reviewerFiles(H.details(page)) : null;
+                await H.leaveWindows(page);
+                const s = H.stored(app, c.submitted.id, c.submitted.user, TAG);
+                return {row, opened, viewFiles, stored: s, storedFiles: H.storedFiles(app, s.reviewId, FILE_TAG)};
             });
             await step('a31Dashboard', async () => {                                   // the same window from the dashboard
                 const via = await H.openDetailsFromDashboard(page, app, c.submitted.title, c.submitted.name);

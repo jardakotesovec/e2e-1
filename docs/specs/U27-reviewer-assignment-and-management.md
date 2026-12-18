@@ -2208,7 +2208,6 @@ and the offer is not: the button, and the upload with it, should not be
 shown to a role that may not save.
 Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-10-03;
 the upload, 2026-12-18. <sup>[f-a31](#fn-a31)</sup>
-Report: refresh owed — the 2026-12-18 claim check found the edit window's "Upload" going through for an assigned Funding Coordinator on OJS and OMP `main` (the three steps complete, the file listed and kept after "Cancel" and a reload), so the report's Summary and Reach ("They may not change reviews"; "Assistants: the rating and "Mark as Complete" save for them") miss a change that does save, and its Proposed fix (hiding "Modify Review" in `ReviewDetailsModal.vue` through `useReviewDetails.js`) also removes that upload, which goes through the file-upload wizard and not `ReviewAssignmentController::editReview()`; that upload is an assistant's by design (`ReviewAssignmentFileWritePolicy` allows the review stage's assistants, as 3.3–3.5's review-attachments grid did), so the fix should keep it (2026-12-18)
 
 <a id="a32"></a>
 **A32 — A review window closed quickly can leave the review unread on screen** · 🐞 · minor.

@@ -12,7 +12,7 @@
              ], Response::HTTP_FORBIDDEN);
 --- a/lib/pkp/classes/submission/maps/Schema.php
 +++ b/lib/pkp/classes/submission/maps/Schema.php
-@@ -702,6 +702,7 @@
+@@ -709,6 +709,7 @@
                  'reviewMethod' => $reviewAssignment->getData('reviewMethod'),
                  'canLoginAs' => $canLoginAs,
                  'canGossip' => $canGossip,
@@ -99,16 +99,58 @@
  	editReview,
  	modifiedByMessage,
  } = useReviewDetails(props);
+--- a/lib/ui-library/src/managers/ReviewerManager/useReviewDetailsForm.js
++++ b/lib/ui-library/src/managers/ReviewerManager/useReviewDetailsForm.js
+@@ -30,7 +30,7 @@
+ 		onDownload = () => {},
+ 		onRatingChange = () => {},
+ 	} = {},
+-	{inDisplayMode = false} = {},
++	{inDisplayMode = false, canEditFilesInDisplayMode = false} = {},
+ ) {
+ 	const {t, localize} = useLocalize();
+ 	const {isOJS} = useApp();
+@@ -249,7 +249,7 @@
+ 		component: FileManager,
+ 		componentProps: {
+ 			namespace: 'REVIEWER_ATTACHMENT_FILES',
+-			readOnly: inDisplayMode,
++			readOnly: inDisplayMode && !canEditFilesInDisplayMode,
+ 			submission,
+ 			submissionStageId,
+ 			// Unused for filtering, but the legacy upload wizard requires it
 --- a/lib/ui-library/src/managers/ReviewerManager/useReviewDetails.js
 +++ b/lib/ui-library/src/managers/ReviewerManager/useReviewDetails.js
-@@ -67,12 +67,31 @@
- 		{inDisplayMode: true},
- 	);
+@@ -46,6 +46,17 @@
+ 		downloadReview,
+ 	} = useReviewContent({submission, reviewAssignment});
  
 +	// Whether the server lets the current user save a modified review (canEditReview);
-+	// an assistant may only read and rate it
++	// an assistant may read, rate and complete it, and manage the reviewer's files
 +	const canModifyReview = computed(() => !!reviewAssignment.canEditReview);
 +
++	// A declined or cancelled request cannot be modified until it is sent again, but its reviewer's
++	// files can still be managed, as the file wizard allows
++	const isRequestClosed = [
++		pkp.const.REVIEW_ASSIGNMENT_STATUS_DECLINED,
++		pkp.const.REVIEW_ASSIGNMENT_STATUS_CANCELLED,
++	].includes(reviewAssignment.statusId);
++
+ 	const isLoadingReview = computed(
+ 		() => isLoadingAssignment.value || isLoadingReviewContent.value,
+ 	);
+@@ -64,15 +75,34 @@
+ 			onDownload: downloadReview,
+ 			onRatingChange: rateReviewer,
+ 		},
+-		{inDisplayMode: true},
++		{
++			inDisplayMode: true,
++			// Without Modify Review, the reviewer's files are managed here
++			canEditFilesInDisplayMode: !canModifyReview.value || isRequestClosed,
++		},
+ 	);
+ 
 +	// A declined or cancelled request can be neither modified (EditReview) nor completed until it is sent again
 +	const requestClosedMessage = computed(() => {
 +		if (reviewAssignmentRef.value?.declined) {
@@ -133,7 +175,7 @@
  		if (!reviewAssignmentRef.value?.dateCompleted) {
  			return t('editor.review.confirmReview.incomplete');
  		}
-@@ -189,6 +208,8 @@
+@@ -189,6 +219,8 @@
  		isConfirmed,
  		confirmBlockedMessage,
  		confirm,
