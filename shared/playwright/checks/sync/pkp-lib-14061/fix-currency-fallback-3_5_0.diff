@@ -1,0 +1,22 @@
+diff --git a/classes/subscription/SubscriptionType.php b/classes/subscription/SubscriptionType.php
+index 9196b8f0ca..f46afa46e2 100644
+--- a/classes/subscription/SubscriptionType.php
++++ b/classes/subscription/SubscriptionType.php
+@@ -165,7 +165,7 @@ class SubscriptionType extends \PKP\core\DataObject
+     public function getCurrencyString()
+     {
+         $currency = Locale::getCurrencies()->getByLetterCode($this->getData('currencyCodeAlpha'));
+-        return $currency ? $currency->getLocalName() : 'subscriptionTypes.currency';
++        return $currency ? $currency->getLocalName() : (string) $this->getData('currencyCodeAlpha');
+     }
+ 
+     /**
+@@ -176,7 +176,7 @@ class SubscriptionType extends \PKP\core\DataObject
+     public function getCurrencyStringShort()
+     {
+         $currency = Locale::getCurrencies()->getByLetterCode($this->getData('currencyCodeAlpha'));
+-        return $currency ? $currency->getLetterCode() : 'subscriptionTypes.currency';
++        return $currency ? $currency->getLetterCode() : (string) $this->getData('currencyCodeAlpha');
+     }
+ 
+     /**

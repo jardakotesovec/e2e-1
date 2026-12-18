@@ -4,6 +4,8 @@
 //
 //   PHASE=setup   (base lock installed) the manager sets the journal's currency to Bulgarian Lev
 //                 (Distribution > Payments) and creates a subscription type priced in it
+//   PHASE=forms (PR heads, after observe) the subscription type form: a new type's default, an
+//                 empty Save, a current currency kept on edit, the retired one moved to EUR
 //   PHASE=observe (PR heads)            the Payments tab, its Save, the subscription types list, the
 //                 public subscriptions page and the subscription type's own Save
 //
@@ -60,6 +62,57 @@ forEachApp(async (app) => {
             await page.waitForTimeout(2500);
             facts.storedType = sql(app, `select type_id, cost, currency_code_alpha from subscription_types`);
             await shot(page, 'setup-types');
+        } else if (PHASE === 'forms') {
+            // The subscription type form itself: a new type's default, an empty Save, a type in a
+            // current currency edited and saved unchanged, and the retired-currency type moved to EUR.
+            const openNew = async () => {
+                await typesTab();
+                await page.getByRole('link', {name: /Create New Subscription Type/i}).first().click();
+                const m = page.locator('form#subscriptionTypeForm');
+                await m.waitFor();
+                return m;
+            };
+            const openEdit = async (name) => {
+                await typesTab();
+                const row = page.locator('tr').filter({hasText: name}).first();
+                await row.locator('a.show_extras').first().click();
+                await row.locator('xpath=following-sibling::tr[1]').locator('a.pkp_linkaction_edit').first().click();
+                const m = page.locator('form#subscriptionTypeForm');
+                await m.waitFor();
+                return m;
+            };
+            const selected = (m) => m.locator('select[name="currency"]').evaluate((s) => ({value: s.value, text: s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : null, first: s.options[0].value + '|' + s.options[0].text, count: s.options.length}));
+            const errors = async (m) => (await m.innerText().catch(() => '(window closed)')).split('\n').filter((l) => /currenc|valid|error|required/i.test(l));
+            let m = await openNew();
+            facts.newDefault = await selected(m);
+            await m.locator('input[name^="name"]').first().fill('Probe euro subscription');
+            await m.locator('input[name="cost"]').fill('30');
+            await m.locator('input[name="duration"]').fill('12').catch(() => {});
+            await m.locator('select[name="format"]').selectOption({index: 1}).catch(() => {});
+            await m.getByRole('button', {name: /Save|OK/}).first().click();
+            await page.waitForTimeout(2500);
+            facts.newSaveWithoutCurrency = await errors(m);
+            facts.typesAfterEmptySave = sql(app, `select count(*) from subscription_types`);
+            await shot(page, 'forms-new-empty');
+            await m.locator('select[name="currency"]').selectOption('EUR');
+            await m.getByRole('button', {name: /Save|OK/}).first().click();
+            await page.waitForTimeout(2500);
+            facts.newSavedEUR = sql(app, `select type_id, cost, currency_code_alpha from subscription_types order by type_id`);
+            m = await openEdit('Probe euro subscription');
+            facts.editEURPreselected = await selected(m);
+            await m.getByRole('button', {name: /Save|OK/}).first().click();
+            await page.waitForTimeout(2500);
+            facts.editEURAfterSave = await errors(m);
+            facts.eurAfterUnchangedSave = sql(app, `select type_id, cost, currency_code_alpha from subscription_types order by type_id`);
+            m = await openEdit(TYPE_NAME);
+            facts.editLevPreselected = await selected(m);
+            await m.locator('select[name="currency"]').selectOption('EUR');
+            await m.getByRole('button', {name: /Save|OK/}).first().click();
+            await page.waitForTimeout(2500);
+            facts.levMovedToEUR = sql(app, `select type_id, cost, currency_code_alpha from subscription_types order by type_id`);
+            await typesTab();
+            facts.typesGrid = (await page.locator('main, body').first().innerText()).split('\n').filter((l) => /lev|euro|Probe|EUR|BGN|currency/i.test(l));
+            await shot(page, 'forms-types');
         } else {
             const form = await paymentsTab();
             const select = form.locator('select[name="currency"]');
@@ -87,6 +140,7 @@ forEachApp(async (app) => {
             await modal.getByRole('button', {name: /Save|OK/}).first().click();
             await page.waitForTimeout(2500);
             facts.editAfterSave = (await modal.innerText().catch(() => '(window closed)')).split('\n').filter((l) => /currenc|valid|error/i.test(l));
+            facts.storedTypeAfterEdit = sql(app, `select type_id, cost, currency_code_alpha from subscription_types where type_id = 1`);
             await shot(page, 'observe-edit');
             // The public side, signed in or not alike.
             await page.goto(app.url(`/index.php/${C}/about/subscriptions`));
