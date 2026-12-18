@@ -1784,6 +1784,9 @@ Basis: probe + code reading, 2026-11-23. <sup>f-ops2</sup>
 ---
 
 <a id="footnotes"></a>
+<a id="a35"></a>
+**A35 — Since pkp-lib's Laravel 12.77 update, saving a contributor with a contributor role fails, so no author can start a submission on `main`** · ✅ · retired. Fixed upstream (pkp/pkp-lib "Fix guard after update to Laravel 12.77").
+
 ## Footnotes — mechanism & evidence
 
 <a id="fn-a"></a>
