@@ -1,0 +1,15 @@
+--- a/lib/pkp/api/v1/dois/PKPDoiHandler.php
++++ b/lib/pkp/api/v1/dois/PKPDoiHandler.php
+@@ -304,6 +304,12 @@
+             return $response->withStatus(404)->withJsonError('api.dois.404.pubObjectNotFound');
+         }
+ 
++        // The same value: nothing to give the object a DOI of its own for. A copy
++        // would be a second row carrying a DOI the old row still holds.
++        if (($params['doi'] ?? null) === $doi->getData('doi')) {
++            return $response->withJson(Repo::doi()->getSchemaMap()->map($doi), 200);
++        }
++
+         // Copy DOI object data
+         $newDoi = clone $doi;
+         $newDoi->unsetData('id');
