@@ -11,8 +11,6 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞: S7 never reads the RSS 2.0 feed of the journal with nothing
- *   published.
  * - A2 🐞: no unknown feed name is opened.
  * - A3 🐞: no ISBN line is looked for.
  * - A4 ❓: S4 reads the header's links, never the box, at each choice.
@@ -767,12 +765,23 @@ test.describe('Web feeds', () => {
         expect(atom.description).toBe('');
 
         // The RSS 1.0 feed: the download "rss.rdf", titled "Quiet Waters",
-        // no item (Rule 6). The RSS 2.0 address is not read [A1].
+        // no item (Rule 6).
         const rdf = await downloadFeed(visitor, feedPath(tag, 'rss'));
         expect(rdf.filename).toBe(W.downloadName);
         expect(rdf.title).toBe('Quiet Waters');
         expect(rdf.items).toEqual([]);
         expect(rdf.body).not.toContain('<item ');
+
+        // The RSS 2.0 feed: "Quiet Waters", in "en", no date and no item
+        // (Rule 6).
+        const rss2 = await readFeed(visitor.request, feedPath(tag, 'rss2'), 'rss2');
+        expect(rss2.status).toBe(200);
+        expect(rss2.contentType).toMatch(/^application\/rss\+xml/);
+        expect(rss2.title).toBe('Quiet Waters');
+        expect(rss2.language).toBe('en');
+        expect(rss2.updated).toBeNull();
+        expect(rss2.items).toEqual([]);
+        expect(rss2.body).not.toContain('<item>');
 
         // The search indexing "Description" fills the description (Rule 8;
         // Settings bullet 9).

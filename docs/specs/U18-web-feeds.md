@@ -161,10 +161,9 @@ leave question; a window closed or left this way saves nothing either.
      the issue's page ⚠ [→ Issues A17](U50-issues.md#a17). An article
      published with no issue at all never appears. <sup>f</sup>
      <sup>td4</sup>
-6. **Nothing to list.** A journal with nothing published has an Atom and
-   an RSS 1.0 feed with the journal's parts and no item. Its RSS 2.0
-   address shows a blank page with no tab title instead of a feed: the
-   app fails ⚠ [A1](#a1). <sup>f</sup> <sup>td5</sup>
+6. **Nothing to list.** A journal with nothing published has an Atom, an
+   RSS 2.0 and an RSS 1.0 feed with the journal's parts and no item; the
+   RSS 2.0 feed carries no date. <sup>f</sup> <sup>td5</sup> <sup>td17</sup>
 7. **What an item shows.** Each item carries the parts of the Fields
    table "What each item carries", taken from the article's current
    version. Its link opens the article's page on a journal and a preprint
@@ -618,8 +617,9 @@ footnote. <sup>s</sup>
      no item (Rules 6, 8; Fields, "What the feed says about the journal").
    - **The RSS 1.0 feed**: open the same address ending in "/rss" in
      place of "/atom": the browser downloads the file "rss.rdf", titled
-     "Quiet Waters" and holding no item (Rule 6). The RSS 2.0 address is
-     not read here [A1](#a1).
+     "Quiet Waters" and holding no item (Rule 6).
+   - **The RSS 2.0 feed**: open the same address ending in "/rss2": the
+     feed "Quiet Waters", in "en", with no date and no item (Rule 6).
    - **The search indexing "Description"**: Journal Manager: open
      Settings › Distribution › "Search Indexing", type "Letters about
      still water." in "Description" and press "Save". The visitor reloads
@@ -691,8 +691,6 @@ Left out of the scenarios above, by reason:
     (Settings bullet 8; Rule 13): the same Login page as scenario 8's
     signed-out visitor meets
 - **Register carries it**:
-  - A1 (the RSS 2.0 feed of a journal with nothing to list; Rule 6;
-    scenario 7 passes it)
   - A2 (a feed name other than "atom", "rss2" or "rss", or none; Rule 15)
   - A3 (the ISBN the "Include identifiers…" label names; Rule 9b)
   - A8 {OMP OPS} (an item published for the first time, again or in a
@@ -726,7 +724,6 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A1](#a1) | A journal, press or preprint server with nothing published yet cannot be followed through its RSS 2.0 feed: the link shows a blank page | 🐞 | medium · crash: server | issues (claude), 2026-12-07 — re-verified |
 | [A2](#a2) | A web feed address with a mistyped or missing feed name shows a blank page instead of "404 Not Found" | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A3](#a3) | The web feed setting "Include identifiers (ISBN, …)" names an ISBN, and no feed ever carries one | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | A press's or preprint server's web feeds list items by when they were submitted, and leave out one published late {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -736,22 +733,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A6](#a6) | The feeds' copyright line shows the "License Terms" with their paragraph tags written out | ❓ | minor | — |
 
 ### All apps
-
-<a id="a1"></a>
-**A1 — A journal, press or preprint server with nothing published yet cannot be followed through its RSS 2.0 feed: the link shows a blank page** · 🐞 · medium · crash: server.
-The RSS 2.0 feed of a journal, press or preprint server with nothing
-published yet fails on the server. A visitor who opens it, from the RSS
-2.0 icon of the "Latest publications" box or from a feed reader, gets a
-blank page with no tab title. The Atom and RSS 1.0 feeds of the same
-context work and list no items.
-The Web Feed plugin is on in every new context, and its home page
-announces the three feeds to browsers and feed readers even without the
-box, so every new journal, press or server shows this failure until its
-first item is published.
-A journal manager can set the feeds to list the current issue only. A
-journal in that mode fails the same way until its first issue is
-published.
-Since: 2026-06-27 · Basis: probe, 2026-12-07. <sup>f-a1</sup>
 
 <a id="a2"></a>
 **A2 — A web feed address with a mistyped or missing feed name shows a blank page instead of "404 Not Found"** · 🐞 · low · crash: server.
@@ -864,6 +845,9 @@ Since: 2025-09-09 · Basis: probe, 2026-12-07. <sup>f-ops1</sup>
 
 ### Retired
 
+<a id="a1"></a>
+**A1 — A journal, press or preprint server with nothing published yet cannot be followed through its RSS 2.0 feed: the link shows a blank page** · ✅ · retired. Fixed upstream (pkp/webFeed#26, for pkp/pkp-lib#13689).
+
 <a id="a7"></a>
 **A7 — Every keyword, subject and discipline read "Array" in the feeds** · ✅ · retired. Fixed upstream (pkp/webFeed#21, pkp/pkp-lib#13644).
 
@@ -953,11 +937,11 @@ preprint servers made for the check; the `td` notes record what was seen.
 <a id="fn-td16"></a>
 **td16** — Live-probed 2026-09-25 (read) and 2026-09-26 (driven, two runs) (Actors row 6; Rule 18), all three apps, on test installs hosting many journals, as the Site Administrator: Administration › "Site Settings" › "Plugins" listed "Web Feed Plugin" unticked under "Generic Plugins", and a Journal Manager at the Administration address got the access-denied page. Ticked, it answered "The plugin "Web Feed Plugin" has been enabled.", and the site's "Sidebar" offered "Web Feed Plugin" beside "Language Toggle Block"; placed, the box showed on the site's home page, and each of its links, pressed as the Site Administrator and signed out, landed on the site's home page. The site's row offered "Delete" and "Upgrade" only, ticked or not. The site's home page carried no discovery links. `/index.php/index/gateway/plugin/WebFeedGatewayPlugin/atom` answered "404 Not Found" while the site's plugin was off; on, any feed name, `json` included, redirected to the site's home page, so the site shows no A2 failure. Both changes were undone. A site with one journal has no "Plugins" or "Appearance" tab, so that end was not reached.
 
+<a id="fn-td17"></a>
+**td17** — Live-probed 2026-12-18 (Rule 6; scenario 7; A1 retired), all three apps at ojs `e41a73badf`, omp `d0b459e09`, ops `8bfd658e2f` (webFeed `b086b9a`, pkp/webFeed#26 "Skip rss2 pubDate when there is no date"), with the kept walk of the retired A1 on a dataset fleet: on a new context with nothing published, the "RSS2 logo" of the "Latest publications" box opened `…/gateway/plugin/WebFeedGatewayPlugin/rss2`, 200 `application/rss+xml; charset=utf-8`, an `<rss version="2.0">` channel with the context's title, link, empty description and `en`, no `<pubDate>` and no `<item>`; the server logged no error.
+
 <a id="fn-s"></a>
 **s** — Seeding for the scenarios. Each scenario runs on its own scratch context from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): an `author` who submits every article (in scenario 1 `givenName` "Ada", `familyName` "Author"), a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 2 to 7, a `reader` in scenario 8, and a signed-out visitor in a second browser context. Articles come from `POST scenarios/submission` by the `author`, published with `published: true` and `datePublished`; articles published one after another in the seed change in that order, which is the order the recent list follows (Rule 4; note td3). Categories come from the context's `categories[]` and the version's `categories` (paths; a press takes `categories` only); on OJS an issue from `issues[]` and the submission's `issue`, and a scheduled article from `published: true` into an issue seeded unpublished. Only scenario 3 passes `plugins`; everywhere else the plugin is as a new context has it (`docs/process/seed-facts.md`), and the box is never seeded (`sidebar`): scenario 3 places it on screen. Scenario 1: context `name` "Sea Letters"; "Tidal Patterns" (`abstract` "Tides follow the moon.", `datePublished` `2024-03-05`, published) and "Draft Study" (`submitted: true`, not published); on OJS `issues: [{volume: 1, number: 2, year: 2026}]` and "Future Tides" `published: true` with that `issue`; a second context with "Elsewhere" published. Scenario 2: "Tidal Patterns" (`datePublished` `2024-03-05`) and then "Coral Reefs", both published; the unpublish, the second publish and the new version are the screens' (no key makes a second version). Scenario 3: `plugins: {webfeedplugin: {enabled: true, settings: {recentItems: 5}}}` and no `sidebar`; "Tidal Patterns" published. Scenario 4: "Tidal Patterns" published, on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`. Scenario 5: `categories: [{path: 'cat-one', title: 'Cat One'}, {path: 'cat-two', title: 'Cat Two'}]`; "Alpha", "Beta" and "Gamma" seeded and published in that order with `datePublished` `2024-03-03`, `2024-03-02` and `2024-03-01`, "Gamma" with `abstract` "Currents turn at dusk.", `categories: ['cat-one', 'cat-two']`, `keywords: ['tides', 'moon']`, `subjects: ['Oceanography']` and `disciplines: ['Marine science']` (the "Metadata" page's term lists, `docs/process/scenarios.md`); on OJS the published issue Vol. 1 No. 1 (2024) as in scenario 4 and `issue` on "Alpha" and "Beta" only, "Gamma" published at once without one; the new context's own section ("Articles"; "Preprints" on a server) is the one the "Section:" line names, and a scratch press has no series. Scenario 6: nothing published. Scenario 7: context `name` "Quiet Waters", `acronym` "QW" and a Country (a scratch context has neither, and its "Masthead" tab refuses "Save" until both are filled, `docs/process/seed-facts.md`; no key sets a Country yet, `country` in `docs/process/scenarios.md`, so the suites pick one on that tab before its "Save"), `contactName` "Pat Contact" and `contactEmail` "pat.contact@example.org"; nothing published (`publicknowledge` collects the suites' published items on a used test install, so the empty reads never use it). Scenario 8: `restrictSiteAccess: true`, "Tidal Patterns" published, a `reader`; a second context without the key with "Open Study" published. The mail catcher is not read: nothing is emailed (Side effects). Live-probed 2026-09-25 and 2026-09-26: the recipe built these contexts on the three apps, and seeded plugin settings are stored with the types the window's "OK" stores. Test run 2026-09-26 (scenario 7), all three apps: on a scratch journal seeded with its initials alone, the "Masthead" tab kept "Save" grayed out, showing "Please correct one error." and "Go to Country: This field is required." with "Country" marked required; with "Canada" picked there first, the "Journal Summary" save went through and the suites passed.
-
-<a id="fn-f-a1"></a>
-**f-a1** — Note f: `rss2.tpl` channel `<pubDate>` with a null `$latestDate`. Introduced by pkp/webFeed `8d18563` "Use a valid date format in rss2 pubDate" (2026-06-27), which replaced `date_format:$smarty.const.DATE_RSS` (Carbon, which reads null as now) with `strtotime` then PHP `date()`. The item `<pubDate>` is safe, since a published item always has a date. Live-probed 2026-09-25, two runs per app, and again 2026-09-26 (Rule 6; A1): on a new scratch context with nothing published, and on OJS with "Display items in current published issue." and no published issue, the RSS 2.0 address answered 500 with an empty body and an empty tab title, the server logging "TypeError: date(): Argument #2 ($timestamp) must be of type ?int, string given" from `rss2.tpl`; the box's "RSS2 logo" leads to the same address. Issue report: [pkp-e2e#1160](https://github.com/pkp/e2e/issues/1160) ([docs/issues/2026-09-26-webfeed-rss2-empty-feed-fails.md](../issues/2026-09-26-webfeed-rss2-empty-feed-fails.md)).
 
 <a id="fn-f-a2"></a>
 **f-a2** — Note c: `fetch()` throws `Exception('Invalid feed format')` for a type outside `FEED_MIME_TYPE`, including none; an unknown plugin name throws `NotFoundHttpException` in the handler's constructor instead. Live-probed 2026-09-26, two runs per app, signed out, as the journal's Reader and as the Site Administrator (Rule 15; A2): `…/WebFeedGatewayPlugin/json`, `…/WebFeedGatewayPlugin`, `…/WebFeedGatewayPlugin/`, `…/ATOM`, `…/atom.xml` and `…/WebFeedGatewayPlugin?type=atom` answered 500 with an empty body and an empty tab title; `…/atom/extra` served the Atom feed.

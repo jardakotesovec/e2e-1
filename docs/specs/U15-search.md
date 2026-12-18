@@ -2515,7 +2515,7 @@ pkp/omp [50218756966](https://github.com/pkp/omp/actions/runs/50218756966),
 pkp/ops [50218852055](https://github.com/pkp/ops/actions/runs/50218852055),
 red in U15, U16, U08 S1 and S11, U13 S1 and the serial summaries, U10
 S9, U76 S2 and S7 (the search and category pages).
-Issue report: docs/issues/2026-12-18-pkp-lib-54fe299d4f.md.
+Issue report: [pkp-e2e#1260](https://github.com/pkp/e2e/issues/1260) ([docs/issues/2026-12-18-pkp-lib-54fe299d4f.md](../issues/2026-12-18-pkp-lib-54fe299d4f.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`

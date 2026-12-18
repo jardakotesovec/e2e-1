@@ -533,9 +533,10 @@ typed. Nothing asks first. The one exception is an author row added in
   Plugin"), which carries no data citations. On a journal the generated
   JATS XML (the "JATS XML" page) carries both, each data citation as a
   data reference. DOI registrations carry them too: a journal's Crossref
-  registration sends both lists and its DataCite registration the data
-  citations; a preprint server's Crossref registration sends the data
-  citations. Those surfaces belong to *DOIs*, *Import & export* and *JATS
+  registration sends both lists, each reference with its DOI, the fields
+  entered for it (the ISSN, the volume, the issue, the first page) and
+  its text together, and its DataCite registration the data citations; a
+  preprint server's Crossref registration sends the data citations. Those surfaces belong to *DOIs*, *Import & export* and *JATS
   & Body Text*. <sup>r</sup>
 - A journal's Crossref plugin can also, once its references are
   deposited, fetch the DOIs Crossref matched to them on an hourly schedule
@@ -2351,6 +2352,14 @@ only); the OMP checkout carries no DOI-registration plugin.
 `processPendingCitationDois()` for journals whose Crossref plugin is
 enabled, deposits citations and has credentials. Body Text:
 `WorkflowPublicationBodyText.vue` `transformCitationsForEditor(publication.citations)`.
+Since crossref-ojs `8a7a2cb` (pkp/crossref-ojs#127 for
+pkp/pkp-lib#13913, in OJS `main` since `aea6b6da22`, 2026-12-17)
+`ArticleCrossrefXmlFilter` writes each `citation` with its `doi`, the
+structured elements the reference holds (an ISSN in the schema's form,
+volume, issue and first page up to 32 characters) and its
+`unstructured_citation` together; read in that PR's review
+(`shared/playwright/checks/sync/pkp-lib-13913/`, ten deposit files of
+OJS 17's references valid against crossref5.5.0.xsd).
 Live-probed 2026-09-24 (Side effects), all three apps, two runs each:
 adding, editing and deleting references and data citations, saving an
 order and a row's "Reprocess" each answered 200 while the submission's
