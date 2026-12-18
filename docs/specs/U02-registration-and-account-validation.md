@@ -56,9 +56,17 @@ and are marked. An empty required box never reaches the site: the browser
 stops the form at the first one with its own prompt. A submission the site
 rejects re-shows the page with "Errors occurred processing this form:" at
 the top, followed by one line per problem, at most one per field, in the
-order username, password, email, then consent. Everything typed is kept
-except the two password boxes, which come back empty and must be retyped.
-<sup>b</sup>
+order username, password, email, then consent. The page opens scrolled
+down so that the list is the first thing in the window (the address ends
+in "#formErrors"). Each line is a link. Pressing "The selected username
+is already in use by another user.", "The passwords do not match." or
+"The selected email address is already in use by another user.", or
+Enter on it, scrolls the page to "Username", "Password" or "Email
+address" and puts the cursor in that box; on the site-level page each
+consent refusal does the same for its consent box. The journal-level
+consent refusal does nothing ([A10](#a10)). Everything typed is kept
+except the two password boxes, which come back empty and must be
+retyped. <sup>b</sup>
 
 *"Profile" section:*
 
@@ -83,7 +91,7 @@ except the two password boxes, which come back empty and must be retyped.
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | ORCID block | no | Shown while ORCID is enabled for the journal (see *Settings* below), under the required-fields line and above "Profile": the button "Create or Connect your ORCID iD" with the link "What is ORCID?" beside it. It belongs to [ORCID integration](U04-orcid-integration.md) <sup>a</sup> |
-| "Yes, I agree to have my data collected and stored according to the privacy statement." | yes, when shown | Shown only when the journal has a Privacy Statement (a fresh install gives every journal one); "privacy statement" opens the journal's "Privacy Statement" page in a new tab. Left unticked: "You must agree to the terms of the privacy statement." (Rule 5) <sup>d</sup> |
+| "Yes, I agree to have my data collected and stored according to the privacy statement." | yes, when shown | Shown only when the journal has a Privacy Statement (a fresh install gives every journal one); "privacy statement" opens the journal's "Privacy Statement" page in a new tab. Left unticked: "You must agree to the terms of the privacy statement." (Rule 5); pressing that line in the error list leaves the page and the cursor where they are, so it never leads to the box ⚠ [A10](#a10) <sup>d</sup> |
 | "Yes, I would like to be notified of new publications and announcements." | no | Arrives unticked. Left unticked, the new account starts with the journal's public notification emails switched off (Rule 6) <sup>e</sup> |
 | "Yes, I would like to be contacted with requests to review submissions to this journal." | no | Shown when exactly one reviewer role of the journal is self-registering. With several, the block is headed "Would you be willing to review submissions to this journal?" and offers one "Yes, request the {role} role." box per role {OJS OMP} (Rule 7) <sup>c</sup> |
 | "Reviewing interests" | no | Appears under the reviewer offer once one of its boxes is ticked, as a plain text box; commas separate interests, and each becomes a separate interest on the profile's Roles tab, listed in a "Reviewing interests" field whose label sits below the interests (Rule 7) <sup>k</sup> |
@@ -563,7 +571,7 @@ in the footnote. <sup>s</sup>
      "privacy statement" opens the journal's "Privacy Statement" page in a
      new tab.
    - **Submitted unticked**: submit a valid form with it unticked: "You
-     must agree to the terms of the privacy statement."
+     must agree to the terms of the privacy statement." [A10](#a10)
    - **Submitted ticked**: tick it, retype the password twice and submit:
      "Registration complete".
    - **Journal Manager, the statement emptied**: then the Journal Manager,
@@ -786,6 +794,13 @@ Left out of the scenarios above, by reason:
     ([A1](#a1); Rule 14): the guard the issue report
     (`docs/issues/U02-A1-activation-link-expires-before-validation-timeout.md`)
     proposes, once fixed [report 2026-10-04]
+  - a refused Register form opening scrolled to "Errors occurred
+    processing this form:", the address ending in "#formErrors", and a
+    press on its "already in use" username and email lines and on "The
+    passwords do not match." putting the cursor in "Username", "Email
+    address" and "Password"; on the site-level page each consent refusal
+    putting it in its consent box (*Fields & validation*, the Register
+    page) [incidental 2026-12-18]
 - **Nothing new to test**:
   - the "Register" link on the Login and lost-password pages (Rule 1; scenario 1's header entry opens the same page)
   - the header's "Register" on the Login page carrying no destination (Rule 9; scenario 1's link below the form)
@@ -795,6 +810,7 @@ Left out of the scenarios above, by reason:
   - A7 (Reader granted though closed to self-registration; Rule 7)
   - A8 (the "Submissions" page still offering "Register" on a journal that closed registration; Rule 2)
   - A9 (the PHP deprecation notice each registration landing on "Registration complete" writes to the error log; *Side effects*, "In the server's error log, on registration")
+  - A10 (the journal-level consent refusal's link in the error list leading nowhere; *Fields & validation*, the journal-level consent row)
 - **No seed**:
   - every journal closed: the site-level page closes and the site Login drops the link (Rule 2)
   - the site's own statement present: the site consent asked (Rule 5)
@@ -832,6 +848,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A4](#a4) | Journals closed to registration, or offering no role, listed with nothing to tick | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A6](#a6) | With validation required and no technical support contact on the journal, "Register" ends on an empty page and leaves a disabled account nobody can activate | 🐞 | medium · crash: server | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | Each registration that lands on "Registration complete" writes a PHP deprecation notice to the server's error log | 🐞 | low | — |
+| [A10](#a10) | On a journal's own Register page, the consent refusal's link in the error list goes nowhere | 🐞 | minor | — |
 | [OMP1](#omp1) | On a press site's site-wide Register page, the two privacy consent refusals show raw codes | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [OMP2](#omp2) | On a press site's site-wide Register page, each press's privacy consent box shows before any role is ticked | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [OPS1](#ops1) | A preprint server's site-wide Register page asks for reviewing interests, though servers have no reviewers | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
@@ -1006,6 +1023,22 @@ missing value unchecked. Sign-out writes the same notice for the same
 reason ([Login & sessions A18](U01-login-and-sessions.md#a18)). Expected
 a clean log; observed one notice per registration.
 Basis: probe, 2026-12-07. <sup>[f-a9](#fn-a9)</sup>
+
+<a id="a10"></a>
+**A10 — On a journal's own Register page, the consent refusal's link in the error list goes nowhere** · 🐞 · minor.
+A visitor who presses "Register" with the privacy consent box unticked
+gets "You must agree to the terms of the privacy statement." under
+"Errors occurred processing this form:". Like the list's other lines it
+is a link, and the others take the visitor to their box. Pressing this
+one, or Enter on it, does nothing: the error list stays at the top of
+the window, and the cursor stays on the link, so the next Tab goes to
+"Given Name". By then the consent box sits about 800 px below the top
+of the window: out of sight in a window 720 px tall, at the bottom edge
+of a phone's screen with its label cut off. A keyboard or screen-reader
+user is left to find the box alone. The site-level page's consent
+refusals work. Expected: the line takes the cursor to the consent box,
+as the others do.
+Basis: probe, 2026-12-18. <sup>[f-a10](#fn-a10)</sup>
 
 ### OMP
 
@@ -1193,6 +1226,18 @@ leaks. Please choose a different, strong password." while a password of
 the run's own registered; a disabled account's and a not-yet-validated
 account's username and email, as they are and in capitals, drew the two
 "already in use" lines (Rule 15).
+The error list: `formErrors.tpl` wraps each line in a link to
+`#{$field}` and its script sets the address's hash to `formErrors`.
+Live-probed 2026-12-18 (OJS, OMP, OPS `main`, two runs or more each;
+kept script `shared/playwright/checks/U02/I1218/i1218.js`): every
+refused press came back at `#formErrors` with the list at the window's
+top (`scrollY` 356 at 1280 wide); pressing the "already in use" username
+and email lines and the passwords line, or Enter on them, made each box
+the address's target and focused it, Tab going on to the next box; on
+the site-level page the per-context and the site consent refusals
+(`#privacyConsent[{id}]`, `#privacyConsent[0]`) focused their boxes the
+same way. The lines' order held (username, passwords, email, consent).
+The journal-level consent line is the exception (note f-a10).
 
 <a id="fn-c"></a>
 **c** — Role content: `PKP\user\form\UserFormHelper::assignRoleContent()`
@@ -1315,6 +1360,16 @@ off-screen again when the role is unticked; the site box sits after the
 interests box, and leaving it unticked is refused even with a role and
 its context's line ticked. `sitewide_privacy_statement` was `Off` on every
 server driven, so the single-statement mode is still code reading.
+Live-probed 2026-12-18 (OJS, OMP, OPS `main`, two runs or more each;
+kept script `shared/playwright/checks/U02/I1218/i1218.js`): this note's
+screen reads held again, the three apps' refusal strings included; the
+accounts made with the journal box ticked, with nothing ticked on the
+site-level page and with only an emptied context's Reader ticked held
+the same three settings rows (affiliation, family and given name) and
+nothing about consent. `sitewide_privacy_statement` read `Off` in every
+test configuration, so the single-statement mode stays code reading. The
+journal-level box has no `id`, which leaves its refusal's link without
+a target (note f-a10).
 
 <a id="fn-e"></a>
 **e** — `RegistrationForm::execute()`: only `if ($request->getContext() &&
@@ -2109,6 +2164,31 @@ page's GET or a refused press (passwords differing), which created no
 account. Every press's screen read as Rules 9 and 10 state, and no
 message reached the new address.
 
+<a id="fn-a10"></a>
+**f-a10** — `lib/pkp/templates/common/formErrors.tpl` links each error
+line to `#{$field}`, and `RegistrationForm` names the journal-level
+consent field `privacyConsent`; core's
+`lib/pkp/templates/frontend/pages/userRegister.tpl` gives that consent
+`<input>` a `name` but no `id`, so the link's target does not exist. The
+site-level boxes (`registrationFormContexts.tpl`, `userRegister.tpl`'s
+site box) carry `id="privacyConsent[{id}]"` (the site's own box `[0]`),
+and their refusals reach them. The box has had no id since it was added
+(pkp/pkp-lib#3575, 2018-05); pkp/pkp-lib#3836 (2018-08) gave the
+site-level boxes their ids and left this one without. The same template
+line and an identical `formErrors.tpl` are on `stable-3_5_0` (code
+read, not driven there). Live-probed 2026-12-18 (OJS, OMP, OPS `main`,
+two runs or more each, Default theme, scratch contexts; kept script
+`shared/playwright/checks/U02/I1218/i1218.js`): after the refused press
+the address ended in `#formErrors`; pressing the consent line, or Enter
+on it, changed the address to `#privacyConsent` and nothing else
+(`scrollY` unchanged, no `:target`, focus left on the link), and Tab
+then focused `input#givenName`. In the same press the username, password
+and email lines scrolled to and focused their boxes. The consent box sat
+806 px below the window's top after the refusal at 1280×900 and 1280×720
+(846 px once, OJS at 1280×900), out of the 720 px window, and 826–828 px
+at 390×844, its label cut at the bottom edge. The box carries no
+`required` attribute, so the refusal always comes from the server.
+
 <a id="fn-omp1"></a>
 **f-omp1** — `user.register.form.missingSiteConsent` and
 `user.register.form.missingContextConsent` exist in `ojs/locale/en/locale.po`
@@ -2198,6 +2278,6 @@ Issue report: [pkp-e2e#839](https://github.com/pkp/e2e/issues/839) ([docs/issues
 - `lib/pkp/classes/task/RemoveUnvalidatedExpiredUsers.php` · `lib/pkp/classes/user/DAO.php` (`deleteUnvalidatedExpiredUsers`, `getByUsername`, `getByEmail`)
 - `lib/pkp/classes/security/authorization/RestrictedSiteAccessPolicy.php` · `lib/pkp/classes/services/PKPNavigationMenuService.php`
 - `lib/pkp/classes/components/forms/context/PKPUserAccessForm.php` · `PKPPrivacyForm.php` · `forms/site/PKPSiteInformationForm.php`
-- Templates: `lib/pkp/templates/frontend/pages/userRegister.tpl`, `userRegisterComplete.tpl`, `userConfirmActivation.tpl`, `message.tpl`, `error.tpl`; `frontend/components/registrationForm.tpl`, `registrationFormContexts.tpl`; `lib/pkp/templates/user/rolesForm.tpl`, `userGroups.tpl`, `userGroupSelfRegistration.tpl`
+- Templates: `lib/pkp/templates/frontend/pages/userRegister.tpl`, `userRegisterComplete.tpl`, `userConfirmActivation.tpl`, `message.tpl`, `error.tpl`; `lib/pkp/templates/common/formErrors.tpl`; `frontend/components/registrationForm.tpl`, `registrationFormContexts.tpl`; `lib/pkp/templates/user/rolesForm.tpl`, `userGroups.tpl`, `userGroupSelfRegistration.tpl`
 - Seeds: `registry/userGroups.xml`, `registry/emailTemplates.xml`, `registry/navigationMenus.xml` in OJS, OMP, OPS; `config.TEMPLATE.inc.php` `[captcha]`, `[email]`, `[general]`, `[invitations]`
 - App divergence points checked: none in `pages/user/RegistrationHandler.php` (no app copy); `pages/user/UserHandler.php` per app (no registration overrides); no template overrides in any app or default theme; locale gaps in `omp/locale/en/locale.po` (OMP1) and `ops/locale/en/locale.po` (no reviewer strings, unreachable by default)
