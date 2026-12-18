@@ -360,7 +360,8 @@ class ImageWindow extends BasePage {
         this.fileInput = this.root.locator('input[type="file"]');
         this.browseButton = this.root.getByRole('button', {name: 'Browse for an image', exact: true});
         this.dropZone = this.root.locator('.tox-dropzone');
-        this.source = this.root.locator('input[type="url"]').first();
+        // TinyMCE 7 types the Source box url; 8.11.1 made it text with inputmode url.
+        this.source = this.root.locator('input[type="url"], input[inputmode="url"]').first();
         this.saveButton = this.root.getByRole('button', {name: 'Save', exact: true});
         this.cancelButton = this.root.getByRole('button', {name: 'Cancel', exact: true});
         // The small window over it: a second TinyMCE dialog holding the message and "OK".
