@@ -464,10 +464,10 @@ the account's roles, never on which dashboard page it opens from:
 
 Scenarios 6, 13, 15 and 16, and scenario 9 on a journal, run on the seeded
 journal with ready accounts; the rest run on a scratch journal with
-throwaway accounts and scratch submissions (scenario 17 on two, one per
-setting end), so the view counts hold only what the scenario built. The
-accounts, passwords, mail catcher's address, tooling recipe and each
-scenario's starting state are in its footnote.
+throwaway accounts and scratch submissions (scenario 17 on three, one
+per value of the setting), so the view counts hold only what the
+scenario built. The accounts, passwords, mail catcher's address, tooling
+recipe and each scenario's starting state are in its footnote.
 
 1. **Land and walk the views**
 
@@ -752,6 +752,15 @@ scenario's starting state are in its footnote.
    - **Revisions asked**: "Revise study"'s cell reads "Revisions requested
      from author" and "Resubmit study"'s "Revisions requested from the
      author to be taken to a new review round".
+   - **Author**: signed in as the Author of "Revise study" and "Resubmit
+     study", open each from My Submissions, press "Upload revisions" on
+     its review stage and upload a revised file in the window that opens
+     ([→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)).
+   - **Revisions delivered**: Journal Manager: back on "Active
+     submissions", "Revise study"'s cell reads "Revisions submitted", and
+     "Resubmit study"'s "Revisions submitted" with "New review round to
+     be created"; open "Author revisions submitted": both are listed;
+     return to "Active submissions".
    - **A cancelled reviewer**: on "Accepted study", click the reviewer's
      countdown ring: its popover reads "Ongoing review - request
      accepted"; press "Cancel Reviewer": the window the workflow's
@@ -775,8 +784,15 @@ scenario's starting state are in its footnote.
      Reviewers panel opens for editing that reviewer's assignment appears
      ([→ deadlines](U27-reviewer-assignment-and-management.md#due-dates));
      set its "Response Due Date" to tomorrow's date in the site's time
-     zone (Rule 10) and save: back on the
+     zone, UTC on the test install (Rule 10), and save: back on the
      list, the ring reads 1 (late in the site's day: [A21](#a21)).
+   - **From other time zones**: sign in as the Journal Manager in a
+     second browser set to a time zone 14 hours ahead of the site's
+     (UTC+14, such as Pacific/Kiritimati), and in a third set to one 11
+     hours behind it (UTC-11, such as Pacific/Pago_Pago), and open "Active
+     submissions" in each: "Overdue study"'s unanswered request's ring
+     reads 1 in both (late in the site's day: [A21](#a21)); close those
+     two browsers.
    - **A request overdue**: click that ring again, press "Edit Due Date",
      set "Response Due Date" to yesterday's date and save: the ring turns
      the attention color, the one the "Reviews overdue" badge carries, and
@@ -956,29 +972,51 @@ App-specific:
 
 17. **A review confirmed, with and without a minimum** {OJS OMP}
 
-    Given: Journal Manager; two journals, one at the install default of
-    "Reviews required" and one where it is set to 1, each holding one
-    submission in review whose single reviewer has submitted their review.
+    Given: Journal Manager; three journals, one at the install default of
+    "Reviews required", one where it is set to 1 and one where it is set
+    to 2, each holding "Done study", in review, whose single reviewer has
+    submitted their review; beside it, on the journal at the default,
+    "Thanked study", in review the same way, and on the journal set to 1,
+    "Waiting study", whose round holds one submitted review and one review
+    request out, unanswered.
 
-    - **Before**: on each journal the row's activity cell shows the
+    - **Before**: on each journal "Done study"'s activity cell shows the
       reviewer's indicator alone, no sentence, and the submission lists
-      under "Reviews submitted"; on the journal with the minimum it lists
+      under "Reviews submitted"; on the journals set to 1 and to 2 it lists
       under "Needs reviews" too.
-    - **Journal Manager confirms**: on the journal with the minimum, click
-      the indicator and press "View unread recommendation": the window the
-      workflow's Reviewers panel opens for reading the review appears;
+    - **Journal Manager confirms**: on the journal set to 1, click "Done
+      study"'s indicator and press "View unread recommendation": the window
+      the workflow's Reviewers panel opens for reading the review appears;
       confirm the review there
       ([→ reading and confirming](U27-reviewer-assignment-and-management.md#read-review))
       and close it: the list reloads.
     - **The confirmed review**: the indicator's popover now reads "Review
       was confirmed by editor", with "View recommendation".
-    - **With a minimum set**: the activity cell reads "Minimum required
-      number of reviews have been confirmed. A decision is needed."
-    - **At the default**: the same confirmation on the other journal ends
-      with the activity cell reading "All reviews are confirmed and a
-      decision is needed."
-    - **Control**: on the journal with the minimum, "Needs reviews" no
-      longer lists the submission once its review is confirmed.
+    - **With a minimum set**: "Done study"'s activity cell reads "Minimum
+      required number of reviews have been confirmed. A decision is
+      needed."
+    - **A reviewer still outstanding**: on the same journal, confirm
+      "Waiting study"'s submitted review the same way: its activity cell
+      reads "Minimum required number of reviews have been confirmed. A
+      decision is needed.", though its other reviewer has not answered.
+    - **Below the minimum**: on the journal set to 2, confirm "Done
+      study"'s review the same way: its activity cell still shows the
+      reviewer's indicator alone, no sentence, and the submission still
+      lists under "Needs reviews".
+    - **At the default**: the same confirmation of "Done study" on the
+      journal at the default ends with the activity cell reading "All
+      reviews are confirmed and a decision is needed."
+    - **Thanked by a decision**: on the same journal, press "View" on
+      "Thanked study"'s row; inside the panel press "Request Revisions",
+      choose "Revisions will not be subject to a new round of peer
+      reviews." under "Require New Review Round" and complete the decision
+      without skipping its "Notify Reviewers" email
+      ([→ decisions](U26-review-stage-and-rounds.md#decisions)); close the
+      panel: the row's activity cell reads "Revisions requested from
+      author", and the reviewer's indicator popover reads "Review was
+      confirmed by editor", with "View recommendation".
+    - **Control**: on the journal set to 1, "Needs reviews" no longer
+      lists "Done study" once its review is confirmed.
       <sup>s17</sup>
 
 18. **Recommending editors on board** {OJS OMP}
@@ -1016,10 +1054,6 @@ Left out of the scenarios above, by reason:
     (`docs/issues/U23-A15-dashboard-sorted-header-not-announced.md`)
     proposes, once fixed [report 2026-10-21]
   - the guard for A10 (issue report `docs/issues/U23-A10-pager-next-lacks-spoken-label.md`): on a list with two pages, every pager button carries a "Go to …" name, "Go to Next" included [report 2026-10-04]
-  - revisions delivered: after "Request Revisions" and the Author's "Upload revisions", the row reads "Revisions submitted" and lists under "Author revisions submitted"; after the resubmit choice and the upload, it reads "Revisions submitted" with "New review round to be created" (Rule 9e, Rule 2) [incidental 2026-12-18]
-  - a minimum of confirmed reviews set: with a minimum of 1, one confirmed review beside a reviewer still outstanding gives the minimum sentence; with a minimum of 2 and one reviewer, that review confirmed leaves the indicator alone, no sentence (Rule 9e) [incidental 2026-12-18]
-  - a reviewer thanked by a decision's "Notify Reviewers" step, whose popover reads "Review was confirmed by editor" with "View recommendation" (Rule 10) [incidental 2026-12-18]
-  - a response due tomorrow read from a browser many hours ahead of the site, and from one many hours behind it: the ring reads 1 from both (Rule 10) [incidental 2026-12-18]
 - **Nothing new to test**:
   - the "Showing {first} to {last} of {total}" line under the list, and "Previous" and "Next" that cannot be pressed at the ends of the pager (Rule 5)
   - Site Administrator holding Journal Manager in the journal, journal-wide like the Journal Manager (Actors row 2; the Journal Manager's views, scenario 2)
@@ -2276,6 +2310,22 @@ date ([→ deadlines](U27-reviewer-assignment-and-management.md#due-dates)),
 so the review-overdue leg moves both. The overdue legs, the ring at 1
 and "Reviews overdue" were live-probed 2026-11-18 (fn-k); the round in
 the Stage cell the same day (fn-f).
+The revisions-delivered legs: the submitter of "Revise study" and
+"Resubmit study" (OJS: `author.alex`; OMP: the scratch press's
+throwaway author) signs in, opens each from My Submissions and uploads
+one file through the review stage's "Upload revisions" window
+([→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)); the
+Journal Manager signs in again and reads the rows on "Active
+submissions" and on "Author revisions submitted" by the submissions'
+titles. The two sentences after the upload were driven on screen
+2026-12-18 (fn-j), the view's membership for both kinds of request
+2026-12-09 (fn-p).
+The other time zones are two more browser contexts, each signed in as
+the Journal Manager, with `timezoneId: 'Pacific/Kiritimati'` (UTC+14)
+and `timezoneId: 'Pacific/Pago_Pago'` (UTC-11), on a site whose
+configuration file sets `time_zone = "UTC"` (the fleets' setting); the
+reads from those browsers were live-probed 2026-12-18 in the site's
+early afternoon (fn-a21), and the late hour of the site's day is A21's.
 
 <a id="fn-s10"></a>
 **s10 — scenario 10 seeding.** A scratch journal; a Manager+Author combo
@@ -2374,20 +2424,32 @@ apps (fn-a): the author-only account got "The current role does not have
 access to this operation."
 
 <a id="fn-s17"></a>
-**s17 — scenario 17 seeding.** {OJS OMP} Two scratch journals, each with
-a throwaway Journal Manager, Author and `externalReviewer`: one created
-without a `review` key (the install default, "Minimum Confirmed Reviews
-Required" 0, seed-facts.md), one with `review: {numReviewsPerSubmission:
-1}` (scenarios.md "Configuring a scratch context"). Each holds one
-submission moved to review (`decisions: ['sendExternalReview']`; on OMP
-`skipInternalReview` reaches the external stage the same way) with
-`reviewRounds: [{reviewers: [{username: <reviewer>, status:
-'completed'}]}]`: a submitted, unconfirmed review, whose popover is the
-completed row of the Rule 10 table. Confirming is "Mark as Complete" in
+**s17 — scenario 17 seeding.** {OJS OMP} Three scratch journals, each
+with a throwaway Journal Manager, Author and `externalReviewer`: one
+created without a `review` key (the install default, "Minimum Confirmed
+Reviews Required" 0, seed-facts.md), one with `review:
+{numReviewsPerSubmission: 1}` and one with `review:
+{numReviewsPerSubmission: 2}` (scenarios.md "Configuring a scratch
+context"). Each holds "Done study", moved to review (`decisions:
+['sendExternalReview']`; on OMP `skipInternalReview` reaches the
+external stage the same way) with `reviewRounds: [{reviewers:
+[{username: <reviewer>, status: 'completed'}]}]`: a submitted,
+unconfirmed review, whose popover is the completed row of the Rule 10
+table. The journal at the default also holds "Thanked study", seeded the
+same way; the journal at 1 also holds "Waiting study", whose
+`reviewers[]` holds the first reviewer `completed` and a second
+throwaway `externalReviewer` `invited`. The minimum's counts (1 with a
+confirmed review beside an unanswered request, 2 with one confirmed
+review) were live-probed 2026-12-18 (fn-j). The thanked leg records
+"Request Revisions" through its wizard in the workflow panel ("Require
+New Review Round" › "Next", "Notify Authors", "Notify Reviewers",
+"Record Decision"), which thanks the round's reviewer; its popover
+("The review was accepted by the editor on {date}.") was live-probed
+2026-12-18 (fn-k). Confirming is "Mark as Complete" in
 the "Review Details: {title}" window the popover's "View unread
 recommendation" opens (fn-k;
 [→ reading and confirming](U27-reviewer-assignment-and-management.md#read-review)).
-The "Needs reviews" membership is asserted only on the journal with the
+The "Needs reviews" membership is asserted only on the journals with a
 minimum: at the default the view keeps the row too (fn-b: a setting of 0
 behaves as a floor of one), but that is a footnote fact the body does not
 state, so no scenario relies on it. Message strings: fn-j (with a

@@ -13,24 +13,27 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
  * Coverage section is the record of everything else left out):
- * - A1 🐞, A10 🐞, A15 🐞, A16 🐞, A17 🐞, A19 🐞; A2 ❓, A3 ❓, A8 ❓,
- *   A9 ❓, A18 ❓, A20 ❓, A21 ❓, OMP1 ❓.
+ * - A1 🐞, A10 🐞, A15 🐞, A16 🐞, A17 🐞, A19 🐞, OMP2 🐞; A2 ❓, A3 ❓,
+ *   A8 ❓, A9 ❓, A18 ❓, A20 ❓, A21 ❓, OMP1 ❓.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (S6 and S16 ride publicknowledge, S6 with its own tagged
  * monograph). Every other test isolates on a scratch press with throwaway
  * users, since view counts and sidebar badges need a list only the test
- * controls (S17 on two presses, one per end of the press's "Reviews
- * required" setting, seeded through the context's `review` passthrough
- * key; S5's two categories through the context's `categories[]` and the
+ * controls (S17 on three presses, one per value of the press's "Reviews
+ * required" setting it reads, default, 1 and 2, seeded through the
+ * context's `review` passthrough key; S5's two categories through the context's `categories[]` and the
  * submission's `categories`; S18's recommending Series Editor through
  * `participants[].recommendOnly`). The due dates of S9's "Overdue study"
  * have no seed key and are set on screen through the popover's "Edit Due
- * Date", the leg under test. Mailpit reads (S3, S12) are scoped by the throwaway addresses
+ * Date", the leg under test; its "From other time zones" reads open two
+ * more browser contexts of the Press Manager's session with a
+ * `timezoneId` each. Mailpit reads (S3, S12) are scoped by the throwaway addresses
  * (PRINCIPLES A8) and settled by the scenario's own list read. The decline
- * of S11 and the review confirmation of S17 are driven on screen (the
- * Submission stage's "Decline Submission" wizard, the "Review Details"
- * window) because the scenarios read the list's live counts after them;
+ * of S11, the review confirmations and the "Request Revisions" of S17 and
+ * S9's revised-file uploads are driven on screen (the "Decline
+ * Submission" and "Request Revisions" wizards, the "Review Details"
+ * window, the author's "Upload revisions") because the scenarios read the list's live counts after them;
  * the count reload after a delete inside the panel runs through the app's
  * own five-second throttle and is read by an auto-waited expect, never a
  * reload. Waits are event-based (auto-wait on rows, headings, badges, the
@@ -43,7 +46,9 @@ const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmi
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
-const {topModal, walkDecisionWizard} = require('../pages/ReviewStagePages.js');
+const {
+    topModal, walkDecisionWizard, workflowModal, actionsRegion, completeUploadWizard, requestRevisions,
+} = require('../pages/ReviewStagePages.js');
 const {
     reviewDetailsModal, markReviewComplete, saveEditReview, daysFromNow, isoDate,
 } = require('../pages/ReviewerAssignmentPages.js');
@@ -1273,7 +1278,7 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         await expect(dash.row(`tri${tag}`)).toBeVisible();
     });
 
-    test('S9: review activity at a glance', async ({asUser, ompApi}, testInfo) => {
+    test('S9: review activity at a glance', async ({asUser, ompApi, browser, baseURL}, testInfo) => {
         const tag = makeTag('s9', testInfo);
         const mg = `${tag}mg`;
         const r1 = `${tag}ra`;
@@ -1560,6 +1565,62 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
             'Revisions requested from the author to be taken to a new review round'
         );
 
+        // Author: signed in as the author of both, each opened from My
+        // Submissions by its row's "View"; "Upload revisions" on its review
+        // stage takes one revised file through the upload window, and the
+        // round's "Revisions Uploaded" list then holds it (U26).
+        const authorPage = await (await asUser(`${tag}au`)).newPage();
+        const authorList = new MySubmissionsPage(authorPage, tag);
+        const authorWorkflow = new WorkflowPage(authorPage, tag);
+        for (const title of [`rvc${tag}`, `rvd${tag}`]) {
+            const fileName = `${title}rev.txt`;
+            await authorList.goto();
+            const authorRow = authorList.row(title);
+            await expect(authorRow).toBeVisible({timeout: 30_000});
+            await authorWorkflow.openFromRow(authorRow);
+            const authorPanel = workflowModal(authorPage);
+            const uploadRevisions = actionsRegion(authorPanel)
+                .getByRole('button', {name: 'Upload revisions', exact: true});
+            await expect(uploadRevisions).toBeVisible({timeout: 30_000});
+            await uploadRevisions.click();
+            await completeUploadWizard(authorPage, fileName);
+            await expect(
+                authorPanel
+                    .getByRole('table', {name: 'Revisions Uploaded', exact: true})
+                    .getByRole('row')
+                    .filter({hasText: fileName})
+            ).toHaveCount(1, {timeout: 30_000});
+            await authorWorkflow.close();
+        }
+        await authorPage.close();
+
+        // Revisions delivered: the Press Manager, back on "Active
+        // submissions" (a fresh load: the author acted in their own
+        // session), reads "Revisions submitted" on "Revise study" and
+        // "Revisions submitted" with "New review round to be created" on
+        // "Resubmit study", the request sentences gone (Rule 9e); "Author
+        // revisions submitted" lists both and no other row of the press
+        // (Rule 2); then back to "Active submissions".
+        await dash.goto();
+        await dash.openView('Active submissions');
+        await dash.expectViewHeading('Active submissions', IN_REVIEW);
+        const reviseCell = dash.activityCell(dash.row(`rvc${tag}`));
+        await expect(reviseCell).toContainText('Revisions submitted');
+        await expect(reviseCell).not.toContainText('Revisions requested');
+        await expect(reviseCell).not.toContainText('New review round to be created');
+        const resubmitCell = dash.activityCell(dash.row(`rvd${tag}`));
+        await expect(resubmitCell).toContainText('Revisions submitted');
+        await expect(resubmitCell).toContainText('New review round to be created');
+        await expect(resubmitCell).not.toContainText('Revisions requested');
+        await dash.expectViewCount('Author revisions submitted', 2);
+        await dash.openView('Author revisions submitted');
+        await dash.expectViewHeading('Author revisions submitted', 2);
+        await expect(dash.row(`rvc${tag}`)).toBeVisible();
+        await expect(dash.row(`rvd${tag}`)).toBeVisible();
+        await expect(dash.row(`rvb${tag}`)).toHaveCount(0);
+        await dash.openView('Active submissions');
+        await dash.expectViewHeading('Active submissions', IN_REVIEW);
+
         // A cancelled reviewer: on "Accepted study", the reviewer's
         // countdown ring opens "Ongoing review - request accepted"; its
         // "Cancel Reviewer" opens the "Cancel Reviewer" window of the
@@ -1671,7 +1732,7 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         await fcDash.closeActivityPopover(fcAccepted);
         await fcPage.close();
 
-        // Due tomorrow: the Press Manager, back on "All in review stage",
+        // Due tomorrow: the Press Manager, back on "Active submissions",
         // on "Overdue study", the unanswered request's ring
         // opens its popover; "Edit Due Date" opens the "Edit Review" window
         // of the workflow's Reviewers panel (U27); its "Response Due Date"
@@ -1687,6 +1748,34 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         await expect(request).toHaveCount(1);
         await expect(dash.indicatorRingDays(request)).toHaveText(/^\s*1\s*$/);
         await expect(dash.indicatorOverdueColor(request)).toHaveCount(0);
+
+        // From other time zones: the Press Manager in two more browsers, one
+        // set 14 hours ahead of the site's UTC (Pacific/Kiritimati), one 11
+        // hours behind it (Pacific/Pago_Pago), each on "Active
+        // submissions": the unanswered request's ring reads 1 in both
+        // (Rule 10; the late hour of the site's day is A21's). Each
+        // browser's own zone is read back first, the control that the
+        // setting took; both browsers are closed after.
+        const managerState = await page.context().storageState();
+        for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+            const zoned = await browser.newContext({baseURL, storageState: managerState, timezoneId});
+            try {
+                const zonedPage = await zoned.newPage();
+                const zonedDash = new EditorialDashboardPage(zonedPage, tag);
+                await zonedDash.goto();
+                expect(
+                    await zonedPage.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
+                ).toBe(timezoneId);
+                await zonedDash.openView('Active submissions');
+                await zonedDash.expectViewHeading('Active submissions', IN_REVIEW);
+                const zonedRow = zonedDash.row(`rvf${tag}`);
+                const zonedRequest = zonedDash.activityIndicator(zonedRow, AWAITING);
+                await expect(zonedRequest).toHaveCount(1);
+                await expect(zonedDash.indicatorRingDays(zonedRequest)).toHaveText(/^\s*1\s*$/);
+            } finally {
+                await zoned.close();
+            }
+        }
 
         // A request overdue: "Edit Due Date" again, "Response Due Date" set
         // to yesterday: the ring takes the overdue color, and its popover
@@ -2269,15 +2358,19 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         const MINIMUM_SENTENCE =
             'Minimum required number of reviews have been confirmed. A decision is needed.';
         const ALL_CONFIRMED_SENTENCE = 'All reviews are confirmed and a decision is needed.';
-        // Two scratch presses, one at the install default of "Reviews
-        // required" (no `review` key) and one with the minimum set to 1
-        // through the context's passthrough key; each holds one monograph
-        // in external review whose single reviewer has submitted their
-        // review (fn-s17).
-        const seedPress = async (suffix, contextExtras) => {
+        // Three scratch presses, one at the install default of "Reviews
+        // required" (no `review` key), one with the minimum set to 1 and one
+        // with it set to 2 through the context's passthrough key; each holds
+        // "Done study" in external review, whose single reviewer has
+        // submitted their review; beside it the press at the default holds
+        // "Thanked study", seeded the same way, and the press at 1 "Waiting
+        // study", one review submitted and a second request out, unanswered
+        // (fn-s17).
+        const seedPress = async (suffix, contextExtras, extra = null) => {
             const tag = makeTag(`s17${suffix}`, testInfo);
             const mg = `${tag}mg`;
             const reviewer = `${tag}rv`;
+            const second = `${tag}rw`;
             await ompApi.createContext({
                 tag,
                 ...contextExtras,
@@ -2285,29 +2378,43 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
                     user(mg, 'Mira', 'Manager', ['manager']),
                     user(`${tag}au`, 'Ada', 'Author', ['author']),
                     user(reviewer, 'Rita', 'Rana', ['externalReviewer']),
+                    ...(extra === 'waiting' ? [user(second, 'Rein', 'Remo', ['externalReviewer'])] : []),
                 ],
             });
-            await ompApi.createSubmission({
-                tag, context: tag, submitter: `${tag}au`, title: `done${tag}`,
+            const inReview = (title, reviewers) => ompApi.createSubmission({
+                tag, context: tag, submitter: `${tag}au`, title,
                 decisions: ['skipInternalReview'],
-                reviewRounds: [{stage: 'external', reviewers: [{username: reviewer, status: 'completed'}]}],
+                reviewRounds: [{stage: 'external', reviewers}],
             });
+            await inReview(`done${tag}`, [{username: reviewer, status: 'completed'}]);
+            if (extra === 'thanked') {
+                await inReview(`thanked${tag}`, [{username: reviewer, status: 'completed'}]);
+            }
+            if (extra === 'waiting') {
+                await inReview(`waiting${tag}`, [
+                    {username: reviewer, status: 'completed'},
+                    {username: second, status: 'invited'},
+                ]);
+            }
             const page = await (await asUser(mg)).newPage();
             const dash = new EditorialDashboardPage(page, tag);
-            return {tag, page, dash};
+            return {tag, page, dash, done: `done${tag}`, inReview: extra ? 2 : 1};
         };
-        const withMinimum = await seedPress('m', {review: {numReviewsPerSubmission: 1}});
-        const atDefault = await seedPress('d', {});
+        const atDefault = await seedPress('d', {}, 'thanked');
+        const withMinimum = await seedPress('m', {review: {numReviewsPerSubmission: 1}}, 'waiting');
+        const withTwo = await seedPress('t', {review: {numReviewsPerSubmission: 2}});
+        const thanked = `thanked${atDefault.tag}`;
+        const waiting = `waiting${withMinimum.tag}`;
 
         /**
-         * Confirm the row's submitted review from its popover: "View unread
+         * Confirm a row's submitted review from its popover: "View unread
          * recommendation" opens the "Review Details: {title}" window the
          * workflow's Reviewers panel opens; "Mark as Complete" there (U27,
          * once the window has settled), then close it: the list reloads.
          * Returns after the popover is dismissed.
          */
-        const confirmReview = async ({page, dash, tag}) => {
-            const row = dash.row(`done${tag}`);
+        const confirmReview = async ({page, dash}, title) => {
+            const row = dash.row(title);
             const completed = dash.activityIndicator(row, /Review completed on/);
             await expect(completed).toHaveCount(1);
             await completed.click();
@@ -2327,17 +2434,18 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
             await dash.closeActivityPopover(row);
         };
 
-        /** The confirmed review's popover reads "Review was confirmed by
-         * editor", with "View recommendation" (the confirmed row of the
-         * Rule 10 table); the done mark is gone. */
-        const expectConfirmedPopover = async ({dash, tag}) => {
-            const row = dash.row(`done${tag}`);
+        /** The confirmed (or thanked) review's popover reads "Review was
+         * confirmed by editor", with "View recommendation" (the confirmed
+         * row of the Rule 10 table); the done mark is gone. */
+        const expectConfirmedPopover = async ({dash}, title) => {
+            const row = dash.row(title);
             const confirmed = dash.activityIndicator(row, /Review was confirmed by editor/);
             await expect(confirmed).toHaveCount(1);
             await expect(dash.activityIndicator(row, /Review completed on/)).toHaveCount(0);
             await confirmed.click();
             const popover = dash.activityPopover(row);
             await expect(popover).toContainText('Review was confirmed by editor');
+            await expect(popover).toContainText('Rana');
             await expect(popover.getByRole('button', {name: 'View recommendation', exact: true})).toBeVisible();
             await expect(
                 popover.getByRole('button', {name: 'View unread recommendation', exact: true})
@@ -2345,64 +2453,124 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
             await dash.closeActivityPopover(row);
         };
 
-        // Before: on each press the row's activity cell shows the
+        // Before: on each press "Done study"'s activity cell shows the
         // reviewer's indicator alone, no sentence, and the monograph lists
-        // under "Reviews submitted"; on the press with the minimum it lists
-        // under "Needs reviews" too.
-        for (const press of [withMinimum, atDefault]) {
-            const {dash, tag} = press;
+        // under "Reviews submitted"; on the presses set to 1 and to 2 it
+        // lists under "Needs reviews" too.
+        for (const press of [atDefault, withMinimum, withTwo]) {
+            const {dash, done, inReview} = press;
             await dash.goto();
-            await dash.expectViewCount('Reviews submitted', 1);
+            await dash.expectViewCount('Reviews submitted', inReview);
             await dash.openView('Reviews submitted');
-            await dash.expectViewHeading('Reviews submitted', 1);
-            const row = dash.row(`done${tag}`);
+            await dash.expectViewHeading('Reviews submitted', inReview);
+            const row = dash.row(done);
             await expect(row).toBeVisible();
             await expect(dash.activityIndicator(row, /Review completed on/)).toHaveCount(1);
+            await expect(allIndicators(row)).toHaveCount(1);
             await expect(dash.activityCell(row)).not.toContainText('decision is needed');
             await expect(dash.activityCell(row)).not.toContainText('confirmed');
         }
-        await withMinimum.dash.expectViewCount('Needs reviews', 1);
-        await withMinimum.dash.openView('Needs reviews');
-        await withMinimum.dash.expectViewHeading('Needs reviews', 1);
-        await expect(withMinimum.dash.row(`done${withMinimum.tag}`)).toBeVisible();
+        for (const press of [withMinimum, withTwo]) {
+            const {dash, done, inReview} = press;
+            await dash.expectViewCount('Needs reviews', inReview);
+            await dash.openView('Needs reviews');
+            await dash.expectViewHeading('Needs reviews', inReview);
+            await expect(dash.row(done)).toBeVisible();
+        }
 
-        // Press Manager confirms, on the press with the minimum.
+        // Press Manager confirms, on the press set to 1.
         await withMinimum.dash.openView('Active submissions');
-        await withMinimum.dash.expectViewHeading('Active submissions', 1);
-        await confirmReview(withMinimum);
+        await withMinimum.dash.expectViewHeading('Active submissions', withMinimum.inReview);
+        await confirmReview(withMinimum, withMinimum.done);
 
         // The confirmed review: the popover now reads "Review was confirmed
         // by editor", with "View recommendation".
-        await expectConfirmedPopover(withMinimum);
+        await expectConfirmedPopover(withMinimum, withMinimum.done);
 
         // With a minimum set: the activity cell reads the minimum-required
         // sentence (Rule 9e).
-        const minRow = withMinimum.dash.row(`done${withMinimum.tag}`);
+        const minRow = withMinimum.dash.row(withMinimum.done);
         await expect(withMinimum.dash.activityCell(minRow)).toContainText(MINIMUM_SENTENCE);
         await expect(withMinimum.dash.activityCell(minRow)).not.toContainText(ALL_CONFIRMED_SENTENCE);
 
-        // At the default: the same confirmation on the other press ends
-        // with the all-confirmed sentence.
+        // A reviewer still outstanding: on the same press, "Waiting study"'s
+        // submitted review confirmed the same way: its cell reads the
+        // minimum-required sentence, while its other reviewer's request is
+        // still unanswered (that reviewer's indicator, read before and
+        // after, is the control).
+        const waitingRow = withMinimum.dash.row(waiting);
+        await expect(withMinimum.dash.activityIndicator(waitingRow, AWAITING)).toHaveCount(1);
+        await expect(withMinimum.dash.activityCell(waitingRow)).not.toContainText('decision is needed');
+        await confirmReview(withMinimum, waiting);
+        await expectConfirmedPopover(withMinimum, waiting);
+        await expect(withMinimum.dash.activityCell(waitingRow)).toContainText(MINIMUM_SENTENCE);
+        await expect(withMinimum.dash.activityCell(waitingRow)).not.toContainText(ALL_CONFIRMED_SENTENCE);
+        await expect(withMinimum.dash.activityIndicator(waitingRow, AWAITING)).toHaveCount(1);
+
+        // Below the minimum: on the press set to 2, "Done study"'s review
+        // confirmed the same way (its confirmed popover the control that
+        // the confirmation took): the cell still shows the reviewer's
+        // indicator alone, no sentence, and the monograph still lists under
+        // "Needs reviews".
+        await withTwo.dash.openView('Active submissions');
+        await withTwo.dash.expectViewHeading('Active submissions', withTwo.inReview);
+        await confirmReview(withTwo, withTwo.done);
+        await expectConfirmedPopover(withTwo, withTwo.done);
+        const twoRow = withTwo.dash.row(withTwo.done);
+        await expect(allIndicators(twoRow)).toHaveCount(1);
+        await expect(withTwo.dash.activityCell(twoRow)).not.toContainText('decision is needed');
+        await expect(withTwo.dash.activityCell(twoRow)).not.toContainText(MINIMUM_SENTENCE);
+        await withTwo.dash.expectViewCount('Needs reviews', 1);
+        await withTwo.dash.openView('Needs reviews');
+        await withTwo.dash.expectViewHeading('Needs reviews', 1);
+        await expect(withTwo.dash.row(withTwo.done)).toBeVisible();
+
+        // At the default: the same confirmation on the press at the default
+        // ends with the all-confirmed sentence.
         await atDefault.dash.openView('Active submissions');
-        await atDefault.dash.expectViewHeading('Active submissions', 1);
-        await confirmReview(atDefault);
-        await expectConfirmedPopover(atDefault);
-        const defRow = atDefault.dash.row(`done${atDefault.tag}`);
+        await atDefault.dash.expectViewHeading('Active submissions', atDefault.inReview);
+        await confirmReview(atDefault, atDefault.done);
+        await expectConfirmedPopover(atDefault, atDefault.done);
+        const defRow = atDefault.dash.row(atDefault.done);
         await expect(atDefault.dash.activityCell(defRow)).toContainText(ALL_CONFIRMED_SENTENCE);
         await expect(atDefault.dash.activityCell(defRow)).not.toContainText(MINIMUM_SENTENCE);
 
-        // Control: on the press with the minimum, "Needs reviews" no longer
-        // lists the monograph once its review is confirmed (positive
-        // control: "Reviews submitted" still does).
+        // Thanked by a decision: on the same press, "View" on "Thanked
+        // study"'s row opens the panel; its "Request Revisions" with
+        // "Revisions will not be subject to a new round of peer reviews."
+        // is recorded through every step of the wizard, its "Notify
+        // Reviewers" email sent, not skipped (U26); back in the panel,
+        // closed: the row's cell reads "Revisions requested from author"
+        // and the reviewer's indicator popover "Review was confirmed by
+        // editor" with "View recommendation" (Rules 9e, 10). Its unconfirmed
+        // completed review, read first, is the control.
+        const thankedRow = atDefault.dash.row(thanked);
+        await expect(atDefault.dash.activityIndicator(thankedRow, /Review completed on/)).toHaveCount(1);
+        await atDefault.dash.viewButton(thankedRow).click();
+        await atDefault.dash.expectWorkflowOpen();
+        await requestRevisions(atDefault.page, workflowModal(atDefault.page), {newRound: false});
+        await atDefault.page.getByRole('link', {name: /^View Submission/}).first().click();
+        await atDefault.dash.expectWorkflowOpen();
+        await atDefault.dash.closeWorkflow();
+        await atDefault.dash.openView('Active submissions');
+        await atDefault.dash.expectViewHeading('Active submissions', atDefault.inReview);
+        await expect(atDefault.dash.activityCell(thankedRow)).toContainText('Revisions requested from author');
+        await expect(atDefault.dash.activityCell(thankedRow)).not.toContainText('new review round');
+        await expectConfirmedPopover(atDefault, thanked);
+
+        // Control: on the press set to 1, "Needs reviews" no longer lists
+        // "Done study" once its review is confirmed (positive control:
+        // "Reviews submitted" still does).
         await withMinimum.dash.expectViewCount('Needs reviews', 0);
         await withMinimum.dash.openView('Needs reviews');
         await withMinimum.dash.expectViewHeading('Needs reviews', 0);
-        await expect(withMinimum.dash.row(`done${withMinimum.tag}`)).toHaveCount(0);
+        await expect(withMinimum.dash.row(withMinimum.done)).toHaveCount(0);
         await expect(withMinimum.page.getByText('No Items')).toBeVisible();
         await withMinimum.dash.openView('Reviews submitted');
-        await withMinimum.dash.expectViewHeading('Reviews submitted', 1);
-        await expect(withMinimum.dash.row(`done${withMinimum.tag}`)).toBeVisible();
+        await withMinimum.dash.expectViewHeading('Reviews submitted', withMinimum.inReview);
+        await expect(withMinimum.dash.row(withMinimum.done)).toBeVisible();
     });
+
     test('S18: recommending editors on board', async ({asUser, ompApi}, testInfo) => {
         const tag = makeTag('s18', testInfo);
         const mg = `${tag}mg`;
