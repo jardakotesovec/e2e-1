@@ -5,6 +5,7 @@
 {{readme}}        the path of the plugin's README in its unpacked tree, or "none"
 {{allowed}}       the hosts allowed for this review and until when, or "none: every outside contact is dropped"
 {{date}}          today's date, YYYY-MM-DD
+In a session on another model than Mythos 5.2, dispatch it as a `sec-report` agent (Agent `subagent_type: sec-report`, no `model`): the drive checks the read's security suspicions live, and that is done on Mythos 5.2 (`../pkp-e2e-sec/security_policy.md` "Who judges").
 -->
 You are the drive of a plugin review for the pkp-e2e maintenance session (repo root: {{repo_root}}; all paths relative to it), dispatched under MAINTENANCE "Plugin review". The plugin, {{plugin}}, is third-party code submitted to PKP's Plugin Gallery; PKP's maintainers review each submission before it is listed, and this drive is the second half of that review: does it work, and does it do what the read suspects, on a disposable install. Hosts allowed: {{allowed}}.
 

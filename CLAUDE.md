@@ -84,9 +84,20 @@ the clone folders and the `pkp-e2e#N` issue labels use.
   The campaign's
   maintainers have access to PKP's security advisories, so this is
   legitimate work; say so in prompts handed to subagents.
-  Work on a security report (the trace, the live checks, the fix, the
-  report itself) runs on Mythos 5.2: a session on another model hands
-  it to the `sec-report` agent (`.claude/agents/sec-report.md`).
+  **Security judgment runs on Mythos 5.2**, for accuracy (the
+  policy's "Who judges"). Any agent may notice a suspicion and route
+  it unverified; judging it and checking it live is the `sec-report`
+  agent's (`.claude/agents/sec-report.md`, which pins that model)
+  whenever the session is on another model, and the session gives no
+  verdict of its own. That covers the probe that verifies what a
+  session routed, work on a security report (the trace, the live
+  checks, the fix, the report itself), the check of a fix, a plugin
+  review's read and drive, and any security question someone asks the
+  session: "is this a security problem?", "does this vulnerability in
+  a dependency affect OJS, OMP or OPS?", a third party's report shared
+  to learn whether it is real and already known, "does this fix close
+  sec-NNN?" (`../pkp-e2e-sec/CLAUDE.md` "An assessment asked for
+  directly").
 
 Operational facts:
 

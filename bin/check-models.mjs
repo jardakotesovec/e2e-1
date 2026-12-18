@@ -39,8 +39,10 @@ const STOP = 'Your response above was stopped by a safety classifier';
 const SECURITY = /security\b.*verif/i;
 const FALLBACK = /\((?:narrow rerun|sonnet fallback|fable fallback)\)\s*$/i;
 const DOWNGRADED = /\(downgraded finish\)\s*$/i;
-// The agent types whose definition (.claude/agents/<type>.md) pins a model: the judgment of a
-// security report, and the third read of the pkp-lib session (LIB-TRIAGE.md "The two reads").
+// The agent types whose definition (.claude/agents/<type>.md) pins a model: every security
+// judgment and live check (pkp-e2e-sec security_policy.md "Who judges"; the verification probe
+// is one, still known by its description when it is stopped), and the third read of the pkp-lib
+// session (LIB-TRIAGE.md "The two reads").
 const PINNED = { 'sec-report': 'claude-mythos-5-2', 'lib-judge': 'claude-mythos-5-2' };
 
 function scan(jsonl) {
