@@ -1236,12 +1236,6 @@ Left out of the scenarios above, by reason:
     (Rule 3d); the same Confirm opens OJS5's second panel, so this waits
     for OJS5's fix, after which the one panel stays open with the
     choices made [report 2026-12-04]
-  - on a journal using the Eidos theme, a version published with a
-    Summary of Changes showing it under "Amendment Notice" first on its
-    article page's "Article" tab, signed out, while the earlier version's
-    page, without a summary, shows none and a summary saved on a new
-    version not yet published stays off the page (Rule 13a)
-    [incidental 2026-12-15]
 - **Rarely met**:
   - two contributors holding the same verified iD, warned about with
     "Duplicate ORCiDs for contributors detected.", and two sharing one

@@ -1400,11 +1400,6 @@ Left out of the scenarios above, by reason:
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
     "HTML") pressed on its preview opening the reader with no outdated
     notice, while an older published version's reader keeps it [incidental 2026-10-02]
-  - a Section Editor not assigned to the submission typing the address
-    of an article still at the Submission stage, the preview opening
-    under "This is a preview and has not been published. View
-    submission", "View submission" left unpressed since it refuses them
-    (Actors row 2; Rule 4; A5) {OJS} [incidental 2026-12-15]
 - **Rarely met**:
   - a galley whose component was made a dependent one after the galley
     was built, which the page no longer lists (Rule 10; Settings
