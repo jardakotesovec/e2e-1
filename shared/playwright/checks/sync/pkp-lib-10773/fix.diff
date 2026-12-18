@@ -1,0 +1,82 @@
+--- a/lib/pkp/js/classes/Handler.js
++++ b/lib/pkp/js/classes/Handler.js
+@@ -714,7 +714,11 @@
+ 					settings.toolbar = settings.defaultToolbar;
+ 				}
+ 
+-				editor = tinyMCE.EditorManager.createEditor(id, settings).render();
++				// Each editor gets its own copy of the options: TinyMCE reads them
++				// when the editor is created, before its setup callback runs.
++				editor = tinyMCE.EditorManager.createEditor(id, $.extend({}, settings,
++						$.pkp.controllers.SiteHandler.prototype.getTinyMCEFieldParams(
++								$(this)))).render();
+ 
+ 				// For localizable text fields add globe and flag icons
+ 				if ($(this).hasClass('localizable') || $(this).hasClass('flag')) {
+--- a/lib/pkp/js/controllers/SiteHandler.js
++++ b/lib/pkp/js/controllers/SiteHandler.js
+@@ -245,34 +245,48 @@
+ 
+ 
+ 	/**
+-	 * Callback used by the tinyMCE plugin upon setup.
+-	 * @param {Object} tinyMCEObject The tinyMCE object instance being
+-	 * set up.
++	 * The TinyMCE options that come from one textarea's attributes.
++	 * TinyMCE 6+ reads an editor's options when the editor is created, before
++	 * its setup callback runs, so these are passed to createEditor.
++	 * @param {jQueryObject} $textarea The textarea the editor replaces.
++	 * @return {Object} The options to add to the shared ones for this editor.
+ 	 */
+-	$.pkp.controllers.SiteHandler.prototype.triggerTinyMCESetup =
+-			function(tinyMCEObject) {
+-		var target = $('#' +
+-				$.pkp.classes.Helper.escapeJQuerySelector(tinyMCEObject.id)),
++	$.pkp.controllers.SiteHandler.prototype.getTinyMCEFieldParams =
++			function($textarea) {
++		var params = {},
+ 				height;
+ 
+ 		// For read-only controls, set up TinyMCE read-only mode.
+-		if (target.attr('readonly')) {
+-			$.pkp.controllers.SiteHandler.prototype.tinymceParams_.readonly = true;
++		if ($textarea.attr('readonly')) {
++			params.readonly = true;
+ 		}
+ 
+-		if (target.attr('wordCount') && target.attr('wordCount') > 0) {
+-			$.pkp.controllers.SiteHandler.prototype.tinymceParams_.plugins.push('pkpwordcount');
+-			$.pkp.controllers.SiteHandler.prototype.tinymceParams_.statusbar = true;
++		if ($textarea.attr('wordCount') && $textarea.attr('wordCount') > 0) {
++			params.plugins = $.pkp.controllers.SiteHandler.prototype.
++					tinymceParams_.plugins.concat(['pkpwordcount']);
++			params.statusbar = true;
+ 		}
+ 
+-		if (target.attr('dir')) {
+-			$.pkp.controllers.SiteHandler.prototype.tinymceParams_.directionality = target.attr('dir');
++		if ($textarea.attr('dir')) {
++			params.directionality = $textarea.attr('dir');
+ 		}
+ 
+ 		// Set height based on textarea rows
+-		height = target.attr('rows') || 10; // default: 10
++		height = $textarea.attr('rows') || 10; // default: 10
+ 		height *= 20; // 20 pixels per row
+-		$.pkp.controllers.SiteHandler.prototype.tinymceParams_.height = height.toString() + 'px';
++		params.height = height.toString() + 'px';
++
++		return params;
++	};
++
++
++	/**
++	 * Callback used by the tinyMCE plugin upon setup.
++	 * @param {Object} tinyMCEObject The tinyMCE object instance being
++	 * set up.
++	 */
++	$.pkp.controllers.SiteHandler.prototype.triggerTinyMCESetup =
++			function(tinyMCEObject) {
+ 
+ 		// Add a fake HTML5 placeholder when the editor is intitialized
+ 		tinyMCEObject.on('init', function(tinyMCEObject) {
