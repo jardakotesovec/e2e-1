@@ -1,0 +1,8 @@
+# Builds wordfilter.js: TinyMCE 5.10.9's open-source Word filter (plugins/paste/plugin.js,
+# LGPL-2.1, lines 562-872) wrapped as a PastePreProcess handler for TinyMCE 6+.
+# python3 -I make-wordfilter.py <tinymce-5.10.9 package dir> > wordfilter.js
+import sys
+PRE = "/* Prototype: TinyMCE 5.10.9's open-source Word filter (plugins/paste, LGPL-2.1) run as a\n * PastePreProcess handler on TinyMCE 6+, to keep 3.3/3.4's paste output. */\n(function () {\n  var global$6 = tinymce.util.Tools, global$4 = tinymce.html.DomParser, global$3 = tinymce.html.Serializer,\n      global$2 = tinymce.html.Node || tinymce.html.AstNode, global$1 = tinymce.html.Schema;\n  var nbsp = '\\xA0';\n  var isRegExp = function (x) { return x && x.constructor === RegExp; };\n  var filter = function (content, items) {\n    global$6.each(items, function (v) { content = isRegExp(v) ? content.replace(v, '') : content.replace(v[0], v[1]); });\n    return content;\n  };\n  var getRetainStyleProps = function () { return ''; };\n  var getWordValidElements = function () {\n    return '-strong/b,-em/i,-u,-span,-p,-ol,-ul,-li,-h1,-h2,-h3,-h4,-h5,-h6,' + '-p/div,-a[href|name],sub,sup,strike,br,del,table[width],tr,' + 'td[colspan|rowspan|width],th[colspan|rowspan|width],thead,tfoot,tbody';\n  };\n  var shouldConvertWordFakeLists = function () { return true; };\n  var getValidate = function () { return true; };\n"
+POST = "\n  window.pkpWordPaste = function (editor) {\n    editor.on('PastePreProcess', function (e) {\n      if (!e.internal && isWordContent(e.content)) { e.content = filterWordContent(editor, e.content); }\n    });\n  };\n})();\n"
+src = open(sys.argv[1] + '/plugins/paste/plugin.js').read().split('\n')
+sys.stdout.write(PRE + '\n'.join(src[561:872]) + POST)
