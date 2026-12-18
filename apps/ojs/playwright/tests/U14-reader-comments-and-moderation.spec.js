@@ -9,7 +9,8 @@
  * Spec: docs/specs/U14-reader-comments-and-moderation.md
  *
  * Deliberately NOT covered (register IDs): A1, A2, A3, A5, A7, A8, A9,
- * A13, A14, A15 (OMP1 and OPS1 are a press's and a preprint server's).
+ * A13, A14, A15, A24, A25, A26, A27 (OMP1 and OPS1 are a press's and a
+ * preprint server's).
  *
  * Isolation: every test seeds its own scratch journal (or two) with
  * throwaway accounts through the scenario endpoint: the context
@@ -999,6 +1000,13 @@ test.describe('reader comments & moderation', () => {
             userComments: [{user: rb, text: approvedText, approved: true}],
         });
         const secondArticle = await seedArticle(ojsApi, {tag, context: tag, author: au, suffix: 'b'});
+        // The third article, never published (footnote s8): seeded without `published`.
+        const unpublished = await ojsApi.createSubmission({
+            tag: `${tag}c`,
+            context: tag,
+            submitter: au,
+            title: `Article ${tag}c`,
+        });
         const firstText = 'A first reader comment.';
         const formatted = '<b>bold</b> <script>alert(1)</script> plain';
 
@@ -1152,6 +1160,31 @@ test.describe('reader comments & moderation', () => {
         await expect(mgLanding.comment(approvedText)).toHaveCount(1);
         expect(await mgLanding.openMenu(mgLanding.comment(approvedText))).toEqual(['Report']);
         await mgLanding.closeMenu();
+        // The controls for the preview below, read the same way on the
+        // published article: the component's region holds the version's part,
+        // and the signed-in manager has the box there.
+        await expect(mgLanding.commentsRegion()).toBeVisible();
+        await expect(mgLanding.partHeadings()).toHaveCount(1);
+        await expect(mgLanding.box()).toBeVisible();
+
+        // An article not yet published: the manager's preview at its address
+        // shows the preview line, the heading over an empty region (no part,
+        // no box, no comment) and the sidebar's "All Comments (0)" (Rule 3d,
+        // footnote d). The region mounted is the settled read the absences
+        // wait on.
+        await mgLanding.goto(unpublished.submissionId);
+        await expect(manager).toHaveURL(new RegExp(`/${tag}/article/view/${unpublished.submissionId}$`));
+        await expect(new WorkflowPage(manager, tag).previewNotice()).toBeVisible();
+        await expect(manager.getByRole('heading', {level: 1, name: `Article ${tag}c`})).toBeVisible();
+        await expect(mgLanding.mainHeading()).toHaveText('Comments on this publication');
+        await expect(mgLanding.commentsRegion()).toBeAttached({timeout: 30_000});
+        await mgLanding.expectAllComments(0);
+        await expect(mgLanding.partHeadings()).toHaveCount(0);
+        await expect(mgLanding.commentsRegion().getByRole('button')).toHaveCount(0);
+        await expect(mgLanding.box()).toHaveCount(0);
+        await expect(mgLanding.submitButton()).toHaveCount(0);
+        await expect(mgLanding.comments()).toHaveCount(0);
+        await expect(mgLanding.commentsRegion()).toHaveText('');
 
         // Control: the journal's second article shows the first Reader "(0)" and "All Comments (0)".
         await landing.goto(secondArticle.submissionId);

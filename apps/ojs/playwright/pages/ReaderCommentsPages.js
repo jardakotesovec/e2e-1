@@ -173,6 +173,16 @@ exports.ArticleCommentsPage = class ArticleCommentsPage extends BasePage {
         return this.mainBlock().locator('h2.label');
     }
 
+    /**
+     * The comments component's own region "Comments" inside the main block,
+     * which holds the version parts (mounted by the script, so its presence
+     * is the read that the parts were rendered; Rule 3d: empty before any
+     * version is published).
+     */
+    commentsRegion() {
+        return this.mainBlock().getByRole('region', {name: 'Comments', exact: true});
+    }
+
     /** Every version part's heading (level 3), newest version first. */
     partHeadings() {
         return this.mainBlock().getByRole('heading', {level: 3});

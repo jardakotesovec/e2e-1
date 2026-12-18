@@ -739,7 +739,8 @@ scenario's footnote. <sup>s0</sup>
    Given: two Readers and the Journal Manager of a scratch journal with
    public comments on and a published article carrying one approved comment
    by the second Reader; a second published article of the journal with no
-   comment; a signed-out visitor's browser.
+   comment; a third article of the journal, not yet published; a
+   signed-out visitor's browser.
 
    - **Signed out**: open the article's landing page: under the abstract
      and details the section "Comments on this publication" holds one part,
@@ -780,6 +781,13 @@ scenario's footnote. <sup>s0</sup>
      own comment offers "Delete Comment" alone.
    - **The Journal Manager**: signed in on the same page, sees the approved
      comment alone as well, its "…" offering "Report" alone.
+   - **An article not yet published**: the Journal Manager opens the third
+     article's page at its address (the journal's address, then
+     "/article/view/" and the submission's number): the page opens with
+     the line "This is a preview and has not been published."; the section
+     "Comments on this publication" shows its heading with no part and no
+     comment box under it, and the sidebar block "Comments" reads "All
+     Comments (0)".
    - **Control**: the journal's second article shows the first Reader,
      signed in, "{version} (0)" and "All Comments (0)": comments on other
      articles never show. <sup>s8</sup>
@@ -1003,7 +1011,6 @@ Left out of the scenarios above, by reason:
   - the guard for A14 (issue report `docs/issues/U14-A14-refused-comment-report-loses-reason.md`): once fixed, a reader whose report is refused because the session ended keeps "Report Comment" open with the typed reason under the "Error" window, and a report on a comment hidden meanwhile drops the comment from the list. [report 2026-10-26]
   - the Comments page's browser tab reading "Comments | {journal}" on each of its lists and after a reload (Rule 10; A13) [report 2026-10-04]
   - the guard for A26 (issue report `docs/issues/U76-A65-author-original-article-comments-never-show.md`): once fixed, an article published as "Author's Original" with public comments on shows both blocks, its part headed "Author's Original 1.0 (0)" with the comment box, and its page's script runs without failing; waits for the fix (Rule 3; A26) [report 2026-12-18]
-  - an article not yet published, opened by the Journal Manager at its address: the heading "Comments on this publication" with no part and no box, and "All Comments (0)" (Rule 3d) [incidental 2026-12-18]
 - **Rarely met**:
   - an Editor whose role does not permit settings changes, refused the "Comments" tab and still opening the Comments page {OJS OMP} (Actors rows 5 and 6; a preprint server has no second manager-level role to untick): unticking "Permit changes to Settings" on a role is a setup few journals make, not a state an editor meets in an ordinary week
   - a Site Administrator holding no manager role in the journal, with no task row in their Tasks panel (Actors row 7): the state needs the Site Administrator's manager role ended on their own edit page, a setup no journal makes in an ordinary week
@@ -2214,7 +2221,9 @@ OJS, signed out. Three apps.
 <a id="fn-s8"></a>
 **s8 — scenario 8.** Two `reader`s and the `manager`; one approved
 `userComments[]` entry by the second reader; a second `published: true`
-submission with none. The landing page is `article/view/{id}`; "Sign in to
+submission with none; a third submission seeded without `published`,
+its preview read as the `manager` only (footnote d). The landing page is
+`article/view/{id}`; "Sign in to
 leave a comment" carries the article's address as `source` and returns to
 "…#public-comments" (footnote f); a test asserts the address and the
 box, never a scroll position. "Submit" grayed out is the button's
