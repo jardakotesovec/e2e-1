@@ -24,7 +24,8 @@
  *   by label, the "Editorial Assignments" boxes, the "Review Form" list,
  *   the messages under the boxes, "Save" (bounded by the save's answer or,
  *   when the browser refuses, by the message, counting the posts) and
- *   "Cancel"; {OMP} the series window's lists ("Order of monographs"), its
+ *   "Cancel", and the window's "×" (its browser question answered and
+ *   returned); {OMP} the series window's lists ("Order of monographs"), its
  *   tick-box groups by label ("Categories") and its required-fields note.
  * - ConfirmWindow — the "Confirm" window of an "Inactive" box and the
  *   "Delete" window of a row's "Delete": its question, "OK", "Cancel".
@@ -647,6 +648,41 @@ class SectionWindow extends BasePage {
     async cancel() {
         await this.cancelLink().click();
         await expect(this.form()).toBeHidden({timeout: T});
+    }
+
+    /** The window's "×" (aria-label "Close"). */
+    closeButton() {
+        return this.root().getByRole('button', {name: /close/i}).first();
+    }
+
+    /**
+     * Press "×", answering any question it asks (the browser's confirm(),
+     * "The data on this form has changed. …") with `answer`, and wait for
+     * the window to go (`answer` 'accept') or for the question
+     * ('dismiss'). Returns the questions asked, in order: the window's
+     * going is the bound on "no question".
+     *
+     * @param {'accept'|'dismiss'} [answer]
+     * @returns {Promise<string[]>}
+     */
+    async closeByX(answer = 'accept') {
+        const asked = [];
+        const onDialog = (dialog) => {
+            asked.push(dialog.message());
+            (answer === 'accept' ? dialog.accept() : dialog.dismiss()).catch(() => {});
+        };
+        this.page.on('dialog', onDialog);
+        try {
+            await this.closeButton().click();
+            if (answer === 'accept') {
+                await expect(this.form()).toBeHidden({timeout: T});
+            } else {
+                await expect.poll(() => asked.length, {timeout: T}).toBeGreaterThan(0);
+            }
+        } finally {
+            this.page.off('dialog', onDialog);
+        }
+        return asked;
     }
 }
 

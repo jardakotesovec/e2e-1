@@ -19,7 +19,8 @@
  * - OMP3 🐞, OMP9 🐞: no test uploads a cover or opens a series' page.
  * - OMP8 🐞: S7 never reads the path help.
  * - OMP4 ❓: the press has no category, so the window has no "Categories".
- * - A6 🐞: S7 never types a title of spaces only.
+ * - A6 🐞: S7 reads that a title of spaces only is refused with a notice,
+ *   never the notice's words.
  * - A1, A2, A3, A4, A5, A7, A8, A9, A10, OPS1–OPS6: the journal's and the preprint
  *   server's, in those trees.
  *
@@ -43,7 +44,8 @@
  * windows, the notices, About › "Submissions"); the series window's "ISSN"
  * group is read through the local `issnGroup` helper below (revision
  * 2026-11-12: the ISSN paragraph and the reactivated series, the guards of
- * the retired OMP7 and OMP5).
+ * the retired OMP7 and OMP5). Revision 2026-12-18: "×" after a refused
+ * "Save", through the window's `closeByX`.
  */
 const {test: base, expect} = require('../support/fixtures.js');
 const {
@@ -54,6 +56,7 @@ const {
     expectNotice,
     expectNoticeTopRight,
     noticesGone,
+    pastCloseWindow,
 } = require('../../../../shared/playwright/pages/SectionsPages.js');
 
 const REQUIRED = 'This field is required.';
@@ -66,6 +69,7 @@ const SAME_ISSN = 'Online and print ISSN must not be the same.';
 const DEACTIVATE_QUESTION = 'Are you sure you wish to deactivate this series?';
 const ACTIVATE_QUESTION = 'Are you sure you wish to activate this series?';
 const ISSN_SENTENCE = 'is an eight-digit number which identifies periodical publications including electronic serials';
+const CHANGED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 const DELETE_QUESTION = 'Are you sure you wish to delete this item? This action cannot be undone.';
 const LAST_ACTIVE = /At least one section must be active/;
 const INACTIVE_BOX = 'Mark this series as inactive and do not allow new submissions to be made to it.';
@@ -114,11 +118,17 @@ function user(username, givenName, familyName, roles) {
 
 /**
  * A page of an actor's own signed-in browser context. A browser question
- * on leaving a page is accepted (a later `goto` is the scenario's own step).
+ * on leaving a page is accepted (a later `goto` is the scenario's own step);
+ * any other is dismissed unless a page object listens for it too
+ * (`SectionWindow.closeByX` answers its own question).
  */
 async function actorPage(asUser, username) {
     const page = await (await asUser(username)).newPage();
-    page.on('dialog', (dialog) => (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()));
+    page.on('dialog', (dialog) => {
+        if (dialog.type() === 'beforeunload') return dialog.accept();
+        if (page.listenerCount('dialog') > 1) return undefined;
+        return dialog.dismiss();
+    });
     return page;
 }
 
@@ -249,6 +259,31 @@ test.describe('Sections', () => {
         await expect(authorPolicies.notice()).toHaveText(SIGNED_IN_INVITATION);
         await expect(authorPolicies.blocks()).toHaveCount(0);
         await expect(authorPolicies.root()).not.toContainText('Monographs');
+
+        // "×" after a refused "Save": one space as "Title", "Save": a notice
+        // at the top right (its words are A6's, so any text), the window
+        // stays; "×" closes it with no question (the window's going bounds
+        // it). After a reload "Title" reads "Monographs"; there a change
+        // typed and "×" pressed asks the question (the control, taken the
+        // same way, answered "Cancel" so the window stays), and "Cancel"
+        // closes it (Fields, the section window).
+        win = await tab.openEdit('The Monographs');
+        await expect(win.box('title[en]')).toHaveValue('Monographs');
+        await win.type('title[en]', ' ');
+        const spaceRefused = await expectNoticeTopRight(page, /\S/, () => win.save());
+        expect(spaceRefused.status()).toBe(200);
+        await expect(win.form()).toBeVisible();
+        await expect(win.heading()).toHaveText('Edit');
+        expect(await win.closeByX('accept'), '"×" after the refusal by a notice asks nothing').toEqual([]);
+        await tab.reload();
+        win = await tab.openEdit('The Monographs');
+        await expect(win.box('title[en]')).toHaveValue('Monographs');
+        await win.type('title[en]', 'Monographs Two');
+        expect(await win.closeByX('dismiss'), '"×" after a change asks (control)').toEqual([CHANGED_QUESTION]);
+        await expect(win.form()).toBeVisible();
+        await win.cancel();
+        await pastCloseWindow(page);
+        await expect(tab.titleCells()).toHaveText(['The Monographs']);
 
         // A path in use: "monographs" refused with the notice, the window
         // stays; "textbooks" saved: two rows, "Textbooks" among them (its

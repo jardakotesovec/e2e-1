@@ -74,6 +74,7 @@ const TEXT = {
     saved: 'Your changes have been saved.',
     required: 'This field is required.',
     abbrevSpaces: 'An abbreviated title is required for the section (English)',
+    changedQuestion: 'The data on this form has changed. Do you wish to continue without saving?',
     deactivate: 'Are you sure you wish to deactivate this section?',
     activate: 'Are you sure you wish to activate this section?',
     deleteQuestion: 'Are you sure you want to permanently delete this section?',
@@ -285,6 +286,30 @@ test.describe('sections', () => {
         await reader.goto();
         await expect(reader.block('Book Reviews')).toBeVisible();
         await expect(reader.block('Reviews')).toHaveCount(0);
+
+        // "×" after a refused "Save": refused under the box, "×" asks and
+        // its "OK" drops the change; refused by a notice, "×" closes with no
+        // question (the first "×"'s question its control, the window's going
+        // the bound); the reload keeps "REV" (Fields, the section window;
+        // Rule 3).
+        await pastCloseWindow(page);
+        win = await tab.openEdit('Book Reviews');
+        await win.type('abbrev[en]', '');
+        expect(await win.saveRefusedInPlace(win.fieldError('abbrev[en]')), 'the refused save sends nothing').toBe(0);
+        await expect(win.fieldError('abbrev[en]')).toHaveText(TEXT.required);
+        expect(await win.closeByX('accept'), '"×" after the refusal under the box asks').toEqual([TEXT.changedQuestion]);
+        await pastCloseWindow(page);
+        win = await tab.openEdit('Book Reviews');
+        await expect(win.box('abbrev[en]')).toHaveValue('REV');
+        await win.type('abbrev[en]', ' ');
+        const spaceRefused = await topRightNotice(page, TEXT.abbrevSpaces, () => win.save());
+        expect(spaceRefused.status()).toBe(200);
+        await expect(win.root()).toBeVisible();
+        expect(await win.closeByX('accept'), '"×" after the refusal by a notice asks nothing').toEqual([]);
+        await tab.reload();
+        win = await tab.openEdit('Book Reviews');
+        await expect(win.box('abbrev[en]')).toHaveValue('REV');
+        await win.cancel();
 
         // Control: "Preprints", whose boxes were never ticked, still reads
         // "None" (Rule 8).

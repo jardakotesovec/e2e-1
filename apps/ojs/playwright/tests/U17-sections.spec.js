@@ -54,6 +54,7 @@ const {
     markNotices,
     expectNoticeTopRight,
     startFormSections,
+    pastCloseWindow,
 } = require('../../../../shared/playwright/pages/SectionsPages.js');
 const {ReviewSettingsPage} = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
 const {PublicationScreen} = require('../pages/PublicationMetadataPages.js');
@@ -86,6 +87,7 @@ const DEACTIVATE_FORM = 'Are you sure you wish to deactivate this review form? I
 const ACTIVATE_FORM = "Are you sure you wish to activate this review form? Once it's assigned to a review you will no longer be able to deactivate it.";
 const EVE_BOX = 'Assign Eve Editor as Journal editor';
 const SAM_BOX = 'Assign Sam Section as Section editor';
+const CHANGED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -140,11 +142,17 @@ async function seedArticle(ojsApi, tag, author, abbrev, extra = {}) {
 
 /**
  * A page of an actor's own signed-in browser context. A browser question
- * on leaving a page is accepted (a later `goto` is the scenario's own step).
+ * on leaving a page is accepted (a later `goto` is the scenario's own step);
+ * any other is dismissed unless a page object listens for it too
+ * (`SectionWindow.closeByX` answers its own question).
  */
 async function actorPage(asUser, username) {
     const page = await (await asUser(username)).newPage();
-    page.on('dialog', (dialog) => (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()));
+    page.on('dialog', (dialog) => {
+        if (dialog.type() === 'beforeunload') return dialog.accept();
+        if (page.listenerCount('dialog') > 1) return undefined;
+        return dialog.dismiss();
+    });
     return page;
 }
 
@@ -271,6 +279,32 @@ test.describe('Sections', () => {
         // The new name on the reader's page (Rule 3).
         await policies.goto();
         await expect(policies.blockHeadings()).toHaveText(['Articles', 'Book Reviews']);
+
+        // "×" after a refused "Save": "Abbreviation" emptied, "Save" posts
+        // nothing and the message shows under the box; "×" asks the
+        // question, "OK" closes the window and "REV" stays. One space
+        // typed: the notice at the top right; "×" closes the window with no
+        // question (the question above, taken the same way, is the
+        // control; the window's going bounds it); after a reload "REV"
+        // stays (Fields, the section window; Rule 3).
+        win = await tab.openEdit('Book Reviews');
+        await win.type('abbrev[en]', '');
+        expect(await win.saveRefusedInPlace(win.fieldError('abbrev[en]')), 'nothing posted').toBe(0);
+        await expect(win.fieldError('abbrev[en]')).toHaveText(REQUIRED);
+        expect(await win.closeByX('accept'), '"×" after the refusal under the box asks').toEqual([CHANGED_QUESTION]);
+        await pastCloseWindow(page);
+        win = await tab.openEdit('Book Reviews');
+        await expect(win.box('abbrev[en]')).toHaveValue('REV');
+        await win.type('abbrev[en]', ' ');
+        const spaceRefused = await expectNoticeTopRight(page, ABBREV_SPACES, () => win.save());
+        expect(spaceRefused.status()).toBe(200);
+        await expect(win.heading()).toHaveText('Edit');
+        expect(await win.closeByX('accept'), '"×" after the refusal by a notice asks nothing').toEqual([]);
+        await tab.reload();
+        win = await tab.openEdit('Book Reviews');
+        await expect(win.box('abbrev[en]')).toHaveValue('REV');
+        await win.cancel();
+        await pastCloseWindow(page);
 
         // "Review Form" {OJS}: the list, "None / Free Form Review" chosen;
         // "Structured Review" chosen and saved (Fields, "Review Form").

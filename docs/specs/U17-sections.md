@@ -644,6 +644,18 @@ are in the footnote. <sup>s</sup>
      3, 8).
    - **The new name on the reader's page**: the visitor reloads About ›
      "Submissions": the block is headed "Book Reviews" (Rule 3).
+   - **"×" after a refused "Save"**: Journal Manager: on the "Book
+     Reviews" row press the arrow at its start, then "Edit", delete "REV"
+     from "Abbreviation", leaving it empty, and press "Save": "This field
+     is required." shows under it. Press the window's "×": it asks "The data on this form has
+     changed. Do you wish to continue without saving?"; press "OK": the
+     window closes. Press "Edit" on "Book Reviews" again: "Abbreviation"
+     reads "REV". Type one space in its place and press "Save": the
+     notice "An abbreviated title is required for the section (English)"
+     shows at the top right. Press "×": the window closes at once, with
+     no question. Reload the page and press "Edit" on "Book Reviews":
+     "Abbreviation" reads "REV"; press "Cancel" (Fields, the section
+     window; Rule 3).
    - **"Review Form"** {OJS}: on the "Articles" row press the arrow at its
      start, then "Edit": "Review Form" lists "None / Free Form Review"
      (chosen) and "Structured Review". Choose "Structured Review" and
@@ -917,6 +929,13 @@ are in the footnote. <sup>s</sup>
      or Register to make a submission."; the Author opens it: it reads
      "Make a new submission or view your pending submissions." (Rules
      12c, 13c).
+   - **"×" after a refused "Save"**: Press Manager: on "The Monographs"
+     row press the arrow at its start, then "Edit", replace "Monographs"
+     in "Title" with one space and press "Save": a notice shows at the top right
+     [A6](#a6), and the window stays open. Press the window's "×": it
+     closes at once, with no question. Reload the page and press "Edit"
+     on "The Monographs": "Title" reads "Monographs"; press "Cancel"
+     (Fields, the section window).
    - **A path in use**: press "Add Series", type "Textbooks" in "Title"
      and "monographs" in "Path" and press "Save": "The series path already
      exists. Please enter a unique path."; change "Path" to "textbooks" and
@@ -993,17 +1012,6 @@ Left out of the scenarios above, by reason:
     of 25, as walked), paged with "Next" to the end: each preprint on
     exactly one page (Rule 14d, [OPS7](#ops7)): the guard the issue
     report proposes [incidental 2026-10-05]
-  - {OJS OPS} French made the primary language of a journal whose
-    "Articles" has English texts only: its "Edit" window opening on empty
-    French "Section title" and "Abbreviation" boxes, "Save" refused with "This
-    field is required." under each until "Articles" is typed in the
-    French "Section title" and "ART" in the French "Abbreviation", then
-    saved (Fields, "Abbreviation") [incidental 2026-12-18]
-  - the section window's "×" after a "Save" refused with a notice (one
-    space typed as the "Abbreviation"; on a press as the series' "Title")
-    closing the window without asking, the old value kept, and after a
-    "Save" refused with "This field is required." still asking (Fields,
-    the section window) [incidental 2026-12-18]
 - **Rarely met**:
   - {OJS} "Omit author names for section items from issues' table of
     contents." ticked, the issue's table of contents without the section's
@@ -1015,13 +1023,21 @@ Left out of the scenarios above, by reason:
   - {OMP} a series' "Cover Image" saved, shown in the window and deleted
     (Fields, "Cover Image"): set once when the series is created, not in
     an ordinary week
+  - {OJS OPS} another language made the journal's primary one while a
+    section's title and abbreviation are in the old language only: its
+    "Edit" window opening on the new language's empty "Section title" and
+    "Abbreviation" boxes, "Save" refused with "This field is required."
+    under each until both are typed (Fields, "Abbreviation"): a manager
+    changes the primary language once, not in an ordinary week
 - **Nothing new to test**:
-  - "Cancel" in the section window dropping a change without asking, and
-    its "×" asking first (Fields, the section window)
+  - "Cancel" in the section window dropping a change without asking
+    (Fields, the section window): scenario 3 presses it after a refused
+    "Save" and reads the row unchanged
   - a section with a title but no abbreviation in the primary language,
     its "Edit" refused under "Abbreviation" until one is typed and its
-    "Inactive" box working (Fields, "Abbreviation"): the Planned
-    French-primary item meets the same refusal
+    "Inactive" box working (Fields, "Abbreviation"): scenario 1 empties a
+    saved section's "Abbreviation" and meets the same refusal, and
+    scenario 3 works the "Inactive" box
   - while ordering, "Create Section" and "Order" doing nothing, and the
     dragged order surviving a tab switch but not a reload (Rule 4b)
   - {OJS} the sections read through the programming interface, by a
