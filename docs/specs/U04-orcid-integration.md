@@ -1074,7 +1074,6 @@ links to it until it does.
 The fix is one attribute in the page's template, the way the other
 public pages already pass their title. (Rule 9)
 Basis: probe, 2026-12-17. <sup>[f-a15](#fn-a15)</sup>
-Report: refresh owed — pkp/pkp-lib#13656 (`93b3d05cb4`, merged 2026-12-16) assigns `pageTitle` in `OrcidHandler::about()`: the journal's and the site-level "What is ORCID?" pages now name themselves; the "ORCID Authorization" page (`OrcidHandler::verify()`, `orcidVerify.tpl`) and `updateScope` do not (2026-12-17)
 
 <a id="a16"></a>
 **A16 — "All" under "ORCID request log" writes the feature's informational entries in place of its errors** · 🐞 · invisible.
