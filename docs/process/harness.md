@@ -361,7 +361,7 @@ sandbox's (slot 0: 23000, the probe server 23050).
   `apt install libgtk2.0-0t64 libgtk-3-0t64 libgbm1 libnotify4 libnss3 libxss1 libasound2t64 libxtst6 libxcursor1 libgdk-pixbuf-2.0-0 libpangocairo-1.0-0 xauth xvfb`
   (`npx cypress verify` in a checkout proves it), and
   `/tmp/.X11-unix` for Xvfb (`systemd-tmpfiles --create` makes it).
-  The branches pin Cypress 5.6 (3.3), 12 (3.4), 15 (3.5) and 14 (`main`);
+  The branches pin Cypress 5.6 (3.3), 12 (3.4), 15 (3.5) and 15 (`main`);
   3.3's fails from Chrome 144 on (141–143 and Electron 85 pass).
 
 ### Other databases and PHP versions
