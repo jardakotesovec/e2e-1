@@ -18,7 +18,9 @@
  * "Status:" line, the "Activity Log" window's rows, the version-node labels,
  * the public page's preview notice, and the Cancel legs of the dialogs.
  * The revision of 2026-11-19 added the status box read above the panels
- * and the entry after the newest version node.
+ * and the entry after the newest version node. U50 S6 (2026-12-19) added
+ * the page of a named version node (`selectVersionPage`), so the status
+ * line reads one version among several.
  * Feature spec: docs/specs/U24-workflow-screen-and-stage-access.md.
  *
  * What lives elsewhere: what each stage entry shows once open (decision
@@ -562,6 +564,36 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return (await this.menuEntries())
             .filter((e) => e.level === 2 && VERSION_NODE_PATTERN.test(e.label))
             .map((e) => e.label);
+    }
+
+    /**
+     * A version node's tree item ("Version of Record 1.0"): the node's link
+     * and, unfolded, its pages (the PanelMenu's `treeitem` with its
+     * `group`; U50 S6 probe, 2026-12-19).
+     */
+    versionItem(label) {
+        return this.menu().getByRole('treeitem', {name: label, exact: true});
+    }
+
+    /**
+     * Open the page `pageLabel` under the version node `label`, unfolding
+     * the publication group and the node when they are folded, and return
+     * once that entry is the selected one and the page's heading shows; the
+     * publication status line then reads that version's state
+     * (`expectPublicationStatus`). Pressing a node only folds or unfolds
+     * it: the selected page, and with it the status line, stays another
+     * version's until one of the node's own pages is pressed.
+     */
+    async selectVersionPage(label, pageLabel = 'Title & Abstract') {
+        await this.revealPublicationEntry(label);
+        const item = this.versionItem(label);
+        const entry = item.getByRole('link', {name: pageLabel, exact: true});
+        if (!(await entry.isVisible())) {
+            await item.getByRole('link', {name: label, exact: true}).click();
+        }
+        await entry.click();
+        await expect(entry).toHaveClass(/bg-selection-dark/, {timeout: 30_000});
+        await this.expectHeading(`${this.labels.publicationHeading}: ${pageLabel}`);
     }
 
     /** The round sub-entries listed under the review stage entry, in order (Rule 8). */

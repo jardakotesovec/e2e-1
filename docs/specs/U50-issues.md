@@ -368,9 +368,11 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
     - published again after Rule 18, it brings back every article that
       was in it, one with an unpublished newer version included: the
       version in the issue reads "Published" again and the newer one
-      stays unpublished. An article declined meanwhile stays declined,
-      its version "Scheduled" and its page "404 Not Found";
-      <sup>td22</sup>
+      stays unpublished. A declined article stays declined and its page
+      "404 Not Found". The workflow offers "Decline Submission" only
+      once the version is unscheduled; one declined while its version
+      is still "Scheduled", which only the decisions API does, keeps
+      that version "Scheduled" and offline too; <sup>td22</sup>
     - the email of Side effects goes out, and its notification is
       recorded, when the box was left ticked.
     "Cancel" closes the window and changes nothing.
@@ -530,7 +532,9 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
   and its "Activity Log & Notes" records the publication
   ([Submission activity log & notes](U38-submission-activity-log-and-notes.md#history)).
   Unpublishing the issue and "Remove" record "The submission was
-  unpublished." there too; "Delete" records only "Submission metadata
+  unpublished." there too, and for an article with more than one
+  version "A version was removed from publication." and "A new version
+  was scheduled for publication."; "Delete" records only "Submission metadata
   updated" [A12](#a12). None of the three sends anything. <sup>se</sup>
 - **Identifiers.** Publishing an issue assigns its URN
   ([Identifiers](U44-identifiers.md), its Rule 16) and, when the journal
@@ -1003,10 +1007,14 @@ catcher's address, background-jobs command and tooling recipe. <sup>s0</sup>
    on a scratch journal with the published issues "Vol. 1 No. 1 (2025)",
    dated 2025-03-01 and holding the published article "Tidal Patterns",
    and "Vol. 1 No. 2 (2026)", dated 2026-03-01, the current issue,
-   holding the published article "Coastal Winds".
+   holding the published articles "Coastal Winds", which has a newer
+   version 1.1 not yet published, and "Harbour Lights", published from
+   its Submission stage.
 
-   - **The pages before**: the visitor opens "Coastal Winds" from the
-     issue's page that "Current" opens, and notes its address.
+   - **The pages before**: the visitor opens "Coastal Winds" and
+     "Harbour Lights" from the issue's page that "Current" opens, and
+     notes their addresses; the issue's row on "Back Issues" reads
+     "Items" 2.
    - **"Unpublish Issue"**: on "Issues" › "Back Issues", "Vol. 1 No. 2
      (2026)"'s arrow › "Unpublish Issue" asks "Are you sure you want to
      unpublish this published issue?"; press "OK": the issue moves to
@@ -1017,12 +1025,25 @@ catcher's address, background-jobs command and tooling recipe. <sup>s0</sup>
      "Archives" lists "Vol. 1 No. 1 (2025)" alone (Rules 18, 24, 25).
    - **The History**: open "Coastal Winds"'s workflow (the arrow ›
      "Submission" on "Vol. 1 No. 2 (2026)"'s "Table of Contents"): the
-     header's "Activity Log" › "History" holds "The submission was
-     unpublished." (Side effects).
+     header's "Activity Log" › "History" holds "A version was removed
+     from publication." and "A new version was scheduled for
+     publication.", the wording of an article with more than one
+     version (Side effects).
+   - **A declined article**: open "Harbour Lights"'s workflow the same
+     way, back at its Submission stage: it offers "Send for Review" and
+     "Accept and Skip Review" but no "Decline Submission", since its
+     version is "Scheduled" again (Rule 16). On its "Version of Record
+     1.0" › "Title & Abstract", "Unschedule" › "Unschedule"; back on
+     "Submission", "Decline Submission", skip the email and record the
+     decision: the workflow reads "Declined".
    - **Published again**: on "Future Issues", "Vol. 1 No. 2 (2026)"'s
      arrow › "Publish Issue"; untick the email box and press "OK". The
      visitor reloads "Coastal Winds"'s page: it opens again, and
-     "Current" opens "Vol. 1 No. 2 (2026)" (Rules 17, 18).
+     "Current" opens "Vol. 1 No. 2 (2026)", whose page lists "Coastal
+     Winds" alone; "Harbour Lights"'s page still answers "404 Not
+     Found", and the row on "Back Issues" reads "Items" 1. "Coastal
+     Winds"'s workflow shows "Version of Record 1.0" "Published" and
+     1.1 "Unpublished" (Rules 16, 17, 18; Fields "Items").
    - **"Delete"**: on "Back Issues", "Vol. 1 No. 2 (2026)"'s arrow ›
      "Delete" asks "Are you sure you wish to delete this item? This
      action cannot be undone." and nothing about its article ⚠
@@ -1184,12 +1205,6 @@ Left out of the scenarios above, by reason:
     `docs/issues/U50-A5-A6-issue-big-volume-or-lettered-year.md`): a
     "Volume" of 99999 and a "Year" with a letter on "Create Issue", each
     refused with its message [report 2026-10-02]
-  - the guard for pkp/pkp-lib#13093 (issue report
-    `docs/issues/pkp-lib-13093-republished-issue-leaves-versions-scheduled.md`,
-    pkp-e2e#1224; S6's given widened): an issue holding an article with
-    an unpublished newer version, unpublished and published again, the
-    article back on the issue's page and its own, "Items" unchanged,
-    and an article declined meanwhile left out [report 2026-12-09]
   - the guard for A17 and A18 (issue report
     `docs/issues/U50-A17-A18-issue-lists-version-published-outside-it.md`):
     a newer version published with "Don't Assign To An Issue" leaving
@@ -1891,7 +1906,7 @@ Not driven: `stable-3_5_0`; "Cancel ordering" after an article drag (scenario 3 
 **td21** — Live-probed 2026-12-08 (Fields, "Description"), OJS `main` (ojs `baf7bfcec1`), PostgreSQL, four runs, each on scratch journals of its own, as the journal's Journal Manager; every fact below seen in all four. An unpublished issue's description, stored in English as `<p><b>Bold seed</b> then <span data-probe="kept" class="probecls" title="ttl" style="color: red;">span</span> <a href="https://example.org/" target="_blank" rel="noopener" data-x="y">link</a> <i>it</i> <font color="red">font</font><br>line<br/>two</p><p></p><div id="d1" align="center">div</div>`: on "Issue Data" the hidden `textarea[name="description[en]"]` held it verbatim, while the editor's content (`tinymce.get(id).getContent()`) read it rewritten: `<b>` as `<strong>`, `<i>` as `<em>`, the `<font color="red">` as `<span style="color: red;">`, the empty paragraph as `<p>&nbsp;</p>`, `<br/>` as `<br>`, the span's attributes reordered and none dropped. Leaving the tab untouched raised no question and stored nothing. "Save" with nothing touched ("Your changes have been saved.") posted `description[en]` as the editor's rewrite and stored it, with CRLF line breaks between the blocks; reopened, the tab showed the rewrite. The issue's page ("Preview") then showed "Bold seed then span link it font line two div", its markup `<p><strong>Bold seed</strong> then span <a href="https://example.org/" target="_blank" rel="noreferrer noopener">link</a> <em>it</em> font<br>line<br>two</p> <p>&nbsp;</p> div` (the reader side drops the `<span>` and `<font>` tags); the page before the save was not read. A description stored as `<p>D4 plain description.</p>` and saved untouched was stored unchanged.
 
 <a id="fn-td22"></a>
-**td22** — Driven 2026-12-15 and 2026-12-17 at the PR heads of pkp/ojs#5713 (pkp/pkp-lib#13093), before its merge: `56a2b9ebd1`, `e9296d3d0a` and `e6188fa34d` (the last as the tip `aea6b6da22` with the PR applied), OJS on PostgreSQL (Fields "Items"; Rules 12a, 16, 18; A18). On PKP's test dataset ("Vol. 1 No. 2 (2014)", article 1 with a published 1.0 and an unpublished 1.1, article 17 with one version), "Unpublish Issue" then "Publish Issue" brought both back on the issue's page and their own, OAI-PMH live, "Items" 2 throughout, 1.0 "Published" and 1.1 unpublished (at the base `4ae0c7c6e3` article 1 stayed "Scheduled", "404 Not Found", "Items" 1). On a scratch journal, two articles were scheduled into an issue from their Submission stage, one with an unpublished 1.1, and published; the issue was unpublished, both declined ("Decline Submission") and the issue published again: both stayed declined, 1.0 "Scheduled", "404 Not Found", deleted in OAI-PMH, no decision recorded after the decline, "Items" 0 and the issue's page listing neither (at `e9296d3d0a`, before the count's commit, "Items" 2). A future issue holding only an unscheduled 1.1 of an article published elsewhere: "Items" 0 (base 1), its preview listing the article. Rule 12a's "Remove" (A17's article): "Items" 2, then 1, while the tab and the issue's page kept the article. Kept checks `shared/playwright/checks/sync/ojs-5713/s12.js`, `checks/issues/republished-issue-leaves-versions-scheduled/walk.js`, `checks/issues/issue-lists-version-published-outside-it/walk.js`.
+**td22** — Driven 2026-12-15 and 2026-12-17 at the PR heads of pkp/ojs#5713 (pkp/pkp-lib#13093), before its merge: `56a2b9ebd1`, `e9296d3d0a` and `e6188fa34d` (the last as the tip `aea6b6da22` with the PR applied), OJS on PostgreSQL (Fields "Items"; Rules 12a, 16, 18; A18). On PKP's test dataset ("Vol. 1 No. 2 (2014)", article 1 with a published 1.0 and an unpublished 1.1, article 17 with one version), "Unpublish Issue" then "Publish Issue" brought both back on the issue's page and their own, OAI-PMH live, "Items" 2 throughout, 1.0 "Published" and 1.1 unpublished (at the base `4ae0c7c6e3` article 1 stayed "Scheduled", "404 Not Found", "Items" 1). On a scratch journal, two articles were scheduled into an issue from their Submission stage, one with an unpublished 1.1, and published; the issue was unpublished, both declined through the decisions API (`POST submissions/{id}/decisions`, "Decline Submission"'s decision; the workflow offers no "Decline Submission" on a scheduled submission, `getAvailableEditorialDecisions()` giving `InitialDecline` and `Decline` only to a `STATUS_QUEUED` one, seen in the U50 S6 test 2026-12-19) and the issue published again: both stayed declined, 1.0 "Scheduled", "404 Not Found", deleted in OAI-PMH, no decision recorded after the decline, "Items" 0 and the issue's page listing neither (at `e9296d3d0a`, before the count's commit, "Items" 2). A future issue holding only an unscheduled 1.1 of an article published elsewhere: "Items" 0 (base 1), its preview listing the article. Rule 12a's "Remove" (A17's article): "Items" 2, then 1, while the tab and the issue's page kept the article. Kept checks `shared/playwright/checks/sync/ojs-5713/s12.js` and `checks/issues/issue-lists-version-published-outside-it/walk.js`; the dataset walk was pkp-e2e#1224's report's `walk.js`, deleted with the report when the fix merged (in git at `8390f0132`), and walked once more at OJS `main` `01cb9bcfc1` on 2026-12-19 with the same facts. U50 S6 (2026-12-19, OJS `main`): an article with an unpublished 1.1 back after the issue is published again, "Items" 2 then 1 with the other article unscheduled and declined, the History's version wording after "Unpublish Issue".
 
 <a id="fn-f-a1"></a>
 **f-a1** — Incidental of 2026-09-04 (U05 test author, OJS): on Issues › Future Issues › "Create Issue" the "Title" box arrived ticked, "Save" with an empty title re-rendered the form with no visible error line and the grid stayed "No Items". Mechanism: `IssueForm::initData()` ticks `showTitle` for a new issue; its `FormValidatorCustom` is registered on the field `showTitle` (the check box) with `editor.issues.titleRequired`. The scenario API seeds its issues with the box unticked for this reason (scenarios.md `issues[]`). Live-probed 2026-09-25 (td4): the notice "Title is required for the issue." showed at the window's top right from about 0.2 s to 4.5 s after "Save" and was gone at 6 s; nothing on the form was marked; the list still read "No Items" 16 s later.

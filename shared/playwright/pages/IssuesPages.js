@@ -1161,6 +1161,11 @@ class IssueReader extends BasePage {
         });
     }
 
+    /** Every article's title link on the issue's page, in page order (a locator for `toHaveText`). */
+    articleLinks() {
+        return this.toc().locator('.obj_article_summary .title a');
+    }
+
     /** An article's title link on the issue's page. */
     articleLink(title) {
         return this.toc().locator('.obj_article_summary .title a').filter({hasText: whole(title)});

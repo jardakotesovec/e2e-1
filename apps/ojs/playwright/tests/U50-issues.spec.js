@@ -44,7 +44,12 @@
  * footnote s0 says: `issues[]` with `published`, `datePublished` and
  * `galleys[]`, `publishingMode` (S8), `restrictArticleAccess` and
  * `plugins` (S10), and scratch submissions `published` into an `issue`
- * (scheduled when the issue is unpublished).
+ * (scheduled when the issue is unpublished). S6's newer version 1.1 is
+ * a given made through the endpoint "Create New Version" calls
+ * (`POST submissions/{id}/publications/{publicationId}/version`), sent in
+ * the journal manager's session (`requestInSession`); "Harbour Lights"
+ * is unscheduled ("Unschedule", U49's `PublishScreen`) and declined on
+ * screen, the decision wizard as U34 drives it.
  *
  * Every absence is read settled and paired with a positive control taken
  * the same way (M4, M6). Browser dialogs are recorded and answered on
@@ -58,6 +63,9 @@ const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
 const {recordBrowserDialogs, captureDownload} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
+const {DecisionWizardPage} = require('../pages/DecisionWizardPages.js');
+const {requestInSession} = require('../pages/ContributorPages.js');
+const {PublishScreen} = require('../pages/PublishSchedulePages.js');
 const {
     ArticleLandingPage,
     GalleyReaderPage,
@@ -520,13 +528,15 @@ test.describe('issues', () => {
     });
 
     test('S6: "Unpublish Issue" and "Delete"', async ({asUser, browser, baseURL, ojsApi}, testInfo) => {
-        test.setTimeout(360_000);
+        test.setTimeout(480_000);
         const tag = makeTag('s6', testInfo);
         const author = `${tag}au`;
         const older = issue(1, 1, 2025);
         const newer = issue(1, 2, 2026);
         const v2025 = 'Vol. 1 No. 1 (2025)';
         const v2026 = 'Vol. 1 No. 2 (2026)';
+        const vor10 = 'Version of Record 1.0';
+        const vor11 = 'Version of Record 1.1';
         const {manager, context} = await seedJournal(ojsApi, tag, {
             extra: [user(author, 'Ada', 'Author', ['author'])],
             issues: [
@@ -535,19 +545,35 @@ test.describe('issues', () => {
             ],
         });
         const olderId = context.issues[0].id;
-        await Promise.all([
+        const [, coastal, harbour] = await Promise.all([
             article(ojsApi, tag, 'a', author, 'Tidal Patterns', older),
             article(ojsApi, tag, 'b', author, 'Coastal Winds', newer),
+            article(ojsApi, tag, 'c', author, 'Harbour Lights', newer),
         ]);
         const {page, issues} = await managerPage(asUser, manager, tag);
         const {page: visitor, reader} = await visitorPage(browser, baseURL, tag);
+        const frame = new WorkflowPage(page, tag);
         const tidalOnOlder = async () => {
             await visitor.goto(reader.issueUrl(olderId));
             await expect(reader.heading()).toHaveText(v2025);
             await expect(reader.articleLink('Tidal Patterns')).toHaveCount(1);
         };
 
-        // The pages before: "Coastal Winds" from the current issue.
+        // Given: "Coastal Winds"'s newer version 1.1, not published, made
+        // through the API "Create New Version" calls, in the manager's
+        // session.
+        await issues.goto('Back Issues');
+        const created = await requestInSession(
+            page,
+            'POST',
+            `submissions/${coastal.submissionId}/publications/${coastal.publicationId}/version`,
+            {versionIsMinor: true}
+        );
+        expect(created.status(), 'Create New Version answers 200').toBe(200);
+        expect((await created.json()).versionString).toBe(vor11);
+
+        // The pages before: "Coastal Winds" and "Harbour Lights" from the
+        // current issue; "Items" 2.
         await tidalOnOlder();
         await reader.pressHeader('Current');
         await expect(reader.heading()).toHaveText(v2026);
@@ -555,10 +581,17 @@ test.describe('issues', () => {
         const landing = new ArticleLandingPage(visitor, tag);
         await expect(landing.title()).toHaveText('Coastal Winds');
         const coastalUrl = visitor.url();
+        await reader.pressHeader('Current');
+        await expect(reader.heading()).toHaveText(v2026);
+        await reader.articleLink('Harbour Lights').click();
+        await expect(landing.title()).toHaveText('Harbour Lights');
+        const harbourUrl = visitor.url();
+        expect(harbourUrl).not.toBe(coastalUrl);
+        await issues.goto('Back Issues');
+        await expect(issues.items('Back Issues', v2026)).toHaveText('2');
 
         // "Unpublish Issue": the question; back in "Future Issues" with its
         // date kept (Rule 18).
-        await issues.goto('Back Issues');
         const unpublish = await issues.openQuestion('Back Issues', v2026, 'Unpublish Issue', TEXT.unpublishQuestion);
         await issues.answer(unpublish, 'OK', REQUEST.unpublish);
         await expect(issues.names('Back Issues')).toHaveText([v2025]);
@@ -578,18 +611,51 @@ test.describe('issues', () => {
         await expect(reader.summaryTitles()).toHaveText([v2025]);
         await tidalOnOlder();
 
-        // The History: "The submission was unpublished." (Side effects).
+        // The History (Side effects): the article has two versions, so the
+        // unpublish reads in the version wording.
         await win.openTab('Table of Contents');
-        const frame = new WorkflowPage(page, tag);
         await (await win.articleLink('Coastal Winds', 'Submission')).click();
-        await frame.expectOpen();
+        await frame.expectOpen(coastal.submissionId);
         const log = new ActivityLogWindow(page, frame);
         await log.open();
-        expect((await log.historyLines()).map((l) => l.event)).toContain('The submission was unpublished.');
+        const events = (await log.historyLines()).map((l) => l.event);
+        expect(events).toContain('A version was removed from publication.');
+        expect(events).toContain('A new version was scheduled for publication.');
         await log.close();
 
-        // Published again: the article opens, "Current" opens the issue
-        // (Rules 17, 18).
+        // A declined article: "Harbour Lights"'s workflow the same way, at
+        // its Submission stage. Its 1.0 is "Scheduled" again, so the stage
+        // offers no "Decline Submission" (Rule 16); "Unschedule" on the
+        // version, then "Decline Submission",
+        // the email skipped, recorded: "Declined".
+        await issues.goto('Future Issues');
+        win = await issues.openManagement('Future Issues', v2026);
+        await win.openTab('Table of Contents');
+        await (await win.articleLink('Harbour Lights', 'Submission')).click();
+        await frame.expectOpen(harbour.submissionId);
+        await frame.expectStage('Submission');
+        await expect(frame.actionButton('Send for Review')).toBeVisible({timeout: 30_000});
+        await expect(frame.actionButton('Accept and Skip Review')).toBeVisible();
+        await expect(frame.actionButton('Decline Submission')).toHaveCount(0);
+        await frame.selectVersionPage(vor10);
+        await frame.expectPublicationStatus('Scheduled');
+        await new PublishScreen(page, tag).unschedule();
+        await frame.expectPublicationStatus('Unscheduled');
+        await frame.selectStage('Submission');
+        await frame.actionButton('Decline Submission').click({timeout: 30_000});
+        const wizard = new DecisionWizardPage(page);
+        await wizard.expectTitle('Decline Submission');
+        await wizard.skipEmail();
+        await expect(wizard.skippedNotice()).toBeVisible({timeout: 30_000});
+        await wizard.recordDecision('Submission Declined');
+        await wizard.viewSubmissionSummary();
+        await frame.expectOpen(harbour.submissionId);
+        await frame.expectStage('Declined');
+
+        // Published again: "Coastal Winds" opens, "Current" opens the issue,
+        // which lists it alone; "Harbour Lights" stays 404 and "Items"
+        // reads 1; "Coastal Winds" 1.0 "Published", 1.1 "Unpublished"
+        // (Rules 16, 17, 18; Fields "Items").
         await issues.goto('Future Issues');
         const publish = await issues.openPublish(v2026);
         await publish.mailBox().uncheck();
@@ -598,6 +664,17 @@ test.describe('issues', () => {
         await expect(landing.title()).toHaveText('Coastal Winds');
         await reader.pressHeader('Current');
         await expect(reader.heading()).toHaveText(v2026);
+        await expect(reader.articleLinks()).toHaveText(['Coastal Winds']);
+        await expectNotFoundPage(visitor, harbourUrl);
+        await issues.goto('Back Issues');
+        await expect(issues.items('Back Issues', v2026)).toHaveText('1');
+        await frame.gotoEditorial(coastal.submissionId);
+        await frame.expectOpen(coastal.submissionId);
+        expect(await frame.versionNodeLabels()).toEqual([vor10, vor11]);
+        await frame.selectVersionPage(vor10);
+        await frame.expectPublicationStatus('Published');
+        await frame.selectVersionPage(vor11);
+        await frame.expectPublicationStatus('Unpublished');
 
         // "Delete": the question; the row is gone (Rule 19).
         await issues.goto('Back Issues');
