@@ -27,6 +27,8 @@
 //   label    (round 4, savedCitationStyleLabel) journal K, CSL plugin disabled: the stored style set on disk to
 //            Vancouver, ABNT, an unknown ID: the select and the GET; a save with the greyed style kept; French
 //            (unwritten) chosen and back; IEEE chosen and saved; then the plugin on with the style not enabled
+//   delete   (round 5, the model carries its submission) DELETE on the `lang` file: the response, the row, the GET
+//            after, a second DELETE, the page reopened (run after `lang`)
 // Every plugin_settings write goes through sqlw(), which empties the fleet's Laravel cache so the app reads it.
 // No assertions: facts per leg go to result files; the reader judges.
 const fs = require('fs');
@@ -517,6 +519,31 @@ forEachApp(async (app) => {
         fact('label.api.pluginOnNotEnabled', await apiGet(s, 'en'));
         sqlw(`delete from plugin_settings where plugin_name = 'citationstylelanguageplugin' and context_id = ${kid}`);
         sqlw(`insert into plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) values ('citationstylelanguageplugin', ${kid}, 'enabled', '0', 'bool')`);
+    }
+
+    // ---------------------------------------------------------------- delete
+    // (round 5, the BodyText model carries its submission) the DELETE endpoint on the `lang` submission's file
+    // (English and French written): the response, the submission_files row, the GET after; a second DELETE.
+    if (want('delete')) {
+        const s = S.s.lang;
+        await open(s);
+        const csrf = await page.evaluate(() => window.pkp.currentUser.csrfToken);
+        const base = await page.evaluate(() => window.pkp.context.apiBaseUrl);
+        const del = async () => {
+            const r = await page.request.fetch(`${base.replace(/\/$/, '')}/submissions/${s.id}/publications/${s.pub}/bodyText`, {
+                method: 'DELETE', headers: {'X-Csrf-Token': csrf}, failOnStatusCode: false});
+            const txt = await r.text();
+            let j = null; try { j = JSON.parse(txt); } catch (e) { /* */ }
+            return {status: r.status(), keys: j && !Array.isArray(j) ? Object.keys(j) : null, fileId: j && j.submissionFile ? j.submissionFile.id : undefined,
+                fileStage: j && j.submissionFile ? j.submissionFile.fileStage : undefined, body: flat(txt, 600)};
+        };
+        fact('delete.fileBefore', storedPath(s) || 'no file');
+        fact('delete.first', await del());
+        fact('delete.fileAfter', storedPath(s) || 'no file');
+        fact('delete.getAfter', await apiGet(s, 'en'));
+        fact('delete.second', await del());
+        await open(s);
+        await state('delete.reopened');
     }
 
     fact('consoleErrors', consoleErrors.slice(0, 30));
