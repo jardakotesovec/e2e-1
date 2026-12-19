@@ -1851,6 +1851,12 @@ user can read.
    report's "Security report for the author", a private report the
    maintainer files in the plugin's repository, and stays out of the
    note; what the note asks for and leaves out is that folder's README.
+   A plugin or theme of PKP's own (a `pkp/*` repository) is PKP's code,
+   not a third party's: its security faults are findings in the private
+   repo, out of the note, and their issues follow that repo's policy
+   section 6 like core's, posted after the refinement by the posting
+   filter and never held back for being in a plugin (maintainer,
+   2026-12-19; `security_policy.md` section 10).
    It commits and pushes
    the private repo and posts the report in full in the thread, its
    screenshots attached, untagged, and ends the post with the report's
