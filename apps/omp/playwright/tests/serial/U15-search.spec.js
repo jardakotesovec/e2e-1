@@ -12,8 +12,8 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record
  * of everything else left out): OMP1, OMP3, A1, A2, A3, A4, A6, A7, A8,
- * A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, OJS1, OJS2, OJS3,
- * OJS4, OPS1, OPS2, OPS3, OPS4.
+ * A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A22, A23,
+ * OJS1, OJS2, OJS3, OJS4, OPS1, OPS2, OPS3, OPS4.
  *
  * By database (PRINCIPLES D8): S2's steps whose answer Rule 4 gives per
  * database (A5) read `onPostgres` for the answer to expect, and its "ox"
@@ -48,6 +48,7 @@ const {
     SENTENCES,
     declineFromStage,
 } = require('../../pages/SearchPages.js');
+const {ContributorsScreen} = require('../../pages/ContributorPages.js');
 const {WorkflowPage} = require('../../../../../shared/playwright/pages/WorkflowPage.js');
 const {onPostgres} = require('../../../../../shared/playwright/support/database.js');
 const {runJobs} = require('../../../../../shared/playwright/support/jobs.js');
@@ -450,8 +451,11 @@ test.describe('Search — the press Search page', () => {
     test('S5: Unpublishing removes, republishing restores @solo', async ({page, asUser, ompApi, appContext}, testInfo) => {
         test.slow();
         const tag = makeTag('5', testInfo);
-        const word = makeWord();
+        const used = new Set();
+        const word = makeWord(used);
+        const preferredName = capitalize(makeWord(used));
         const title = `The ${word} expedition`;
+        // One contributor: the seeded submitter's own entry, "Ada Plainfield".
         const {manager, aut} = await seedPress(ompApi, tag);
         const submissionId = await seedBook(ompApi, {tag, submitter: aut, title});
         runJobs();
@@ -474,17 +478,32 @@ test.describe('Search — the press Search page', () => {
         await visitorSearch.search(word);
         await visitorSearch.expectNone(word);
 
-        // Published again. Control: until the jobs have run, the visitor's
-        // search still reads the not-found line…
-        await workflow.gotoEditorial(submissionId);
+        // A Preferred Public Name, while unpublished: the contributor's
+        // "Edit" window on Publication › Contributors, the second made-up
+        // word typed and saved (fn-s5; U41). The submitter's own entry has
+        // no Country, which the window requires: Canada is picked with it.
+        await workflow.selectPage('Contributors');
+        const contributors = new ContributorsScreen(managerPage);
+        const edit = await contributors.openRowEdit('Ada Plainfield');
+        await contributors.fillPersonFields(edit, {preferred: preferredName, country: 'Canada'});
+        await contributors.savePanel(edit);
+
+        // Published again. Before the jobs have run, the visitor's search
+        // for the title's word still reads the not-found line…
         await workflow.selectPage('Title & Abstract');
         await controls.publish();
         await visitorSearch.search(word);
         await visitorSearch.expectNone(word);
 
-        // …and once they have, the book is listed again.
+        // …and once they have, the book is listed again: the same search
+        // that read the not-found line (Control).
         runJobs();
         await visitorSearch.search(word);
+        await visitorSearch.expectOnly(title);
+
+        // The Preferred Public Name: the visitor's search for it lists the
+        // book (Rule 3). The given and family names are not searched (A22).
+        await visitorSearch.search(preferredName);
         await visitorSearch.expectOnly(title);
     });
 

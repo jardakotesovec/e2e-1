@@ -584,8 +584,8 @@ jobs are run are in the footnote. <sup>s</sup>
 5. **Unpublishing removes, republishing restores**
 
    Given: the Journal Manager, then a visitor, on a scratch journal holding
-   one published article with its own made-up word in its title, in a
-   published issue {OJS}.
+   one published article with one contributor and its own made-up word in
+   its title, in a published issue {OJS}.
 
    - **Before**: the Journal Manager, signed in, searches the made-up word:
      the article is listed.
@@ -593,19 +593,33 @@ jobs are run are in the footnote. <sup>s</sup>
      tab and press "Unpublish" ("Unpost" on a server) at the top right. A
      visitor searching the word now gets "No Results" (on a press, the "No
      titles were found…" line), without any wait.
-   - **Published again**: publish it again, then run the site's background
-     jobs: once they have run, the visitor's search lists the article
+   - **A Preferred Public Name, while unpublished**: the Journal Manager
+     gives the article's contributor a Preferred Public Name, a second
+     made-up word that appears nowhere else on the site, and saves it (the
+     contributor's names are set as
+     [Contributors & affiliations](U41-contributors-and-affiliations.md)
+     describes).
+   - **Published again**: publish it again; before the site's background
+     jobs have run, the visitor's search for the title's word still reads
+     "No Results" (on a press, the "No titles were found…" line); then run
+     the jobs: once they have run, the visitor's search lists the article
      again.
+   - **The Preferred Public Name**: the visitor types that second made-up
+     word and presses "Search": the article is listed (Rule 3). The
+     contributor's given and family names are not searched here: what they
+     find once a Preferred Public Name is set is a known defect
+     [A22](#a22).
    - **The issue unpublished and published again** {OJS}: the Journal
      Manager unpublishes the issue that holds the article with "Unpublish
-     Issue" ([Issues](U50-issues.md)): the visitor's search for the word
-     reads "No Results" at once, and the article's landing page, opened by
+     Issue" ([Issues](U50-issues.md)): the visitor's search for the title's
+     word reads "No Results" at once, and the article's landing page, opened by
      its address, answers a page-not-found error. The Journal Manager then
      publishes the issue again with "Publish Issue": the visitor's search
      still reads "No Results" until the site's background jobs have run,
      and lists the article once they have (Rule 12, Side effects).
-   - **Control**: until the jobs have run, the visitor's search still reads
-     "No Results". <sup>s5</sup>
+   - **Control**: every "No Results" above answers the same search, the
+     title's word, that lists the article in "Before" and once the jobs
+     have run. <sup>s5</sup>
 
 6. **Paging through a long list**
 
@@ -810,8 +824,7 @@ Left out of the scenarios above, by reason:
   - a Search address asking for the sort by published date, newest or oldest first, lists the results in date order (Rule 14; A12) [report 2026-10-03]
   - a Search address whose page number is not a number, on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
-  - a contributor given a Preferred Public Name on an article, book or preprint that is then published again is found by that name once the queue has run (Rule 3) [incidental 2026-12-18]
-  - that contributor is found by their given and family names too (Rule 3; A22): the guard, waits for the fix [incidental 2026-12-18]
+  - a contributor who has a Preferred Public Name is found by their given and family names too (Rule 3; A22): the guard, waits for the fix [incidental 2026-12-18]
 - **Rarely met**:
   - "Items per page" changed on Settings › Website › Setup › Lists, the
     results per page following it (Rule 8, Settings): the Journal Manager
@@ -2193,7 +2206,14 @@ unpublish this published issue?") is the issue row's action on Issues ›
 "Back Issues", which moves the issue to "Future Issues", where its row
 offers "Publish Issue" (*Issues*, its Rules 16 and 18); the landing page `article/view/{id}` is read by
 address; `runJobs()` before the visitor's search after "Publish Issue".
-Live-probed 2026-09-02 and 2026-12-14 (fn-k).
+Live-probed 2026-09-02 and 2026-12-14 (fn-k). The Preferred Public
+Name: the seeded submitter's contributor entry, edited by the manager
+while the article is unpublished: the publication's Contributors list ›
+"Edit", "Preferred Public Name" typed with its own token (as the title
+token, fn-s), "Save"; then "Publish" ("Post" on OPS) and `runJobs()`
+before the visitor's search for that token, as the 2026-12-18 probe did
+on all three apps (f-a22). The given and family names are not searched
+in this scenario (A22).
 
 <a id="fn-s6"></a>
 **s6** — 27 published articles sharing one token; page size is the

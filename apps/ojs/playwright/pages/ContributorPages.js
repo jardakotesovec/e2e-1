@@ -38,6 +38,7 @@
  * screen-reader error list, the registry stub's failing answers and the
  * search box's picked text, "Add Role" opened on its own (openAddRole).
  * Revised 2026-11-24: a field's "* Required" mark (requiredMark).
+ * Revised 2026-12-20: fillPerson's `preferred` (U15 S5).
  */
 const {expect} = require('@playwright/test');
 
@@ -191,17 +192,21 @@ exports.ContributorsPanel = class ContributorsPanel {
     /**
      * Fill the person fields (any subset). Multilingual inputs carry the
      * primary-locale suffix (givenName-en); email is not multilingual;
-     * country is a native select picked by label.
+     * country is a native select picked by label. `preferred` is the
+     * "Preferred Public Name" box (preferredPublicName-en; U15 S5).
      *
      * @param {import('@playwright/test').Locator} dialog
-     * @param {{given?: string, family?: string, email?: string, country?: string}} fields
+     * @param {{given?: string, family?: string, preferred?: string, email?: string, country?: string}} fields
      */
-    async fillPerson(dialog, {given, family, email, country} = {}) {
+    async fillPerson(dialog, {given, family, preferred, email, country} = {}) {
         if (given !== undefined) {
             await dialog.locator('input[name="givenName-en"]').fill(given);
         }
         if (family !== undefined) {
             await dialog.locator('input[name="familyName-en"]').fill(family);
+        }
+        if (preferred !== undefined) {
+            await dialog.locator('input[name="preferredPublicName-en"]').fill(preferred);
         }
         if (email !== undefined) {
             await dialog.locator('input[name="email"]').fill(email);

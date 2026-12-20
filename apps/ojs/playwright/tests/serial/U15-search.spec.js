@@ -16,8 +16,9 @@
  * Deliberately NOT covered (the spec's Findings register; a 🐞 is never
  * asserted as the contract, a ❓ is parked, not a gap): A1 🐞, A2 ❓, A3 🐞,
  * A4 ❓, A5 ❓, A6 ❓, A7 ❓, A8 ❓, A9 🐞, A10 ❓, A11 🐞, A12 🐞, A13 🐞,
- * A14 ❓, A15 ❓, A16 ❓, A17 🐞, A18 🐞, A19 🐞, A20 ❓, OJS1 🐞, OJS2 🐞,
- * OJS3 ❓, OJS4 🐞. The spec's Coverage section records the rest.
+ * A14 ❓, A15 ❓, A16 ❓, A17 🐞, A18 🐞, A19 🐞, A20 ❓, A22 🐞, A23 ❓,
+ * OJS1 🐞, OJS2 🐞, OJS3 ❓, OJS4 🐞. The spec's Coverage section records
+ * the rest.
  *
  * Seeding: scenario endpoints only, on scratch journals with throwaway
  * users; publicknowledge is never touched. The made-up search words are
@@ -38,7 +39,9 @@
  * and a subject and sits in the default section renamed to a made-up
  * word (`sections[]`); S5's article sits in a seeded published issue
  * (`issues[]`), which the Journal Manager unpublishes and publishes again
- * on Issues; S9's journal starts in subscription mode (`publishingMode`)
+ * on Issues, and its one contributor (the seeded submitter's own entry) is
+ * given a Preferred Public Name on the workflow's Contributors list while
+ * the article is unpublished; S9's journal starts in subscription mode (`publishingMode`)
  * with a restricted and an open issue. The suite runs
  * with TZ=UTC, the PHP servers' clock (S6's "current year"). S2's steps
  * whose answer Rule 4 gives per database read `onPostgres` for the answer
@@ -53,6 +56,7 @@ const {
     DOES_NOT_PUBLISH_TEXT,
 } = require('../../pages/SearchPages.js');
 const {PublicationScreen} = require('../../pages/PublicationMetadataPages.js');
+const {ContributorsPanel} = require('../../pages/ContributorPages.js');
 const {LostPasswordPage} = require('../../pages/LoginSessionsPages.js');
 const {
     IssuesAdmin,
@@ -478,10 +482,14 @@ test.describe('Search (queue-drained index)', () => {
     test('S5: Unpublishing removes, republishing restores @solo', async ({page, asUser, ojsApi}, testInfo) => {
         test.setTimeout(300_000); // two publish cycles, each with its queue drain
         const tag = makeTag('s5', testInfo);
-        const [word] = makeWords(1);
+        // The title's word, and the second word that becomes the
+        // contributor's Preferred Public Name (it appears nowhere else).
+        const [word, nameWord] = makeWords(2);
+        const preferredName = capitalize(nameWord);
         const author = `aut${tag}`;
         const manager = `mgr${tag}`;
-        // One published issue holding the article (fn-s5).
+        // One published issue holding the article, whose one contributor is
+        // the seeded submitter's own entry (fn-s5).
         const issue = {volume: 1, number: 1, year: 2026};
         const issueName = 'Vol. 1 No. 1 (2026)';
         await seedJournal(ojsApi, tag, {
@@ -514,8 +522,22 @@ test.describe('Search (queue-drained index)', () => {
         await search.search(word);
         await search.expectNoResults();
 
-        // Published again, back into its issue: Control, still "No
-        // Results" until the background jobs run; then listed again.
+        // A Preferred Public Name, while unpublished: the Journal Manager's
+        // Contributors list › "Edit" on the one contributor, the second
+        // word typed in "Preferred Public Name", "Save" (answered OK, the
+        // window closed). The seeded submitter's entry has no Country,
+        // which the window requires, so one is picked (fn-s5, I1218).
+        await publication.openEntry('Contributors');
+        const contributors = new ContributorsPanel(managerPage);
+        await expect(contributors.rows()).toHaveCount(1);
+        const edit = await contributors.openEdit('Authorson');
+        await contributors.fillPerson(edit, {preferred: preferredName, country: 'Canada'});
+        await contributors.savePanel(edit);
+
+        // Published again, back into its issue: before the jobs run the
+        // visitor's search for the title's word still reads "No Results"
+        // (Control: the same search that listed it in "Before"); then the
+        // jobs run, and it lists the article again.
         await publication.publish({backIssueLabel: /Vol\. 1 No\. 1 \(2026\)/});
         await search.search(word);
         await search.expectNoResults();
@@ -524,6 +546,12 @@ test.describe('Search (queue-drained index)', () => {
         const listed = await search.expectOnlyResult(title);
         const landingUrl = await search.titleLink(listed).getAttribute('href');
         expect(landingUrl).toMatch(new RegExp(`/${tag}/article/view/${submissionId}$`));
+
+        // The Preferred Public Name: the visitor's search for the second
+        // word lists the article (Rule 3). The given and family names are
+        // not searched here (A22).
+        await search.search(nameWord);
+        await search.expectOnlyResult(title);
 
         // The issue unpublished: the Journal Manager's "Unpublish Issue" on
         // Issues › "Back Issues", confirmed. The visitor's search reads "No

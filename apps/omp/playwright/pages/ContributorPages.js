@@ -33,6 +33,8 @@
  * message under a field, the ordering arrows, the registry's error
  * window and the picked text under "Selected". Revised 2026-12-11: a
  * field's "* Required" mark (requiredMark), for pkp-lib#11972's markers.
+ * Revised 2026-12-20: the "Preferred Public Name" box in fillPersonFields,
+ * for U15 S5.
  *
  * Note on request bounding: the panel writes ride POST with
  * X-Http-Method-Override (jQuery in the panel, useFetch elsewhere), so
@@ -460,14 +462,21 @@ exports.ContributorsScreen = class ContributorsScreen {
 
     /**
      * Fill the person fields (any subset). Country is picked by its visible
-     * option label.
+     * option label. `preferred` is the "Preferred Public Name" box
+     * (preferredPublicName-en; U15 S5).
+     *
+     * @param {import('@playwright/test').Locator} dialog
+     * @param {{given?: string, family?: string, preferred?: string, email?: string, country?: string}} fields
      */
-    async fillPersonFields(dialog, {given, family, email, country} = {}) {
+    async fillPersonFields(dialog, {given, family, preferred, email, country} = {}) {
         if (given !== undefined) {
             await dialog.locator('input[name^="givenName"]').first().fill(given);
         }
         if (family !== undefined) {
             await dialog.locator('input[name^="familyName"]').first().fill(family);
+        }
+        if (preferred !== undefined) {
+            await dialog.locator('input[name="preferredPublicName-en"]').fill(preferred);
         }
         if (email !== undefined) {
             await dialog.locator('input[name="email"]').fill(email);

@@ -21,7 +21,8 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section
  * records everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9,
- * A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, OPS1, OPS2, OPS3, OPS4.
+ * A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A22, A23, OPS1,
+ * OPS2, OPS3, OPS4.
  *
  * Seeding: scenario endpoints only (a scratch server per test, with its own
  * throwaway Manager and Author; passwords are the username twice). Search
@@ -46,6 +47,7 @@ const {
     unpostPreprint,
 } = require('../../pages/PublicationPages.js');
 const {DecisionPage} = require('../../pages/DecisionPage.js');
+const {ContributorsScreen} = require('../../pages/ContributorPages.js');
 const {WorkflowPage} = require('../../../../../shared/playwright/pages/WorkflowPage.js');
 const {onPostgres} = require('../../../../../shared/playwright/support/database.js');
 const {runJobs} = require('../../../../../shared/playwright/support/jobs.js');
@@ -489,7 +491,9 @@ test.describe('Search (U15)', () => {
     test('S5: unposting removes, reposting restores @solo', async ({page, opsApi, asUser}, testInfo) => {
         test.slow();
         const tag = makeTag('s5', testInfo);
-        const [word] = makeWords(1);
+        // The title's word, and the Preferred Public Name's word, which
+        // appears nowhere else on the site.
+        const [word, preferredWord] = makeWords(2);
         const title = `Notes on ${word}`;
         await opsApi.createContext({tag, users: contextUsers(tag)});
         const {submissionId} = await opsApi.createSubmission({
@@ -529,13 +533,35 @@ test.describe('Search (U15)', () => {
         await search.search(word);
         await search.expectNoResults();
 
-        // Published again: Control, still "No Results" until the background
-        // jobs run; once they have run, the visitor's search lists it again.
+        // A Preferred Public Name, while unposted: the Manager gives the
+        // preprint's one contributor (the seeded submitter's entry) a
+        // Preferred Public Name, the second made-up word, in the
+        // Contributors list's "Edit" window and saves it (U41's flow). The
+        // seeded account has no Country, which the window requires
+        // (seed-facts.md), so it is picked before "Save" (fn-s5).
+        const contributors = new ContributorsScreen(managerPage);
+        await contributors.openFromWorkflow();
+        await expect(contributors.rows()).toHaveCount(1);
+        const editPanel = await contributors.openEditPanel('Ada Author');
+        await contributors.input('preferredPublicName', 'en').fill(preferredWord);
+        await contributors.input('country').selectOption({label: 'Canada'});
+        await contributors.saveForm(editPanel);
+        await expect(contributors.row(preferredWord)).toHaveCount(1);
+
+        // Published again: before the background jobs run, the visitor's
+        // search for the title's word still reads "No Results"; once they
+        // have run, it lists the preprint again.
         await postPreprint(managerPage);
         await search.search(word);
         await search.expectNoResults();
         runJobs();
         await search.search(word);
+        await search.expectOnlyResult(title);
+
+        // The Preferred Public Name: the visitor's search for that second
+        // word lists the preprint (Rule 3). The given and family names are
+        // not searched here (A22).
+        await search.search(preferredWord);
         await search.expectOnlyResult(title);
     });
 
