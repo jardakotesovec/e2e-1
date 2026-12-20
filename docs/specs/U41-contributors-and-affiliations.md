@@ -79,7 +79,7 @@ encountered. Please correct these errors and try again." <sup>c</sup> <sup>n</su
 | **Contributor Type** | Yes | Radio choice: **"Person"** (preselected), **"Organization or group"** or **"Anonymous"**. An Anonymous contributor has no name of its own and is shown everywhere as "Anonymous" (Rule 3). For it, only Email, Country, Contributor Roles, CRediT roles and Publication Lists remain; there are no name fields, ROR ID, Homepage URL, Bio Statement or Affiliations. Of those, only Contributor Roles is required, and only it is marked "* Required". Switching types leaves what you typed on screen. On save, the other type's entries are discarded, as the guidance warns. The exception is a typed ROR ID, which silently stays in the saved record ⚠ [A4](#a4). After a refused save, choosing another type keeps "This field is required." under each flagged field the new type still shows, even one it does not require ("Anonymous": Email and Country; "Organization or group": Email), and Save stays disabled until each such field is typed into ⚠ [A34](#a34). <sup>c</sup> |
 | **Given Name** | Yes (Person) | Text, multilingual. Person only. |
 | **Family Name** | No | Text, multilingual. Person only. |
-| **Preferred Public Name** | No | Text, multilingual. Person only. Guidance: "Please provide the full name as the author should be identified on the published work. Example: Dr. Alan P. Mwandenga" |
+| **Preferred Public Name** | No | Text, multilingual. Person only. Guidance: "Please provide the full name as the author should be identified on the published work. Example: Dr. Alan P. Mwandenga". Once saved, it replaces the given and family names on the contributor's row (Rule 3), in the Delete confirmation (Rule 5), in the names assistive technology reads for the ordering arrows (Rule 6) and in Preview's "Publication Lists" and "Full" formats (Rule 7): a contributor saved as Given Name "Quilla", Family Name "Brandt" and Preferred Public Name "Dr. Ilse Moravec" is listed as "Dr. Ilse Moravec", and the Delete confirmation asks "Are you sure you want to remove Dr. Ilse Moravec as a contributor? …". Preview's "Abbreviated" does not use it ("Brandt et al.", Rule 7). On the Contributors page the given and family names then show only in the "Edit" window. Emptying the box and saving gives the row back the given and family names. <sup>a</sup> |
 | **Organization Name** | Yes (Organization) | Text, multilingual. Organization only. |
 | **Email** | Yes (Person) | Text; must be an email address when filled. Required, and marked "* Required", for a Person only: an Organization or an Anonymous contributor saves with it empty. The label reads "Email" on some installs and "Email address" on others ⚠ [A19](#a19). <sup>c</sup> |
 | **Country** | Yes (Person, Organization) | Drop-down of countries. The submitting author's auto-created contributor can arrive with no country. Every later edit of that contributor is then refused until one is chosen ⚠ [A16](#a16). Not required for an Anonymous contributor, and not marked for one either. <sup>c</sup> |
@@ -115,8 +115,10 @@ screen, Rule 12): <sup>e</sup>
    for every role, and no setting removes it. It opens the contributors
    list: the heading "Contributors", with **"Order"**, **"Preview"** and
    **"Add Contributor"** above the rows. <sup>a</sup>
-3. **The row.** Each contributor's row shows their full name and one
-   badge per contributor role ("Author", "Translator", …). The primary
+3. **The row.** Each contributor's row shows their Preferred Public Name
+   when one is saved, otherwise their given and family names (Fields
+   "Preferred Public Name"), and one badge per contributor role
+   ("Author", "Translator", …). The primary
    contact's row adds a **"Primary Contact"** badge; other rows offer
    **"Set Primary Contact"** instead. Each row ends with **"Edit"** and
    **"Delete"**. An Anonymous contributor's row is titled with the literal
@@ -136,7 +138,12 @@ screen, Rule 12): <sup>e</sup>
    the panel at once, with no question and no notice, and saves nothing:
    after a reload the list shows the contributors as they were before
    the panel opened. The one exception is the contributor a refused "Add
-   Contributor" has already added ([A24](#a24)). <sup>c</sup>
+   Contributor" has already added ([A24](#a24)). <sup>c</sup> {OJS OMP}
+   On an install whose database is MariaDB, "Save" in "Add Contributor"
+   pressed while a Native XML import runs in the same install waits from
+   the press until the import ends; once that wait passes about 50
+   seconds, the database's default limit on waiting, the save fails
+   ⚠ [A36](#a36). <sup>f-a36</sup>
 
 4a. **Saving through the programming interface.** A program can also
    read and edit a contributor through the install's programming
@@ -203,8 +210,9 @@ screen, Rule 12): <sup>e</sup>
    of the strings the rest of the system uses:
    - **"Abbreviated"**: a short author line built from the first
      contributor alone, plus "et al." when there are several. For a
-     person it uses the family name, or the given name when there is no
-     family name. For an organization it uses the Organization Name. For
+     person it uses the family name, even when the person has a
+     Preferred Public Name, or the given name when there is no family
+     name. For an organization it uses the Organization Name. For
      an Anonymous contributor it uses the word "Anonymous". The string is
      therefore never empty while any contributor exists. "First" is the
      first row of the list: the auto-created submitting author until an
@@ -1073,6 +1081,12 @@ Left out of the scenarios above, by reason:
   - a contributor whose hand-entered institution is named in a language
     then unticked under "Metadata" saved with nothing changed, the save
     going through ([A28](#a28)): the guard the issue report proposes [report 2026-10-13]
+  - a contributor given a Preferred Public Name in "Edit": the row, the
+    Delete confirmation, the ordering arrows' names and Preview's
+    "Publication Lists" and "Full" read that name, "Abbreviated" keeps
+    the family name, and with the box emptied and saved the row reads
+    the given and family names again (Fields "Preferred Public Name";
+    Rules 3, 5, 6, 7) [incidental 2026-12-20]
 - **Nothing new to test**:
   - a fresh hand-entered institution's status on a journal with English
     alone under "Metadata", "All translations available" (Fields
@@ -1082,8 +1096,6 @@ Left out of the scenarios above, by reason:
     "Contributor Roles" screen and the competing-interests checkbox
     (Actors rows 4 and 6): the same offer as the Journal Manager's,
     which scenarios 5 and 8 drive
-  - Preferred Public Name (Fields): another text box on the form
-    scenario 1 fills
   - the search box disabled while a picked entry sits under "Selected"
     (Fields): the pick-then-"Add" flow scenario 4 runs
   - a contributor added after a saved order still joining at the end
@@ -1146,6 +1158,9 @@ Left out of the scenarios above, by reason:
   - A34 (after a refused save, another contributor type keeping "This
     field is required." under Email and Country, Save disabled until
     each is typed into; Fields)
+  - A36 (on MariaDB, "Save" in "Add Contributor" during a Native XML
+    import longer than about 50 seconds failing and leaving the
+    contributor without a role; Rule 4)
   - OPS2 (the Competing Interests label rendering raw on a preprint
     server; Fields)
 - **No seed**:
@@ -1217,6 +1232,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A29](#a29) | A program saving a contributor with an unknown CRediT degree gets a server error, and part of the change is kept | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A32](#a32) | A program that sends a contributor back as it read it gets a server error on `main`, a refusal in 3.5, and nothing is saved | 🐞 | low · crash: server | issues (claude), 2026-10-21 — re-verified |
 | [A33](#a33) | A program that names a contributor type the install does not have gets a server error, and the contributor's affiliations are deleted | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
+| [A36](#a36) | On MariaDB, "Save" in "Add Contributor" during a long Native XML import fails with an error and leaves the new contributor without a role | 🐞 | user-visible · crash: server | — |
 | [A34](#a34) | After a refused save, another contributor type keeps "This field is required." under Email and Country, and Save stays disabled until each is typed into | 🐞 | minor | — |
 | [A2](#a2) | Deleting the primary contact silently leaves the publication with none | ❓ | user-visible | — |
 | [A16](#a16) | The auto-created contributor can arrive without a Country — every later edit is then refused until one is supplied | ❓ | user-visible | — |
@@ -1702,6 +1718,30 @@ first save avoids all of this.
 A field a plugin requires for some contributor types only keeps its message the same way (read from the code).
 Basis: probe, 2026-12-08. <sup>f-a34</sup>
 
+<a id="a36"></a>
+**A36 — On MariaDB, "Save" in "Add Contributor" during a long Native XML import fails with an error and leaves the new contributor without a role** {OJS OMP} · 🐞 · user-visible · crash: server.
+On an install whose database is MariaDB, a Journal Manager can be
+importing other submissions with the Native XML import (Tools ›
+Import/Export › "Native XML Plugin"; *[Import & export](U63-import-export.md)*)
+while someone presses "Save" in "Add Contributor" on a submission's
+Contributors page. That save does not answer until the import ends.
+Once it has waited about 50 seconds from the press (the database's
+default limit on waiting) with the import still running, the save
+fails on the server: the page shows "An unexpected error has occurred. Please
+reload the page and try again.", the panel stays open with no message
+under any field, and the list behind it does not change. After a reload
+the new contributor is on the list without any contributor-role badge.
+When the import ends sooner, the save goes through as it ends, 17 to
+24 seconds after the press in the runs, and the contributor is listed
+with its role. "Save" in an existing contributor's "Edit" and
+"Save Order" were not held up by imports of up to a minute. Seen on a
+journal and a press; a preprint server was not tried, nor MySQL. On
+PostgreSQL the same saves answer at once (seen on a journal).
+As with
+[A24](#a24), the add stores the contributor before the rest of the
+save, so a failed add leaves it behind.
+Basis: probe, 2026-12-20. <sup>f-a36</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1781,12 +1821,12 @@ Basis: probe + code reading, 2026-11-23. <sup>f-ops2</sup>
 <a id="a31"></a>
 **A31 — A program that edits a contributor through the REST API without the contributor type empties it** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13879).
 
----
-
-<a id="footnotes"></a>
 <a id="a35"></a>
 **A35 — Since pkp-lib's Laravel 12.77 update, saving a contributor with a contributor role fails, so no author can start a submission on `main`** · ✅ · retired. Fixed upstream (pkp/pkp-lib "Fix guard after update to Laravel 12.77").
 
+---
+
+<a id="footnotes"></a>
 ## Footnotes — mechanism & evidence
 
 <a id="fn-a"></a>
@@ -1835,6 +1875,32 @@ three apps — "et al." already appears at two contributors.
 live-probed 2026-08-28 (OJS), "Abbreviated" named a first-listed
 contributor who was unticked from publication lists while the
 "Publication Lists" row omitted them.
+The Preferred Public Name, live-probed 2026-12-20 (Fields "Preferred
+Public Name"; Rules 3, 5, 6, 7): OJS `01cb9bcfc1`, OMP `085e01ca76`,
+OPS `58e50592eb` on lib/pkp `9c2fa5dd11`, two runs each, and
+stable-3_5_0 (OJS `e674e90135`, OMP `1cd9cfbb7e`, OPS `174984c98e`,
+lib/pkp `9d0bd86381`) the same, two runs each; scratch contexts, the
+Journal (Press, Server) Manager in a submitted item's workflow; kept
+script `shared/playwright/checks/U41/I1220/i1220.js`, part `ppn`. The
+"Edit" window's box (`preferredPublicName-en`) carried the guidance
+verbatim. Quilla Brandt saved with "Dr. Ilse Moravec" (200): the row
+read "Dr. Ilse Moravec" with "Author" and "Primary Contact" on the same
+page and after a reload, the reopened "Edit" kept Given Name "Quilla",
+Family Name "Brandt" and the box's "Dr. Ilse Moravec"; the Delete
+dialog read "Are you sure you want to remove Dr. Ilse Moravec as a
+contributor? This action can not be undone." ("Cancel" left the list
+as it was); "Order" named the arrows "Increase position of Dr. Ilse
+Moravec" and "Decrease position of Dr. Ilse Moravec"; Preview read
+"Abbreviated" "Brandt et al." and "Publication Lists" and "Full" "Dr.
+Ilse Moravec (Author); Tomas Varga (Author)" on `main` (the same
+"Brandt et al." in the workflow page's header; on stable-3_5_0, which
+groups a shared role, "Dr. Ilse Moravec, Tomas Varga (Author)"). Tomas Varga saved with
+"Prof. Tomas Xavier" read so on his row; the box emptied and saved
+(200), the row read "Tomas Varga" again, on the same page and after a
+reload. The submitter's own list (read-only on OJS and OMP, editable
+on OPS) showed the same names. "Close" on an "Edit" with a name typed
+and not saved shut the panel with no dialog or notice, the row
+unchanged and the box empty on reopening (Rule 4).
 
 <a id="fn-b"></a>
 **b — the edit gate, read-only rendering, API roles.** `canEditPublication`
@@ -3548,6 +3614,50 @@ contributor type takes the same `requireWhen()` path (a reading of
 the code: the plugin is on none of the test installs); pkp-lib#13993's example plugin
 (backendUiExample, CRediT roles required for some types), walked at
 that PR's heads on 2026-12-07, kept its error the same way.
+
+<a id="fn-f-a36"></a>
+**f-a36 — A36 evidence.** Live-probed 2026-12-20 (Rule 4; A36) on the
+`mariadb` line (MariaDB 10.11.19, REPEATABLE-READ,
+`innodb_lock_wait_timeout` 50), OJS `01cb9bcfc1` and OMP `085e01ca76`
+on lib/pkp `9c2fa5dd11`, scratch contexts; kept script
+`shared/playwright/checks/U41/I1220/i1220.js`, part `deadlock`. A
+throwaway Journal Editor (Press Editor) worked in a submitted item's
+workflow while the scratch Journal Manager (Press Manager) imported, on
+Tools › Import/Export › "Native XML Plugin", a file of other
+submissions (two exported items copied), in two browsers on two
+servers at once. Long imports (OJS 600 submissions, 65.3 and 65.7 s;
+OMP 100, 61.9 and 61.7 s; two runs per app): "Add Contributor", a
+Person with "Author" ticked, "Save" pressed during the import;
+`POST …/publications/{id}/contributors` answered 500 50.1 s after the
+press (`innodb_lock_wait_timeout` 50), with the import still running;
+the page notice read "An unexpected
+error has occurred. Please reload the page and try again.", the panel
+stayed open with no field message and the list on the same page was
+unchanged; after a reload the list read "Added1 Probe" with no badge,
+and the stored contributor held no contributor-role link; every import
+completed. Short imports (OJS 200 submissions, 18.8 and 20.2 s; OMP 40,
+25.5 and 24.6 s): the same save answered 200 after 17.6, 19.0, 24.3 and
+23.4 s, closed the panel, and the row read "Added1 Probe" with
+"Author". Timing, from the run records: each "Save" was pressed within
+0.05 s of the import's start (23–42 ms after it), and each time is
+measured from the press, so the wait starts at the press and, in these
+runs, at the import's start too; a save pressed later in a long import,
+with less than 50 s of it left, was not tried. The short-import saves
+answered about 1.2 s before the import page's own answer, that is,
+as the import ended. Beside imports of 9 to 63 s, "Save" in "Edit" (OJS 8 presses,
+OMP 44, every other one on the contributor stored last before the
+import's rows) and "Save Order" (OJS 12, OMP 67) answered 200 in under
+0.25 s, the list after a reload matched the last save, and each
+contributor kept its CRediT role and degree; a rollback with "Deadlock
+found", read from SQL statements alone by a flake diagnosis of
+2026-12-14, was not seen through the screens. Control, OJS `main` on
+PostgreSQL, two runs: 74 adds during imports of 149 and 63 s all
+answered 200 in under 0.3 s, each contributor with its "Author" badge.
+Mechanism: the import runs in one database transaction, and the add
+stores the contributor's row before its contributor-role link, with no
+transaction around the two (the early insert f-a24 reads), so the
+contributor stays behind without its role when the request fails.
+Not run: a preprint server (OPS), MySQL, `stable-3_5_0`.
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1 evidence.** OMP
