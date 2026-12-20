@@ -88,7 +88,7 @@ give no access to any screen in this spec. <sup>l</sup>
 |------------------|-----------|-------|
 | "For author and editor" | no | Rich text under "Review", shown when the assignment carries no review form. Nothing requires it: "Submit Review" with both boxes empty and no file under "Reviewer Files" ({OJS}: with a recommendation chosen) submits the review, as intended (Rule 13) |
 | "For editor" {OJS} / "For editor only" {OMP} | no | Rich text, same condition. Never required |
-| The review form's questions | per question, marked "*" | Shown instead of the two text boxes when the assignment carries a review form: the form's title and description, then each question as the form defines it (a text box, a checkbox group, a radio group or a drop-down). A required question left unanswered stops "Submit Review" only after its confirmation: the step stays, nothing is submitted, and the box "Please fill in required fields." / "Some required fields are not filled in. Please complete them before submitting your review." appears under the buttons ({OMP}: the first sentence prints as a raw key ⚠ [OMP3](#omp3)). "This field is required." also appears under each unanswered required question, a radio group included. The page stays scrolled at the buttons, so a mark on a question higher up is out of sight until the reviewer scrolls up. After a refused submit, an answer typed from the keyboard into a required text box clears its mark within a moment of the last key, and the next "Submit Review" asks "Are you sure you want to submit this review?" as usual. An answer set in the text box with no key pressed, as an automated fill does, leaves the marks and the box under the buttons up until the text box loses the cursor, and the next press of "Submit Review" or "Save for Later" does nothing; a second press works. Whether a paste with the mouse does the same is not known ⚠ [A23](#a23). "Save for Later" saves whether or not a required question is answered and shows "Your changes have been saved."; it brings no message of its own, and the box and the marks already up stay beside the notice. After a refused submit those are the refusal's. Before any submit they are those a first answer typed or chosen brought up, {OJS} the mark under a "Recommendation" left at "Choose One" among them ⚠ [A14](#a14). A reload keeps what was saved and clears the box and the marks |
+| The review form's questions | per question, marked "*" | Shown instead of the two text boxes when the assignment carries a review form: the form's title and description, then each question as the form defines it (a text box, a checkbox group, a radio group or a drop-down). A required question left unanswered stops "Submit Review" only after its confirmation: the step stays, nothing is submitted, and the box "Please fill in required fields." / "Some required fields are not filled in. Please complete them before submitting your review." appears under the buttons ({OMP}: the first sentence prints as a raw key ⚠ [OMP3](#omp3)). "This field is required." also appears under each unanswered required question, a radio group included. The page stays scrolled at the buttons, so a mark on a question higher up is out of sight until the reviewer scrolls up. After a refused submit, an answer typed from the keyboard into a required text box clears its mark within a moment of the last key, and the next "Submit Review" asks "Are you sure you want to submit this review?" as usual. An answer set in the text box with no key pressed, as an automated fill does, leaves the marks and the box under the buttons up until the text box loses the cursor, and the next press of "Submit Review" or "Save for Later" does nothing; a second press works. With no refused submit before it, the first "Submit Review" can do nothing in the same way on a longer form: it was seen on a form of eight questions (one required question of each kind, single word, single line, extended text, radio group, checkbox group and drop-down, then an optional and a required single line box), its text answers set with no key pressed and the cursor left in the box of the last question on the page; on a press, a form of one required question, of any kind, asked at the first press. Whether a paste with the mouse does the same is not known ⚠ [A23](#a23). "Save for Later" saves whether or not a required question is answered and shows "Your changes have been saved."; it brings no message of its own, and the box and the marks already up stay beside the notice. After a refused submit those are the refusal's. Before any submit they are those a first answer typed or chosen brought up, {OJS} the mark under a "Recommendation" left at "Choose One" among them ⚠ [A14](#a14). A reload keeps what was saved and clears the box and the marks |
 | "Reviewer Files" (the list under "Upload") | no | The reviewer's own attachments. "Upload File" opens the shared upload wizard ([→ the upload wizard](U36-submission-files.md#upload-wizard)), here with three steps, "1. Upload File", "2. Review Details" and "3. Confirm", and no file-type question. It never asks which file an upload revises, even with files listed: a corrected version of a listed file is uploaded as a new file and lists beside the earlier one, which stays until deleted. As everywhere the wizard is used, "Change File" in step 1 leaves the first file in the list too ⚠ [→ Submission files A14](U36-submission-files.md#a14). Each row offers "Edit" and "Delete" ([→ deleting](U36-submission-files.md#delete)). "Edit" opens "Edit a file" with only the name box "Name the file (e.g., Manuscript; Table 1)", "Cancel" and "Save"; a saved name shows in the list at once and after a reload. A file the editor uploaded through "Modify Review" before the review is submitted ([→ Modify Review on an unsubmitted review](U27-reviewer-assignment-and-management.md#submit-for-reviewer)) lists here too, first, with the same "Edit" and "Delete", and both refuse the reviewer: "Edit" opens "Edit a file" holding only "The current role does not have access to this operation." and "Close"; "Delete" asks "Are you sure you wish to delete this item? This action cannot be undone." and, after "OK", shows the same refusal in a browser alert, the file still listed, after a reload too ⚠ [A24](#a24). An HTML or XML file brings two browser alerts and a "Loading" line under the name box that stays, at "2. Review Details" and at each "Edit", though the file is saved ⚠ [A22](#a22). Once the review is submitted, "Upload File" and "Delete" are gone and "Edit" stays (Rule 13) <sup>h</sup> |
 | "Recommendation" {OJS} | yes, on submit | Drop-down preset to "Choose One" listing the journal's active recommendations (by default "Accept Submission", "Revisions Required", "Resubmit for Review", "Resubmit Elsewhere", "Decline Submission" and "See Comments"), in no fixed order [→ recommendation order](U29-review-setup-and-review-forms.md#a7); a recommendation the journal has switched off [→ "Activate" on "Reviewer Recommendations"](U29-review-setup-and-review-forms.md#recommendations) is not listed. "Submit Review" with "Choose One" is asked for confirmation first; after "OK" the step stays and "This field is required." appears under the list. Of the values the list offers, that is the only check a free-form submit meets (row 1). Only an edited page sends a value the list never offers: one that is not a number makes "Submit Review" fail, and a number that is no recommendation makes "Save for Later" fail, each with no message ⚠ [A19](#a19); a switched-off recommendation is submitted with the review ⚠ [A20](#a20). "Save for Later" keeps whatever is chosen. A press has no such field [OMP1](#omp1); one of that name added to its form makes "Submit Review" and "Save for Later" fail with no message ⚠ [OMP5](#omp5) |
 
@@ -809,6 +809,9 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      them before submitting your review." appears under the buttons
      ({OMP}: the first line is the raw key ⚠ [OMP3](#omp3)); nothing is
      submitted.
+   - **The unanswered radio group**: the page stays scrolled at the
+     buttons; scroll up to the radio group: "This field is required."
+     shows under it.
    - **"Save for Later"**: type "Two figures are unlabeled." into the text
      box, tick "Figures" in the checkbox group, pick "Biology" in the
      drop-down, leave the radio group unanswered and press "Save for
@@ -1127,7 +1130,6 @@ Left out of the scenarios above, by reason:
   - {OPS} a user invited to a home-made "Reviewer"-level role beside Author landing on "Active submissions" after sign-in, with no "My Assignments as Reviewer" group and the typed reviewer-list address refused ([OPS1](#ops1); Purpose, scenario 17): the guard the issue report proposes, once fixed [report 2026-10-02]
   - a one-click link mailed by 3.4 and opened signed out after the journal's upgrade signing the reviewer in onto the review ([A21](#a21); Rule 16): the guard, waits for the fix and for a seed of a journal upgraded from 3.4 with a one-click link mailed [incidental 2026-12-02]
   - a reviewer's HTML file uploaded under "Reviewer Files" reaching "2. Review Details", and its row's "Edit", with the name box alone: no alert and no "Loading" ([A22](#a22); Fields step 3): the guard, waits for the fix [incidental 2026-12-14]
-  - scenario 8's refused "Submit Review" showing "This field is required." under the unanswered radio group, inside the group, on a journal and a press (Fields step 3): the guard for a register entry retired as not reproduced [report 2026-12-20]
 - **Rarely met**:
   - the "Read Round {N} Review" window of a round declined with an empty message, showing the "Decline Review Request" window's prefilled text in place of a typed reason (Rule 14)
 - **Nothing new to test**:
@@ -1158,7 +1160,7 @@ Left out of the scenarios above, by reason:
   - A20 (a review sent with a recommendation the journal has switched off submitted with it; Fields step 3)
   - A21 (a one-click link mailed before the journal's upgrade from 3.4 landing on the Login page; Rule 16)
   - A22 (an HTML or XML reviewer file bringing two alerts and a "Loading" line that stays, at upload and at "Edit"; Fields step 3)
-  - A23 (an answer set without a keystroke after a refused submit making the next "Submit Review" or "Save for Later" press do nothing; Fields step 3)
+  - A23 (an answer set without a keystroke making the next "Submit Review" or "Save for Later" press do nothing, after a refused submit or, on a long form, with none; Fields step 3)
   - A24 (a file the editor added before the submit listed under the reviewer's "Reviewer Files" with an "Edit" and a "Delete" that refuse the reviewer; Fields step 3)
   - OMP3 (the press's review-form refusal opening with a raw key; Fields)
   - OMP5 (a recommendation added to a press's step 3 making "Submit Review" fail and leaving the review half submitted; Fields step 3)
@@ -1211,7 +1213,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A11](#a11) | An assignment left behind under "Archived" still opens a wizard that takes and submits a full review | ❓ | minor | — |
 | [A13](#a13) | The "Read Round {N} Review" window never lists the files that were sent for review | ❓ | minor | — |
 | [A20](#a20) | A review sent with a recommendation the journal has switched off is submitted with it | ❓ | latent | — |
-| [A23](#a23) | After a refused submit, an answer set without a keystroke makes the next "Submit Review" or "Save for Later" press do nothing | ❓ | minor | — |
+| [A23](#a23) | An answer set without a keystroke can make the next "Submit Review" or "Save for Later" press do nothing, after a refused submit or on a long form | ❓ | minor | — |
 | [OMP1](#omp1) | A press's wizard collects no recommendation, and each review stage shows its own guidelines | ✅ | — | — |
 
 ### All apps
@@ -1622,23 +1624,40 @@ error.
 Since: 2018-07-18 (pkp/pkp-lib#3942) · Basis: probe, 2026-12-14 (HTML files); code for XML files. <sup>[f-a22](#fn-a22)</sup>
 
 <a id="a23"></a>
-**A23 — After a refused submit, an answer set without a keystroke makes the next "Submit Review" or "Save for Later" press do nothing** · ❓ · minor.
-After a refused "Submit Review" on a review form, an answer typed from
-the keyboard clears "This field is required." within a moment of the
-last key, and the next press asks "Are you sure you want to submit
-this review?". An answer set in a required text box with no key
-pressed, as an automated fill does, leaves the mark and the box under
-the buttons up while the cursor stays in the text box. The next press of "Submit Review" or "Save for Later" then
-does nothing: as the text box loses the cursor the messages go, the page moves up under the
-pointer, and the press lands beside the button. A second press works.
-The reviewer expects the first press to ask or to save.
+**A23 — An answer set without a keystroke can make the next "Submit Review" or "Save for Later" press do nothing** · ❓ · minor.
+On a review form, an answer set in a required text box with no key
+pressed, as an automated fill does, with the cursor left in that box,
+can make the next press do nothing: as the box loses the cursor, the
+page moves up under the pointer and the press lands beside the button.
+A second press works. The reviewer expects the first press to ask or
+to save. Two situations bring it on:
+- **After a refused "Submit Review"**: such an answer leaves "This
+  field is required." and the box under the buttons up until the cursor
+  leaves the text box, and the next press of "Submit Review" or "Save
+  for Later" does nothing. An answer typed from the keyboard clears the
+  mark within a moment of the last key, and the next press asks "Are
+  you sure you want to submit this review?".
+- **On a long form, with no refused submit first**: the form had eight
+  questions, in this order: a single word box, a single line box, an
+  extended text box, a radio group, a checkbox group and a drop-down,
+  all six required, then an optional single line box and a required
+  single line box, the last question on the page. The text boxes were
+  filled top to bottom with no key pressed, the radio, checkbox and
+  drop-down answers picked with the pointer (on a journal the
+  "Recommendation" chosen before the questions), and the cursor left
+  in the box of that last question. The first "Submit Review" asks
+  nothing and sends nothing; the second asks. Seen in every run on a
+  press and in the one run on a journal. On a press, a form of one
+  required question, of any of the six kinds, asked at the first press.
+  Whether the form's length or its mix of kinds brings this on is not
+  known.
+
 Not yet seen by hand: no manual way of putting an answer in is known
 to reproduce it.
 Question: does a reviewer's paste with the mouse, or an input method,
-leave the marks up until the press, as the automated fill did? Lean:
-yes, and the first press is then lost for the reviewer too, a defect
-(🐞, minor): the marks should go as the answer arrives, not when the
-text box loses the cursor.
+do the same as the automated fill did? Lean: yes, and the first press
+is then lost for the reviewer too, a defect (🐞, minor): the page
+should not move under the pointer as the text box loses the cursor.
 Basis: probe, 2026-12-20. <sup>[f-a23](#fn-a23)</sup>
 
 <a id="a24"></a>
@@ -3228,6 +3247,22 @@ before any press. First met by a review-form test on 2026-12-18 that
 filled the answer with `fill()`. Settling observation: a manual
 right-click › Paste into the box after a refused submit, then a click
 on "Submit Review".
+With no refused submit (live-probed 2026-12-20, OJS and OMP `main`,
+kept scripts `shared/playwright/checks/U26/I1220/i1220.js` and
+`diag.js`): on a form of six required questions, one per item type,
+plus two single lines (one optional, one required and not shown to
+authors), all answered with `fill()`,
+`check()` and `selectOption()`, the last text box filled last and the
+cursor left there, the first click on "Submit Review" showed no
+confirmation, no validator error, no box and sent no request; the
+second asked. OMP: three runs of `i1220.js` and one of `diag.js`; OJS:
+one run of `diag.js` (the button's box moved from y 1759 to 802 as the
+press landed; OMP 1583 to 802, six "This field is required." marks up
+before the press in that run, none in the `i1220.js` runs). The same
+form answered, then the page heading clicked before the press, asked at
+once on both apps; on OJS the `i1220.js` runs, the "Recommendation"
+list set last, asked at the first press. On forms of one question of
+each type (OMP), the first press always asked.
 
 <a id="fn-a24"></a>
 **f-a24** — Live-probed 2026-12-20 on OJS and OMP `main`, two runs

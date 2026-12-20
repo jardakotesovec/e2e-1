@@ -15,8 +15,8 @@
  * Not covered, by register ID (the spec's Coverage section is the record of
  * everything else left out; 🐞 findings are never asserted as contract,
  * PRINCIPLES M3, and a claim parked on an open ❓ is not a coverage gap):
- * A1, A2, A3, A4, A5, A6, A7, A9, A10, A11, A12, A13, A14, A15, A16, A17,
- * A18, A19, A20, A21, A22, OMP3, OMP5. Retired: A8, OMP2, OMP4.
+ * A1, A2, A3, A4, A5, A6, A7, A9, A10, A11, A12, A13, A14, A15, A17,
+ * A18, A19, A20, A21, A22, OMP3, OMP5. Retired: A8, A16, OMP2, OMP4.
  *
  * Seeding: scenario endpoints only. Scenarios 1–4, 6, 7, 11, 12, 14 and 18
  * run on the seeded press with the roster reviewers and scratch monographs
@@ -723,7 +723,9 @@ test.describe("Reviewer's review (U28)", () => {
         await expect(freshWizard.commentsBody).toContainText(shared);
         await expect(freshWizard.privateCommentsBody).toContainText(priv);
 
-        // Control: the editor's row still reads "Request Accepted"…
+        // Control: the editor's Reviewers panel row still reads "Request
+        // Accepted" (its "Review Details" window shows the saved draft at
+        // once, Rule 13, which this scenario does not read)…
         const editorPage = await (await asUser(press.manager)).newPage();
         const modal = await openEditorial(editorPage, tag, seeded.submissionId);
         await expect(reviewerRow(modal, `Rv${tag} Reviewer`)).toContainText('Request Accepted');
@@ -1135,7 +1137,7 @@ test.describe("Reviewer's review (U28)", () => {
 
         // Unanswered: the confirmation first, then the refusal box under the
         // buttons (its first line is register finding OMP3, unasserted), the
-        // step stays (whether the question is marked is not judged: A16).
+        // step stays.
         await wizard.submitReview();
         await expect(wizard.messageBox).toContainText(
             'Some required fields are not filled in. Please complete them before submitting your review.'
@@ -1144,6 +1146,18 @@ test.describe("Reviewer's review (U28)", () => {
         await expect(wizard.submitReviewButton).toBeVisible();
         await expect(wizard.formRadio('Yes')).not.toBeChecked();
         await expect(wizard.formRadio('No')).not.toBeChecked();
+
+        // The unanswered radio group: the page stays scrolled at the buttons;
+        // scrolled up to the group, "This field is required." shows under its
+        // radios, inside its fieldset.
+        await expect(wizard.submitReviewButton).toBeInViewport();
+        const radioMark = radioSection.locator('fieldset[role="radiogroup"] label.error');
+        await radioMark.scrollIntoViewIfNeeded();
+        await expect(radioMark).toBeVisible();
+        await expect(radioMark).toHaveText('This field is required.');
+        const markBox = await radioMark.boundingBox();
+        const lastRadioBox = await wizard.formRadio('No').boundingBox();
+        expect(markBox && lastRadioBox && markBox.y >= lastRadioBox.y + lastRadioBox.height - 1).toBe(true);
 
         // "Save for Later" with the three other questions answered and the
         // radio group open: the toast; after a reload the three answers are

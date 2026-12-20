@@ -12,7 +12,7 @@
  * Coverage section is the record of everything else left out):
  * - A1 🐞, A2 🐞, A4 🐞, A5 🐞, A6 🐞, A7 🐞, A9 🐞, A10 🐞, A12 🐞, A14 🐞,
  *   A15 🐞, A17 🐞, A18 🐞, A19 🐞, A21 🐞, A22 🐞.
- * - A3 ❓, A11 ❓, A13 ❓, A16 ❓, A20 ❓.
+ * - A3 ❓, A11 ❓, A13 ❓, A20 ❓.
  * - Retired: A8, OMP2, OMP4. OMP1, OMP3, OMP5 and OPS1 are the other apps'.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
@@ -694,9 +694,11 @@ test.describe('reviewer\'s review', () => {
             await context.close();
         }
 
-        // Control: nothing reached the editor. The save's own response bounds
-        // the mail read (any mail would have left during that request), and
-        // the editor's row still reads "Request Accepted".
+        // Control: the save mailed the editor nothing and left the row's
+        // status alone (the row's Review Details window does show the draft
+        // at once, Rule 13; this scenario does not read it). The save's own
+        // response bounds the mail read (any mail would have left during
+        // that request), and the editor's row still reads "Request Accepted".
         expect(await pkpMail.count({to: `${editor}@mail.test`, subject: 'Review complete'})).toBe(0);
         const editorPage = await (await asUser(editor)).newPage();
         const workflow = new WorkflowPage(editorPage, tag);
@@ -1093,8 +1095,14 @@ test.describe('reviewer\'s review', () => {
         await expect(form).not.toContainText('For author and editor');
         await expect(form).not.toContainText('For editor');
 
-        // Unanswered: the confirmation, then the message box (whether the
-        // question is marked is not judged: A16).
+        // The radio group's fieldset, and the field-error marks on the step.
+        const radioGroup = form.locator('fieldset[id^="reviewFormResponses"]')
+            .filter({has: page.getByRole('radio', {name: 'Yes', exact: true})});
+        const fieldErrors = form.locator('label.error').filter({hasText: 'This field is required.'});
+        await expect(radioGroup).toHaveCount(1);
+        await expect(fieldErrors).toHaveCount(0);
+
+        // Unanswered: the confirmation, then the message box under the buttons.
         await wizard.chooseRecommendation('Accept Submission');
         await wizard.submitReview();
         await expect(wizard.messageBox).toBeVisible({timeout: 30_000});
@@ -1105,6 +1113,24 @@ test.describe('reviewer\'s review', () => {
         await wizard.expectStep(3);
         await expect(wizard.formRadio('Yes')).not.toBeChecked();
         await expect(wizard.formRadio('No')).not.toBeChecked();
+
+        // The unanswered radio group: the page stays at the buttons (the box
+        // in the window, the group's mark out of it); scrolled up to the
+        // group, "This field is required." shows under it, inside its
+        // fieldset, and it is the step's only such mark ("Accept
+        // Submission" is chosen, so "Recommendation" has none).
+        const radioError = radioGroup.locator('label.error');
+        await expect(radioError).toHaveText('This field is required.');
+        await expect(fieldErrors).toHaveCount(1);
+        await expect(wizard.messageBox).toBeInViewport();
+        await expect(radioError).not.toBeInViewport();
+        await radioGroup.scrollIntoViewIfNeeded();
+        await expect(radioError).toBeVisible();
+        await expect(radioError).toBeInViewport();
+        const markBox = await radioError.boundingBox();
+        const lastOption = await radioGroup.getByRole('radio', {name: 'No', exact: true}).boundingBox();
+        expect(markBox && lastOption && markBox.y >= lastOption.y + lastOption.height).toBe(true);
+        await expect(wizard.recommendationError).toHaveCount(0);
 
         // "Save for Later" keeps the three answers whether or not the
         // required question is answered.
