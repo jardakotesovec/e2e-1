@@ -891,10 +891,15 @@ exports.addReviewer = async function addReviewer(page, name, {method} = {}) {
  * @param {import('@playwright/test').Page} page an authenticated reviewer page
  * @param {string} contextPath
  * @param {number} submissionId
- * @param {{recommendation?: string, comments?: string, privateComments?: string}} options
- *   comments → "For author and editor"; privateComments → the editor-only box.
+ * @param {{recommendation?: string, comments?: string, privateComments?: string,
+ *   formAnswers?: {question: string, answer: string}[]}} options
+ *   comments → "For author and editor"; privateComments → the editor-only box;
+ *   formAnswers → a review form's single-line, single-word or extended
+ *   questions, each found through its question's section (the boxes have no
+ *   accessible name, U26 A15) and typed key by key: an answer set without a
+ *   keystroke can make the next "Submit Review" press do nothing (U28 A23).
  */
-exports.performReview = async function performReview(page, contextPath, submissionId, {recommendation = 'Accept Submission', comments, privateComments} = {}) {
+exports.performReview = async function performReview(page, contextPath, submissionId, {recommendation = 'Accept Submission', comments, privateComments, formAnswers = []} = {}) {
     await page.goto(`/index.php/${contextPath}/reviewer/submission/${submissionId}`);
     // Whichever steps remain: a fresh invitation offers "Accept Review,
     // Continue to Step #2"; an already-accepted assignment revisits step 1
@@ -946,6 +951,18 @@ exports.performReview = async function performReview(page, contextPath, submissi
     }
     if (privateComments) {
         await typeComment('iframe[id^="commentsPrivate"]', privateComments);
+    }
+    for (const {question, answer} of formAnswers) {
+        // The innermost legacy .section holding the question (outer ones
+        // hold every question, so the last match in document order).
+        const box = page
+            .locator('#reviewStep3Form .section')
+            .filter({hasText: question})
+            .last()
+            .locator('input[type="text"][name^="reviewFormResponses"], textarea[name^="reviewFormResponses"]');
+        await box.click();
+        await box.pressSequentially(answer);
+        await expect(box).toHaveValue(answer);
     }
     await page.locator('select[id="reviewerRecommendationId"]').selectOption({label: recommendation});
     await submitButton.click();

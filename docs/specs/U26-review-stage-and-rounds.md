@@ -299,14 +299,23 @@ and the reviewer forms to *Reviewer assignment & management*.
     then, its name included. Until such a review exists, the author's
     screen shows no reviewers list at all, not even an empty one.
     Anonymous reviews never appear, whatever their state. Each listed
-    review offers "Read Review", which opens a window with three parts. First, the reviewer's name,
-    completion date and recommendation; on a press no recommendation exists
-    to show ⚠ [OMP2](#omp2). Second, the review text the author is meant to
-    see: for form-based reviews, only the questions marked for authors,
-    each with its answer; for free-text reviews, only the remarks the
-    reviewer shared "For author and editor", under "Reviewer Comments".
-    Remarks meant for the editor alone never show. Third, a
-    section for files the reviewer attached ⚠ [A3](#a3). <sup>j</sup>
+    review offers "Read Review", which opens a window with three parts:
+    - **First**, the reviewer's name, completion date and recommendation;
+      on a press no recommendation exists to show ⚠ [OMP2](#omp2).
+    - **Second**, the review text the author is meant to see. A free-text
+      review shows only the remarks the reviewer shared "For author and
+      editor", under "Reviewer Comments"; remarks meant for the editor
+      alone never show. A form-based review shows only the questions
+      marked for authors, each with its answer, straight after the
+      first part: the form's title, shown to the reviewer on their form
+      and to the editor in Review Details, is not shown here. A question the reviewer had to answer carries
+      "*" after its text, as on the reviewer's own form
+      ([→ the reviewer's step 3](U28-reviewers-review.md#step-3)), and
+      nothing in the window explains the mark; an optional question
+      carries none. A screen reader announces each typed or drop-down
+      answer as a box with no name ⚠ [A15](#a15).
+    - **Third**, a section for files the reviewer attached
+      ⚠ [A3](#a3). <sup>j</sup>
 16. <a id="author-emails"></a> **The "Notifications" list** on the author's
     review stage holds the emails editors sent the author about this
     submission. Each row is a subject line and a date. Clicking one opens
@@ -462,10 +471,11 @@ and the reviewer forms to *Reviewer assignment & management*.
 
 ## Canonical scenarios
 
-Scenarios 4, 7 and 15, and the second submission of scenario 11, run on
-separate scratch journals with throwaway accounts: the accounts whose
-mailboxes scenario 4 reads, a reviewer whose assignment lists scenario 7
-reads, and a Section Editor as the only editorial participant; scenario 15's journal
+Scenarios 4, 7 and 15, the second submission of scenario 11 and the third
+of scenario 12 run on separate scratch journals with throwaway accounts:
+the accounts whose mailboxes scenario 4 reads, a reviewer whose assignment
+lists scenario 7 reads, a Section Editor as the only editorial
+participant, and an open review on a review form; scenario 15's journal
 alone has "Minimum Confirmed Reviews Required" set to 2 (the others keep the
 default of 0). Scenario 14 runs on a scratch preprint server with a
 throwaway Preprint Server Manager and Author. Every other scenario runs on
@@ -752,10 +762,13 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
 
 12. **Author reads an open review**
 
-    Given: Author, with two submissions in review: the first with an open
+    Given: Author, with three submissions in review: the first with an open
     review accepted and not yet submitted, and a decision letter already
     sent to them; the second with a completed anonymous review and no
-    letter.
+    letter; the third with an open review on a review form, submitted and
+    confirmed by an editor, the form holding a required question marked
+    for authors, an optional question marked for authors and a required
+    question not marked for authors, each answered.
 
     - **Fresh in review**: open the second submission's review stage: the
       "Revisions Uploaded" panel and the Discussions panel are there; no
@@ -780,6 +793,17 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
     - **"Notifications"**: on the same screen the "Notifications" list
       holds the decision letter as a subject line and a date. Click it: the
       full letter opens read-only in a side panel.
+    - **A form-based review**: open the third submission's review stage
+      and its reviewer's "Read Review": straight after the reviewer's
+      name, completion date and recommendation (none on a press
+      [OMP2](#omp2)), the window shows the two questions marked for
+      authors, each with its answer: the required one, "Is the argument
+      clear?", followed by "*" and answered "Yes, clear."; the optional
+      one, "Any further remarks?", with no mark and answered "None.". The
+      form's title is not shown, and nothing in the window explains the
+      "*". The required question not marked for authors, "Notes for the
+      editor", is absent. How a screen reader announces the answers is
+      outside this scenario's pass or fail [A15](#a15).
     - **Old addresses**: open `{journal}/authorDashboard/submission/{id}`
       with the first submission's id: My Submissions opens with that
       submission's workflow open. Open
@@ -876,6 +900,7 @@ Left out of the scenarios above, by reason:
   - A8 (a past round's panels still act: a reviewer or file lands there; Rules 1, 10)
   - OMP2 (no recommendation line on a press; Rule 15)
   - A3 (the window's attachments section; Rule 15)
+  - A15 (the window's typed and drop-down answers with no name for a screen reader; Rule 15)
   - A4 (a round whose only reviewers declined or were cancelled reading "All reviews are confirmed and a decision is needed."; Rules 5–6)
   - A9 (the author's revisions task never returning after the only revised file is deleted; Rule 7, Side effects)
   - A14 (with two authors on the stage, one author's "Revision required." staying after the revised files arrive; Side effects)
@@ -916,6 +941,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A10](#a10) | The review round's "Revisions Uploaded" list says revisions were requested on rounds where none were | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A13](#a13) | After "Resubmit for Review", the author's "Resubmit for review." task stays once they upload their revisions | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A14](#a14) | With two authors on a submission, a revised file clears only one author's "Revision required." task | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
+| [A15](#a15) | In the author's "Read Review" window of a form-based review, a screen reader announces the typed and drop-down answers as boxes with no name | 🐞 | minor | — |
 | [A2](#a2) | The author sees the editor's status wording; the author-tailored wording exists but is never shown | ❓ | user-visible | — |
 | [A3](#a3) | What the read-review window's attachments section lists: observation recorded privately with the maintainer pending a fix | ❓ | latent | — |
 | [A4](#a4) | A round whose only reviewers declined or were cancelled reports "All reviews are confirmed and a decision is needed." | ❓ | user-visible | — |
@@ -1132,6 +1158,17 @@ already reads "Review update" with its count ("Review update 1/1" on a
 round with one submitted review) and the round reads "Revisions have been
 submitted and a decision is needed.". (Side effects)
 Basis: probe, 2026-10-19. <sup>[f-a14](#fn-a14)</sup>
+
+<a id="a15"></a>
+**A15 — In the author's "Read Review" window of a form-based review, a screen reader announces the typed and drop-down answers as boxes with no name** · 🐞 · minor.
+The window shows each question's text above its answer, and a screen
+reader should announce each answer with its question. Instead it
+announces a typed answer or a drop-down choice as a box with no name,
+so an author who moves from box to box hears each answer without the
+question it answers. The radio buttons and checkboxes are named only
+by their options. The reviewer's own form has the same nameless boxes
+([→ the reviewer's step 3](U28-reviewers-review.md#step-3)).
+Basis: probe, 2026-12-20. <sup>[f-a15](#fn-a15)</sup>
 
 ### OMP
 
@@ -1599,6 +1636,33 @@ shared remark, the editor-only remark absent; a form review showed
 the question not included for authors, although both answers were
 stored; every window carried a "Reviewer Files" section (its listing not
 read, A3).
+Live-probed 2026-12-20 on OJS and OMP `main`, two runs each (Rule 15's
+form-based review), on a scratch context whose default review mode is
+"Open", with two forms: one of six required questions, one per item
+type (single word, single line, extended text, radio, checkboxes,
+drop-down), an optional single line and a required single line not
+included for authors; one of two optional questions (single line,
+radio), its radio left blank. Before "Mark as Complete" the author's
+stage had no reviewers list; after it, REVIEWER / TYPE / ACTIONS with
+both reviewers. The window (200 each time) read the name, "Completed:
+2026-12-20 12:07 PM", on OJS "Recommendation: Accept Submission", then
+the first question straight away: the form's title ("I1220 Required …"),
+shown on the reviewer's step 3 and in the editor's Review Details, was
+absent. The seven included questions showed with their answers (text in
+read-only boxes, the radios, checkboxes and drop-down disabled with the
+choice ticked or selected); the not-included one was absent although its
+answer was stored. The six required questions read "{question}*", for
+all six item types and after a reload; the optional ones carried no
+mark, the blank radio both options unticked; no "Denotes required
+field" line. Accessibility tree: the text boxes and the drop-down have
+no name (`textbox: rone`, `combobox [disabled]`), the radios and
+checkboxes are named by their options, the "*" is `aria-hidden`, and
+the required boxes carry `aria-required="true"`. The window includes
+the reviewer's own `reviewer/review/reviewFormResponse.tpl`, read-only:
+`fbvFormSection title=… required=$req` prints the question with the
+"*" in a `<label>` not tied to the box (finding A15), as on the
+reviewer's step 3. Its "Close" asked nothing. Kept script
+`shared/playwright/checks/U26/I1220/i1220.js`.
 API-side control: review assignments serialized to
 authors/reviewers are anonymized unless the review method is open. The modal
 form posts nothing (no submit button). The grid's second operation,
@@ -1973,12 +2037,25 @@ its only participant, limited the same way, and its round seeds no
 reviewer (`reviewers: []`); the third and fourth submissions sit on the
 seeded journal like the first, with `sectioneditor.ana` limited the same
 way, and seed one reviewer each, `status: 'accepted'` and `status:
-'completed'`. 12: `author.bea` submits both;
+'completed'`. 12: `author.bea` submits the first two;
 the open reviewer (`reviewer.julia`) is added on screen with "Review Type"
 "Open" (a seeded reviewer carries the journal's default type, anonymous)
 and accepts on screen before the author's first step; the letter comes from
 a decision the editor records on screen; the control submission seeds
-`reviewer.paul` `status: 'completed'`; the old addresses are typed. 13: a
+`reviewer.paul` `status: 'completed'`; the old addresses are typed. The
+third submission sits on a scratch journal from `POST scenarios/context`
+with `review: {defaultReviewMode: 'open'}` (so a seeded reviewer is
+open), throwaway `editor`, `author` and `externalReviewer`, and one
+`reviewForms[]` entry of three `textfield` elements, the questions as the
+bullet names them: the first `required: true`, the second
+`required: false`, the third `required: true, included: false`. The
+submission seeds `decisions: ['sendExternalReview']`, the editor in
+`participants[]` and the reviewer `status: 'accepted'` with the form as
+`reviewForm` (a `completed` reviewer refuses a form with required
+questions); the reviewer answers the three questions on screen ("Yes,
+clear.", "None.", "Editor-only note.") and submits, on a journal with the
+recommendation "Accept Submission", and the editor presses "Read Review"
+› "Mark as Complete" on screen before the author opens the stage. 13: a
 monograph seeded with no decision; "Send to External Review" recorded on
 screen. 14: a scratch preprint server from `POST scenarios/context` with
 throwaway `manager` and `author`, the author's preprint seeded through
@@ -2254,6 +2331,21 @@ and an OMP External Review round 1; identical on an OMP Internal Review
 round 1 the same day. Panel mechanism in notes a and i (the editor-side
 revisions `FileManager`, ungated by round status).
 Issue report: [pkp-e2e#858](https://github.com/pkp/e2e/issues/858) ([docs/issues/U26-A10-revisions-panel-says-revisions-requested.md](../issues/U26-A10-revisions-panel-says-revisions-requested.md)).
+
+<a id="fn-a15"></a>
+**f-a15** — Live-probed 2026-12-20 on OJS and OMP `main`, two runs each
+(Rule 15; the drive in note j): the accessibility tree of the author's
+"Read Review" window listed each single-word, single-line and extended
+answer as `textbox` with no name (e.g. `textbox: rone`) and the
+drop-down as `combobox [disabled]` with no name; the radios and
+checkboxes were named by their option labels only. The question is
+printed by `fbvFormSection title=…` in
+`reviewer/review/reviewFormResponse.tpl`, which the window includes
+read-only, as a `<label>` with no `for` (`formSection.tpl`; the
+template passes no `labelFor`), and the radio and checkbox groups'
+`fieldset` has no legend or name. The reviewer's
+own step 3, drawn by the same template, showed the same bare `textbox`
+and `combobox` entries.
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP stage roster and decision registry in note q; internal

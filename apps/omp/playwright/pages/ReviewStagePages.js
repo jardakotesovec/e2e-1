@@ -330,6 +330,74 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
 }
 
 /**
+ * The legacy form section (`.section`) of one review-form question: the
+ * innermost section holding a response control
+ * (`[name^="reviewFormResponses"]`) whose text holds `question`. Works on
+ * the reviewer's step 3 form and on the author's "Read Review" window
+ * (`form#readReviewForm`), where the answer boxes have no accessible name
+ * (U26 A15), so an answer is found through its question's section, never
+ * by label (screen-notes ccI1220).
+ */
+function formQuestionSection(scope, question) {
+    return scope
+        .locator('.section')
+        .filter({has: scope.page().locator('[name^="reviewFormResponses"]')})
+        .filter({hasNot: scope.page().locator('.section')})
+        .filter({hasText: question});
+}
+
+/**
+ * Complete a review on a review form of single-line questions as the
+ * signed-in reviewer: accept if still invited (or "Save and continue" if
+ * seeded accepted), walk to step 3, type each answer into its question's
+ * box, submit, confirm. Each answer is typed key by key and the cursor
+ * then leaves the boxes (a click on the page heading): an answer set
+ * without a keystroke can make the next "Submit Review" press do nothing,
+ * the page moving under the pointer as the box loses the cursor (U28
+ * A23). `answers` is a list of `{question, answer}`.
+ */
+async function completeFormReviewAsReviewer(page, contextPath, submissionId, answers) {
+    await page.goto(
+        `/index.php/${contextPath}/en/reviewer/submission/${submissionId}`
+    );
+    const acceptButton = page.getByRole('button', {
+        name: /Accept Review, Continue to Step #2/,
+    });
+    const saveContinue = page.getByRole('button', {name: 'Save and continue'});
+    await expect(acceptButton.or(saveContinue).first()).toBeVisible({
+        timeout: 20_000,
+    });
+    if (await acceptButton.count()) {
+        const consent = page.locator('input[type="checkbox"][name="privacyConsent"]');
+        if (await consent.count()) {
+            await consent.check();
+        }
+        await acceptButton.click();
+    } else {
+        await saveContinue.click();
+    }
+    await page.getByRole('button', {name: 'Continue to Step #3'}).click();
+    const form = page.locator('#reviewStep3Form');
+    await expect(form).toBeVisible({timeout: 30_000});
+    for (const {question, answer} of answers) {
+        const box = formQuestionSection(form, question).locator('input[type="text"]');
+        await expect(box).toHaveCount(1, {timeout: 20_000});
+        await box.click();
+        await box.pressSequentially(answer);
+        await expect(box).toHaveValue(answer);
+    }
+    await page.getByRole('heading', {name: /^Review:/}).first().click();
+    await page.getByRole('button', {name: 'Submit Review'}).click();
+    await expect(
+        page.getByText('Are you sure you want to submit this review?')
+    ).toBeVisible({timeout: 10_000});
+    await page.getByRole('button', {name: 'OK'}).click();
+    await expect(page.getByText('Review Submitted')).toBeVisible({
+        timeout: 30_000,
+    });
+}
+
+/**
  * Editor confirms a submitted review from the Reviewers panel: the row's
  * "Read Review" opens the Vue "Review Details" side window
  * (pkp/pkp-lib#13156), whose "Mark as Complete" asks "Mark this review as
@@ -339,9 +407,10 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
  * enabling (no timeouts: PRINCIPLES A5). The window stays open after the
  * confirm, so it is closed with its "Cancel" button — and the workflow
  * modal's DOM is unmounted while the window is open, so the row can only
- * be read back after the close.
+ * be read back after the close. `inspect`, when given, receives the
+ * settled window before "Mark as Complete" is pressed.
  */
-async function confirmReviewAsEditor(page, modal, reviewerName) {
+async function confirmReviewAsEditor(page, modal, reviewerName, {inspect = null} = {}) {
     const row = modal
         .locator('[data-cy="reviewer-manager"]')
         .getByRole('row')
@@ -351,6 +420,11 @@ async function confirmReviewAsEditor(page, modal, reviewerName) {
     await expect(
         readModal.getByRole('button', {name: 'Modify Review', exact: true})
     ).toBeEnabled({timeout: 20_000});
+    if (inspect) {
+        // The caller reads the window before the confirm (U26 S12: the
+        // form's title and every answer, the editor-only one included).
+        await inspect(readModal);
+    }
     await readModal
         .getByRole('button', {name: 'Mark as Complete', exact: true})
         .click();
@@ -1274,6 +1348,8 @@ module.exports = {
     walkDecisionWizard,
     requestRevisions,
     completeReviewAsReviewer,
+    formQuestionSection,
+    completeFormReviewAsReviewer,
     confirmReviewAsEditor,
     completeUploadWizard,
     uploadRoundReviewFile,

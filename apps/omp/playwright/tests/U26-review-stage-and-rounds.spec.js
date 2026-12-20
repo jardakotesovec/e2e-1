@@ -15,7 +15,7 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record
  * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
- * A11, A13, A14, OMP2, OMP3; U27's A21, A22.
+ * A11, A13, A14, A15, OMP2, OMP3; U27's A21, A22.
  *
  * Seeding: scenario endpoints only; scratch submissions ride the read-only
  * `publicknowledge` press (series `monographs` auto-assigns the seeded
@@ -26,6 +26,9 @@
  * claim scoped by recipient address naming app + test); S11's second
  * submission sits on a scratch press too (a Series Editor who is the only
  * editorial participant, which the seeded press's auto-assignment forbids);
+ * S12's third submission sits on a scratch press whose default review mode
+ * is open, with one review form (the context's `review` and `reviewForms`
+ * keys) and throwaway users;
  * S15 runs on a scratch press created with the review minimum through the
  * context's `review` passthrough key (the seeded press keeps the default 0).
  */
@@ -49,6 +52,8 @@ const {
     walkDecisionWizard,
     requestRevisions,
     completeReviewAsReviewer,
+    completeFormReviewAsReviewer,
+    formQuestionSection,
     confirmReviewAsEditor,
     completeUploadWizard,
     assignParticipant,
@@ -74,6 +79,11 @@ const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmi
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 
 const PK = 'publicknowledge';
+
+/** A string as a literal inside a RegExp. */
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 /** Parallel-safe unique tag: single alphanumeric token, ≤32 chars. */
 function makeTag(testInfo, scenarioKey) {
@@ -1124,6 +1134,56 @@ test.describe('Review stage & rounds (U26)', () => {
         });
         const reviewersList = (modal) => modal.locator('[data-cy="reviewer-manager"]');
 
+        // The third submission (footnote s): a scratch press whose default
+        // review mode is open (so the seeded reviewer is open), throwaway
+        // Press Editor, Author and External Reviewer, and one review form
+        // of three single-line questions: a required one and an optional
+        // one marked for authors, a required one not marked for authors.
+        // The reviewer is seeded accepted with the form (a completed
+        // reviewer refuses a form with required questions) and answers on
+        // screen below; the editor is assigned to the stage in the seed (a
+        // scratch press assigns no editor on submit).
+        const pressC = `${tag}c`;
+        const editorC = `${pressC}ed`;
+        const authorC = `${pressC}au`;
+        const reviewerC = `${pressC}rv`;
+        const reviewerCName = `Fr${tag} Reviewer`;
+        const FORM_TITLE = `Review form ${tag}`;
+        const Q_REQUIRED = 'Is the argument clear?';
+        const Q_OPTIONAL = 'Any further remarks?';
+        const Q_EDITOR = 'Notes for the editor';
+        const A_REQUIRED = 'Yes, clear.';
+        const A_OPTIONAL = 'None.';
+        const A_EDITOR = 'Editor-only note.';
+        await ompApi.createContext({
+            tag: pressC,
+            review: {defaultReviewMode: 'open'},
+            reviewForms: [{
+                title: {en: FORM_TITLE},
+                elements: [
+                    {question: {en: Q_REQUIRED}, type: 'textfield', required: true},
+                    {question: {en: Q_OPTIONAL}, type: 'textfield', required: false},
+                    {question: {en: Q_EDITOR}, type: 'textfield', required: true, included: false},
+                ],
+            }],
+            users: [
+                {username: editorC, roles: ['editor'], givenName: `Ed${tag}`, familyName: 'Editor'},
+                {username: authorC, roles: ['author'], givenName: `Au${tag}`, familyName: 'Author'},
+                {username: reviewerC, roles: ['externalReviewer'], givenName: `Fr${tag}`, familyName: 'Reviewer'},
+            ],
+        });
+        const seededC = await ompApi.createSubmission({
+            tag: pressC,
+            context: pressC,
+            submitter: authorC,
+            decisions: ['skipInternalReview'],
+            reviewRounds: [{
+                stage: 'external',
+                reviewers: [{username: reviewerC, status: 'accepted', reviewForm: FORM_TITLE}],
+            }],
+            participants: [{username: editorC, role: 'editor'}],
+        });
+
         // Make the review OPEN (per-assignment review type — the seeded
         // default is anonymous).
         const page = await (await asUser('manager.maya')).newPage();
@@ -1221,6 +1281,76 @@ test.describe('Review stage & rounds (U26)', () => {
         });
         await expect(letterModal.getByRole('textbox')).toHaveCount(0);
         await closeTopModal(authorPage);
+
+        // A form-based review: the reviewer types the three answers on
+        // screen and submits (a press has no recommendation field, OMP2).
+        const reviewerCPage = await (await asUser(reviewerC)).newPage();
+        await completeFormReviewAsReviewer(reviewerCPage, pressC, seededC.submissionId, [
+            {question: Q_REQUIRED, answer: A_REQUIRED},
+            {question: Q_OPTIONAL, answer: A_OPTIONAL},
+            {question: Q_EDITOR, answer: A_EDITOR},
+        ]);
+        // The editor's "Read Review" › "Mark as Complete". Read first, as the
+        // positive controls for the author's absences below: the editor's
+        // window shows the form's title and the question not marked for
+        // authors with its answer.
+        const editorCPage = await (await asUser(editorC)).newPage();
+        const editorModalC = await openEditorial(editorCPage, pressC, seededC.submissionId);
+        await confirmReviewAsEditor(editorCPage, editorModalC, reviewerCName, {
+            inspect: async (details) => {
+                await expect(details.getByText(FORM_TITLE, {exact: true})).toBeVisible();
+                await expect(details.getByText(Q_REQUIRED, {exact: true})).toBeVisible();
+                await expect(details.getByText(Q_EDITOR, {exact: true})).toBeVisible();
+                await expect(details.getByText(A_EDITOR, {exact: true})).toBeVisible();
+            },
+        });
+        // The author opens the third submission's review stage and the
+        // reviewer's "Read Review".
+        const authorCPage = await (await asUser(authorC)).newPage();
+        const authorModalF = await openAuthorView(authorCPage, pressC, seededC.submissionId);
+        const formRow = reviewersList(authorModalF).getByRole('row').filter({hasText: reviewerCName});
+        await expect(formRow).toBeVisible({timeout: 15_000});
+        await formRow.getByRole('button', {name: 'Read Review'}).click();
+        const formWindow = authorCPage
+            .getByRole('dialog')
+            .filter({has: authorCPage.locator('form#readReviewForm')})
+            .last();
+        const readForm = formWindow.locator('form#readReviewForm');
+        const requiredSection = formQuestionSection(readForm, Q_REQUIRED);
+        const optionalSection = formQuestionSection(readForm, Q_OPTIONAL);
+        await expect(requiredSection).toBeVisible({timeout: 20_000});
+        // The two questions marked for authors, each with its answer: the
+        // required one followed by "*", the optional one with no mark. The
+        // answer boxes have no accessible name (A15, not asserted), so each
+        // is read through its question's section.
+        await expect(requiredSection).toHaveText(new RegExp(`^\\s*${escapeRegExp(Q_REQUIRED)}\\s*\\*\\s*$`));
+        await expect(requiredSection.locator('[name^="reviewFormResponses"]')).toHaveValue(A_REQUIRED);
+        await expect(optionalSection).toHaveText(new RegExp(`^\\s*${escapeRegExp(Q_OPTIONAL)}\\s*$`));
+        await expect(optionalSection.locator('[name^="reviewFormResponses"]')).toHaveValue(A_OPTIONAL);
+        // Straight after the reviewer's name and completion date (a press
+        // shows no recommendation line, OMP2 ❓: the read tolerates one,
+        // never asserting its absence), the two questions, in the form's
+        // order, and nothing between them: no form title, no word on the
+        // "*". The attachments section that follows is A3's and is read no
+        // further than its heading.
+        await expect(formWindow).toHaveText(
+            new RegExp(
+                `${escapeRegExp(reviewerCName)}\\s+Completed: [^\\n]+\\s+(?:Recommendation:[^\\n]*\\s+)?` +
+                    `${escapeRegExp(Q_REQUIRED)}\\s*\\*\\s+${escapeRegExp(Q_OPTIONAL)}\\s+Reviewer Files`
+            ),
+            {useInnerText: true}
+        );
+        // Absent, each read settled by the window's answers above (the
+        // positive read taken the same way): the question not marked for
+        // authors and its answer (two answer boxes, the two shown), the
+        // form's title (both shown in the editor's window above), and any
+        // explanation of the "*".
+        await expect(readForm.locator('[name^="reviewFormResponses"]')).toHaveCount(2);
+        await expect(formWindow.getByText(Q_EDITOR)).toHaveCount(0);
+        await expect(formQuestionSection(readForm, Q_EDITOR)).toHaveCount(0);
+        await expect(formWindow.getByText(FORM_TITLE)).toHaveCount(0);
+        await expect(formWindow.getByText(/required/i)).toHaveCount(0);
+        await closeTopModal(authorCPage);
 
         // Old addresses: the author-dashboard address lands on My
         // Submissions with the workflow open…

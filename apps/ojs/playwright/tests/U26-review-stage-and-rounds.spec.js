@@ -10,7 +10,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
  * Coverage section is the record of everything else left out):
- * - A1 🐞, A9 🐞, A10 🐞, A13 🐞, A14 🐞.
+ * - A1 🐞, A9 🐞, A10 🐞, A13 🐞, A14 🐞, A15 🐞.
  * - A2 ❓, A3 ❓, A4 ❓, A5 ❓, A6 ❓, A7 ❓, A8 ❓, A11 ❓.
  * - U27 register: A21 🐞, A22 🐞, A23 ❓.
  *
@@ -68,6 +68,16 @@ const MINIMUM_LINE = 'Minimum number of confirmed reviews required: 2.';
 const MINIMUM_LINE_PREFIX = 'Minimum number of confirmed reviews required';
 /** The open reviewer's remark "For author and editor" (S12). */
 const SHARED_REMARK = 'Shared remarks for the author.';
+/**
+ * S12's review form (footnote s): three single-line questions, the first
+ * required and marked for authors, the second optional and marked, the third
+ * required and not marked for authors; each with the answer typed on screen.
+ */
+const FORM_QUESTIONS = {
+    required: {question: 'Is the argument clear?', answer: 'Yes, clear.'},
+    optional: {question: 'Any further remarks?', answer: 'None.'},
+    hidden: {question: 'Notes for the editor', answer: 'Editor-only note.'},
+};
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -1165,9 +1175,48 @@ test.describe('review stage & rounds', () => {
 
     test('S12: author reads an open review', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
-        test.setTimeout(300_000);
+        test.setTimeout(480_000);
         const tag = makeTag('s12', testInfo);
         const controlTag = `${tag}b`;
+        // The third submission (footnote s): a scratch journal whose default
+        // review type is Open, with one review form; the reviewer is seeded
+        // as accepted with the form, and answers it on screen.
+        const formJournal = `${tag}f`;
+        const formTitle = `Form ${formJournal}`;
+        const formEditor = `ed${formJournal}`;
+        const formAuthor = `au${formJournal}`;
+        const formReviewer = `rv${formJournal}`;
+        const formReviewerName = 'Faye Formreview';
+        await ojsApi.createContext({
+            tag: formJournal,
+            review: {defaultReviewMode: 'open'},
+            reviewForms: [
+                {
+                    title: {en: formTitle},
+                    elements: [
+                        {question: {en: FORM_QUESTIONS.required.question}, type: 'textfield', required: true},
+                        {question: {en: FORM_QUESTIONS.optional.question}, type: 'textfield', required: false},
+                        {
+                            question: {en: FORM_QUESTIONS.hidden.question},
+                            type: 'textfield',
+                            required: true,
+                            included: false,
+                        },
+                    ],
+                },
+            ],
+            users: [
+                {username: formEditor, roles: ['editor']},
+                {username: formAuthor, roles: ['author']},
+                {username: formReviewer, roles: ['externalReviewer'], givenName: 'Faye', familyName: 'Formreview'},
+            ],
+        });
+        const {submissionId: formId} = await seedInReview(ojsApi, formJournal, {
+            context: formJournal,
+            submitter: formAuthor,
+            reviewRounds: [{reviewers: [{username: formReviewer, status: 'accepted', reviewForm: formTitle}]}],
+            participants: [{username: formEditor, role: 'editor'}],
+        });
         // The open-review submission; the reviewer is added on screen so the
         // review type can be set to Open (the seed's addReviewer path uses the
         // journal default, double-anonymous).
@@ -1294,6 +1343,83 @@ test.describe('review stage & rounds', () => {
         await expect(letterModal.first()).toBeVisible({timeout: 30_000});
         await expect(letterModal.first().getByRole('textbox')).toHaveCount(0);
         await letterModal.first().getByRole('button', {name: 'Close'}).click();
+
+        // A form-based review. The reviewer answers the three questions on
+        // screen, typed, and submits with "Accept Submission".
+        const formReviewerPage = await (await asUser(formReviewer)).newPage();
+        await performReview(formReviewerPage, formJournal, formId, {
+            recommendation: 'Accept Submission',
+            formAnswers: [FORM_QUESTIONS.required, FORM_QUESTIONS.optional, FORM_QUESTIONS.hidden],
+        });
+
+        // The editor's "Read Review" shows the form's title and the question
+        // not marked for authors with its answer (the positive controls for
+        // the author's window below, read the same way), then "Mark as
+        // Complete".
+        const formEditorPage = await (await asUser(formEditor)).newPage();
+        const formEditorWorkflow = new WorkflowPage(formEditorPage, formJournal);
+        await formEditorWorkflow.gotoEditorial(formId);
+        const formEditorModal = await openReviewDetails(
+            formEditorPage,
+            formEditorWorkflow.panelRow('Reviewers', formReviewerName)
+        );
+        await expect(formEditorModal).toContainText(formTitle);
+        await expect(formEditorModal).toContainText(FORM_QUESTIONS.hidden.question);
+        await expect(formEditorModal).toContainText(FORM_QUESTIONS.hidden.answer);
+        await markReviewComplete(formEditorPage, formEditorModal);
+        await closeReviewDetails(formEditorPage, formEditorModal);
+
+        // The author's "Read Review": the name, completion date and
+        // recommendation, then straight away the two questions marked for
+        // authors (nothing between, so no form title); the required one
+        // followed by "*", the optional one with no mark.
+        const formAuthorPage = await (await asUser(formAuthor)).newPage();
+        const formAuthorWorkflow = new WorkflowPage(formAuthorPage, formJournal);
+        await formAuthorWorkflow.gotoAuthor(formId);
+        await expect(formAuthorWorkflow.reviewerRow(formReviewerName)).toBeVisible({timeout: 30_000});
+        const formWindow = await formAuthorWorkflow.openAuthorReadReview(formReviewerName);
+        const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        await expect(formWindow).toContainText(
+            new RegExp(
+                `${escape(formReviewerName)}\\s*Completed:\\s*\\d{4}-\\d{2}-\\d{2}[^\\n]*\\s*` +
+                    `Recommendation:\\s*Accept Submission\\s*` +
+                    `${escape(FORM_QUESTIONS.required.question)}\\*\\s*` +
+                    `${escape(FORM_QUESTIONS.optional.question)}(?!\\s*\\*)`
+            ),
+            {useInnerText: true, timeout: 30_000}
+        );
+        // Each question through its own section (the innermost legacy
+        // .section holding it; the answer boxes have no accessible name, A15).
+        const formSection = (question) =>
+            formWindow.locator('form#readReviewForm .section').filter({hasText: question}).last();
+        const requiredSection = formSection(FORM_QUESTIONS.required.question);
+        const optionalSection = formSection(FORM_QUESTIONS.optional.question);
+        await expect(requiredSection).toHaveText(
+            new RegExp(`^\\s*${escape(FORM_QUESTIONS.required.question)}\\*\\s*$`),
+            {useInnerText: true}
+        );
+        await expect(requiredSection.locator('[name^="reviewFormResponses"]')).toHaveValue(
+            FORM_QUESTIONS.required.answer
+        );
+        await expect(optionalSection).toHaveText(
+            new RegExp(`^\\s*${escape(FORM_QUESTIONS.optional.question)}\\s*$`),
+            {useInnerText: true}
+        );
+        await expect(optionalSection.locator('[name^="reviewFormResponses"]')).toHaveValue(
+            FORM_QUESTIONS.optional.answer
+        );
+        // Absent, read after the two answers above settled in the same
+        // window: the form's title, the question not marked for authors and
+        // its answer (only the two marked answer boxes), and any line
+        // explaining the "*" (the "*" itself shows, the positive control).
+        await expect(formWindow.locator('[name^="reviewFormResponses"]')).toHaveCount(2);
+        await expect(formWindow).toContainText('*', {useInnerText: true});
+        await expect(formWindow).not.toContainText(formTitle, {useInnerText: true});
+        await expect(formWindow).not.toContainText(FORM_QUESTIONS.hidden.question, {useInnerText: true});
+        await expect(formWindow.locator('form#readReviewForm .section').filter({hasText: FORM_QUESTIONS.hidden.question})).toHaveCount(0);
+        await expect(formWindow).not.toContainText(/required|denotes/i, {useInnerText: true});
+        await formWindow.getByRole('button', {name: 'Close'}).click();
+        await expect(formWindow).toHaveCount(0, {timeout: 30_000});
 
         // Old addresses: the author-dashboard form lands on My Submissions
         // with the submission's workflow open; the per-round form answers a
