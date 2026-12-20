@@ -985,13 +985,73 @@ test.describe('Contributors & affiliations (U41)', () => {
         });
         await expect(screen.orderButton()).toBeVisible();
 
+        // A Preferred Public Name (Fields "Preferred Public Name"; Rules 3,
+        // 5, 6, 7; footnote s2): on the added contributor, whose row the
+        // saved order put first, "Dr. Ilse Moravec" is typed and saved: the
+        // row reads it in place of the given and family names.
+        const ppn = 'Dr. Ilse Moravec';
+        let dialog = await screen.openRowEdit(`Bora ${family}`);
+        await screen.fillPersonFields(dialog, {preferred: ppn});
+        await screen.savePanel(dialog);
+        await expect(screen.rows()).toHaveCount(2);
+        await expect(screen.rows().first()).toContainText(ppn);
+        await expect(screen.rows().nth(1)).toContainText('Alex Author');
+        await expect(screen.rows().first()).not.toContainText('Bora');
+        await expect(screen.rows().first()).not.toContainText(family);
+        await expect(screen.roleBadge(ppn, 'Author')).toBeVisible();
+        // Preview: "Full" and "Publication Lists" each open with the
+        // preferred name, "Abbreviated" still the added contributor's
+        // family name plus "et al.".
+        preview = await screen.openPreview();
+        for (const format of ['Full', 'Publication Lists']) {
+            await expect(screen.previewValue(preview, format)).toHaveText(
+                /^\s*Dr\. Ilse Moravec \(Author\); Alex Author \(Author\)/
+            );
+        }
+        await expect(screen.previewValue(preview, 'Abbreviated')).toHaveText(
+            new RegExp(`^\\s*${family} et al\\.\\s*$`)
+        );
+        await screen.closePreview(preview);
+        // Order: the row's arrows are named by the preferred name; Cancel.
+        await screen.orderButton().click();
+        await expect(screen.saveOrderButton()).toBeVisible();
+        await expect(screen.increasePositionButton(ppn)).toBeVisible();
+        await expect(screen.decreasePositionButton(ppn)).toBeVisible();
+        await expect(screen.increasePositionButton(`Bora ${family}`)).toHaveCount(0);
+        await expect(screen.decreasePositionButton('Alex Author')).toBeVisible();
+        await screen.cancelOrderingButton().click();
+        await expect(screen.orderButton()).toBeVisible({timeout: 30_000});
+        await expect(screen.rows().first()).toContainText(ppn);
+        // Delete: the dialog asks about the preferred name; "Cancel" keeps
+        // the row.
+        const confirm = await screen.openRowDelete(ppn);
+        await expect(confirm).toContainText(
+            `Are you sure you want to remove ${ppn} as a contributor? This action can not be undone.`
+        );
+        await confirm.getByRole('button', {name: 'Cancel', exact: true}).click();
+        await expect(confirm).toHaveCount(0, {timeout: 30_000});
+        await expect(screen.row(ppn)).toBeVisible();
+        await expect(screen.rows()).toHaveCount(2);
+        // Edit: Given Name and Family Name still hold the contributor's
+        // names; the box emptied and saved gives the row back the given and
+        // family names (the box is emptied before the version copy).
+        dialog = await screen.openRowEdit(ppn);
+        await expect(dialog.locator('input[name="givenName-en"]')).toHaveValue('Bora');
+        await expect(dialog.locator('input[name="familyName-en"]')).toHaveValue(family);
+        await expect(dialog.locator('input[name="preferredPublicName-en"]')).toHaveValue(ppn);
+        await screen.fillPersonFields(dialog, {preferred: ''});
+        await screen.savePanel(dialog);
+        await expect(screen.rows().first()).toContainText(`Bora ${family}`);
+        await expect(screen.row(ppn)).toHaveCount(0);
+        await expect(screen.rows()).toHaveCount(2);
+
         // A new version: a typed affiliation on the first contributor,
         // then "Create New Version" confirmed unchanged: the new version's
         // "Contributors" lists the same rows in the saved order, each with
         // its "Author" badge, the "Primary Contact" badge on the submitting
         // author's row, and the affiliation in the first contributor's
         // "Edit" (the row never shows it, A1) (Rule 1; Fields).
-        let dialog = await screen.openRowEdit(`Bora ${family}`);
+        dialog = await screen.openRowEdit(`Bora ${family}`);
         await screen.addTypedInstitution(dialog, inst);
         await screen.savePanel(dialog);
         const newPublicationId = await createNewVersionFromWorkflow(page);

@@ -601,6 +601,22 @@ catcher's address.
      (Rule 6).
    - **Cancel**: press "Order" again, move a row and press "Cancel": the
      saved order is back (Rule 6).
+   - **A Preferred Public Name**: open the "Edit" of the added
+     contributor, whose row the saved order put first, type "Dr. Ilse
+     Moravec" as Preferred Public Name and press Save: the row reads
+     "Dr. Ilse Moravec" in place of its given and family names; press
+     "Preview": "Full" and "Publication Lists" each open with "Dr. Ilse
+     Moravec (Author)", while "Abbreviated" still reads the added
+     contributor's family name plus "et al."; close it and press "Order": for assistive
+     technology the row's arrows are named "Increase position of Dr.
+     Ilse Moravec" and "Decrease position of Dr. Ilse Moravec"; press
+     "Cancel"; press "Delete" on the row: the dialog asks "Are you sure
+     you want to remove Dr. Ilse Moravec as a contributor? This action
+     can not be undone."; press "Cancel": the row stays; open its
+     "Edit": Given Name and Family Name still hold the contributor's
+     names; empty Preferred Public Name and press Save: the row reads
+     the given and family names again (Fields "Preferred Public Name";
+     Rules 3, 5, 6, 7).
    - **A new version**: open the first contributor's "Edit", under
      "Affiliations" type "Probe Institute", pick the typed text and press
      "Add", then Save; press "Create New Version" in the Publication
@@ -1081,12 +1097,6 @@ Left out of the scenarios above, by reason:
   - a contributor whose hand-entered institution is named in a language
     then unticked under "Metadata" saved with nothing changed, the save
     going through ([A28](#a28)): the guard the issue report proposes [report 2026-10-13]
-  - a contributor given a Preferred Public Name in "Edit": the row, the
-    Delete confirmation, the ordering arrows' names and Preview's
-    "Publication Lists" and "Full" read that name, "Abbreviated" keeps
-    the family name, and with the box emptied and saved the row reads
-    the given and family names again (Fields "Preferred Public Name";
-    Rules 3, 5, 6, 7) [incidental 2026-12-20]
 - **Nothing new to test**:
   - a fresh hand-entered institution's status on a journal with English
     alone under "Metadata", "All translations available" (Fields
@@ -2764,7 +2774,14 @@ A15, retired 2026-09-03, and is dropped. The version copy: the typed
 affiliation is added through the contributor form before the copy (no
 seed key exists for contributors or affiliations, scenarios.md "Field
 shapes not built yet"); "Create New Version" is the Publication area's
-side-menu item (*Publish, schedule & versions*).
+side-menu item (*Publish, schedule & versions*). The Preferred Public
+Name runs on the added contributor through its "Edit" (the box
+`preferredPublicName-en`), after the saved order has put it first, so
+"Abbreviated" reads its own family name; the arrows' names are their
+accessible names, and the box is emptied before the version copy (fn
+a, live-probed 2026-12-20 on the submitting author, kept script
+`shared/playwright/checks/U41/I1220/i1220.js`, part `ppn`). All three
+apps.
 
 <a id="fn-s3"></a>
 **s3 — scenario 3 seeding.** A scratch submission of its own, its

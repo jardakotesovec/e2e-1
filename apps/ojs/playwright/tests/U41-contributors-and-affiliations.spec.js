@@ -11,7 +11,8 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * - A1 🐞, A3 🐞, A5 🐞, A7 🐞, A9 🐞, A10 🐞, A12 🐞, A14 🐞, A22 🐞,
- *   A24 🐞, A25 🐞, A26 🐞, A27 🐞, A28 🐞, A29 🐞, A32 🐞, A33 🐞.
+ *   A24 🐞, A25 🐞, A26 🐞, A27 🐞, A28 🐞, A29 🐞, A32 🐞, A33 🐞, A34 🐞,
+ *   A36 🐞.
  * - A2 ❓, A4 ❓, A6 ❓, A8 ❓, A11 ❓, A13 ❓, A16 ❓, A19 ❓, A21 ❓.
  * - OMP1, OMP2, OPS1 and OPS2 are the other apps'.
  *
@@ -714,6 +715,83 @@ test.describe('contributors and affiliations', () => {
             timeout: 30_000,
         });
         await expect(panel.orderButton()).toBeVisible();
+
+        // A Preferred Public Name (Fields "Preferred Public Name"; Rules 3,
+        // 5, 6, 7; fn s2): the added contributor, first since the saved
+        // order, is given "Dr. Ilse Moravec" in its "Edit". The row reads
+        // that name in place of the given and family names (the submitting
+        // author's row, untouched, is the positive control).
+        const PPN = 'Dr. Ilse Moravec';
+        dialog = await panel.openEdit('Zoe Zephyr');
+        await panel.fillPerson(dialog, {preferred: PPN});
+        await panel.savePanel(dialog);
+        await expect(panel.row(PPN)).toBeVisible({timeout: 30_000});
+        await expect(panel.rows()).toHaveCount(2);
+        await expect(panel.rows().first()).toContainText(PPN);
+        await expect(panel.rows().nth(1)).toContainText('Alex Author');
+        await expect(panel.row('Zoe Zephyr')).toHaveCount(0);
+        await expect(panel.row('Zephyr')).toHaveCount(0);
+
+        // Preview: "Full" and "Publication Lists" open with the preferred
+        // name, "Abbreviated" keeps the added contributor's family name.
+        preview = await panel.openPreview();
+        await expect(panel.previewValue(preview, 'Full')).toHaveText(
+            `${PPN} (Author); Alex Author (Author)`,
+            {timeout: 30_000}
+        );
+        await expect(panel.previewValue(preview, 'Publication Lists')).toHaveText(
+            `${PPN} (Author); Alex Author (Author)`
+        );
+        await expect(panel.previewValue(preview, 'Abbreviated')).toHaveText('Zephyr et al.');
+        await panel.closePanel(preview);
+
+        // "Order": the row's arrows carry the preferred name for assistive
+        // technology (the submitting author's arrows, by their own name,
+        // are the control); "Cancel". Read inside a bounded retry, the
+        // list can remount out of ordering mode (as above).
+        await panel.orderButton().click();
+        await expect(async () => {
+            if (!(await panel.saveOrderButton().isVisible())) {
+                await panel.orderButton().click({timeout: 2_000});
+            }
+            for (const name of [PPN, 'Alex Author']) {
+                await expect(
+                    panel.row(name).getByRole('button', {name: `Increase position of ${name}`, exact: true})
+                ).toBeVisible({timeout: 2_000});
+                await expect(
+                    panel.row(name).getByRole('button', {name: `Decrease position of ${name}`, exact: true})
+                ).toBeVisible({timeout: 2_000});
+            }
+        }).toPass({intervals: [1_000, 2_000], timeout: 60_000});
+        await panel.cancelOrderButton().click();
+        await expect(panel.orderButton()).toBeVisible({timeout: 30_000});
+        await expect(panel.rows().first()).toContainText(PPN);
+
+        // "Delete" asks by the preferred name; "Cancel" keeps the row.
+        await panel.row(PPN).getByRole('button', {name: 'Delete', exact: true}).click();
+        const ppnConfirm = panel.deleteDialog();
+        await expect(ppnConfirm).toBeVisible({timeout: 30_000});
+        await expect(ppnConfirm).toContainText(
+            `Are you sure you want to remove ${PPN} as a contributor? This action can not be undone.`
+        );
+        await ppnConfirm.getByRole('button', {name: 'Cancel', exact: true}).click();
+        await expect(ppnConfirm).toHaveCount(0, {timeout: 30_000});
+        await expect(panel.row(PPN)).toBeVisible();
+        await expect(panel.rows()).toHaveCount(2);
+
+        // Its "Edit" still holds the given and family names; the box
+        // emptied and saved, the row reads them again (and no longer the
+        // preferred name).
+        dialog = await panel.openEdit(PPN);
+        await expect(panel.control(dialog, 'givenName-en')).toHaveValue('Zoe');
+        await expect(panel.control(dialog, 'familyName-en')).toHaveValue('Zephyr');
+        await expect(panel.control(dialog, 'preferredPublicName-en')).toHaveValue(PPN);
+        await panel.fillPerson(dialog, {preferred: ''});
+        await panel.savePanel(dialog);
+        await expect(panel.row('Zoe Zephyr')).toBeVisible({timeout: 30_000});
+        await expect(panel.rows().first()).toContainText('Zoe Zephyr');
+        await expect(panel.row(PPN)).toHaveCount(0);
+        await expect(panel.rows()).toHaveCount(2);
 
         // A new version: the first contributor gets a typed affiliation
         // "Probe Institute"; "Create New Version" confirmed untouched

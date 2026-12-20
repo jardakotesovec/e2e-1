@@ -684,6 +684,77 @@ test.describe('Contributors & affiliations (U41)', () => {
         });
         await expect(reloaded.rows().nth(1)).toContainText('Alex Author');
 
+        // "A Preferred Public Name" (Fields "Preferred Public Name"; Rules 3,
+        // 5, 6, 7; footnote s2): the added contributor, first in the saved
+        // order, given "Dr. Ilse Moravec" in its "Edit" and saved.
+        const PPN = 'Dr. Ilse Moravec';
+        let panel = await reloaded.openEditPanel('Greta Zeta');
+        await reloaded.input('preferredPublicName', 'en').fill(PPN);
+        await reloaded.saveForm(panel);
+        // The row reads the Preferred Public Name in place of the given and
+        // family names (the positive read first, then the absence, taken on
+        // the same row title).
+        const firstTitle = reloaded.rows().first().locator('.listPanel__itemTitle');
+        await expect(firstTitle).toContainText(PPN, {timeout: 30_000});
+        await expect(firstTitle).not.toContainText('Greta');
+        await expect(firstTitle).not.toContainText('Zeta');
+        await expect(reloaded.rows()).toHaveCount(2);
+        await expect(reloaded.rows().nth(1)).toContainText('Alex Author');
+        // "Preview": "Full" and "Publication Lists" each open with the
+        // Preferred Public Name; "Abbreviated" still reads the added
+        // contributor's family name plus "et al.".
+        await reloaded.openPreview();
+        await expect(reloaded.previewValue('Full')).toHaveText(
+            `${PPN} (Author); Alex Author (Author)`
+        );
+        await expect(reloaded.previewValue('Publication Lists')).toHaveText(
+            new RegExp(`^${escapeRegExp(`${PPN} (Author)`)}`)
+        );
+        await expect(reloaded.previewValue('Abbreviated')).toHaveText('Zeta et al.');
+        await reloaded.closePreview();
+        // "Order": the row's arrows are named by the Preferred Public Name
+        // (accessible names); the given-and-family-name arrows are not
+        // drawn, bounded by the named ones and the other row's. The screen
+        // may remount on the publication refresh after the save and drop
+        // ordering mode (see "Save Order" above): each bounded attempt
+        // (re-)enters it.
+        await expect(async () => {
+            if (!(await reloaded.saveOrderButton().isVisible())) {
+                await reloaded.orderButton().click({timeout: 2_000});
+            }
+            await expect(reloaded.moveUpButton(PPN)).toBeVisible({timeout: 5_000});
+        }).toPass({intervals: [1_000, 2_000], timeout: 60_000});
+        await expect(reloaded.moveDownButton(PPN)).toBeVisible();
+        await expect(reloaded.moveUpButton('Alex Author')).toBeVisible();
+        await expect(reloaded.moveUpButton('Greta Zeta')).toHaveCount(0);
+        await expect(reloaded.moveDownButton('Greta Zeta')).toHaveCount(0);
+        await reloaded.cancelOrderButton().click();
+        await expect(reloaded.orderButton()).toBeVisible({timeout: 30_000});
+        // "Delete": the confirmation names the Preferred Public Name;
+        // "Cancel" keeps the row.
+        await reloaded.rowDeleteButton(PPN).click();
+        const ppnConfirm = reloaded.deleteContributorDialog();
+        await expect(ppnConfirm).toBeVisible({timeout: 30_000});
+        await expect(ppnConfirm).toContainText(
+            `Are you sure you want to remove ${PPN} as a contributor? This action can not be undone.`
+        );
+        await ppnConfirm.getByRole('button', {name: 'Cancel', exact: true}).click();
+        await expect(ppnConfirm).toHaveCount(0, {timeout: 30_000});
+        await expect(reloaded.row(PPN)).toBeVisible();
+        await expect(reloaded.rows()).toHaveCount(2);
+        // Its "Edit": Given Name and Family Name still hold the names; the
+        // box emptied and saved, the row reads the given and family names
+        // again (the Preferred Public Name gone from every row).
+        panel = await reloaded.openEditPanel(PPN);
+        await expect(reloaded.input('givenName', 'en')).toHaveValue('Greta');
+        await expect(reloaded.input('familyName', 'en')).toHaveValue('Zeta');
+        await expect(reloaded.input('preferredPublicName', 'en')).toHaveValue(PPN);
+        await reloaded.input('preferredPublicName', 'en').fill('');
+        await reloaded.saveForm(panel);
+        await expect(firstTitle).toContainText('Greta Zeta', {timeout: 30_000});
+        await expect(reloaded.row(PPN)).toHaveCount(0);
+        await expect(reloaded.rows()).toHaveCount(2);
+
         // "A new version": the first contributor's "Edit" gets a typed
         // affiliation "Probe Institute"; "Create New Version" confirmed
         // unchanged: the new version's "Contributors" lists the same rows in
@@ -691,7 +762,7 @@ test.describe('Contributors & affiliations (U41)', () => {
         // Contact" badge on the submitting author's row, and "Probe
         // Institute" under "Affiliations" in the first contributor's "Edit"
         // (Rule 1; Fields; the row's own line is A1, not read).
-        let panel = await reloaded.openEditPanel('Greta Zeta');
+        panel = await reloaded.openEditPanel('Greta Zeta');
         await reloaded.addTypedAffiliation(panel, 'Probe Institute');
         await reloaded.saveForm(panel);
         const version = await createNewVersion(page);
