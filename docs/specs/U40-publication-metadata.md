@@ -1194,8 +1194,10 @@ Left out of the scenarios above, by reason:
     opening again under it; Rule 7b)
   - A24 (the Creative Commons badge loaded from Creative Commons'
     website, broken where that website cannot be reached; Rule 15)
-  - A25 (Bold or Italic pressed after a typed space in "License Terms",
-    the rest of the word landing at the start of the box; Settings)
+  - A25 (Bold or Italic pressed after a typed space in a rich-text box,
+    "License Terms", "Abstract" or a review's competing-interests
+    statement among them, the rest of the word landing at the start of
+    the box; Settings)
   - A26 (the "Other license URL" address box without a name for a screen
     reader; Settings)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
@@ -1239,7 +1241,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-28; A16, A17 and the
-retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09), unreviewed unless an entry notes otherwise;
+retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to every rich-text box tried 2026-12-20), unreviewed unless an entry notes otherwise;
 the team settles them on spec review. The summary
 is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
 and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1256,7 +1258,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OPS3](#ops3) | In French a preprint server shows the Author's "posted" banner and the Copyright Holder and Copyright Year descriptions as raw codes | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A23](#a23) | Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [OMP6](#omp6) | Subjects on a press with Thema: a category's heading typed in full is not listed, so it is kept as free text or cannot be added | 🐞 | minor | — |
-| [A25](#a25) | "License Terms": Bold or Italic pressed after a typed space puts the word's first letter at the caret and the rest at the start of the box | 🐞 | user-visible | — |
+| [A25](#a25) | A rich-text box (License Terms, Abstract, a review's competing-interests statement …): Bold or Italic pressed after a typed space puts the word's first letter at the caret and the rest at the start of the box | 🐞 | user-visible | — |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished and declined included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A17](#a17) | The Author's Contributors page offers "Add Contributor", "Edit", "Delete" and "Order" on a new version of a published item; whether a save there is kept is untried | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled article keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-10-07 — seen live |
@@ -1521,20 +1523,31 @@ image.
 Basis: probe, 2026-11-30. <sup>f-a24</sup>
 
 <a id="a25"></a>
-**A25 — "License Terms": Bold or Italic pressed after a typed space sends the rest of the word to the start of the box** · 🐞 · user-visible.
-A manager types into "License Terms" (Settings › Distribution ›
-License), ends with a space, presses "Bold" or "Italic" in the box's
-toolbar (or Ctrl+B) and types a word. The word should appear, formatted,
-where the caret was. Only its first letter does: the caret then jumps to
-the start of the box, and the rest of the word lands there unformatted.
-"Existing text. " followed by Bold and "word" reads "ordExisting text.
-**w**". Save keeps the text as it stands, and readers see it (Rule 15).
-Without the space before the press, or in an empty box, the word lands
-formatted where it is typed, and typing fast or slowly makes no
-difference. "Page Footer" (Settings › Website › Appearance › Setup)
-does the same: both are the rich-text box the Settings pages share, and
-the other Settings boxes were not tried.
-Basis: probe, 2026-12-09. <sup>f-a25</sup>
+**A25 — A rich-text box: Bold or Italic pressed after a typed space sends the rest of the word to the start of the box** · 🐞 · user-visible.
+A manager types into a rich-text box (a text box with its own toolbar
+of "Bold", "Italic" and other buttons), "License Terms" on Settings ›
+Distribution › License for one, ends with a space, presses "Bold" or
+"Italic" in the box's toolbar (or Ctrl+B) and types a word. The word
+should appear, formatted, where the caret was. Only its first letter
+does: the caret then jumps to the start of the box, and the rest of the
+word lands there unformatted. "Existing text. " followed by Bold and
+"word" reads "ordExisting text. **w**". Pressing Bold again after the
+word does not end the bold: "I am ", Bold, "not", Bold, " ", Italic,
+"aware", Italic, " of any." reads "**ot *aware* of any.I** am **n**".
+Save keeps the text as it stands, and readers see it under "License"
+on a published item's page (Rule 15). Without a space at the end of the
+text before the press (a space typed in the middle of the text does not
+count), or in an empty box, the word lands formatted where it is typed,
+and typing fast or slowly makes no difference. Every other box of this
+kind that was tried does the same: "Page Footer" (Settings › Website ›
+Appearance › Setup), "Abstract" on the Publication area's "Title &
+Abstract" page, and, on a journal or press, "Competing Interests" under
+Settings › Workflow › Review › "Reviewer Guidance" and the statement box
+of a review's "Modify Review" window
+([Reviewer assignment & management](U27-reviewer-assignment-and-management.md),
+its Rule 14b), whose saved statement reads the same way in "Review
+Details".
+Basis: probe, 2026-12-09; re-checked 2026-12-20. <sup>f-a25</sup>
 
 <a id="a26"></a>
 **A26 — The "Other license URL" address box has no name** · ❓ · minor.
@@ -3126,7 +3139,37 @@ is the Plugin Gallery list of fn-m. A lead from the code, not traced:
 puts the caret at the start, which fits a value handed back that no
 longer matches the editor's own content (the no-break space and the
 empty character the format press leaves at the caret). Kept check
-`shared/playwright/checks/U40/I1/i1.js`.
+`shared/playwright/checks/U40/I1/i1.js`. Re-probed 2026-12-20 on OJS
+`main` `01cb9bcfc1`, OMP `085e01ca76`, OPS `58e50592eb` (lib/pkp
+`9c2fa5dd11`, ui-library `f8f56a67`; the page's editor now reports
+TinyMCE 8.12.0, so the TinyMCE 7 of the lead above is dated, and the
+fault is unchanged), two runs each, a scratch context's manager, keys
+150 ms apart: "Existing text. " with Bold, Italic or Ctrl+B and "word"
+gave `<p>ordExisting text. <strong>w</strong></p>` (`<em>` for Italic)
+in "License Terms", "Page Footer", Reviewer Guidance "Competing
+Interests" (journal, press; `reviewerGuidance-competingInterests-control-en`),
+"Abstract" (all three; `titleAbstract-abstract-control-en`) and "Modify
+Review" › "Competing Interests" (journal, press;
+`reviewDetailsForm-competingInterests-control`); "I am" with no space,
+then Bold and "not", gave `I am<strong>not</strong>`; an empty box with
+Bold and "Hello" gave `<p><strong>Hello</strong></p>`; 0 ms and 600 ms
+between keys gave the same as 150 ms. Typed key by key, the space at
+the end of the box is held as `&nbsp;`, the first key after the press
+lands formatted with the caret then at offset 0, and the second Bold
+press after the jump leaves the rest inside `<strong>`. The in-order
+statement ("I am ", Bold, "not", Bold, " ", Italic, "aware", Italic,
+" of any.") was saved as
+`<p><strong>ot <em>aware</em> of any.I</strong> am <strong>n</strong></p>`
+by License Terms' Save (`PUT contexts/{id}`, 200; shown so under
+"License" on the published item's page, OJS `/article/view/{id}`, OMP
+`/catalog/book/{id}`, OPS `/preprint/view/{id}`), by Abstract's Save
+(`PUT publications/{id}`, 200; kept after a reload and in
+`publication_settings`) and by "Modify Review" › "Save Changes"
+(`POST reviewAssignments/{id}/review`, 200; stored in
+`review_assignments.competing_interests`, shown as "Competing
+Interests: ot aware of any.I am n" in "Review Details" on the same page
+and after a reload). No page error and no response of 400 or more.
+Kept check `shared/playwright/checks/U40/I1220/i1220.js`.
 
 <a id="fn-f-a26"></a>
 **f-a26 — A26 evidence.** Live-probed 2026-12-09 (the runs of fn-f-a25,

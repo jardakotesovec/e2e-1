@@ -504,7 +504,11 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       a "Competing Interests" group, "Declaration" with the radios "I do
       not have any competing interests" and "I may have competing
       interests (Specify below)"; the second opens a "Competing Interests"
-      box for the statement. The reviewer's answer is preset. On a request
+      box for the statement, in which Bold or Italic pressed after a
+      typed space sends all but the first letter of the next word to the
+      start of the box
+      ⚠ [→ Publication metadata A25](U40-publication-metadata.md#a25).
+      The reviewer's answer is preset. On a request
       with no answer neither radio is ticked, and a save that leaves both
       unticked records no answer. A saved change shows in the view window
       at once and adds or removes the row's badge (Rule 2).
