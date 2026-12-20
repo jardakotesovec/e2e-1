@@ -10,7 +10,7 @@
   - 3.4: none (code)
   - 3.3: none (code)
 - **Introduced** `pkp/pkp-lib#13028` for `pkp/pkp-lib#12922` · [c8a6694c74](https://github.com/pkp/pkp-lib/commit/c8a6694c7423a4dea5515aa9f6affdc46fd03abb) · 2026-07-27 · Kaitlin Newson (kaitlinnewson)
-- **Upstream** none found (2026-10-01)
+- **Upstream** pkp/pkp-lib#14078 (open), the team's copy of this issue (2026-12-19). Before it: none found (2026-10-01)
 - **Tracked in** spec U19 [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U19-oai-pmh.md#a16)
 - **Checked** 2026-10-01, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
