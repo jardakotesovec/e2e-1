@@ -603,9 +603,10 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       "Competing Interests" and the statement; <sup>i</sup>
     - under "Reviewer Files", read-only, the files they have uploaded on
       step 3 so far, newest first; a file they delete is gone from it; <sup>i</sup>
-    - once they have pressed "Save for Later" on step 3, the comment typed
-      in "For author and editor" and {OJS} "Recommendation {the one
-      picked}". <sup>i</sup>
+    - once they have pressed "Save for Later" on step 3, the comments
+      typed in "For author and editor" and "For editor" {OJS} / "For
+      editor only" {OMP}, {OJS} "Recommendation {the one picked}", and on
+      a review form the answers saved, under the form's title. <sup>i</sup>
 
     The dated line still reads "Request Accepted: …", and "Mark as
     Complete" stays disabled with the same message.
@@ -1776,6 +1777,7 @@ Left out of the scenarios above, by reason:
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
+  - scenario 21's fourth Reviewer's draft also holding "Check the second table." in "For editor" {OJS} / "For editor only" {OMP}, read under that heading in "Review Details", and a reviewer's draft saved on a review form reading its answers under the form's title there (Rule 14c) [incidental 2026-12-20]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -3614,6 +3616,17 @@ unanswered question was read on an "Extended text box" question; the
 revision's suites of 2026-12-18 read a "Single word text box" question
 empty on OJS (two runs) and OMP, the short-text display passing the
 API's empty value on so its "-" default never applies.
+Live-probed 2026-12-20 on OJS and OMP `main`, three runs each, by the
+Journal editor or Press editor and the assigned Section Editor or
+Series Editor (Rule 14c): after the reviewer typed both boxes, {OJS}
+chose "Accept Submission" and pressed "Save for Later", "Review
+Details" read both comments, "For editor I1220 draft editor-only
+comment." on OJS and "For editor only I1220 draft editor-only
+comment." on OMP under the "For author and editor" one, and {OJS}
+"Recommendation Accept Submission"; on a review form it read the saved
+answers under the form's title, and "Modify Review" opened with them;
+before the save it read both comments "-" and {OJS} "Recommendation -"
+beside the already given declaration and file.
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):
