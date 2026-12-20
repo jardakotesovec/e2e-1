@@ -1109,6 +1109,23 @@ async function pdfText(page, filePath) {
 }
 
 /**
+ * Type each answer into its single-word text box on the reviewer's step 3
+ * (`{question: answer}`): the box is the `.section` filtered by the
+ * question (its `<label>`), the input carrying no accessible name.
+ */
+async function fillReviewFormAnswers(wizard, answers) {
+    for (const [question, answer] of Object.entries(answers)) {
+        const box = wizard.step3Form
+            .locator('.section')
+            .filter({hasText: question})
+            .last()
+            .locator('input[type="text"][name^="reviewFormResponses"]');
+        await box.fill(answer);
+        await expect(box).toHaveValue(answer);
+    }
+}
+
+/**
  * Submit a review on a review form through the reviewer's own wizard: a
  * seeded `accepted` request opens on step 1 with "Save and continue"
  * (screen notes ccI27), step 2's "Continue to Step #3", then each text
@@ -1122,15 +1139,7 @@ async function submitFormReview(page, contextPath, submissionId, answers) {
     await wizard.saveAndContinueButton.click();
     await wizard.expectStep(2);
     await wizard.continueToStep3();
-    for (const [question, answer] of Object.entries(answers)) {
-        const box = wizard.step3Form
-            .locator('.section')
-            .filter({hasText: question})
-            .last()
-            .locator('input[type="text"][name^="reviewFormResponses"]');
-        await box.fill(answer);
-        await expect(box).toHaveValue(answer);
-    }
+    await fillReviewFormAnswers(wizard, answers);
     await wizard.submitReview();
     await wizard.expectCompleted();
 }
@@ -1434,6 +1443,7 @@ module.exports = {
     downloadReviewExport,
     pdfText,
     submitFormReview,
+    fillReviewFormAnswers,
     competingInterestsGroup,
     declarationRadio,
     typeCompetingInterests,

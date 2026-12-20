@@ -98,6 +98,7 @@ const {
     reviewerFilesNumber,
     uploadModifyReviewFile,
     reviewFormGroup,
+    reviewItemBlock,
     waitForJQueryIdle,
     waitForLegacyFormSettled,
 } = require('../pages/ReviewStagePages.js');
@@ -210,9 +211,21 @@ function historyLine(historyModal, label) {
 function formAnswerBox(wizard, question) {
     return wizard.step3Form
         .locator('div.section')
-        .filter({has: wizard.page.locator('label', {hasText: new RegExp(`^${question}\\*?$`)})})
+        .filter({has: wizard.page.locator('label', {hasText: new RegExp(`^${question}\\s*\\*?$`)})})
         .filter({hasNot: wizard.page.locator('div.section')})
         .locator('input[type="text"][name^="reviewFormResponses"]');
+}
+
+/**
+ * A review-form question's label on the reviewer's step 3 (with its "*"
+ * when the question is required), the innermost form section's own.
+ */
+function formQuestionLabel(wizard, question) {
+    return wizard.step3Form
+        .locator('div.section')
+        .filter({has: wizard.page.locator('label', {hasText: new RegExp(`^${question}\\s*\\*?$`)})})
+        .filter({hasNot: wizard.page.locator('div.section')})
+        .locator('label', {hasText: new RegExp(`^${question}\\s*\\*?$`)});
 }
 
 /** Text with every whitespace run removed, for reads across PDF text items. */
@@ -1573,7 +1586,8 @@ test.describe('reviewer-assignment', () => {
         const STRENGTHS = 'A clear argument.';
         const CONCERNS = 'Check the sample size.';
         // Scratch journal with an active review form of two text questions,
-        // "Strengths" included in the message to the author, "Concerns" not.
+        // "Strengths" required and included in the message to the author,
+        // "Concerns" neither.
         await ojsApi.createContext({
             tag,
             users: [
@@ -1586,7 +1600,7 @@ test.describe('reviewer-assignment', () => {
             reviewForms: [{
                 title: formTitle,
                 elements: [
-                    {question: 'Strengths', type: 'smalltextfield'},
+                    {question: 'Strengths', type: 'smalltextfield', required: true},
                     {question: 'Concerns', type: 'smalltextfield', included: false},
                 ],
             }],
@@ -1632,6 +1646,10 @@ test.describe('reviewer-assignment', () => {
         await wizard.expectStep(2);
         await wizard.continueToStep3();
         await expect(wizard.step3Form.getByRole('heading', {name: formTitle})).toBeVisible();
+        // The reviewer's own step 3 marks the required question with "*"
+        // and the other without: the control for the editor's window below.
+        await expect(formQuestionLabel(wizard, 'Strengths')).toHaveText(/^\s*Strengths\s*\*\s*$/);
+        await expect(formQuestionLabel(wizard, 'Concerns')).toHaveText(/^\s*Concerns\s*$/);
         await formAnswerBox(wizard, 'Strengths').fill(STRENGTHS);
         await formAnswerBox(wizard, 'Concerns').fill(CONCERNS);
         await wizard.chooseRecommendation('Accept Submission');
@@ -1712,16 +1730,36 @@ test.describe('reviewer-assignment', () => {
         await expect(fileMenu.getByRole('menuitem')).toHaveText(['More Information']);
         await closeRowMenu(editorPage, fileRow);
 
-        // The review form's XML files: "Cancel", then the second reviewer's
-        // "Read Review"; both XML entries download (after the first
+        // The review form's XML files: from that same window, both XML
+        // entries download (after the first
         // review's PDFs, A49; this review's PDF entries are never pressed,
         // A55). The author-only file lists "Strengths" with its answer and
         // leaves out "Concerns"; the full file lists both with their
         // answers.
+        // The form review, no "*": "Cancel", then the second Reviewer's
+        // "Read Review": "Strengths" followed by its answer and "Concerns"
+        // followed by its answer, with no "*" after either question though
+        // "Strengths" is required (the group read whole once settled; the
+        // reviewer's step 3, read above, showed "Strengths *": the control).
         await closeReviewDetails(editorPage, freeModal);
         const formModal = await openReviewDetails(editorPage, formRow);
         await awaitReviewDetailsSettled(formModal);
         await expect(formModal.getByText(STRENGTHS)).toBeVisible();
+        const answeredGroup = reviewFormGroup(formModal, formTitle);
+        await expect(answeredGroup).toHaveText(
+            new RegExp(
+                `^\\s*${formTitle}\\s*The questions this journal asks reviewers to answer\\.` +
+                    `\\s*Strengths\\s*${STRENGTHS.replace('.', '\\.')}` +
+                    `\\s*Concerns\\s*${CONCERNS.replace('.', '\\.')}\\s*$`
+            )
+        );
+        await expect(reviewItemBlock(formModal, 'Strengths')).toHaveText(
+            new RegExp(`^\\s*Strengths\\s*${STRENGTHS.replace('.', '\\.')}\\s*$`)
+        );
+        await expect(reviewItemBlock(formModal, 'Concerns')).toHaveText(
+            new RegExp(`^\\s*Concerns\\s*${CONCERNS.replace('.', '\\.')}\\s*$`)
+        );
+        await expect(answeredGroup).not.toContainText('*');
         const xmlOf = async (label) => {
             const download = await downloadExport(formModal, label);
             expect(download.suggestedFilename()).toMatch(/\.xml$/i);
@@ -2595,6 +2633,10 @@ test.describe('reviewer-assignment', () => {
         const third = `revc${tag}`;
         const drafter = `revd${tag}`;
         const declarer = `reve${tag}`;
+        const formDrafter = `revf${tag}`;
+        const formTitle = `Form ${tag}`;
+        const STRENGTHS = 'A clear argument.';
+        const CONCERNS = 'Check the sample size.';
         const declaredStatement = "I advised the author's doctoral thesis.";
         const FIRST_NOTES = 'first-notes.pdf';
         const SECOND_NOTES = 'second-notes.pdf';
@@ -2602,6 +2644,7 @@ test.describe('reviewer-assignment', () => {
         const policy = `Disclose any competing interests ${tag}.`;
         const statement = 'I co-authored a paper with the author.';
         const draftComment = 'The methods need a second look.';
+        const draftPrivateComment = 'Check the second table.';
         const draftRecommendation = 'Revisions Required';
         const ciLogLine = 'The following was modified in this review: Reviewer Competing Interests.';
         const recLogLine = 'The following was modified in this review: Reviewer Recommendation.';
@@ -2611,7 +2654,10 @@ test.describe('reviewer-assignment', () => {
         // any competing interests", the second and third requests stay
         // unanswered, and the fourth Reviewer's request is accepted and
         // drafted on screen below (no scenario key seeds a "Save for Later"
-        // draft). The policy is emptied on screen, as the scenario does.
+        // draft). The journal's one active review form has two text
+        // questions, "Strengths" and "Concerns" (as in S10); the sixth
+        // Reviewer's request carries it. The policy is emptied on screen, as
+        // the scenario does.
         await ojsApi.createContext({
             tag,
             users: [
@@ -2622,8 +2668,16 @@ test.describe('reviewer-assignment', () => {
                 {username: third, roles: ['externalReviewer']},
                 {username: drafter, roles: ['externalReviewer']},
                 {username: declarer, roles: ['externalReviewer']},
+                {username: formDrafter, roles: ['externalReviewer']},
             ],
             review: {competingInterests: {en: policy}},
+            reviewForms: [{
+                title: formTitle,
+                elements: [
+                    {question: 'Strengths', type: 'smalltextfield', required: true},
+                    {question: 'Concerns', type: 'smalltextfield', included: false},
+                ],
+            }],
         });
         const {submissionId} = await seedInReview(ojsApi, tag, {
             context: tag,
@@ -2634,12 +2688,14 @@ test.describe('reviewer-assignment', () => {
                 {username: third, status: 'invited'},
                 {username: drafter, status: 'invited'},
                 {username: declarer, status: 'invited'},
+                {username: formDrafter, status: 'invited', reviewForm: formTitle},
             ],
         });
 
         // The fourth Reviewer, signed in: step 1 answers "I do not have any
         // competing interests" and accepts; step 3 takes the comment for
-        // author and editor and a "Recommendation", then "Save for Later".
+        // author and editor, the one "For editor" and a "Recommendation",
+        // then "Save for Later".
         const drafterPage = await (await asUser(drafter)).newPage();
         const wizard = new ReviewWizardPage(drafterPage, tag);
         await wizard.goto(submissionId);
@@ -2649,6 +2705,7 @@ test.describe('reviewer-assignment', () => {
         await wizard.accept();
         await wizard.continueToStep3();
         await wizard.typeComments(draftComment);
+        await wizard.typePrivateComments(draftPrivateComment);
         await wizard.chooseRecommendation(draftRecommendation);
         await wizard.saveForLater();
 
@@ -2674,6 +2731,23 @@ test.describe('reviewer-assignment', () => {
         await expect(declarerWizard.reviewerFileRows()).toHaveText([new RegExp(SECOND_NOTES.replace('.', '\\.'))]);
         await declarerPage.close();
 
+        // The sixth Reviewer, signed in, on the review form: step 1 answers
+        // "I do not have any competing interests" and accepts; step 3
+        // answers "Strengths" and "Concerns", then "Save for Later".
+        const formDrafterPage = await (await asUser(formDrafter)).newPage();
+        const formWizard = new ReviewWizardPage(formDrafterPage, tag);
+        await formWizard.goto(submissionId);
+        await formWizard.expectStep(1);
+        await formWizard.noCompetingInterestsRadio.check();
+        await expect(formWizard.noCompetingInterestsRadio).toBeChecked();
+        await formWizard.accept();
+        await formWizard.continueToStep3();
+        await expect(formWizard.step3Form.getByRole('heading', {name: formTitle})).toBeVisible({timeout: 30_000});
+        await formAnswerBox(formWizard, 'Strengths').fill(STRENGTHS);
+        await formAnswerBox(formWizard, 'Concerns').fill(CONCERNS);
+        await formWizard.saveForLater();
+        await formDrafterPage.close();
+
         const managerPage = await (await asUser(manager)).newPage();
         const workflow = new WorkflowPage(managerPage, tag);
         await workflow.gotoEditorial(submissionId);
@@ -2682,6 +2756,7 @@ test.describe('reviewer-assignment', () => {
         const thirdRow = workflow.panelRow('Reviewers', third);
         const draftRow = workflow.panelRow('Reviewers', drafter);
         const declarerRow = workflow.panelRow('Reviewers', declarer);
+        const formDraftRow = workflow.panelRow('Reviewers', formDrafter);
         const badge = (r) => statusCell(r).getByText('Competing Interests', {exact: true});
         const ciLogRows = (log) => log.getByRole('row').filter({hasText: ciLogLine});
 
@@ -2805,17 +2880,21 @@ test.describe('reviewer-assignment', () => {
         await closeSideWindow(recLog);
 
         // A reviewer's saved draft: the fourth Reviewer's "Review Details"
-        // reads "Request Accepted: {date and time}", the draft's comment,
-        // recommendation and declaration, and "Mark as Complete" disabled
-        // beside the incomplete message.
+        // reads "Request Accepted: {date and time}", the draft's two
+        // comments under their headings, its recommendation and declaration,
+        // and "Mark as Complete" disabled beside the incomplete message.
         await expect(statusTitle(draftRow)).toHaveText('Request Accepted');
         const draftModal = await openReviewDetailsFromMenu(managerPage, draftRow);
         await expect(datedLine(draftModal, 'Request Accepted')).toHaveText(
             new RegExp(`^Request Accepted:\\s*${DATE_TIME}$`)
         );
         await expect(reviewerCommentsGroup(draftModal)).toContainText(
-            new RegExp(`For author and editor\\s*${draftComment.replace('.', '\\.')}`)
+            new RegExp(
+                `For author and editor\\s*${draftComment.replace('.', '\\.')}\\s*` +
+                    `For editor\\s*${draftPrivateComment.replace('.', '\\.')}`
+            )
         );
+        await expect(draftModal.getByRole('heading', {name: 'For editor', exact: true})).toBeVisible();
         await expect(recommendationValue(draftModal)).toHaveText(draftRecommendation);
         await expect(competingInterestsGroup(draftModal)).toHaveText(
             /^\s*Competing Interests\s*Declaration\s*I do not have any competing interests\s*$/
@@ -2859,6 +2938,38 @@ test.describe('reviewer-assignment', () => {
         await expect(statusTitle(draftRow)).toHaveText('Review Submitted', {timeout: 30_000});
         await expect(statusCell(draftRow)).toContainText(draftRecommendation);
         await expect(draftRow.getByRole('button', {name: 'Read Review', exact: true})).toBeVisible();
+
+        // A reviewer's saved draft on a review form: the sixth Reviewer's
+        // "Review Details" reads "Request Accepted: {date and time}", the
+        // form's title in place of the comment blocks, with both answers
+        // under their questions, and no "Reviewer Comments" heading or
+        // comment block (the fourth Reviewer's window, read the same way,
+        // showed that group: the control; the form's group in this settled
+        // window the positive read).
+        await expect(statusTitle(formDraftRow)).toHaveText('Request Accepted');
+        const formDraftModal = await openReviewDetailsFromMenu(managerPage, formDraftRow);
+        await expect(datedLine(formDraftModal, 'Request Accepted')).toHaveText(
+            new RegExp(`^Request Accepted:\\s*${DATE_TIME}$`)
+        );
+        const draftFormGroup = reviewFormGroup(formDraftModal, formTitle);
+        await expect(draftFormGroup).toBeVisible({timeout: 30_000});
+        await expect(draftFormGroup).toHaveText(
+            new RegExp(
+                `^\\s*${formTitle}\\s*The questions this journal asks reviewers to answer\\.` +
+                    `\\s*Strengths\\s*${STRENGTHS.replace('.', '\\.')}` +
+                    `\\s*Concerns\\s*${CONCERNS.replace('.', '\\.')}\\s*$`
+            )
+        );
+        await expect(reviewItemBlock(formDraftModal, 'Strengths')).toHaveText(
+            new RegExp(`^\\s*Strengths\\s*${STRENGTHS.replace('.', '\\.')}\\s*$`)
+        );
+        await expect(reviewItemBlock(formDraftModal, 'Concerns')).toHaveText(
+            new RegExp(`^\\s*Concerns\\s*${CONCERNS.replace('.', '\\.')}\\s*$`)
+        );
+        await expect(reviewerCommentsGroup(formDraftModal)).toHaveCount(0);
+        await expect(formDraftModal.getByRole('heading', {name: 'Reviewer Comments'})).toHaveCount(0);
+        await expect(formDraftModal.getByText('For author and editor')).toHaveCount(0);
+        await closeReviewDetails(managerPage, formDraftModal);
 
         // The unanswered request: its "Review Details" group reads
         // "Declaration" over "-" (the window's "Request Sent:" line the
@@ -2924,8 +3035,7 @@ test.describe('reviewer-assignment', () => {
 
         // The upload on the reviewer's step 3: the fifth Reviewer opens the
         // request with "Finish review" and reaches step 3: "Reviewer Files"
-        // lists "editor-notes.pdf" first, above "second-notes.pdf", with the
-        // same row controls as the reviewer's own "second-notes.pdf".
+        // lists "editor-notes.pdf" first, above "second-notes.pdf".
         const stepPage = await declarerContext.newPage();
         const assignments = new ReviewerAssignmentsPage(stepPage, tag);
         await assignments.goto('actionRequired');
@@ -2940,13 +3050,6 @@ test.describe('reviewer-assignment', () => {
             new RegExp(EDITOR_NOTES.replace('.', '\\.')),
             new RegExp(SECOND_NOTES.replace('.', '\\.')),
         ]);
-        const ownControls = await stepWizard.reviewerFileActions(stepWizard.reviewerFileRow(SECOND_NOTES));
-        const ownLinks = ownControls.getByRole('link');
-        await expect(ownLinks.first()).toBeVisible();
-        const ownNames = (await ownLinks.allInnerTexts()).map((t) => t.trim());
-        expect(ownNames.length).toBeGreaterThan(0);
-        const editorControls = await stepWizard.reviewerFileActions(stepWizard.reviewerFileRow(EDITOR_NOTES));
-        await expect(editorControls.getByRole('link')).toHaveText(ownNames);
         await stepPage.close();
 
         // The policy emptied on Settings › Workflow › Review, "Reviewer

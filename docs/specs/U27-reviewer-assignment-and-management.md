@@ -400,7 +400,8 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     both comment blocks, and no "Reviewer Comments" heading shows: the
     form's title, the line "The questions this journal asks reviewers to
     answer." ([OMP6](#omp6) on a press) and each question with its
-    answer. A "Drop-down box"
+    answer. No question is marked "*" here, whether or not the reviewer
+    had to answer it. A "Drop-down box"
     question the reviewer left blank reads there as the question's first
     option ⚠ [A57](#a57). The "Reviewer Files" group follows, read-only:
     the files the reviewer attached and any an editor added in "Modify
@@ -864,9 +865,10 @@ under the prompt "Record the response on behalf of the reviewer". Submit
   is logged at once, saved or not, as 'Revision "{file}" was uploaded for
   file {N}.' under the editor's name. On a request whose review is not
   submitted, that file also shows in the reviewer's own "Reviewer Files"
-  on step 3 of their review, first in the list, with the same row
-  controls as their own files
-  ([→ the reviewer's step 3](U28-reviewers-review.md#step-3)). {OJS}
+  on step 3 of their review, first in the list
+  ([→ the reviewer's step 3](U28-reviewers-review.md#step-3)); its
+  "Edit" and "Delete" refuse the reviewer
+  ⚠ [→ Reviewer's review A24](U28-reviewers-review.md#a24). {OJS}
   Changing the recommendation on the reviewer's behalf runs through this
   window. <sup>i</sup>
 - **Submitting a review for the reviewer** (Rule 14d) → the same rows
@@ -976,8 +978,8 @@ journal with throwaway accounts: a Journal Manager who also holds the
 Reviewer role and a reviewer pool past thirty (2), a fresh address (3), a
 user to enroll (4), an editor whose notices no other test reads (5),
 reviewers whose mailbox and task list are read (6, 7, 9, 11), an active
-review form (9, 10), a recommendation switched off (16), a review setup
-of the journal's own (20) and a competing-interests policy (21). Every
+review form (9, 10, 21), a recommendation switched off (16), a review
+setup of the journal's own (20) and a competing-interests policy (21). Every
 other scenario, scenario 16 on a press and scenario 20's control, runs on
 the seeded journal with ready accounts and scratch submissions. Each email
 is read in the mailbox of the
@@ -1302,10 +1304,10 @@ are in the footnote. <sup>s</sup>
     made without a review form, with both comment blocks and the file
     "reviewer-report.pdf" the reviewer attached, on a round where a second
     Reviewer submitted a review on a review form of two text questions:
-    "Strengths", ticked "Included in message to author" and answered "A
-    clear argument.", and "Concerns", not ticked and answered "Check the
-    sample size.", and a third Reviewer's request on the same form is
-    unanswered.
+    "Strengths", required, ticked "Included in message to author" and
+    answered "A clear argument.", and "Concerns", not required, not ticked
+    and answered "Check the sample size.", and a third Reviewer's request
+    on the same form is unanswered.
 
     - **"Download Review Form"**: open it and fetch "Author-Only Sections
       Displayed (PDF)" and "Editor Form Shows All Review Sections (PDF)":
@@ -1315,8 +1317,13 @@ are in the footnote. <sup>s</sup>
     - **"Reviewer Files"**: the group lists "reviewer-report.pdf". Press
       its name: the file downloads. Open its row's "More Actions": it holds
       one entry, "More Information".
-    - **The review form's XML files**: press "Cancel", then the second
-      Reviewer's "Read Review" in the Reviewers panel. Open "Download Review Form" and fetch
+    - **The form review, no "*"**: press "Cancel", then the second
+      Reviewer's "Read Review" in the Reviewers panel: the window shows
+      "Strengths" followed by "A clear argument." and "Concerns" followed
+      by "Check the sample size.", with no "*" after either question,
+      though "Strengths" is required.
+    - **The review form's XML files**: in the same window open "Download
+      Review Form" and fetch
       "Author-Only Sections Displayed (XML)" and "Editor Form Shows All
       Review Sections (XML)": both download. The author-only file lists
       "Strengths" with "A clear argument." and leaves out "Concerns"; the
@@ -1587,18 +1594,24 @@ App-specific:
 21. **A journal that asks about competing interests**
 
     Given: Journal Manager, on a round of a journal whose "Competing
-    Interests" policy is set, where one Reviewer submitted a review
-    answering "I do not have any competing interests", a second and a third
-    Reviewer's requests are unanswered, and a fourth Reviewer accepted the
-    request answering "I do not have any competing interests" on step 1 of
-    their review, then typed "The methods need a second look." in "For
-    author and editor" on step 3 ({OJS}: and picked a "Recommendation") and
-    pressed "Save for Later", and a fifth Reviewer accepted the request
-    choosing "I may have competing interests" on step 1 with the statement
-    "I advised the author's doctoral thesis.", then on step 3 uploaded
+    Interests" policy is set and which has an active review form of two
+    text questions, "Strengths" and "Concerns", where one Reviewer
+    submitted a review answering "I do not have any competing interests",
+    a second and a third Reviewer's requests are unanswered, a fourth
+    Reviewer accepted the request answering "I do not have any competing
+    interests" on step 1 of their review, then typed "The methods need a
+    second look." in "For author and editor" and "Check the second table."
+    in "For editor" {OJS} / "For editor only" {OMP} on step 3 ({OJS}: and
+    picked a "Recommendation") and pressed "Save for Later", a fifth
+    Reviewer accepted the request choosing "I may have competing
+    interests" on step 1 with the statement "I advised the author's
+    doctoral thesis.", then on step 3 uploaded
     "first-notes.pdf" and "second-notes.pdf" under "Reviewer Files" and
     deleted "first-notes.pdf", typing nothing and pressing no "Save for
-    Later".
+    Later", and a sixth Reviewer, whose request carries that review form,
+    accepted it answering "I do not have any competing interests" on step
+    1, then typed "A clear argument." under "Strengths" and "Check the
+    sample size." under "Concerns" on step 3 and pressed "Save for Later".
 
     - **The submitted review**: its row reads "Review Submitted" with no
       "Competing Interests" badge. Press "Read Review": a "Competing
@@ -1640,8 +1653,9 @@ App-specific:
     - **A reviewer's saved draft**: open the fourth Reviewer's "More
       Actions" › "Review Details": the dated line reads "Request Accepted:
       {date and time}", "For author and editor" reads "The methods need a
-      second look.", {OJS} the "Reviewer Recommendation" group reads
-      "Recommendation {the one picked}", the "Competing Interests" group's
+      second look.", "For editor" {OJS} / "For editor only" {OMP} reads
+      "Check the second table.", {OJS} the "Reviewer Recommendation" group
+      reads "Recommendation {the one picked}", the "Competing Interests" group's
       "Declaration" reads "I do not have any competing interests", and
       "Mark as Complete" sits disabled beside "This review is incomplete and
       cannot be marked as complete yet.". Press "Modify Review" and confirm:
@@ -1653,6 +1667,12 @@ App-specific:
       Manager's name}". Press "Cancel": the row, "Request Accepted"
       before, reads "Review Submitted" ({OJS}: with the recommendation)
       with "Read Review".
+    - **A reviewer's saved draft on a review form**: open the sixth
+      Reviewer's "More Actions" › "Review Details": the dated line reads
+      "Request Accepted: {date and time}", the form's title shows in place
+      of the comment blocks, with no "Reviewer Comments" heading, and
+      under it "Strengths" reads "A clear argument." and "Concerns" reads
+      "Check the sample size.". Press "Cancel".
     - **The unanswered request**: open the second Reviewer's "More Actions"
       › "Review Details": its "Competing Interests" group's "Declaration"
       reads "-". Press "Cancel".
@@ -1676,8 +1696,10 @@ App-specific:
       Journal Manager.
     - **The upload on the reviewer's step 3**: fifth Reviewer: sign in,
       open the request with "Finish review" and go to step 3: "Reviewer
-      Files" lists "editor-notes.pdf" first, above "second-notes.pdf", with
-      the same row controls as the reviewer's own "second-notes.pdf".
+      Files" lists "editor-notes.pdf" first, above "second-notes.pdf". Its
+      row's controls are not checked: the "Edit" and "Delete" it offers
+      the reviewer refuse them
+      ⚠ [→ Reviewer's review A24](U28-reviewers-review.md#a24).
     - **The policy emptied**: Journal Manager: on Settings › Workflow ›
       Review, "Reviewer Guidance", empty "Competing Interests" and save it.
       Back on the submission's review stage, the first Reviewer's row still
@@ -1777,7 +1799,6 @@ Left out of the scenarios above, by reason:
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
-  - scenario 21's fourth Reviewer's draft also holding "Check the second table." in "For editor" {OJS} / "For editor only" {OMP}, read under that heading in "Review Details", and a reviewer's draft saved on a review form reading its answers under the form's title there (Rule 14c) [incidental 2026-12-20]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -3627,6 +3648,14 @@ comment." on OMP under the "For author and editor" one, and {OJS}
 answers under the form's title, and "Modify Review" opened with them;
 before the save it read both comments "-" and {OJS} "Recommendation -"
 beside the already given declaration and file.
+Live-probed 2026-12-20 on OJS and OMP `main`, two runs each (Rule 14a,
+a review submitted on a form of six required questions, one per item
+type, an optional one and a required one not included for authors):
+the window read the form's title, the line under it, then each
+question followed directly by its answer, with no "*" after any
+question, required or not; the author's "Read Review" window of the
+same review marks the required ones (*Review stage & rounds* Rule 15).
+Kept script `shared/playwright/checks/U26/I1220/i1220.js`.
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):
@@ -3903,7 +3932,8 @@ reviewer seeded `accepted` who submits the review on their own screen with
 both comment blocks, and a second throwaway reviewer seeded `invited`
 without a review form, whose request's Review Details is opened. 10: a
 scratch journal with `reviewForms[]` holding one active form of two
-`smalltextfield` elements, the second `included: false`, and two
+`smalltextfield` elements, the first `required: true`, the second
+`included: false`, and two
 throwaway `externalReviewer` accounts seeded `accepted`, each submitting
 the review on their own screen: the first without a review form, filling
 both comment blocks (a review seeded `completed` with `comments` carries
@@ -3958,12 +3988,16 @@ any competing interests" answer, scenarios.md `reviewRounds[]`), a
 second and a third seeded `invited` (the third for the bullet of each app
 that submits a review for the reviewer), and a fourth seeded `invited`
 who signs in, accepts on step 1 with "I do not have any competing
-interests", types the comment on step 3, {OJS} picks a recommendation, and
+interests", types both comments on step 3, {OJS} picks a recommendation, and
 presses "Save for Later" (the wizard is *Reviewer's review*; no scenario
 key seeds a draft), and a fifth seeded `invited` who signs in, accepts on
 step 1 with "I may have competing interests" and the statement (no
 scenario key seeds a declared statement), uploads the two files on step 3
-and deletes the first, with no "Save for Later"; the editor's
+and deletes the first, with no "Save for Later", and a sixth seeded
+`invited` with `reviewForm` naming the journal's one active form, from
+`reviewForms[]` with two `smalltextfield` elements as in 10, who signs
+in, accepts on step 1 with "I do not have any competing interests",
+answers both questions on step 3 and presses "Save for Later"; the editor's
 "editor-notes.pdf" is uploaded in "Modify Review" on screen; the policy is emptied on screen in "Reviewer
 Guidance" (the screen is *Review setup & review forms*).
 Claim check 2026-08-02: scenario 1 driven end-to-end as a Section
