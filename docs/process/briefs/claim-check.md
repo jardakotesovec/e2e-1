@@ -8,7 +8,7 @@
 {{checklist_path}}     .reports/{{feature}}/claims.txt, from `node docs/process/lint/lint-spec.mjs --claims {{spec_path}}`
 {{agent}}              PROBE_AGENT, e.g. ccK2 (outputs land in .reports/{{feature}}/{{agent}}/)
 {{tag_prefix}}         scratch tag prefix, e.g. u03k2
-{{fleet_json}}         .reports/{{feature}}/fleet.json
+{{fleet_json}}         .reports/{{feature}}/fleet.json, and the prepared fleet.json of every other line or dataset fleet the chunk's lines name (a 3.5 claim, a dataset user or submission); a line no fleet serves is named here as left undriven
 {{concurrent_agents}}  the other checker(s) on the fleets at the same time and their chunks, or "none"
 {{report_path}}        .reports/{{feature}}/cc-{{chunk}}.md
 {{frame}}              docs/process/briefs/frame.md, pasted verbatim

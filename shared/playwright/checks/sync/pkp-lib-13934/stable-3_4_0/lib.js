@@ -1,8 +1,9 @@
 // Shared helpers for rr1202b (pkp-lib#13933 round 2, stable-3_4_0, dataset fleet 5).
 const path = require('path');
 const fs = require('fs');
-const {chromium} = require(path.join('/home/e2e/pkp-e2e/node_modules/@playwright/test'));
-const fleet = JSON.parse(fs.readFileSync('/home/e2e/pkp-e2e/.reports/rr34/fleet.json', 'utf8'));
+const ROOT = path.resolve(__dirname, '../../../../../..');
+const {chromium} = require('@playwright/test');
+const fleet = JSON.parse(fs.readFileSync(path.join(ROOT, '.reports/rr34/fleet.json'), 'utf8'));
 const ASSETS = path.resolve(__dirname, '../assets');
 const OUT = path.resolve(__dirname, '..');
 const BASE_BUILD = {
