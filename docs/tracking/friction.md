@@ -13,3 +13,4 @@ Facts only, the same quarantine as everywhere else (nothing
 security-shaped, no credentials).
 
 ## Entries
+2026-12-21 · sync · regression reader rr13995a · two reruns of a seeding walk: `createSubmission({issue: {volume, number, year}})` on a scratch journal 400s unless `createContext` was given a matching `issues: [{…, published: true}]`, and `ProfilePage.js` exports `{ProfilePage}` (a named export) while the Probe kit section shows no page-object require · a line in patterns.md "Probe kit" (or the scenarios doc beside `issue`) naming both: the context needs its `issues[]`, page objects are named exports

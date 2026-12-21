@@ -58,6 +58,10 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
 
 ## Read log
 
+- **2026-12-21 — PR review round 1 of pkp/pkp-lib#13995 into `ore` (VM s1; `main`'s half in `upstream-sync.md`): bozana `13995-ore`: pkp-lib#14095 `80f9558a0b` on `f09af4d2f5` (the same patch as #14094), ojs#6310 `104e9cbfac` on `0a5beda7d3` (the tip; googleScholar `f92570ef41..02edef6513`: `67f93d7` a translation merge, then #45). Nothing outstanding. Not merged; baselines not advanced.**
+  - Plugin-pointer checks: `checks/sync/ore/pkp-lib-13912/imports.php` on googleScholar at the head, 9 imports, none missing; no "Instantiation" line on the `ore` dataset fleet's server. `checks/sync/pkp-lib-14094/walk.js` on that fleet, head and tip: the same facts as on `main` at the head, neither entry nor tag at the tip. The ORE site's `surface.js` not run (the change is unmerged).
+  - CI at the heads [50854998280](https://github.com/pkp-e2e-bot/e2e/actions/runs/50854998280) (`--line ore`) 3/3 green. Companion `13995-ore` `87ae297ad` (`lines/ore` U20, U48: the `main` companion's edits applied): S4 2/2 on the ore line at the heads; CI [50859473325](https://github.com/pkp-e2e-bot/e2e/actions/runs/50859473325) 3/3 green.
+
 - **2026-12-21 (daily session, VM s3) — ojs `ore`, pkp-lib `ore` and ui-library `ore` unchanged since `42e067a82c` / `f09af4d2f5` / `fb3d9fdfb7`; no plugin pointer moved. Nothing to read; baselines stand.**
   - Runs: pkp/ojs hook at `42e067a82c` [50189285349](https://github.com/pkp/ojs/actions/runs/50189285349) green; nightly `ojs-ore` in [50784293692](https://github.com/pkp/e2e/actions/runs/50784293692) (pkp-e2e `3d9aee24a`, the ore tip) green. No dispatch: `lines/ore` unchanged today.
   - Carried from `main`: pkp/pkp-lib#13924 (the Body Text per language, ui-library#1079) is not on `ore`: `lines/ore` keeps U48 A14 whole, its first symptom included, though pkp-e2e#571 closes on `main`'s fix. pkp-lib#13764 (pkp-e2e#1199) not on `ore`: `LocaleMetadata` at `f09af4d2f5` is the faulty one. Other open rows unchanged.
