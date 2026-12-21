@@ -12,7 +12,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
  * A2 ❓, A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞, A10 ❓, A11 ❓, A12 ❓, A13 ❓,
- * A14 🐞, A16 🐞, A17 ❓, A18 🐞, OMP1 ✅ (the serial file).
+ * A14 🐞, A16 🐞, A17 ❓, A18 🐞, A19 🐞, A20 ❓, OMP1 ✅ (the serial file).
  *
  * Seeding (footnote s): every scenario runs on its own scratch press from
  * `POST scenarios/context` (`context.supportedLocales` for "UI", the
@@ -109,6 +109,13 @@ const mainHeading = (page) => page.locator('.pkp_structure_main h1').first();
 /** The language buttons of a Vue settings form (U07's SettingsForm). */
 const formLanguageButtons = (form) => form.form.locator('.pkpFormLocales button');
 const formLanguageButton = (form, label) => formLanguageButtons(form).filter({hasText: new RegExp(`^\\s*${label}\\s*$`)});
+
+/**
+ * The default theme's "Typography" radios on Settings › Website ›
+ * "Appearance" › "Theme", by value (language independent), narrowed by a
+ * selector suffix (`:checked`, `[value="notoSerif"]`).
+ */
+const typography = (page, narrow = '') => page.locator(`input[name="typography"]${narrow}`).first();
 
 /** The lines of the initials menu as `[text, ticked]` pairs, headings as `[text, 'heading']`. */
 const menuLines = (items) => items.map((i) => [i.text, i.heading ? 'heading' : i.ticked]);
@@ -223,6 +230,39 @@ test.describe('languages and locales', () => {
         await menu.choose('English', 'en');
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/dashboard`));
         expect(await pageLang(mp)).toMatch(/^en/);
+
+        // An unsaved change: "Noto Serif" (`notoSerif`) picked under
+        // "Typography" on "Appearance" › "Theme" and not saved; "français"
+        // reopens Website in French on "Appearance" › "Theme" with no
+        // question (the browser's dialogs recorded from the press to the
+        // French page's arrival), and "English" reopens it with the stored
+        // choice picked, not "Noto Serif" (Rules 20a, 20b; footnote s).
+        await tab.settings.goto('website');
+        await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/management/settings/website$`));
+        await expect(mp.locator('#theme-button:visible').first()).toHaveAttribute('aria-selected', 'true');
+        await expect(typography(mp, ':checked')).toHaveCount(1);
+        const storedType = await typography(mp, ':checked').getAttribute('value');
+        expect(storedType, 'the stored choice is another than "Noto Serif"').not.toBe('notoSerif');
+        await mp.getByRole('radio', {name: /^Noto Serif:/}).check();
+        await expect(typography(mp, '[value="notoSerif"]')).toBeChecked();
+        const asked = recordBrowserDialogs(mp);
+        try {
+            await menu.choose('français', 'fr_CA');
+            await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA/management/settings/website$`));
+            expect(await pageLang(mp)).toMatch(/^fr/);
+            await expect(mp.locator('#appearance-button').first()).toHaveAttribute('aria-selected', 'true');
+            await expect(mp.locator('#theme-button:visible').first()).toHaveAttribute('aria-selected', 'true');
+            await expect(typography(mp, '[value="notoSerif"]')).toBeAttached();
+        } finally {
+            asked.stop();
+        }
+        expect(asked.types, 'no question on leaving the unsaved change').toEqual([]);
+        await menu.choose('English', 'en');
+        await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/management/settings/website$`));
+        expect(await pageLang(mp)).toMatch(/^en/);
+        await expect(mp.locator('#theme-button:visible').first()).toHaveAttribute('aria-selected', 'true');
+        await expect(typography(mp, `[value="${storedType}"]`)).toBeChecked();
+        await expect(typography(mp, '[value="notoSerif"]')).not.toBeChecked();
 
         // French unticked: the visitor's French page opens in English with
         // no language in its address and no block; no "Change Language"
@@ -547,6 +587,9 @@ test.describe('languages and locales', () => {
             sidebar: ['languagetoggleblockplugin'],
             users: [person(manager, 'Mona', 'Manager', ['manager']), person(reader, 'Rita', 'Reader', ['reader'])],
         });
+        // The second press of the site: English alone under "UI", no account (footnote s).
+        const oneLanguage = `${tag}b`;
+        await ompApi.createContext({tag: oneLanguage, context: {supportedLocales: ['en']}});
         const vp = await newVisitor();
         const block = new LanguageBlock(vp);
 
@@ -615,6 +658,20 @@ test.describe('languages and locales', () => {
         await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA'}));
         expect(await pageLang(vp)).toMatch(/^fr/);
         await expect(vp.locator('#navigationUser')).not.toContainText(reader);
+
+        // A one-language press's address with its language: the second
+        // press's `/en/about` forwards to its bare `/about` (A19: what the
+        // server's log writes for this visit is the register's, never read
+        // here); the first press's home, bare, then opens in English, "en"
+        // in its address, where it opened French a moment ago (Rule 17d;
+        // footnote m).
+        await vp.goto(press(oneLanguage, '/en/about'));
+        await expect(vp).toHaveURL(at(oneLanguage, {path: '/about'}));
+        await expect(mainHeading(vp)).toHaveText(ABOUT_EN);
+        await vp.goto(press(tag));
+        await expect(vp).toHaveURL(at(tag, {locale: 'en'}));
+        expect(await pageLang(vp)).toMatch(/^en/);
+        await expect(block.heading).toHaveText('Language');
 
         // Control: the Press Manager's own browser reads English, and
         // "Privacy Statement" has no "French" button (Rules 8a, 18).

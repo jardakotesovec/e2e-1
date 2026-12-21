@@ -9,8 +9,8 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register —
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A2 ❓,
- * A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞 (OMP OPS), A11 ❓, A14 🐞, A16 🐞, A17 ❓;
- * A1, A10, A12, A13, A18 (the serial file's scenarios).
+ * A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞 (OMP OPS), A11 ❓, A14 🐞, A16 🐞, A17 ❓,
+ * A19 🐞, A20 ❓; A1, A10, A12, A13, A18 (the serial file's scenarios).
  *
  * Seeding (footnote s): every scenario runs on its own scratch journal from
  * `POST scenarios/context` (`context.supportedLocales` for "UI", the
@@ -32,6 +32,7 @@ const {test: base, expect} = require('../support/fixtures.js');
 const {StartSubmissionPage} = require('../pages/SubmissionWizardPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
 const {
     JournalLanguagesTab,
     LanguageBlock,
@@ -57,6 +58,8 @@ const PRIVACY_EN_TEXT = 'The names and email addresses entered in this journal s
 const PRIVACY_FR_TEXT = 'Les noms et courriels saisis dans le site de cette revue seront utilisés';
 const OUR_POLICY = 'Notre politique.';
 const HALF_DONE = '1/2 languages completed';
+/** The default theme's "Typography" choice "Noto Serif" by its value (its label follows the interface language). */
+const NOTO_SERIF = 'notoSerif';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -214,6 +217,48 @@ test.describe('languages and locales', () => {
         await menu.choose('English', 'en');
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/dashboard`));
         expect(await pageLang(mp)).toMatch(/^en/);
+
+        // An unsaved change: "Noto Serif" picked on "Appearance" › "Theme"
+        // and not saved; "français" reopens the page in French on that tab
+        // without asking — no question of the page's or the browser's, the
+        // landing in French the positive control (a pending question would
+        // hold the page) — and back in English "Noto Serif" is unpicked, one
+        // other typography still picked (Rules 20a, 20b).
+        const website = new WebsiteSettings(mp, tag, {locale: 'en'});
+        await website.goto();
+        await expect(website.topTab('appearance')).toHaveAttribute('aria-selected', 'true');
+        await expect(mp.locator('#theme-button:visible').first()).toHaveAttribute('aria-selected', 'true');
+        const notoSerif = website.theme.form.locator(`input[name="typography"][value="${NOTO_SERIF}"]`);
+        const typographyPicked = website.theme.form.locator('input[name="typography"]:checked');
+        await expect(notoSerif).not.toBeChecked();
+        await notoSerif.check();
+        await expect(notoSerif).toBeChecked();
+        const asked = [];
+        const onQuestion = (dialog) => {
+            asked.push(dialog.type());
+            dialog.accept().catch(() => {});
+        };
+        mp.on('dialog', onQuestion);
+        try {
+            await menu.choose('français', 'fr_CA');
+            await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA/management/settings/website`));
+            expect(await pageLang(mp)).toMatch(/^fr/);
+            await expect(website.topTab('appearance')).toHaveAttribute('aria-selected', 'true');
+            await expect(mp.locator('#theme-button:visible').first()).toHaveAttribute('aria-selected', 'true');
+            await expect(website.panel('theme').locator('input[name="typography"]').first()).toBeVisible();
+            await expect(mp.getByRole('dialog')).toHaveCount(0);
+            expect(asked, 'no question before the page reopened').toEqual([]);
+            await menu.choose('English', 'en');
+        } finally {
+            mp.off('dialog', onQuestion);
+        }
+        await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/management/settings/website`));
+        expect(await pageLang(mp)).toMatch(/^en/);
+        await expect(website.panel('theme').locator('input[name="typography"]').first()).toBeVisible();
+        await expect(notoSerif).not.toBeChecked();
+        await expect(typographyPicked, 'one other typography is picked').toHaveCount(1);
+        await expect(typographyPicked).not.toHaveAttribute('value', NOTO_SERIF);
+        expect(asked).toEqual([]);
 
         // French unticked: the visitor's French page opens in English with
         // no language in its address and no block; no "Change Language"
@@ -539,6 +584,9 @@ test.describe('languages and locales', () => {
             sidebar: ['languagetoggleblockplugin'],
             users: [person(manager, 'Mona', 'Manager', ['manager']), person(reader, 'Rita', 'Reader', ['reader'])],
         });
+        // The second journal of the site: English alone under "UI", no account (footnote s).
+        const second = `${tag}b`;
+        await ojsApi.createContext({tag: second, context: {supportedLocales: ['en']}});
         const vp = await newVisitor();
         const block = new LanguageBlock(vp);
 
@@ -607,6 +655,19 @@ test.describe('languages and locales', () => {
         await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA'}));
         expect(await pageLang(vp)).toMatch(/^fr/);
         await expect(vp.locator('#navigationUser')).not.toContainText(reader);
+
+        // A one-language journal's address with its language: the second
+        // journal's "/en/about" forwards to its bare "/about", in English;
+        // the first journal's bare home then opens in English, "en" in its
+        // address, where it opened in French just above — the positive
+        // control (Rule 17d; A19, the server log's error, not read).
+        await vp.goto(journal(second, '/en/about'));
+        await expect(vp).toHaveURL(at(second, {path: '/about'}));
+        await expect(mainHeading(vp)).toHaveText(ABOUT_EN);
+        await vp.goto(journal(tag));
+        await expect(vp).toHaveURL(at(tag, {locale: 'en'}));
+        expect(await pageLang(vp)).toMatch(/^en/);
+        await expect(block.heading).toHaveText('Language');
 
         // Control: the Journal Manager's own browser reads English, and
         // "Privacy Statement" has no "French" button (Rules 8a, 18).

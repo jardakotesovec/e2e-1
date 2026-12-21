@@ -12,7 +12,7 @@
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
  * contract, a ❓ is parked, not a gap): A1 🐞, A2 ❓, A3 🐞, A5 🐞, A6 🐞,
  * A7 🐞, A8 🐞, A10 ❓, A11 ❓, A12 ❓, A13 ❓, A14 🐞, A16 🐞, A17 ❓, A18 🐞,
- * U07 OPS3 🐞.
+ * A19 🐞, A20 ❓, U07 OPS3 🐞.
  * The spec's Coverage section records everything else left out.
  *
  * Seeding (footnote s): each of scenarios 4–8 runs on its own scratch
@@ -22,7 +22,10 @@
  * French (Canada) for 8), `supportedFormLocales` left out (the primary
  * language alone under "Forms"), and "Language Toggle Block" placed with
  * `sidebar` (4 and 8). Scenario 7 adds an Author; scenario 8 a Reader, who
- * starts as a signed-out visitor and signs in on the page. Scenario 9 reads
+ * starts as a signed-out visitor and signs in on the page, and a second
+ * scratch server with English alone under "UI" and no account. Scenario 4's
+ * unsaved change picks the default theme's "Typography" radio "Noto Serif"
+ * (`notoSerif`) and saves nothing. Scenario 9 reads
  * `publicknowledge` read-only as a signed-out visitor. Every signed-in
  * actor is opened through `asUser` (no default user, patterns.md "Fixture
  * selection"); a visitor is a browser context with an empty storage state
@@ -142,6 +145,15 @@ function frenchButton(form) {
     return form.form.locator('.pkpFormLocales button').filter({hasText: /^\s*French\s*$/});
 }
 
+/**
+ * A radio of the theme form on Settings › Website › "Appearance" › "Theme",
+ * by its group's legend and the name its label opens with ("Noto Serif: A
+ * serif variant…").
+ */
+function typography(page, legend, name) {
+    return page.getByRole('group', {name: legend, exact: true}).getByRole('radio', {name: new RegExp(`^${esc(name)}:`)});
+}
+
 /** Text of an HTML value without tags. */
 const plain = (value) => (value || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -224,6 +236,43 @@ test.describe('languages and locales', () => {
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/dashboard/editorial`));
         await expect(html(mp)).toHaveAttribute('lang', 'en');
         expect((await menu.read())[0]).toEqual({text: 'Change Language', ticked: null, heading: true});
+
+        // An unsaved change: "Noto Serif" picked under "Typography" and not
+        // saved; "français" reopens Settings › Website in French on
+        // "Appearance" › "Theme" without asking (no dialog of the page's or
+        // the browser's), and back in English "Noto Serif" is not picked, the
+        // saved "Noto Sans" being the control (Rules 20a, 20b; footnote o).
+        await mp.goto(`/index.php/${tag}/management/settings/website`);
+        await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/management/settings/website$`));
+        await expect(mp.locator('#appearance-button').first()).toHaveAttribute('aria-selected', 'true', {timeout: T});
+        await expect(mp.getByRole('tabpanel', {name: 'Appearance', exact: true}).getByRole('tab', {selected: true})).toHaveText(/^\s*Theme\s*$/);
+        await expect(typography(mp, 'Typography', 'Noto Sans')).toBeChecked({timeout: T});
+        await expect(typography(mp, 'Typography', 'Noto Serif')).not.toBeChecked();
+        await typography(mp, 'Typography', 'Noto Serif').check();
+        await expect(typography(mp, 'Typography', 'Noto Serif')).toBeChecked();
+        const asked = [];
+        const onDialog = (dialog) => {
+            asked.push(dialog.type());
+            dialog.accept().catch(() => {});
+        };
+        mp.on('dialog', onDialog);
+        try {
+            await menu.choose('français', 'fr_CA');
+            await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA/management/settings/website$`));
+            await expect(html(mp)).toHaveAttribute('lang', 'fr-CA');
+            await expect(mp.locator('#appearance-button').first()).toHaveAttribute('aria-selected', 'true', {timeout: T});
+            await expect(mp.getByRole('tabpanel', {name: 'Apparence', exact: true}).getByRole('tab', {selected: true})).toHaveText(/^\s*Thème\s*$/);
+            await expect(mp.locator('input[name="typography"]').first()).toBeVisible({timeout: T});
+            await expect(mp.getByRole('dialog')).toHaveCount(0);
+        } finally {
+            mp.off('dialog', onDialog);
+        }
+        expect(asked, 'no question on leaving the unsaved change').toEqual([]);
+        await menu.choose('English', 'en');
+        await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/management/settings/website$`));
+        await expect(html(mp)).toHaveAttribute('lang', 'en');
+        await expect(typography(mp, 'Typography', 'Noto Sans')).toBeChecked({timeout: T});
+        await expect(typography(mp, 'Typography', 'Noto Serif')).not.toBeChecked();
 
         // French unticked (Rules 9, 17d).
         await tab.goto();
@@ -518,6 +567,9 @@ test.describe('languages and locales', () => {
             sidebar: ['languagetoggleblockplugin'],
             users: [manager, reader],
         });
+        // A second scratch server of the site, English alone under "UI", no account (footnote s).
+        const second = `${tag}b`;
+        await opsApi.createContext({tag: second, context: {supportedLocales: ['en']}});
         const vp = await newVisitor();
         const block = new LanguageBlock(vp);
 
@@ -577,6 +629,20 @@ test.describe('languages and locales', () => {
         await expect(html(vp)).toHaveAttribute('lang', 'fr-CA');
         await expect(block.heading).toHaveText('Langue');
         await expect(vp.locator('#navigationUser')).not.toContainText(reader.username);
+
+        // A one-language server's address with its language: the second
+        // server's /en/about forwards to its bare /about, in English (the
+        // server-log error behind it is A19's, never asserted); then the
+        // first server's bare home opens in English, "en" in its address,
+        // where it opened "fr_CA" just before (Rule 17d).
+        await vp.goto(`/index.php/${second}/en/about`);
+        await expect(vp).toHaveURL(addressRe(second, '', '/about'));
+        await expect(html(vp)).toHaveAttribute('lang', 'en');
+        await expect(heading(vp)).toHaveText(ABOUT_EN);
+        await vp.goto(`/index.php/${tag}`);
+        await expect(vp).toHaveURL(addressRe(tag, 'en'));
+        await expect(html(vp)).toHaveAttribute('lang', 'en');
+        await expect(block.heading).toHaveText('Language');
 
         // Control: the manager's own browser reads English, and "Privacy
         // Statement" has no "French", French not being a form language (Rules 8a, 18).
