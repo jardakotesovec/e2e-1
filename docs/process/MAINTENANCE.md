@@ -148,13 +148,13 @@ the search for drift and the tidying. Two rules hold through the
 morning:
 
 - **About four hours.** After about four hours the session starts
-  nothing new and goes to step 12. Whatever it has started (a report,
+  nothing new and goes to step 11. Whatever it has started (a report,
   a fold, a build or revision, a sweep) it finishes first, however
   long that takes. What is left, the next morning picks up from the
   files.
 - **Coverage is never left for another day.** A step that finds
   coverage owing on a shipped spec writes it down as a **Planned**
-  item in that spec, and step 12 writes the tests before the session
+  item in that spec, and step 11 writes the tests before the session
   ends, past the four hours when it has to. Every other session does
   the same (RUNBOOK "Revising a shipped feature").
 
@@ -184,42 +184,40 @@ morning:
 6. **A new feature to build**, when PROGRESS has a `pending` row (the
    upstream sync adds these): the oldest, built through the RUNBOOK
    loop like any feature. A build is the morning's main work, so steps
-   7 to 9 wait for the next morning.
+   7 and 8 wait for the next morning.
 7. **Incidentals.** Every row of `incidentals.md` whose feature has a
    shipped spec, oldest first: a sighting the spec already states is
    deleted, the rest are driven and folded into their specs
    ("Incidentals" below).
-8. **Report refreshes**, every one the backlog lists: a filed report
-   whose entry changed since. They come before new reports because the
-   team is already reading these issues. A header fix (the backlog
-   marks it: an
+8. **Reports**, in the backlog's order. First every header fix (an
    entry joining a report, an entry its footnote says a report covers
-   but the report's "Tracked in" lacks) is edited in the report and the
+   but the report's "Tracked in" lacks): edited in the report and the
    issue (`npm run hk -- file <report> --post`), the `Report:` line
-   deleted. One needing a walk or a rewrite goes through "Issue
-   reports" as its own unit. A change the team asks for on Mattermost
-   does not wait for this step: the session that receives it makes it
-   ("Feedback on a filed issue").
-9. **Reports owed**, in the backlog's order: every 🐞 entry no report
-   covers, the most severe first across all the specs. Each is written
-   up and filed
-   through "Issue reports". The session takes units from the top of
-   the list and stays within three specs a morning, because a session
-   spread over many specs writes worse reports; a unit of a fourth
-   spec waits for the next morning, and a new unit starts only inside
-   the four hours. On a morning with no incidental and no report owed, one
-   entry of `docs/tracking/UNASSIGNED.md` is worked instead ("An
-   UNASSIGNED entry" below).
-10. **Drift sweep of one spec**, when the four hours allow: the one
+   deleted. Then one list, the most severe first across all the specs:
+   the refreshes needing a walk (a filed report whose entry changed
+   since) and the new reports (a 🐞 entry no report covers). At the same
+   severity a crash comes first, then a refresh before a new report,
+   because the team is already reading that issue. Each is a unit
+   worked through "Issue reports". The session takes units from the top
+   of the list and stays within three specs a morning, refreshes and new
+   reports together, because a session spread over many specs writes
+   worse reports; a unit of a fourth spec waits for the next morning,
+   and a new unit starts only inside the four hours. A change the team
+   asks for on Mattermost does not wait for this step: the session that
+   receives it makes it ("Feedback on a filed issue"). On a morning with
+   no incidental and nothing in this list, one entry of
+   `docs/tracking/UNASSIGNED.md` is worked instead ("An UNASSIGNED
+   entry" below).
+9. **Drift sweep of one spec**, when the four hours allow: the one
    step that looks for statements in a spec that have gone wrong
    unnoticed ("The drift sweep" below).
-11. **Upkeep**, when the four hours allow.
+10. **Upkeep**, when the four hours allow.
    - Friction: fold `docs/tracking/friction.md` and delete every row
      ("Friction" below).
    - Stale artifacts and CI balance: fix what the day's work showed
      stale, and refresh the shard timings when they drifted ("Keep CI
      balanced").
-12. **Write the coverage.** Every spec that gained a ready **Planned**
+11. **Write the coverage.** Every spec that gained a ready **Planned**
    item this morning (from an incidental's fold, a retired entry, the
    sweep) goes through RUNBOOK "Revising a shipped feature" with all
    its ready items: its own sheet, writer, reader and test authors, so
@@ -229,7 +227,7 @@ morning:
    carries the change (`VERSIONS.md` "After a feature is built"). A
    guard whose bug is still open waits, and so does an item that says
    what else it waits for.
-13. **End pushed.** Commit and push to pkp-e2e `main`, and post a
+12. **End pushed.** Commit and push to pkp-e2e `main`, and post a
    one-paragraph summary to the channel, in the order of the steps:
    what was left over and is now finished; flake classes diagnosed; the
    security findings refined and, for each, whether its issue was
@@ -435,10 +433,9 @@ proposed fix. Every 🐞 entry in the registers gets one, and every report
 is held to `docs/process/REPORT.md`. The ❓ and ✅ entries stay out: a
 question needs a ruling, not a fix.
 
-The housekeeping session writes them ("Reports owed" and "Report
-refreshes" in its list), from the
-backlog: a refresh is a unit of its own, and owed reports go in the
-backlog's order, within three specs a morning. A regression the sync confirms does not wait for the backlog:
+The housekeeping session writes them ("Reports" in its list), from the
+backlog and in its order: refreshes and new reports in one list by
+severity, each a unit of its own, within three specs a morning. A regression the sync confirms does not wait for the backlog:
 its session runs these same steps for it the same day, then files the
 issue assigned to the developer who made the change (sync loop step
 5). However an issue comes about, it is made by these steps and held
@@ -629,7 +626,7 @@ session that makes it:
   class or method the report rests on that the change touched (the
   report's backticked names against the change's file list), not only
   the sentence first noticed. The backlog lists it and
-  the housekeeping session's "Report refreshes" works it. On a companion branch the line rides with the branch and
+  the housekeeping session's "Reports" works it. On a companion branch the line rides with the branch and
   lands when it merges, since the issue describes `main`.
 
 The same `Report:` line holds an entry's other states the backlog reads:

@@ -87,7 +87,7 @@ for (const f of specFiles) {
         // The entry's "Report:" line (MAINTENANCE "Keeping a report in step").
         const refresh = b.match(/^Report: refresh owed — (.*)$/m);
         const paused = b.match(/^Report: paused — (.*)$/m);
-        if (refresh) { refreshes.push({ ...item, why: refresh[1] }); continue; }
+        if (refresh) { refreshes.push({ ...item, why: refresh[1], report: reported.get(`${spec}#${anchor}`) }); continue; }
         if (reported.has(`${spec}#${anchor}`)) continue;
         // No report by a ruling: the line, or a Reviewed "risk accepted".
         if (/^Report: none — /m.test(b) || /^> \*\*Reviewed[^\n]*risk accepted/m.test(b)) continue;
@@ -101,7 +101,7 @@ for (const f of specFiles) {
         // the three places disagree, a header-only fix.
         const filed = [...(b + fn).matchAll(/^Issue report: .*?(docs\/issues\/[\w.-]+\.md)/gm)]
             .map((x) => x[1]).find(exists);
-        if (filed) { refreshes.push({ ...item, why: `${filed}: its "Tracked in" lacks the entry` }); continue; }
+        if (filed) { refreshes.push({ ...item, why: `${filed}: its "Tracked in" lacks the entry`, report: filed }); continue; }
         // Its issue closed as fixed and its report deleted: the entry waits for the fix
         // to show on every app (MAINTENANCE "A report's life"), it owes no report.
         const closed = (b + fn).match(/^Issue report: \[pkp-e2e#(\d+)\]\([^)]*\) \(closed\b/m);
@@ -161,25 +161,35 @@ for (const f of specFiles) {
 // line itself, in its Evidence (MAINTENANCE "Keeping a report in step").
 for (const f of fs.readdirSync(path.join(root, 'docs/issues')).filter((x) => x.endsWith('.md'))) {
     const m = read(`docs/issues/${f}`).match(/^Report: refresh owed — (.*)$/m);
-    if (m) refreshes.push({ spec: '', id: `docs/issues/${f} (no register entry)`, why: m[1] });
+    if (m) refreshes.push({ spec: '', id: `docs/issues/${f} (no register entry)`, why: m[1], report: `docs/issues/${f}` });
 }
 
-// Reports owed, entry by entry across the specs, the most severe first.
-const rank = (i) => (/crash/.test(i.impact) ? 0 : 1) * 10
-    + ['critical', 'high', 'user-visible', 'medium', 'minor', 'low', 'latent'].indexOf(i.impact.split(' ')[0]) + 1;
-owed.forEach((i, n) => { i.n = n; });
-owed.sort((a, b) => rank(a) - rank(b) || a.n - b.n);
-const owedSpecs = new Set(owed.map((i) => i.spec));
-
+// Refreshes that need a walk and reports owed are one list, the most severe
+// first. Within a severity: a crash first, then a refresh before a new report,
+// then the refresh that has waited longest. A refresh takes its report's
+// severity; an entry without a report has only the register's impact word.
+const LEVELS = { critical: 0, high: 1, medium: 2, 'user-visible': 2, low: 3, minor: 3 };
+const severity = (i) => (i.report && exists(i.report)
+    && (read(i.report).match(/^- \*\*Severity:?\*\*:?\s*(critical|high|medium|low)\b/m) || [])[1])
+    || (i.impact || '').split(' ')[0] || 'unknown';
+// A header fix needs no walk: a join, or a "Tracked in" that lacks the entry.
+const header = (i) => /^joins |"Tracked in" lacks/.test(i.why);
+const headerFixes = refreshes.filter(header);
+const walks = refreshes.filter((i) => !header(i));
+const reports = [
+    ...walks.map((i) => ({ ...i, refresh: true, since: (i.why.match(/20\d\d-\d\d-\d\d/g) || []).pop() || '9' })),
+    ...owed.map((i) => ({ ...i, refresh: false, since: '' })),
+].map((i, n) => ({ ...i, n, severity: severity(i), crash: /crash/.test(i.impact || '') }));
+const level = (i) => LEVELS[i.severity] ?? 4;
+reports.sort((a, b) => level(a) - level(b) || b.crash - a.crash || b.refresh - a.refresh
+    || a.since.localeCompare(b.since) || a.n - b.n);
+const reportSpecs = new Set(reports.map((i) => i.spec).filter(Boolean));
 
 const cap = (list) => (all ? list : list.slice(0, 5));
 const more = (list) => (!all && list.length > 5 ? `  … ${list.length - 5} more (--all)\n` : '');
 let out = '';
 const section = (title, count, body) => { out += `\n${title} (${count})\n${body}`; };
 
-// A header fix needs no walk: a join, or a "Tracked in" that lacks the entry.
-const header = (i) => /^joins |"Tracked in" lacks/.test(i.why);
-refreshes.sort((a, b) => header(b) - header(a));
 // Specs with first-class items lead, the oldest such item first; then the rest, oldest first.
 const ready = planned.filter((s) => s.n).sort((a, b) => (b.first > 0) - (a.first > 0)
     || (a.first ? a.firstOldest : a.oldest).localeCompare(b.first ? b.firstOldest : b.oldest)
@@ -201,17 +211,18 @@ section('2. New features to build, oldest first', pending.length,
     pending.map((r) => `  ${r[0]} ${r[1]}\n`).join(''));
 section('3. Incidentals, oldest first', incidentals.length,
     cap(incidentals).map((r) => `  ${r[0]}: ${r[1].slice(0, 90)}\n`).join('') + more(incidentals));
-section('4. Report refreshes, every one', `${refreshes.filter(header).length} header fixes, `
-    + `${refreshes.filter((i) => !header(i)).length} needing a walk`,
-    cap(refreshes).map((i) => `  ${`${i.spec} ${i.id}`.trim()}${header(i) ? ' [header]' : ''}: ${i.why}\n`).join('') + more(refreshes));
 // The entries the maintainer holds: always shown, with how long each has waited.
 const days = (d) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : null);
 waiting.sort((a, b) => (a.since || '9').localeCompare(b.since || '9'));
 const top = (list, n = 12) => (all ? list : list.slice(0, n));
-section('5. Reports owed, the most severe first',
-    `${owed.length} entries in ${owedSpecs.size} specs`,
-    top(owed).map((i) => `  ${i.spec} ${i.id} [${i.impact}]\n`).join('')
-    + (!all && owed.length > 12 ? `  … ${owed.length - 12} more (--all)\n` : '')
+const name = (i) => `${i.spec} ${i.id}`.trim();
+section('4. Reports: every header fix, then refreshes and new reports in one list, the most severe first',
+    `${headerFixes.length} header fixes; ${walks.length} refreshes needing a walk and ${owed.length} new reports in ${reportSpecs.size} specs`,
+    headerFixes.map((i) => `  header fix: ${name(i)}: ${i.why}\n`).join('')
+    + top(reports).map((i) => (i.refresh
+        ? `  refresh: ${name(i)} [${i.severity}${i.crash ? ' · crash' : ''}]: ${i.why}\n`
+        : `  new: ${name(i)} [${i.impact}]\n`)).join('')
+    + (!all && reports.length > 12 ? `  … ${reports.length - 12} more (--all)\n` : '')
     + (!held.length ? '' : all
         ? held.map((i) => `  held: ${i.spec} ${i.id}, ${i.why}\n`).join('')
         : `  held, skipped: ${held.length} (--all)\n`)
@@ -223,9 +234,9 @@ const leftOver = midway.length + sheets.length + leftBehind.length;
 out = 'In this order, after flakes, security and filed issues: '
     + (leftOver ? 'what was left over (1) before anything else; ' : '')
     + (pending.length ? 'the new feature to build (2), which takes the morning'
-        : 'incidentals (3), report refreshes (4), reports owed (5)')
-    + '; when the four hours allow, the day\'s drift sweep (`npm run hk -- swept` names the spec) and friction (6);'
+        : 'incidentals (3), reports (4)')
+    + '; when the four hours allow, the day\'s drift sweep (`npm run hk -- swept` names the spec) and friction (5);'
     + ' then the tests for the coverage the morning found owing.\n'
     + out;
-section('6. Friction rows to fold', friction.length, '');
+section('5. Friction rows to fold', friction.length, '');
 process.stdout.write(out);
