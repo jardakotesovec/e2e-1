@@ -152,6 +152,10 @@ const {
     cancelModifyReview,
     reviewerStepFileRows,
     deleteReviewerStepFile,
+    modifyReviewDownloadButton,
+    downloadMenuEntries,
+    pageNotices,
+    saveModifyReviewAndRefetch,
 } = require('../pages/ReviewerAssignmentPages.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {
@@ -2172,6 +2176,8 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const shared = `Shared remarks ${tag} for author and editor.`;
         const priv = `Editoronly remarks ${tag}.`;
         const edited = `Modified remarks ${tag} by the editor.`;
+        const SAVED = /Your changes have been saved\./;
+        const MODIFIED_ROW = 'The following was modified in this review';
         const seeded = await seedExternal(ompApi, tag, [
             {username: 'reviewer.julia', status: 'accepted'},
         ]);
@@ -2189,17 +2195,49 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // Control, view-window half: the settled view window renders both
         // comments (positive control) with no rich-text editor at all —
         // read before the edit window stacks over it (the view window's
-        // DOM is unmounted underneath the stacked window).
+        // DOM is unmounted underneath the stacked window). The given: a
+        // review nobody has modified shows no "Last modified by" line.
         await expect(readModal.getByText(shared)).toBeVisible();
         await expect(readModal.getByText(priv)).toBeVisible();
         await expect(
             readModal.locator('iframe.tox-edit-area__iframe')
         ).toHaveCount(0);
+        await expect(readModal.getByText(/Last modified by/)).toHaveCount(0);
 
         // "Modify Review" asks "Modify this review?" and stacks the "Modify
         // Review" window over the view window, its one editor prefilled
         // with the shared comment (openModifyReview's own load-settle).
         const first = await openModifyReview(page, readModal, shared);
+
+        // The edit window's menu and dated line: above the editable parts
+        // ("Reviewer Comments") the window shows "Download Review Form" and
+        // "Review Submitted: {date and time}". The menu lists exactly the
+        // four export entries (none pressed; S10 downloads them) and closes
+        // on a second press of its button.
+        const menuButton = modifyReviewDownloadButton(first.editModal);
+        await expect(menuButton).toBeVisible();
+        await expect(first.editModal).toContainText(
+            new RegExp(`Review Submitted:\\s*${DATE_TIME}`)
+        );
+        const editText = await reviewDetailsText(first.editModal);
+        expect(editText.indexOf('Reviewer Comments')).toBeGreaterThan(0);
+        expect(editText.indexOf('Download Review Form')).toBeGreaterThanOrEqual(0);
+        expect(editText.indexOf('Download Review Form')).toBeLessThan(
+            editText.indexOf('Reviewer Comments')
+        );
+        expect(editText.indexOf('Review Submitted:')).toBeGreaterThanOrEqual(0);
+        expect(editText.indexOf('Review Submitted:')).toBeLessThan(
+            editText.indexOf('Reviewer Comments')
+        );
+        await menuButton.click();
+        await expect(downloadMenuEntries(page)).toHaveText([
+            'Author-Only Sections Displayed (PDF)',
+            'Author-Only Sections Displayed (XML)',
+            'Editor Form Shows All Review Sections (PDF)',
+            'Editor Form Shows All Review Sections (XML)',
+        ]);
+        await menuButton.click();
+        await expect(downloadMenuEntries(page)).toHaveCount(0);
 
         // "Cancel": the "Modify Review" window closes and the view window
         // shows again (its comments and its enabled "Modify Review" button
@@ -2214,6 +2252,31 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(
             readModal.getByRole('button', {name: 'Modify Review', exact: true})
         ).toBeEnabled();
+
+        // "Save Changes" with nothing changed: the window closes and the
+        // page notice reads "Your changes have been saved." (client-emitted
+        // by this page, safe on a shared user; read in the toast stack only,
+        // never the windows' own notice-styled lines). The view window,
+        // refetched after the save, still shows no "Last modified by" line
+        // (its comment is the settled read; the line's positive control is
+        // the changed save below, read the same way).
+        const unchanged = await openModifyReview(page, readModal, shared);
+        const unchangedSave = await saveModifyReviewAndRefetch(
+            page,
+            unchanged.editModal
+        );
+        expect(unchangedSave, 'the unchanged save\'s answer').toBe(200);
+        const firstNotice = pageNotices(page).filter({hasText: SAVED});
+        await expect(firstNotice).toHaveCount(1, {timeout: 10_000});
+        await expect(firstNotice).toHaveText(noticeReading(SAVED));
+        await expect(
+            readModal.getByRole('button', {name: 'Modify Review', exact: true})
+        ).toBeEnabled({timeout: 20_000});
+        await expect(readModal.getByText(shared)).toBeVisible();
+        await expect(readModal.getByText(/Last modified by/)).toHaveCount(0);
+        // The notice is gone before the next save, so the next one is that
+        // save's own.
+        await expect(firstNotice).toHaveCount(0, {timeout: 30_000});
         const {editModal, commentBody} = await openModifyReview(
             page,
             readModal,
@@ -2231,7 +2294,8 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // full absence sweep).
         await expect(editModal.getByRole('combobox')).toHaveCount(0);
 
-        // Edit the shared comment and save — no further confirmation.
+        // "Save Changes" with a change: edit the shared comment and save —
+        // no further confirmation.
         await commentBody.click();
         await commentBody.fill(edited);
         await expect(commentBody).toContainText(edited);
@@ -2241,13 +2305,15 @@ test.describe('Reviewer assignment & management (U27)', () => {
             .getByText('Reviewer Comments', {exact: true})
             .first()
             .click();
-        await editModal
-            .getByRole('button', {name: 'Save Changes', exact: true})
-            .click();
-        await expect(editModal).toBeHidden({timeout: 20_000});
+        const changedSave = await saveModifyReviewAndRefetch(page, editModal);
+        expect(changedSave, 'the changed save\'s answer').toBe(200);
 
-        // The view window refreshes: "Last modified by {name}" under its
-        // title, with the edited text.
+        // The page notice reads "Your changes have been saved."; the view
+        // window refreshes: "Last modified by {name}" under its title, with
+        // the edited text.
+        const secondNotice = pageNotices(page).filter({hasText: SAVED});
+        await expect(secondNotice).toHaveCount(1, {timeout: 10_000});
+        await expect(secondNotice).toHaveText(noticeReading(SAVED));
         await expect(
             readModal.getByText('Last modified by Maya Manager')
         ).toBeVisible({timeout: 20_000});
@@ -2259,7 +2325,10 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(readModal).toBeHidden({timeout: 20_000});
 
         // The activity log lists the modification attributed to the editor,
-        // with its "View changes" action.
+        // and no other "The following was modified in this review" row (the
+        // unchanged save added none; the Comments row is the positive
+        // control, its grid loaded whole by one answer), with its "View
+        // changes" action.
         const log = await openActivityLog(page);
         const logRow = activityLogRow(
             log,
@@ -2267,6 +2336,9 @@ test.describe('Reviewer assignment & management (U27)', () => {
         );
         await expect(logRow).toBeVisible({timeout: 30_000});
         await expect(logRow).toContainText('Maya Manager');
+        await expect(
+            log.getByRole('row').filter({hasText: MODIFIED_ROW})
+        ).toHaveCount(1);
         // The action sits in the row's hidden controls row (legacy grid);
         // the row's expander reveals the "View changes" link — the only
         // such link in this one-modification log.

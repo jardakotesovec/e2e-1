@@ -1044,6 +1044,63 @@ async function saveModifyReview(editModal) {
 }
 
 /**
+ * Press "Save Changes" in the "Modify Review" window and resolve with the
+ * save's status once the window has closed and the view window under it
+ * has refetched the assignment it shows: the save is
+ * POST …/reviewAssignments/{id}/review, the refetch
+ * GET …/reviewAssignments/{id} (screen notes ccS13653), so a read of the
+ * view window after this sees the stored state, not the one before.
+ */
+async function saveModifyReviewAndRefetch(page, editModal) {
+    const saved = page.waitForResponse(
+        (r) => r.request().method() === 'POST' &&
+            /\/reviewAssignments\/\d+\/review(\?|$)/.test(r.url()),
+        {timeout: 30_000}
+    );
+    const refetched = page.waitForResponse(
+        (r) => r.request().method() === 'GET' &&
+            /\/reviewAssignments\/\d+(\?|$)/.test(r.url()),
+        {timeout: 30_000}
+    );
+    refetched.catch(() => {});
+    await editModal.getByRole('button', {name: 'Save Changes', exact: true}).click();
+    const answer = await saved;
+    await expect(editModal).toBeHidden({timeout: 20_000});
+    await refetched;
+    return answer.status();
+}
+
+/**
+ * The page notices in the app's toast stack (`.app__notifications`), the
+ * visible ones only (an expired notice lingers hidden). Never a window's
+ * own notice-styled lines: the Review Details and "Modify Review" windows
+ * carry `.pkpNotification` lines of their own ("Review Submitted: …"),
+ * which a page-wide sweep takes for notices (screen notes ccI1221).
+ */
+function pageNotices(page) {
+    return page.locator('.app__notifications .pkpNotification:visible');
+}
+
+/**
+ * A review window's "Download Review Form" menu button (the Review Details
+ * window's, or the "Modify Review" window's own copy above its editable
+ * parts); its entries are page-level menuitems (downloadMenuEntries),
+ * closed by pressing the button again (screen notes ccI28).
+ */
+function modifyReviewDownloadButton(scope) {
+    return scope.getByRole('button', {name: 'Download Review Form', exact: true});
+}
+
+/**
+ * The entries of the open "Download Review Form" menu, in screen order
+ * (page-level `menuitem`s; none render while the menu is closed). Read
+ * through a locator assertion.
+ */
+function downloadMenuEntries(page) {
+    return page.getByRole('menuitem');
+}
+
+/**
  * Close the "Review Details" window with its "Cancel" and resolve once it
  * has gone (the rows behind it are mounted again only then, pitfall 6).
  */
@@ -1439,6 +1496,10 @@ module.exports = {
     openRowReviewDetails,
     openModifyReviewWindow,
     saveModifyReview,
+    saveModifyReviewAndRefetch,
+    pageNotices,
+    modifyReviewDownloadButton,
+    downloadMenuEntries,
     cancelReviewDetails,
     downloadReviewExport,
     pdfText,

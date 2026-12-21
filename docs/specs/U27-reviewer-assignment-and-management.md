@@ -1508,17 +1508,29 @@ App-specific:
 16. **The editor modifies a submitted review**
 
     Given: Editor, in the "Review Details" window of a submitted review
-    with both comment blocks ({OJS}: and a Journal Manager of the journal
-    ready to sign in).
+    with both comment blocks that nobody has modified ({OJS}: and a
+    Journal Manager of the journal ready to sign in).
 
     - **"Modify Review"**: press it: the dialog "Modify this review?" reads
       "You are about to modify the review submitted by {reviewer name}. All
       modifications will be recorded in the activity log.". Confirm: the
       "Modify Review" window opens stacked over the first, naming the
       submission ({OJS}: with a "Submitted recommendation:" line).
+    - **The edit window's menu and dated line**: above the editable parts
+      the "Modify Review" window shows the "Download Review Form" menu and
+      the line "Review Submitted: {date and time}". Open the menu: it lists
+      four entries, "Author-Only Sections Displayed (PDF)", "Author-Only
+      Sections Displayed (XML)", "Editor Form Shows All Review Sections
+      (PDF)" and "Editor Form Shows All Review Sections (XML)". None is
+      pressed here; scenario 10 downloads them.
     - **"Cancel"**: with nothing typed, press it: the "Modify Review"
       window closes and the view window shows again. Press "Modify Review"
       and confirm again.
+    - **"Save Changes" with nothing changed**: press "Save Changes" without
+      touching any field: the "Modify Review" window closes and the page
+      notice reads "Your changes have been saved.". The view window still
+      shows no "Last modified by" line under its title. Press "Modify
+      Review" and confirm again.
     - **A recommendation switched off meanwhile** {OJS}: Journal Manager,
       in a second browser: on Settings › Workflow › Review › "Reviewer
       Recommendations", switch off a recommendation other than the
@@ -1533,16 +1545,19 @@ App-specific:
       window's summary reads "Please correct one error. Go to
       Recommendation: …". The window stays open, nothing is saved, and
       "Save Changes" stays disabled until a field changes.
-    - **"Save Changes"**: replace the "For author and editor" comment with
-      "Revised by the editor." ({OJS}: also pick a different
-      "Recommendation", not the one switched off) and press "Save
-      Changes": the edit window closes, and the view window shows "Last modified by {name}" under its title
-      with the edited text ({OJS}: and the new recommendation; a press has
-      no recommendation field [OMP1](#omp1)).
+    - **"Save Changes" with a change**: replace the "For author and
+      editor" comment with "Revised by the editor." ({OJS}: also pick a
+      different "Recommendation", not the one switched off) and press
+      "Save Changes": the edit window closes, the page notice reads "Your
+      changes have been saved.", and the view window shows "Last modified
+      by {name}" under its title with the edited text ({OJS}: and the new
+      recommendation; a press has no recommendation field [OMP1](#omp1)).
     - **The activity log**: lists "The following was modified in this
       review: Comments." ({OJS}: and a second row, "…Reviewer
-      Recommendation.") attributed to the Editor. Open the Comments row's
-      "Settings" arrow: "View changes" is its one action.
+      Recommendation.") attributed to the Editor, and no other "The
+      following was modified in this review" row: the save that changed
+      nothing added none. Open the Comments row's "Settings" arrow: "View
+      changes" is its one action.
     - **Control**: the "For editor" ({OMP}: "For editor only") comment
       offers no edit control in either window. <sup>s</sup>
 
@@ -1840,11 +1855,8 @@ Left out of the scenarios above, by reason:
     "Radio buttons" question saved with no "Response Options", "Editor
     Form Shows All Review Sections (XML)" and "Author-Only Sections
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
-  - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
+  - the guard for A60 {OJS}: the older recommendation request no screen sends ([A60](#a60)), sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
-  - the page notice "Your changes have been saved." as the "Modify Review" window closes on "Save Changes", with something changed and with nothing changed (Rule 14b) [incidental 2026-12-21]
-  - a "Save Changes" with nothing changed on a submitted review nobody has modified, leaving the view window with no "Last modified by" line (Rule 14b) [incidental 2026-12-21]
-  - the "Download Review Form" menu with its four entries and the "Review Submitted: {date and time}" line in the "Modify Review" window (Rule 14b) [incidental 2026-12-21]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week

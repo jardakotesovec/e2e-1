@@ -90,6 +90,8 @@ const {
     saveModifyReviewRefused,
     reviewerCommentsGroup,
     lastModifiedLine,
+    openReviewFormDownloads,
+    closeReviewFormDownloads,
     cancelReviewer,
     reviewerFilesGroup,
     reviewerFilesRows,
@@ -2195,12 +2197,53 @@ test.describe('reviewer-assignment', () => {
         await expect(editModal.getByText(title, {exact: true})).toBeVisible();
         await expect(editModal).toContainText(/Submitted recommendation:\s*Accept Submission/);
 
+        // The edit window's menu and dated line: above the editable parts
+        // (the "Reviewer Comments" and "Reviewer Recommendation" groups,
+        // read in document order) the window shows the "Download Review
+        // Form" menu and the "Review Submitted: {date and time}" line. The
+        // menu lists the four entries; none is pressed (S10 downloads
+        // them), and it closes again with the window still open.
+        await expect(editModal).toMatchAriaSnapshot(`
+          - button "Download Review Form"
+          - heading "Review Submitted:" [level=2]
+          - group "Reviewer Comments"
+          - group "Reviewer Recommendation"
+        `);
+        await expect(datedLine(editModal, 'Review Submitted')).toHaveText(
+            new RegExp(`^Review Submitted:\\s*${DATE_TIME}$`)
+        );
+        const downloads = await openReviewFormDownloads(editorPage, editModal);
+        await expect(downloads).toHaveText([
+            'Author-Only Sections Displayed (PDF)',
+            'Author-Only Sections Displayed (XML)',
+            'Editor Form Shows All Review Sections (PDF)',
+            'Editor Form Shows All Review Sections (XML)',
+        ]);
+        await closeReviewFormDownloads(editorPage, editModal);
+        await expect(editModal).toBeVisible();
+
         // "Cancel": the "Modify Review" window closes and the view window
         // shows again (its "Modify Review" button back in reach); then
         // "Modify Review" is pressed and confirmed again.
         await cancelModifyReview(editorPage, editModal);
         await expect(readModal.getByText(`Original comment ${tag}`)).toBeVisible();
         await expect(readModal.getByRole('button', {name: 'Modify Review', exact: true})).toBeEnabled();
+        await openModifyReview(editorPage, readModal);
+        await expect(editModal).toBeVisible({timeout: 30_000});
+
+        // "Save Changes" with nothing changed: the window closes and the page
+        // notice (the toast stack's, the window carries notice-styled lines
+        // of its own) reads "Your changes have been saved."; the view window,
+        // refreshed before the edit window closes, still shows no "Last
+        // modified by" line (the positive control, the same read after the
+        // save with a change below, shows it; the review's text here shows
+        // the window settled). Then "Modify Review" is confirmed again.
+        const savedNotice = toasts(editorPage).getByText('Your changes have been saved.');
+        await saveModifyReview(editorPage, editModal);
+        await expect(savedNotice).toBeVisible({timeout: 30_000});
+        await expect(readModal.getByText(`Original comment ${tag}`)).toBeVisible();
+        await expect(readModal.getByRole('button', {name: 'Modify Review', exact: true})).toBeEnabled();
+        await expect(lastModifiedLine(readModal)).toHaveCount(0);
         await openModifyReview(editorPage, readModal);
         await expect(editModal).toBeVisible({timeout: 30_000});
         const select = modifyReviewRecommendation(editModal);
@@ -2267,10 +2310,14 @@ test.describe('reviewer-assignment', () => {
         await expect(editModal.getByText(`Private remark ${tag}`)).toBeVisible();
         await expect(editModal.locator('.tox-tinymce')).toHaveCount(1);
 
-        // Save Changes: the edit window closes and the view window refreshes
-        // with the attribution line and the edited values.
+        // "Save Changes" with a change: the edit window closes, the page
+        // notice reads "Your changes have been saved." (the no-change save's
+        // notice gone first, so this one is the save's own), and the view
+        // window refreshes with the attribution line and the edited values.
+        await expect(savedNotice).toHaveCount(0, {timeout: 30_000});
         await saveModifyReview(editorPage, editModal);
-        await expect(readModal.getByText(`Last modified by ${editorName}`)).toBeVisible({timeout: 30_000});
+        await expect(savedNotice).toBeVisible({timeout: 30_000});
+        await expect(lastModifiedLine(readModal)).toHaveText(`Last modified by ${editorName}`, {timeout: 30_000});
         await expect(readModal.getByText(`Modified comment ${tag}`)).toBeVisible();
         await expect(readModal.getByText(`Private remark ${tag}`)).toBeVisible();
         await expect(readModal.locator('.tox-tinymce')).toHaveCount(0);
@@ -2281,8 +2328,10 @@ test.describe('reviewer-assignment', () => {
         await closeReviewDetails(editorPage, readModal);
 
         // The activity log lists both modification entries attributed to
-        // the editor, one each (the refused save recorded nothing), the
-        // Comments row's expander offering "View changes".
+        // the editor, one each, and no other "The following was modified in
+        // this review" row (neither the save that changed nothing nor the
+        // refused save recorded one), the Comments row's expander offering
+        // "View changes".
         await editorPage.getByRole('button', {name: 'Activity Log', exact: true}).click();
         const log = editorPage.getByRole('dialog').filter({hasText: 'Activity Log & Notes'});
         const commentsEntry = log
@@ -2296,6 +2345,9 @@ test.describe('reviewer-assignment', () => {
         });
         await expect(recommendationEntry).toHaveCount(1);
         await expect(recommendationEntry).toContainText(editorName);
+        await expect(
+            log.getByRole('row').filter({hasText: 'The following was modified in this review'})
+        ).toHaveCount(2);
         await commentsEntry.locator('a.show_extras').click();
         await expect(log.getByRole('link', {name: 'View changes'})).toBeVisible({timeout: 30_000});
         await expect(log.getByRole('link', {name: 'View changes'})).toHaveCount(1);

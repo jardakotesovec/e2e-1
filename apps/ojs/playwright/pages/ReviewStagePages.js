@@ -1760,6 +1760,34 @@ exports.cancelModifyReview = async function cancelModifyReview(page, editModal) 
 };
 
 /**
+ * Open a review window's "Download Review Form" menu (the Review Details
+ * window's or the "Modify Review" window's own, U27 S10 and S16) and
+ * return its entries once shown. The menu is a DropdownActions whose
+ * entries are page-level `menuitem`s; only one such menu is open at a time.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} modal the Review Details or "Modify Review" window
+ */
+exports.openReviewFormDownloads = async function openReviewFormDownloads(page, modal) {
+    await modal.getByRole('button', {name: 'Download Review Form', exact: true}).click();
+    const items = page.getByRole('menuitem');
+    await expect(items.first()).toBeVisible({timeout: 30_000});
+    return items;
+};
+
+/**
+ * Close an open "Download Review Form" menu by pressing its button again
+ * (never Escape, which also closes the window underneath).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} modal the window whose menu is open
+ */
+exports.closeReviewFormDownloads = async function closeReviewFormDownloads(page, modal) {
+    await modal.getByRole('button', {name: 'Download Review Form', exact: true}).click();
+    await expect(page.getByRole('menuitem')).toHaveCount(0, {timeout: 30_000});
+};
+
+/**
  * Press a side window's top "Close" and answer the browser question its
  * form may raise ("The data on this form has changed. Do you wish to
  * continue without saving?", FormHandler's confirm()). Returns the
