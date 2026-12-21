@@ -640,13 +640,17 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
 
 ### The plugin sandbox
 
-A third-party plugin's code (MAINTENANCE "Plugin review") runs only
-here, never in a slot's checkout and never as the bot's own user, whose
-home holds every credential. The sandbox exists on the VM alone; on the
-Mac a plugin is only read. A plugin of the pkp organisation
-(`github.com/pkp/<plugin>`) is PKP's own code and needs no sandbox: it
-is copied into a line's checkout and run on a dataset fleet like the
-bundled plugins, on the VM and on the Mac, and removed afterwards.
+A third-party plugin not yet in the Plugin Gallery (the newcomer a
+plugin review reads, MAINTENANCE "Plugin review") runs only here, never
+in a slot's checkout and never as the bot's own user, whose home holds
+every credential. The sandbox exists on the VM alone; on the Mac such a
+plugin is only read. A plugin the gallery already lists, at a release
+the gallery lists, needs no sandbox (the maintainer's ruling,
+2026-12-21: the sandbox is for newcomers before they are accepted), and
+neither does a plugin of the pkp organisation (`github.com/pkp/<plugin>`),
+PKP's own code: either is copied into a line's checkout and run on a
+dataset fleet like the bundled plugins, on the VM and on the Mac, and
+removed afterwards.
 
 - **The walls.** A rootless Podman pod owned by the user `e2e-plugin`,
   which has no credentials, cannot read `/home/e2e`, and cannot log in
