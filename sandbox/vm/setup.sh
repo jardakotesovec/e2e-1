@@ -255,7 +255,7 @@ if [[ -e /etc/systemd/system/claude-threads.service ]]; then
     install -d -m 755 /etc/systemd/system/claude-threads.service.d
     printf '%s\n' '[Service]' 'UMask=0027' > /etc/systemd/system/claude-threads.service.d/umask.conf
     printf '%s\n' '[Service]' 'PrivateTmp=yes' > /etc/systemd/system/claude-threads.service.d/private-tmp.conf
-    printf '%s\n' '[Service]' 'Environment=ANTHROPIC_MODEL=claude-opus-5-5' > /etc/systemd/system/claude-threads.service.d/model.conf
+    printf '%s\n' '[Service]' 'Environment=ANTHROPIC_MODEL=claude-opus-5-6' > /etc/systemd/system/claude-threads.service.d/model.conf
     systemctl daemon-reload
 fi
 

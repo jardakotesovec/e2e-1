@@ -193,8 +193,8 @@ Test files cite these by number, so the numbers are stable.
 
 ## Model discipline
 
-- One model runs every role: Opus 5.5 or Fable 5.2, whichever the
-  session was started on. Subagents inherit the session model, no
+- One model runs every role: Opus 5.6 (the bot's), Opus 5.5 or Fable 5.2,
+  whichever the session was started on. Subagents inherit the session model, no
   per-role pins: no agent is launched on another model because its task
   looks light. The exceptions follow below.
 - A refusal or safeguard flag is not the end of the run: the agent
