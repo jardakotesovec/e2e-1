@@ -131,7 +131,7 @@ bold, each with a box, and every branch open; then "Save". <sup>f</sup>
 |------|-------|-------|
 | Breadcrumb | "Home", then the parent category when there is one, then the category's name | Rule 11 <sup>g</sup> |
 | Heading | the category's name | — <sup>g</sup> |
-| Count | "{n} Items" ("{n} Titles" on a press): the published items listed below, over all pages; one item reads "1 Items" ("1 Titles") ⚠ [A19](#a19) | Rule 8 <sup>g</sup> |
+| Count | "{n} Items" ("{n} Titles" on a press): the published items listed below, over all pages; one item reads "1 Items" ("1 Titles") | Rule 8 <sup>g</sup> |
 | Picture and description | the category's "Cover Image", as a small copy, and its "Description", each only when set | Rule 12 <sup>g</sup> |
 | "Subcategories" | a list of links, one per sub-category directly under this one; absent when there is none | Rule 2 <sup>g</sup> |
 | "All Items" ("All Books" on a press) | a heading drawn on a press; on a journal and a preprint server only a screen reader hears it. Under it the published items placed in the category, each shown as its summary, then the page links | Rules 8–10 <sup>g</sup> |
@@ -262,11 +262,17 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
    journal's "Items per page" and then pages: under the list, "{first} -
    {last} of {total} items" and the page numbers, as the lists of
    [Appearance & theming](U10-appearance-and-theming.md) (Rules 29, 30)
-   describe; a press's category page shows only its first page
+   describe. A press's category page shows no page numbers and no range
+   line, so nothing on it leads past its first page
    ([Appearance & theming](U10-appearance-and-theming.md#omp2) records
-   it). An empty category still shows "0 Items", then "0 - 0 of 0 items"
-   (a screen reader also hears the heading "All Items"); {OMP}: "0
-   Titles", the visible heading "All Books", nothing under it. The message
+   it); a later page opens only at its typed address (the category's
+   address followed by "?categoryPage=2") and lists the books that
+   follow: with "Items per page" at 1 and three books, "?categoryPage=2"
+   and "?categoryPage=3" each list one book, neither the first page's.
+   An empty category still shows
+   "0 Items", then "0 - 0 of 0 items" (a screen reader also hears the
+   heading "All Items"); {OMP}: "0 Titles", the visible heading "All
+   Books", nothing under it. The message
    "Nothing has been published in this category yet." ("No titles have
    been published yet." on a press) never shows ⚠ [A1](#a1).
    <sup>g</sup> <sup>td7</sup> <sup>td8</sup>
@@ -278,7 +284,14 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
      journal's and a preprint server's page reads "1 Items" and, where
      the list would be, "26 - 1 of 1 items", a range that starts after
      its end, with no page numbers; {OMP}: "1 Titles", the visible
-     heading "All Books", nothing under it. <sup>td16</sup>
+     heading "All Books", nothing under it. A category of several pages
+     opens the same way past its end, its page numbers leading back:
+     with "Items per page" at 1 and three articles, "?categoryPage=4"
+     reads "4 - 3 of 3 items" over an empty list, followed by "<< < 1 2
+     3", and "?categoryPage=9" reads "9 - 3 of 3 items" with "<< <"
+     alone; {OMP}: "3 Titles", the visible heading "All Books", nothing
+     under it and no page numbers.
+     <sup>td16</sup>
 10. **The order of the list.** The category's "Order of articles" is meant
     to set the order of this page. It does not: whatever it is set to, the
     page lists the articles in the same order ⚠ [A2](#a2). A press lists
@@ -391,15 +404,17 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     [Stage participants](U35-stage-participants.md)'s (Rule 12 there).
     <sup>k</sup>
     - 18a. **Only on the first journal created.** On any other journal
-      or press nobody is assigned ⚠ [A13](#a13). With an editor ("Eve
-      Editor") ticked, the tab's "Assigned To" reading her name, a
-      submission sent through the wizard with the category picked
-      ("Categories Arts" on the "Review" step) arrives with the author
-      alone among its participants; the ticked editor gets no email, her
-      dashboard reading "Assigned to me (0)", and the managers get the
-      email "A new submission needs an editor to be assigned: "{title}"".
-      On a journal the section's editors are not assigned either.
-      <sup>td13</sup>
+      or press nobody is assigned ⚠ [A13](#a13). With users ticked (the
+      tab's "Assigned To" reading their names), a submission sent
+      through the wizard with the category picked ("Categories Arts" on
+      the "Review" step) arrives with the author alone among its
+      participants, and no ticked user gets an assignment email. The
+      managers get the email "A new submission needs an editor to be
+      assigned: "{title}"", and so does a ticked "Journal editor"
+      ("Press editor"), a role of the manager level. A ticked "Section
+      editor" ("Series editor") or "Funding coordinator" gets no email,
+      and their dashboard reads "Assigned to me (0)". On a journal the
+      section's editors are not assigned either. <sup>td13</sup>
     - 18b. **Only on arrival.** Only the categories the author picked in
       the wizard count: a category an editor adds later, on the
       Publication Settings page, assigns nobody, and changing the ticks
@@ -417,8 +432,10 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
 - A submission arriving with a category is meant to assign that
   category's "Editorial Assignments" editors and send what an automatic
   assignment sends ([Stage participants](U35-stage-participants.md), Rule
-  12); on any journal but the first created it assigns and sends
-  nothing (Rule 18a, [A13](#a13)). <sup>k</sup> <sup>td13</sup>
+  12); on any journal but the first created it assigns nobody and sends
+  no assignment email, and the managers, a ticked Journal editor among
+  them, get the needs-an-editor email instead (Rule 18a, [A13](#a13)).
+  <sup>k</sup> <sup>td13</sup>
 - An article's place on a category page follows the search index's
   background refresh after each publication, a new version's included:
   until it runs, an article whose new version was just published is off
@@ -448,14 +465,16 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
 6. **"Cover Image Max Width"**, **"Cover Image Max Height"** {OMP}
    (Settings › Website › "Appearance" › "Advanced"; 106 and 100), with
    the line "Images will be reduced when larger than this size but will
-   never be blown up or stretched to fit these dimensions.". They are
-   meant to size the small copy of a category's picture made at the
-   category's next save, which the press's category page shows (Rule
-   12). <sup>m</sup>
+   never be blown up or stretched to fit these dimensions.". They size
+   the small copy made when a category is given a picture (a new "Cover
+   Image" and "Save"), which the press's category page shows (Rule 12);
+   a category saved again without a new picture keeps the small copy it
+   had. <sup>m</sup>
 7. **"Browse Block"** (Settings › Website › "Plugins"; disabled on a new
    journal and preprint server, enabled on a new press) and its box in
-   "Sidebar" (Settings › Website › "Appearance" › "Setup"; unticked).
-   Enabled and ticked: Rules 14, 15; placement itself is
+   "Sidebar" (Settings › Website › "Appearance" › "Setup"; unticked). On
+   a journal and a preprint server "Sidebar" offers the box only once
+   the plugin is enabled. Enabled and ticked: Rules 14, 15; placement itself is
    [Appearance & theming](U10-appearance-and-theming.md)'s (Rules 23–25).
    <sup>m</sup>
 8. **The press's "Browse Block" "Settings"** {OMP} (the Plugins list's
@@ -464,8 +483,13 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
    "Series"; all three ticked). "Categories" unticked: the block lists no
    categories and leaves out the line "Categories" (Rule 15); the other
    two boxes: *Catalog browse*. With all three unticked, the placed block
-   still shows "Browse" with nothing under it ⚠ [OMP4](#omp4).
-   <sup>h</sup>
+   still shows "Browse" with nothing under it ⚠ [OMP4](#omp4). The
+   window's "Close", with a box changed, makes the browser ask "The data
+   on this form has changed. Do you wish to continue without saving?":
+   "OK" there closes the window and drops the change, the question's
+   "Cancel" keeps the window open. The window's own "Cancel" asks
+   nothing: it closes the window and drops the change.
+   <sup>h</sup> <sup>td12</sup>
 9. **"Include a listing of categories"** {OJS} (Settings › Website ›
    "Appearance" › "Theme", "Journal Content Organization"; unticked on a
    journal). Ticked: the home page's row of top-level categories,
@@ -958,8 +982,6 @@ Left out of the scenarios above, by reason:
   - a "Categories" tab row opened from the keyboard, its arrow's name
     read before and after ([A11](#a11)): the guard the issue report
     proposes [report 2026-10-02]
-  - a category with one item reading "1 Item" ([A19](#a19)): the guard
-    the issue report proposes [report 2026-10-02]
   - an empty category's page showing its "Nothing has been published"
     message ([A1](#a1)): the guard the issue report proposes [report 2026-10-02]
   - a category's "Path" with "/" refused on save ([A8](#a8)): the guard
@@ -979,9 +1001,42 @@ Left out of the scenarios above, by reason:
     Accepted formats are .png, .gif, or .jpg." under "Cover Image", and
     no category created ([A24](#a24)): the guard the issue report
     proposes [report 2026-10-13]
-  - {OJS OPS} a PNG saved as a category's "Cover Image", its full-size
-    picture's address offering it under a name ending in ".png"
-    ([A25](#a25)): the guard the regression report proposes [upstream 2026-10-19]
+  - a PNG saved as a category's "Cover Image", its full-size picture's
+    address offering it under a name ending in ".png" ([A25](#a25)): the
+    guard the regression report proposes [upstream 2026-10-19]
+  - {OMP} a press's "Cover Image Max Width" and "Cover Image Max Height"
+    changed: a category given a picture afterwards gets a small copy of
+    the new size, one saved again without a new picture keeps its old
+    copy (Settings bullet 6) [sweep 2026-12-21]
+  - {OMP} a later page of a press's category page, opened at its typed
+    address ("?categoryPage=2") (Rule 9) [sweep 2026-12-21]
+  - {OMP} the "Browse Block" settings window's "Close" with a box
+    changed, the browser's question answered "Cancel" and then "OK", and
+    the window's own "Cancel" dropping a change (Settings bullet 8;
+    scenario 8 opens the window) [sweep 2026-12-21]
+  - {OJS OPS} "Sidebar" offering no "Browse Block" box before the plugin
+    is enabled, read before scenario 7's "The plugin" (Settings bullet
+    7) [sweep 2026-12-21]
+  - {OJS OMP} scenario 1's "A journal with no category": "Add Category"
+    read at the top right of the "Categories" table, as the preprint
+    server's suite reads it (Fields, the "Categories" tab) [sweep 2026-12-21]
+  - {OJS OMP} scenario 1's "A top-level category": "Category saved" read
+    at the top right, as the preprint server's suite reads it (Rule 4)
+    [sweep 2026-12-21]
+  - {OPS} scenario 1's "The window's fields, in two languages": the
+    sentence "Select the editorial users who should be assigned
+    automatically to all new submissions to this category." read in the
+    window, what stands under it staying unasserted ([OPS1](#ops1);
+    Fields, "Editorial Assignments") [sweep 2026-12-21]
+  - {OPS} scenario 3's "The "Select Categories" window": the window read
+    opening from the right, as the journal's and press's suites read it
+    (Fields, the "Select Categories" window) [sweep 2026-12-21]
+  - {OJS} scenario 4's "The Author's step": the reload read reopening
+    the wizard on "Upload Files", before the three "Continue" presses,
+    as the press's and preprint server's suites read it [sweep 2026-12-21]
+  - {OPS} scenario 7's "The block": the grey bar at the left of the
+    marked "Arts" link, and none beside the other links, as the
+    journal's suite reads it (Rule 14) [sweep 2026-12-21]
 - **Register carries it**:
   - A2 ("Order of articles" set to another choice, with no effect on the
     page; Rule 10; Settings bullet 3)
@@ -1003,8 +1058,6 @@ Left out of the scenarios above, by reason:
   - A17 (a file that is not a picture put in "Cover Image"; Fields)
   - A18 (the delete dialog's box for a screen reader; Fields, the delete
     dialog; scenario 2 types in it)
-  - A19 (a category with one item, "1 Items"; Fields, the category's
-    page; the scenarios keep two items or more on every page they count)
   - A21 (the "Path" help in "Edit Category" for a saved category;
     Fields, "Path"; scenario 1 reads it in "Add Category")
   - A22 (the small copy's address typed for a category with no picture;
@@ -1015,8 +1068,6 @@ Left out of the scenarios above, by reason:
   - A25 (a category's picture kept without its file ending; Rule 12)
   - A27 (a new version published without a category its earlier version
     had, the article still listed on that category's page; Rule 8b)
-  - a press's "Cover Image Max Width" and "Cover Image Max Height"
-    changed, and the small copy made to them (Settings bullet 6)
   - OMP3 (the press's "Browse" for a screen reader; Fields, the "Browse"
     block)
   - OMP4 (the press's "Browse" block with all three "Settings" boxes
@@ -1048,7 +1099,7 @@ Left out of the scenarios above, by reason:
     of top-level categories (Settings bullet 9; *[Appearance &
     theming](U10-appearance-and-theming.md)*, scenario 9)
   - {OPS} a preprint server's home-page row of top-level categories
-    (Purpose; *Sections*)
+    (Purpose; *[Sections](U17-sections.md)*, scenario 6)
   - {OPS} a preprint's page naming a sub-category after its parent (Rule
     17; *[Article landing page &
     reading](U13-article-landing-page-and-reading.md)*, scenario 1)
@@ -1076,7 +1127,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A16](#a16) | A name changed and closed without saving comes back in the same category's next "Edit" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | A file that is not a picture, put in any image upload box, leaves a broken preview and a request for "[object Event]" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A18](#a18) | The box where a manager types a category's name to delete it has no name for a screen reader | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A19](#a19) | A category with one item reads "1 Items" ("1 Titles" on a press) | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A22](#a22) | The picture address of a category with no picture never finishes loading | 🐞 | low · crash: server | issues (claude), 2026-11-10 — re-verified |
 | [A23](#a23) | A category page number typed past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | — |
@@ -1119,11 +1169,12 @@ for no order at all.
 The saved choice stays in the category's settings and every item is
 still listed, but readers see the items in an order the journal did not
 choose, and the manager is not told. Where the database returns them
-oldest submission first, as on the test installs, and items were
-published in the order they were submitted, a category at the default
-lists its oldest items first, the reverse of its setting, so sites that
-never touched the setting see it too.
+oldest submission first, as on the test installs' journals and preprint
+servers, and items were published in the order they were submitted, a
+category at the default lists its oldest items first, the reverse of its
+setting, so sites that never touched the setting see it too.
 Since: 2026-01-09 · Basis: probe, 2026-10-02; the regression, code reading. <sup>f-a2</sup>
+Report: refresh owed — the sweep of 2026-12-21 read a press's category page list three books featured nowhere newest first in one run of four (oldest first in the other three), so the Summary's "a category at the default lists its oldest items first" now names journals and preprint servers only and a press's default order is left unstated; an observation, no class or method the report names is changed (2026-12-21)
 
 <a id="a3"></a>
 **A3 — Sub-categories' articles stay off the parent's page** · ❓ · minor.
@@ -1174,9 +1225,11 @@ different page: the page of the category whose path is the part before the
 "/" ("Applied Science"), or a bare "404 Not Found" when no category has
 that path. The category's own page cannot be reached.
 Readers who press the category in a list of sub-categories, on a book,
-article or preprint page, or in a menu land on the wrong category, and
-nobody is told. A press's series path with "/" breaks its links too.
+article or preprint page, or in a press's navigation menu, land on the
+wrong category, and nobody is told. A press's series path with "/"
+breaks its links too.
 Basis: probe, 2026-10-02. <sup>f-a8</sup>
+Report: refresh owed — the sweep of 2026-12-21 walked the item pages' links and a press's "Category" menu items (a journal and a preprint server offer no "Category" menu item type), so the Summary's "or in a menu" becomes "or in a press's navigation menu" and the Reach's menu item and item pages move from checked in the code to walked; an observation, `PKPCatalogHandler::category()` and `PKPPageRouter::url()` unchanged (2026-12-21)
 
 <a id="a9"></a>
 **A9 — The path message understates what a path may hold** · 🐞 · low.
@@ -1211,12 +1264,14 @@ on the tab, so cannot edit or delete it, or add a category under it.
 A screen reader user is also told the wrong thing about each arrow.
 The "Select Categories" window has the same arrows. It opens from the
 "Categories" field of the dashboard's "Filters", of a submission's
-publication pages and of the submission wizard's "For the Editors" step.
+publication pages and of the submission wizard's "For the Editors" step
+("For Readers" on a preprint server).
 There every row with sub-categories is open when the window opens, so a
 keyboard user can still tick any category. But a row closed
 with the mouse cannot be opened again from the keyboard, and every arrow
 is named "Collapse", open or closed.
 Basis: probe, 2026-10-02. <sup>f-a11</sup>
+Report: refresh owed — the sweep of 2026-12-21 opened the window from the wizard on all three apps (every branch open, every arrow "Collapse", the keyboard reopening nothing), on a preprint server from its "For Readers" step, which the Summary names "For the Editors"; an observation, no class or method the report names is changed (2026-12-21)
 
 <a id="a12"></a>
 **A12 — A screen reader announces the "Select Categories" window's arrow column as "##common.expand##"** · 🐞 · low.
@@ -1226,8 +1281,10 @@ announces that column's heading as the raw code "##common.expand##"
 instead of a word. On screen the heading is empty.
 The window opens from every "Categories" field: the dashboard's
 "Filters", a submission's publication pages, and the submission wizard's
-"For the Editors" step when the journal asks authors for categories.
+"For the Editors" step ("For Readers" on a preprint server) when the
+journal asks authors for categories.
 Basis: probe, 2026-10-02. <sup>f-a12</sup>
+Report: refresh owed — the sweep of 2026-12-21 read the raw column heading in the window opened from the wizard on all three apps, on a preprint server from its "For Readers" step, which the Summary names "For the Editors" and the Evidence lists as not driven; an observation, no class or method the report names is changed (2026-12-21)
 
 <a id="a13"></a>
 **A13 — Category editors are assigned only on the first journal created** · 🐞 · medium.
@@ -1235,12 +1292,16 @@ A manager ticks editors under a category's "Editorial Assignments",
 expecting them to be assigned to every new submission that arrives in
 that category. On any journal or press but the first created, nobody
 is: the submission arrives with the author alone among its participants,
-the ticked editor gets no email and never sees it, and the managers get
-the needs-an-editor email instead. It is the same fault as the section's
-automatic assignment
+and no ticked user gets an assignment email. The managers get the
+needs-an-editor email instead, a ticked "Journal editor" ("Press
+editor"), being of the manager level, among them; a ticked "Section
+editor" ("Series editor") or "Funding coordinator" gets no email and
+does not find the submission under "Assigned to me". It is the same
+fault as the section's automatic assignment
 ([Submission wizard A8](U21-submission-wizard.md#a8)), which works on
 the first journal created only.
 Basis: probe, 2026-10-02. <sup>f-a13</sup>
+Report: refresh owed — the sweep of 2026-12-21 saw a ticked "Journal editor" ("Press editor"), of the manager level, get the managers' "A new submission needs an editor to be assigned" email on a second journal and press, where the Summary says the configured editor "is never emailed"; a ticked "Section editor" ("Series editor") or "Funding coordinator" got none; an observation, `SubEditorsDAO::assignEditors()` unchanged (2026-12-21)
 
 <a id="a14"></a>
 **A14 — A category added after arrival brings no editors** · ❓ · minor.
@@ -1249,7 +1310,7 @@ Where the automatic assignment works (the first journal created,
 count: a category an editor adds later on the Publication Settings page
 assigns nobody, and changing a category's ticks changes nothing for
 submissions already received.
-No test journal can show it, as every other journal assigns nobody (read from the code).
+Only the install's first journal or press, where the assignment works, can show it, and it has not been tried there, so the behavior above is read from the code.
 Question: should a category added later bring its editors? Lean: no; the
 assignment happens on arrival, like a section's, and an editor who adds a
 category can assign its editors by hand.
@@ -1275,11 +1336,16 @@ file renamed ".png") in an image upload box, such as a category's "Cover
 Image". The box takes it as if it were a picture: it shows a broken
 picture as the preview and offers "Alternate text" for it, and the
 browser asks the server for a page named "[object Event]", which does
-not exist. Only "Save" says the file is not a picture: "An invalid image
-was uploaded. Accepted formats are .png, .gif, or .jpg."
-Every image upload box of the settings and publication forms built on
-the shared form library behaves the same way; Cause lists them per app.
+not exist. Only "Save" refuses the file, each box with its own message:
+a category's "Cover Image" reads "An invalid image was uploaded.
+Accepted formats are .png, .gif, or .jpg." under the box, while
+"Favicon" (Settings › Website › "Appearance" › "Advanced") reads "There
+was an error uploading this image." beside "Save" only.
+Every image upload box that shows its picture with "Alternate text"
+beside it, on the settings and publication forms, takes such a file the
+same way; the issue report in the footnote lists them per app.
 Basis: probe, 2026-10-02. <sup>f-a17</sup>
+Report: refresh owed — the sweep of 2026-12-21 put the same file in "Favicon" (Settings › Website › "Appearance" › "Advanced"): the same broken preview and "[object Event]" request, then "Save" refused with "There was an error uploading this image." beside "Save" only, so the Summary's "Only "Save" says the file is not a picture: "An invalid image was uploaded…"" holds for a category's "Cover Image" and not for every box of the Reach; an observation, `FieldUploadImage.vue` and `FieldUpload.vue` unchanged (2026-12-21)
 
 <a id="a18"></a>
 **A18 — The box where a manager types a category's name to delete it has no name for a screen reader** · 🐞 · low.
@@ -1295,12 +1361,6 @@ Submission › "Contributor Roles") has the same unnamed box, on the same
 apps and versions.
 Basis: probe, 2026-10-02. <sup>f-a18</sup>
 
-<a id="a19"></a>
-**A19 — "1 Items"** · 🐞 · low.
-A category with one published item reads "1 Items" ("1 Titles" on a
-press) where "1 Item" is expected.
-Basis: probe, 2026-10-02. <sup>f-a19</sup>
-
 <a id="a21"></a>
 **A21 — The "Path" help ends in the word "path", never in a saved category's own path** · ❓ · minor.
 Under "Path" the window reads "The category's URL will be:" with the
@@ -1313,9 +1373,8 @@ has. Nothing is lost: the box holds the saved path and the page lives
 at its own address.
 Question: should "Edit Category" show the category's own address?
 Lean: yes, a defect, the twin of a press's series window
-([Sections](U17-sections.md#omp8), its OMP8); seen in "Add Category",
-the "Edit Category" case read from the code.
-Basis: probe, 2026-09-25; the edited category, code reading. <sup>f-a21</sup>
+([Sections](U17-sections.md#omp8), its OMP8); seen in both windows.
+Basis: probe, 2026-09-25; "Edit Category", 2026-12-21. <sup>f-a21</sup>
 
 <a id="a22"></a>
 **A22 — The picture address of a category with no picture never finishes loading** · 🐞 · low · crash: server.
@@ -1341,11 +1400,14 @@ opens with its heading and its count and lists no article. For a
 category holding one article, opened at page 2 with the default 25 items
 per page, a journal and a preprint server show "26 - 1 of 1 items", a
 range that starts after the last article; a press shows "1 Titles" and
-"All Books" with nothing under it. The page answers "200 OK", so a
+"All Books" with nothing under it. A category of several pages opened
+past its last shows a range past its end too, with page numbers leading
+back to its real pages (Rule 9a). The page answers "200 OK", so a
 search engine that holds the address keeps an empty page in its index.
 No link leads to such an address: it is typed, bookmarked, or left
 behind when the category lost articles or "Items per page" grew.
 Basis: probe, 2026-10-21. <sup>f-a23</sup>
+Report: refresh owed — the sweep of 2026-12-21 typed a category of three pages past its end ("Items per page" 1): "?categoryPage=4" read "4 - 3 of 3 items" over an empty list with "<< < 1 2 3", "?categoryPage=9" "9 - 3 of 3 items" with "<< <" alone (OJS, OPS; OMP "3 Titles", "All Books", nothing under it), the several-page case the Evidence lists as not driven; an observation, `PKPCatalogHandler::category()` and `PKPTemplateManager::smartyPageInfo()` unchanged (2026-12-21)
 
 <a id="a24"></a>
 **A24 — A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"** · 🐞 · medium · crash: server.
@@ -1464,8 +1526,12 @@ So a server cannot route preprints to moderators by subject through its
 categories. A server upgraded from 3.4 keeps the category moderators it
 saved there, and they are still assigned, until a manager saves that
 category's window on 3.5, which removes them without a word; on `main`
-such a save keeps them, and with the fix below they show ticked.
+such a save keeps them, and with the fix below they show ticked. On
+`main` such a category's row on the "Categories" tab names its kept
+moderators under "Assigned To", though its window offers no box to
+untick them.
 Basis: probe, 2026-10-02. <sup>f-ops1</sup>
+Report: refresh owed — the sweep of 2026-12-21 stored a moderator for a scratch server's category as an upgraded server holds one: the tab's "Assigned To" named that moderator while the window showed the heading and sentence with no box, and the window's "Save" ("Category saved") kept the stored row, a symptom the Summary does not name; an observation, no class or method the report names is changed (2026-12-21)
 
 ### Retired
 
@@ -1477,6 +1543,9 @@ Basis: probe, 2026-10-02. <sup>f-ops1</sup>
 
 <a id="a15"></a>
 **A15 — Raw codes on the French category screens** · ✅ · retired. Overturned: a missing translation is no finding.
+
+<a id="a19"></a>
+**A19 — A category with one item reads "1 Items"** · ✅ · retired. Overturned: a count beside the wrong singular or plural is no finding.
 
 <a id="a20"></a>
 **A20 — With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12661, pkp/browse#20).
@@ -1759,7 +1828,7 @@ becomes "%2F".
 Live-probed 2026-09-25 (Fields, the category's page; Rules 5, 9, 11–13),
 all three apps: the breadcrumb's current step is text marked as the current
 page; "{n} Items" / "{n} Titles" counted every page ("3 Items" on page 1 of
-3) and read "1 Items" / "1 Titles" for one item (A19); "Subcategories"
+3) and read "1 Items" / "1 Titles" for one item; "Subcategories"
 listed direct children only; "All Items" is an `h2` clipped to 1 px on OJS
 and OPS, "All Books" drawn on OMP; notes td7, td8, td10, td11. A path
 changed from "movable" to "moved": the old address answered 404, the new
@@ -1931,16 +2000,21 @@ reopened on "No", the unsaved-change behavior of every Settings page
 ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
 Rule 5). "Items per page" 25 and "Page links" 10 on a new context. OMP
 "Cover Image Max Width" 106 and "Height" 100 with their help line (OJS and
-OPS have no such fields); at 50 × 40, with a category saved again, the
-press's category page still asked for
-`catalog/thumbnail?type=category&id=…`, which answered 200 with an HTML
-body, so the small copy's size was unreadable (OMP1). "Include a listing of
+OPS have no such fields). "Include a listing of
 categories" unticked on a new journal; ticked and saved, the home page
 showed its top-level categories; OMP and OPS have no such box, and a
 server's home page shows the row without one. Every Settings › Website
 visit logged the Plugin Gallery's `GET
 $$$call$$$/grid/plugins/plugin-gallery-grid/fetch-grid` 500 (the Plugins
 feature's, not this one's).
+Live-probed 2026-12-21 (Settings bullets 6, 7), two runs: on a scratch
+press at 106 × 100, "Arts" was given a 400 × 400 PNG; the sizes saved at
+50 × 40 (200, read back after a reload), "Pictured" given the same PNG
+showed a 40 × 40 small copy on its page, while "Arts" saved again with
+no new picture still showed its 100 × 100 copy. On a new journal and
+preprint server "Sidebar" held no "Browse Block" box until the plugin
+was enabled, then offered it unticked; on a new press the box was there,
+unticked.
 
 <a id="fn-s"></a>
 **s** — Seeding for the scenarios. Every scenario runs on its own scratch
@@ -2106,7 +2180,10 @@ titles have been published yet." never showed. "Items per page" 1 with
 three items: "1 - 1 of 3 items 1 2 3 > >>", "2 - 2 of 3 items << < 1 2 3 >
 >>", "3 - 3 of 3 items << < 1 2 3"; "Page links" 2: "1 2 > >>"; back at
 25, "1 - 3 of 3 items" and no links. OMP: "3 Titles", the first book only,
-no page links.
+no page links. Live-probed 2026-12-21 (Rule 9), OMP, two runs: with
+"Items per page" 1 and three books, no page had page links or a range
+line, and `?categoryPage=2` and `?categoryPage=3` listed the second and
+the third book.
 
 <a id="fn-td8"></a>
 **td8** — Live-probed 2026-09-25 (Rule 9): the seeded press's "Applied
@@ -2154,14 +2231,21 @@ showed "Browse" and "Categories" with an empty list (OJS, OPS), or
 "Physics" › "Optics" › "Lasers" and "Science" › "Astronomy" added in that
 order: OJS and OPS nested every level in name order, each level indented
 further, every link opening its page; on each category's page only that
-link was marked, grey with a grey bar; while the block was placed the
-breadcrumb's last step got the same bar on every page, and not before
-(OMP's breadcrumb unchanged). OMP: one alphabetical run, every
-sub-category indented one step, the current category marked;
+link was marked, grey with a grey bar; the breadcrumb's last step kept
+no bar and no padding with the block placed and without it (re-driven
+2026-12-21, two runs; the bar A20 recorded is fixed). OMP: one
+alphabetical run, every sub-category indented one step, the current
+category marked;
 "Categories" unticked in "Settings" and saved removed the line and the
 links from the home page and the category pages, "Cancel" kept the box;
 all three boxes unticked left "Browse" alone. Thirty top-level categories
 were all listed. A signed-in Reader and the manager saw the same block.
+Live-probed 2026-12-21 (Settings bullet 8), OMP, two runs: in the
+"Browse Block" window with a box unticked, the window's "Close" raised
+the browser's question "The data on this form has changed. Do you wish
+to continue without saving?"; "Cancel" there kept the window open, "OK"
+closed it, and reopened it showed all three boxes ticked; the window's
+own "Cancel" closed it with no question and dropped the change.
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-09-25 (Actors row 4; Rules 18, 18a; Side
@@ -2178,6 +2262,16 @@ second submission's entry page, and an editor unticked afterwards,
 changed nothing, as nothing is assigned on a scratch context at all. The
 seeded journal, the install's first, is shared and was only read, so the
 working case and Rule 18b were not driven (A14).
+Live-probed 2026-12-21 (Rules 18, 18a; Side effects; A13), two runs: on a
+scratch journal and press a ticked "Journal editor" ("Press editor") got
+the managers' "A new submission needs an editor to be assigned:
+"{title}"" email when the submission arrived (the 2026-09-25 read above
+found the ticked editor's mailbox empty), a ticked "Funding coordinator"
+no email and "Assigned to me (0)", a ticked "Section editor" ("Series
+editor") no email. On PKP's default test dataset, the
+install's first journal and press assigned the ticked editors and the
+section's on arrival, and a second journal and press made on screen
+listed the author alone.
 
 <a id="fn-td14"></a>
 **td14** — Live-probed 2026-09-25 (Rules 8, 8a; A3), all three apps:
@@ -2228,9 +2322,15 @@ Preprint Server", "… | Public Knowledge Press"), and read "Home / Social
 Sciences / Anthropology", the heading "Anthropology", "1 Items", the
 heading "All Items" over an empty list and "26 - 1 of 1 items", with no
 page links; OMP "1 Titles" and "All Books", nothing under it. No request
-failed and the server logs stayed empty. A category of several pages was
-not typed past its end, the walk was not repeated at the 2026-10-07
-tips, and stable-3_5_0 was not driven.
+failed and the server logs stayed empty. The walk was not repeated at
+the 2026-10-07 tips, and stable-3_5_0 was not driven.
+Live-probed 2026-12-21 (Rule 9a; A23), all three apps, two runs, signed
+out: a scratch category with three published items at "Items per page"
+1. `?categoryPage=3` read "3 - 3 of 3 items" and "<< < 1 2 3" (the last
+real page, the control); `?categoryPage=4` answered 200 and read "4 - 3
+of 3 items" over an empty list with "<< < 1 2 3"; `?categoryPage=9`
+"9 - 3 of 3 items" with "<< <" alone (OJS, OPS). OMP: "3 Titles", "All
+Books", nothing under it, no page links.
 
 <a id="fn-td17"></a>
 **td17** — Live-probed 2026-11-16 (Fields, the category window and "Path";
@@ -2308,6 +2408,14 @@ Issue report: [pkp-e2e#586](https://github.com/pkp/e2e/issues/586) ([docs/issues
 **f-a2** — Note i. Live-probed 2026-09-25: note td9, the order the items
 were published in whatever the choice; whether that is the order Search
 gives its results was not compared.
+Live-probed 2026-12-21, two runs on each app: within each run the order
+never changed with the choice; at the default the journal and the
+preprint server listed "Beta Item", the oldest, first in every run. A
+press listed its three books featured nowhere oldest first in three
+runs and "Gamma Item", "Beta Item", "Alpha Item" (newest first) in one,
+at every choice; so the press's default order is left unstated. What
+would settle it: a fresh press with three books featured nowhere, read
+after several resets.
 Issue report: [pkp-e2e#597](https://github.com/pkp/e2e/issues/597) ([docs/issues/U16-A2-category-order-of-articles-ignored.md](../issues/U16-A2-category-order-of-articles-ignored.md)).
 
 <a id="fn-f-a3"></a>
@@ -2345,6 +2453,17 @@ Issue report: [pkp-e2e#599](https://github.com/pkp/e2e/issues/599) ([docs/issues
 link carries "%2F", and `category()` looks up `$args[0]` only, the part
 before the first "/" once the address is split.
 Live-probed 2026-09-25: note td2.
+Live-probed 2026-12-21, two runs, all three apps, signed out: an item
+placed in "Science Slash" (path `sci/deep`) and "Nowhere Slash"
+(`nosuch/thing`) printed `…/category/science%2Fdeep` and
+`…/category/nosuch%2Fthing` on its own page; pressed, the first opened
+"Science" ("Home / Science"), the second "404 Not Found". OMP: two
+"Category" items of the navigation menu (Settings › Website › "Setup" ›
+"Navigation", "Navigation Menu Type" "Category") printed the same links
+in the header, pressed with the same result; OJS's and OPS's "Navigation
+Menu Type" offers no "Category". A book in the series "History Slash"
+(`hist/deep`) linked `…/catalog/series/hist%2Fdeep`, which opened the
+page of "History" (`hist`) without the book.
 Issue report: [pkp-e2e#584](https://github.com/pkp/e2e/issues/584) ([docs/issues/U16-A8-category-path-slash-wrong-page.md](../issues/U16-A8-category-path-slash-wrong-page.md)).
 
 <a id="fn-f-a9"></a>
@@ -2362,6 +2481,12 @@ Issue report: [pkp-e2e#603](https://github.com/pkp/e2e/issues/603) ([docs/issues
 <a id="fn-f-a11"></a>
 **f-a11** — Note c. Live-probed 2026-09-25: note td1; the "Select
 Categories" window's arrows: note td4.
+Live-probed 2026-12-21, two runs, all three apps: the window opened from
+the wizard's "For the Editors" step ("4 For Readers" on OPS) as an Author
+on a draft, every branch open, every arrow named "Collapse" before and
+after a pointer press, no `aria-expanded`; a pointer press on "Science"'s
+arrow hid "Physics", and Enter and Space on the focused arrow did not
+bring it back.
 Issue report: [pkp-e2e#588](https://github.com/pkp/e2e/issues/588) ([docs/issues/U16-A11-category-arrows-keyboard-and-names.md](../issues/U16-A11-category-arrows-keyboard-and-names.md)).
 
 <a id="fn-f-a12"></a>
@@ -2371,6 +2496,9 @@ three apps, the entry pages' and the Filters' window: the drawn header cell
 empty, the accessibility tree's column header "##common.expand##". The
 "##COMMON.EXPAND##" seen on 2026-09-24 during another feature's check
 (Identifiers) was that hidden text read with the table's upper-case style.
+Live-probed 2026-12-21, two runs, all three apps: the same heading in
+the window opened from the wizard's "For the Editors" step ("4 For
+Readers" on OPS).
 Issue report: [pkp-e2e#589](https://github.com/pkp/e2e/issues/589) ([docs/issues/U16-A12-select-categories-column-raw-code.md](../issues/U16-A12-select-categories-column-raw-code.md)).
 
 <a id="fn-f-a13"></a>
@@ -2384,8 +2512,14 @@ Re-walked 2026-10-02 on main (OJS and OMP, a second journal and press made on sc
 <a id="fn-f-a14"></a>
 **f-a14** — Note k: `AssignEditors` runs once, on submission, and nothing
 re-runs it when categories or ticks change later. Not driven: every scratch
-context assigns nobody (A13) and the install's first journal is shared and
-only read (note td13), so this entry is a code reading.
+context assigns nobody (A13), and the seeded journal, the install's first,
+is shared and only read (note td13). The install's first journal and
+press of PKP's default test dataset do assign category editors on
+arrival (note td13, 2026-12-21), so the entry can be driven there but
+has not been: it remains a code reading. What would settle it: on that
+journal, a submission received with no category, then a category with a
+ticked editor saved on its Publication Settings page, and its
+participants read.
 
 <a id="fn-f-a15"></a>
 **f-a15** — Live-probed 2026-09-25, all three apps (the press's category
@@ -2430,6 +2564,14 @@ Re-walked 2026-10-02 by the issue report's `reach.js` on `main` (all three apps:
 **f-a17** — Live-probed 2026-09-25, all three apps: note d (the preview's
 `src` "[object Event]", a GET `…/management/settings/[object%20Event]`
 answering 404, then "Save" refused with `form.invalidImage`).
+Live-probed 2026-12-21, two runs, all three apps: the same text file in
+"Favicon" (Settings › Website › "Appearance" › "Advanced") uploaded (200)
+and left the same broken preview, the same 404 request and "Alternate
+text"; "Save" answered 400 `{"favicon":["There was an error uploading
+this image."]}`, beside "Save" "Please correct one error. Go to Favicon:
+There was an error uploading this image." and the notice "The form was
+not saved because 1 error(s) were encountered. Please correct these
+errors and try again.", nothing under the box.
 Issue report: [pkp-e2e#600](https://github.com/pkp/e2e/issues/600) ([docs/issues/U16-A17-not-a-picture-broken-preview.md](../issues/U16-A17-not-a-picture-broken-preview.md)).
 
 <a id="fn-f-a18"></a>
@@ -2438,12 +2580,6 @@ label, `aria-label` or placeholder. Live-probed 2026-09-25, all three apps:
 the accessibility tree lists it as a `textbox` with no name.
 Issue report: [pkp-e2e#590](https://github.com/pkp/e2e/issues/590) ([docs/issues/U16-A18-delete-category-box-unnamed.md](../issues/U16-A18-delete-category-box-unnamed.md)).
 
-<a id="fn-f-a19"></a>
-**f-a19** — Note g: `catalog.browseTitles` "{$numTitles} Items" (OMP
-"{$numTitles} Titles") has one form for every number. Live-probed
-2026-09-25, all three apps: "Physics" and "Quantum", one item each.
-Issue report: [pkp-e2e#587](https://github.com/pkp/e2e/issues/587) ([docs/issues/U16-A19-one-item-reads-1-items.md](../issues/U16-A19-one-item-reads-1-items.md)), shared with [Catalog browse A1](U68-catalog-browse.md#a1).
-
 <a id="fn-f-a21"></a>
 **f-a21** — Note d: `CategoryForm` builds the description
 `grid.category.urlWillBe` from a sample URL for `catalog/category/path`
@@ -2451,10 +2587,14 @@ Issue report: [pkp-e2e#587](https://github.com/pkp/e2e/issues/587) ([docs/issues
 `CategoryForm` per settings page, and the window reuses it for "Add" and
 "Edit", so the server cannot put a category's own path into the help.
 Live-probed 2026-09-25: note td2 (the new category's window, the literal
-"path" kept while typing). The "Edit Category" case is a code reading,
-2026-10-02, by the Sections OMP8 issue report
+"path" kept while typing). Live-probed 2026-12-21, two runs, all three
+apps: "Edit Category" of "Science", saved with the path "sci", read
+under "Path" "The category's URL will be: …/en/catalog/category/path"
+(OPS "…/preprints/category/path"), the box holding "sci". The Sections
+OMP8 issue report
 ([docs/issues/U17-OMP8-series-path-help-never-shows-path.md](../issues/U17-OMP8-series-path-help-never-shows-path.md),
-Cause, "Reach"), which leaves the category window out of its fix.
+Cause, "Reach") names the same cause and leaves the category window out
+of its fix.
 
 <a id="fn-f-a22"></a>
 **f-a22** — Note td15: `PKPCatalogHandler::thumbnail()` reads the
@@ -2557,8 +2697,9 @@ category page's thumbnail on OJS and OPS; on OJS
 `/index.php/publicknowledge/catalog/fullSize?type=category&id=8`
 (OPS `preprints/fullSize`) answered 200 `image/png` with
 `Content-Disposition: inline; filename="8-category"`. A PNG named
-`photo.jpg` was accepted and stored as `9-category`. OMP's own
-`catalog/fullSize` reads another folder ([OMP1](#omp1)). Before, the
+`photo.jpg` was accepted and stored as `9-category`. OMP's
+`catalog/fullSize` answers the same file, also named without an ending
+(`filename="{id}-category"`), live-probed 2026-12-21. Before, the
 `main` tips with lib/pkp `6ff76591a9..042726ebf6` reversed: stored as
 `8-category.png`. A fix tried (the controller passing
 `extension: $temporaryFileManager->getImageExtension(…)`, as the
@@ -2623,6 +2764,13 @@ Issue report: [pkp-e2e#607](https://github.com/pkp/e2e/issues/607) ([docs/issues
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Note k. Live-probed 2026-09-25: note k.
+Live-probed 2026-12-21, two runs: a moderator ("Mo Derator") stored for a
+scratch server's "Arts" by writing the database row directly, as a
+server upgraded from 3.4 holds it (`main`'s own screens write none). The
+tab's "Assigned To" read "Mo Derator"; the window showed "Editorial
+Assignments" and its sentence with no box; its "Save" (200, "Category
+saved") left the stored row as it was. A new preprint filed under a
+category got no moderator from it.
 Issue report: [pkp-e2e#594](https://github.com/pkp/e2e/issues/594) ([docs/issues/U16-OPS1-preprint-category-offers-no-moderator.md](../issues/U16-OPS1-preprint-category-offers-no-moderator.md)).
 
 <a id="fn-f-a26"></a>

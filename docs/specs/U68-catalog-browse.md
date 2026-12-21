@@ -60,7 +60,7 @@ to bottom: <sup>d</sup>
 |------|-------|-------|
 | Trail | "Home / Catalog" | — <sup>d</sup> |
 | Heading | "Catalog" | — <sup>d</sup> |
-| Count | "{n} Titles": the published books of the whole catalog, over all pages; one book reads "1 Titles" ⚠ [A1](#a1) | Rule 3 <sup>d</sup> |
+| Count | "{n} Titles": the published books of the whole catalog, over all pages | Rule 3 <sup>d</sup> |
 | "Series:" | links to the press's series, separated by commas | Rule 6 <sup>d</sup> |
 | The list | a book summary per book, with no heading over it; with no book, the heading "All Books" and "No titles have been published yet." | Rules 3, 4 <sup>d</sup> |
 | Page links | "Previous", "{start}-{end} of {total}", "Next" | Rule 5 <sup>d</sup> |
@@ -73,7 +73,7 @@ and the series' path ([Sections](U17-sections.md#omp-series), its Rule
 |------|-------|-------|
 | Trail | "Home / {series}"; today "Home /" with an empty last step [A3](#a3) | Rule 9 <sup>e</sup> |
 | Heading | the series' name; today empty [A3](#a3) | Rule 9 <sup>e</sup> |
-| Count | "{n} Titles": the series' published books, over all pages [A1](#a1) | Rule 7 <sup>e</sup> |
+| Count | "{n} Titles": the series' published books, over all pages | Rule 7 <sup>e</sup> |
 | Picture | the series' "Cover Image", as a small copy | Rule 9 <sup>e</sup> |
 | Description | the series' "Description"; today not shown [A3](#a3) | Rule 9 <sup>e</sup> |
 | "Online ISSN", "Print ISSN" | each followed by the series' number, when set; today not shown [A3](#a3) | Rule 9 <sup>e</sup> |
@@ -89,7 +89,7 @@ name}". Top to bottom: <sup>f</sup>
 |------|-------|-------|
 | Trail | "Home / New Releases" | — <sup>f</sup> |
 | Heading | "New Releases" | — <sup>f</sup> |
-| Count | "{n} Titles": the books listed [A1](#a1) | Rule 10 <sup>f</sup> |
+| Count | "{n} Titles": the books listed | Rule 10 <sup>f</sup> |
 | The list | a book summary per new release, with no heading over it; with none, "No new releases are available at this time." | Rule 10 <sup>f</sup> |
 
 <a id="book-summary"></a>
@@ -632,7 +632,6 @@ Left out of the scenarios above, by reason:
   - a press not enabled publicly, whose signed-out visitor gets the
     same Login page as scenario 6's (Actors row 1; Settings bullet 9)
 - **Register carries it**:
-  - A1 ("1 Titles" for a single book; Fields)
   - A3 (a series' missing name, description and ISSNs, its picture's
     text alternative, and its ignored "Order of monographs"; Rules 7, 9;
     Settings bullet 2)
@@ -676,7 +675,6 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A1](#a1) | One book reads "1 Titles" on the catalog, series and "New Releases" pages | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A2](#a2) | Covers in book, article, preprint and issue lists are links a screen reader announces without a name | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A3](#a3) | A series' page shows no name, description or ISSN, and ignores the series' order | 🐞 | user-visible | — |
 | [A4](#a4) | A series' picture does not lead to its full size | 🐞 | low | issues (claude), 2026-11-10 — re-verified |
@@ -689,13 +687,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A12](#a12) | A deleted series' menu item stays on the Navigation tab, its window showing another series | ❓ | minor | — |
 
 ### All apps
-
-<a id="a1"></a>
-**A1 — "1 Titles"** · 🐞 · low.
-A catalog page, series' page or "New Releases" page with one book reads
-"1 Titles" where "1 Title" is expected. A press's category page does the
-same ([Categories](U16-categories.md#a19), its A19).
-Basis: probe, 2026-10-02. <sup>f-a1</sup>
 
 <a id="a2"></a>
 **A2 — Covers in book, article, preprint and issue lists are links a screen reader announces without a name** · 🐞 · low.
@@ -833,6 +824,9 @@ item's own.
 Basis: probe, 2026-09-27. <sup>f-a12</sup>
 
 ### Retired
+
+<a id="a1"></a>
+**A1 — "1 Titles"** · ✅ · retired. Overturned: a count beside the wrong singular or plural is no finding.
 
 <a id="a8"></a>
 **A8 — The catalog pages and the "Browse" block in French show raw text codes** · ✅ · retired. Overturned: a missing translation is no finding.
@@ -1242,13 +1236,6 @@ with no session. The pages: the catalog `{press}/catalog` and
 `{press}/catalog/series/{path}[/{n}]`, "New Releases"
 `{press}/catalog/newReleases`, a book's page `{press}/catalog/book/{id
 or URL Path}`.
-
-<a id="fn-f-a1"></a>
-**f-a1** — `catalog.browseTitles` "{$numTitles} Titles" has no singular
-form (OMP `locale/en/submission.po`); the catalog, series and "New
-Releases" templates all use it. Seen 2026-09-25 by the Sections spec
-(its note td5): a series' page read "1 Titles".
-Issue report: [pkp-e2e#587](https://github.com/pkp/e2e/issues/587) ([docs/issues/U16-A19-one-item-reads-1-items.md](../issues/U16-A19-one-item-reads-1-items.md)), shared with [Categories A19](U16-categories.md#a19).
 
 <a id="fn-f-a2"></a>
 **f-a2** — Note g: the cover `<a>` holds only the `<img>`, whose

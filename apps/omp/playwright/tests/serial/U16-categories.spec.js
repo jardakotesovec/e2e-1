@@ -12,8 +12,8 @@
  *   under "All Books"), never the missing page links.
  * - A12, A18 🐞: S2 types in the delete dialog's box by its place and never
  *   reads the "Select Categories" window's arrow column heading.
- * - A19, A27 🐞: S6 reads "Oceans" after the jobs by its list, never by a
- *   "1 Titles" count, and its second version keeps "Oceans".
+ * - A27 🐞: S6 reads "Oceans" after the jobs by its list, and its second
+ *   version keeps "Oceans".
  * Spec: docs/specs/U16-categories.md
  *
  * Why serial: a category page lists the books the search index holds,

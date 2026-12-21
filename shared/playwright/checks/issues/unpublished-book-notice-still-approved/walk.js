@@ -18,7 +18,7 @@
 // Run (main):   PROBE_FEATURE=issues-u70e PROBE_AGENT=u70e node bin/probe.js omp shared/playwright/checks/issues/unpublished-book-notice-still-approved/walk.js
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u70e-3_5 PROBE_AGENT=u70e node bin/probe.js omp …/walk.js
 const {forEachApp, launch, signIn, signOut, screen, record, idle, note, serverLog, sql} = require('../../../probe');
-const W = require('../one-item-reads-1-items/lib.js');
+const W = require('./category-pages-lib.js');
 const C = require('../chapter-page-dates-and-preview-notice/lib.js');
 const L = require('./lib.js');
 

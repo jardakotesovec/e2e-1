@@ -24,7 +24,7 @@
 // Run (main):   PROBE_FEATURE=issues-u70c PROBE_AGENT=u70c node bin/probe.js omp shared/playwright/checks/issues/catalog-second-category-flag-removes-first/walk.js
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u70c-3_5 PROBE_AGENT=u70c node bin/probe.js omp …/walk.js
 const {forEachApp, launch, signIn, screen, record, idle, note, serverLog} = require('../../../probe');
-const W = require('../one-item-reads-1-items/lib.js');
+const W = require('./category-pages-lib.js');
 const L = require('./lib.js');
 
 const MODE = process.env.WALK || 'walk';

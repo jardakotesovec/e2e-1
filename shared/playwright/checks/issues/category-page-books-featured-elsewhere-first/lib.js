@@ -6,7 +6,7 @@
 // the press's Catalog page (its boxes, "Filters", "Order Features") and the public pages a reader opens.
 const path = require('path');
 const {idle, sql, shot} = require('../../../probe');
-const W = require('../one-item-reads-1-items/lib.js');
+const W = require('./category-pages-lib.js');
 
 const T = 30_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

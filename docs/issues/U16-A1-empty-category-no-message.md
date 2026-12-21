@@ -199,7 +199,7 @@ Small: one line in each app's copy of the template, and a test.
   - **Category with one item:** `WALK=neighbour` in front places a
     published item in the category through the screens (as `dbarnes`:
     "Unpublish", "Categories", "Publish" again; helpers in
-    [lib.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/one-item-reads-1-items/lib.js))
+    [category-pages-lib.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/empty-category-no-message/category-pages-lib.js))
     and reads the category page and its page 2, to show the fix leaves
     a category with items as it was.
 - Walks: OJS, OMP and OPS on `main` and `stable-3_5_0`, on PostgreSQL;

@@ -1,3 +1,4 @@
+// Copied 2026-12-21 from the retired report U16 A19's walk (one-item-reads-1-items/lib.js, deleted with it), whose header follows.
 // Helpers of walk.js (issue report docs/issues/U16-A19-one-item-reads-1-items.md), also used by
 // ../empty-category-no-message/walk.js for its neighbour check. Requiring this file runs nothing.
 // Every helper drives the screens a person uses: the visitor's category, series and catalog pages,

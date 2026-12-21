@@ -20,7 +20,7 @@
 // Run (main):   PROBE_FEATURE=issues-u10l PROBE_AGENT=u10l node bin/probe.js omp,ops shared/playwright/checks/issues/press-category-page-no-page-links/walk.js
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u10l-3_5 PROBE_AGENT=u10l node bin/probe.js omp shared/playwright/checks/issues/press-category-page-no-page-links/walk.js
 const {forEachApp, launch, signIn, signOut, screen, record, idle, serverLog} = require('../../../probe');
-const L = require('../one-item-reads-1-items/lib.js');
+const L = require('./category-pages-lib.js');
 const {setItemsPerPage} = require('../archives-page-past-last-not-404/lib.js');
 
 const MODE = process.env.WALK || 'walk';

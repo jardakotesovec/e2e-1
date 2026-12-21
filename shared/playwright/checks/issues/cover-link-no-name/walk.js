@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const {forEachApp, launch, signIn, signOut, screen, record, shot, idle, sql} = require('../../../probe');
 const {sleep, flat, readSummaries, setCover, readItemPageCover, readCoverField, openCoverPage, PICTURE} = require('./lib');
-const one = require('../one-item-reads-1-items/lib');
+const one = require('./category-pages-lib.js');
 
 const MODE = process.env.WALK || 'walk';
 const T = 30_000;

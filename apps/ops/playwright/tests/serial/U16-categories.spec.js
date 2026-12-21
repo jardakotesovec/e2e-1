@@ -26,8 +26,6 @@
  *   dialog, never by a name.
  * - A12 🐞: S2 never reads the "Select Categories" window's arrow column
  *   heading.
- * - A19 🐞: no count read here is "1 Items"; S6 reads "Oceans" with one
- *   preprint by its list alone.
  * - A27 🐞: S6's second version keeps the category its first had.
  * - A1 🐞: S6's empty "Oceans" page is read by "0 Items" and no preprint,
  *   never by the missing empty-category message.

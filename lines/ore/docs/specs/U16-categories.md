@@ -124,7 +124,7 @@ bold, each with a box, and every branch open; then "Save". <sup>f</sup>
 |------|-------|-------|
 | Breadcrumb | "Home", then the parent category when there is one, then the category's name | Rule 11 <sup>g</sup> |
 | Heading | the category's name | — <sup>g</sup> |
-| Count | "{n} Items" ("{n} Titles" on a press): the published items listed below, over all pages; one item reads "1 Items" ("1 Titles") ⚠ [A19](#a19) | Rule 8 <sup>g</sup> |
+| Count | "{n} Items" ("{n} Titles" on a press): the published items listed below, over all pages; one item reads "1 Items" ("1 Titles") | Rule 8 <sup>g</sup> |
 | Picture and description | the category's "Cover Image", as a small copy, and its "Description", each only when set | Rule 12 <sup>g</sup> |
 | "Subcategories" | a list of links, one per sub-category directly under this one; absent when there is none | Rule 2 <sup>g</sup> |
 | "All Items" ("All Books" on a press) | a heading drawn on a press; on a journal and a preprint server only a screen reader hears it. Under it the published items placed in the category, each shown as its summary, then the page links | Rules 8–10 <sup>g</sup> |
@@ -847,8 +847,6 @@ Left out of the scenarios above, by reason:
   - A17 (a file that is not a picture put in "Cover Image"; Fields)
   - A18 (the delete dialog's box for a screen reader; Fields, the delete
     dialog; scenario 2 types in it)
-  - A19 (a category with one item, "1 Items"; Fields, the category's
-    page; the scenarios keep two items or more on every page they count)
   - A20 (the breadcrumb's grey bar while the "Browse" block is placed;
     Rule 14)
   - A21 (the "Path" help in "Edit Category" for a saved category;
@@ -914,7 +912,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A16](#a16) | A name changed and closed without saving comes back in the same category's next "Edit" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | A file that is not a picture, put in any image upload box, leaves a broken preview and a request for "[object Event]" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A18](#a18) | The box where a manager types a category's name to delete it has no name for a screen reader | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A19](#a19) | A category with one item reads "1 Items" ("1 Titles" on a press) | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A20](#a20) | With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A22](#a22) | The picture address of a category with no picture never finishes loading on a journal or preprint server | 🐞 | low · crash: server | issues (claude), 2026-10-07 — re-verified |
 | [A23](#a23) | A category page number typed past the last page opens a page with no articles, reading "26 - 1 of 1 items", instead of "404 Not Found" | 🐞 | minor | — |
@@ -1132,12 +1129,6 @@ Submission › "Contributor Roles") has the same unnamed box, on the same
 apps and versions.
 Basis: probe, 2026-10-02. <sup>f-a18</sup>
 
-<a id="a19"></a>
-**A19 — "1 Items"** · 🐞 · low.
-A category with one published item reads "1 Items" ("1 Titles" on a
-press) where "1 Item" is expected.
-Basis: probe, 2026-10-02. <sup>f-a19</sup>
-
 <a id="a20"></a>
 **A20 — With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar** · 🐞 · low.
 While the "Browse" block is in the sidebar of a journal or a preprint
@@ -1289,6 +1280,9 @@ Basis: probe, 2026-10-02. <sup>f-ops1</sup>
 
 <a id="a15"></a>
 **A15 — Raw codes on the French category screens** · ✅ · retired. Overturned: a missing translation is no finding.
+
+<a id="a19"></a>
+**A19 — "1 Items"** · ✅ · retired. Overturned: a count beside the wrong singular or plural is no finding.
 
 ---
 
@@ -1557,7 +1551,7 @@ becomes "%2F".
 Live-probed 2026-09-25 (Fields, the category's page; Rules 5, 9, 11–13),
 all three apps: the breadcrumb's current step is text marked as the current
 page; "{n} Items" / "{n} Titles" counted every page ("3 Items" on page 1 of
-3) and read "1 Items" / "1 Titles" for one item (A19); "Subcategories"
+3) and read "1 Items" / "1 Titles" for one item; "Subcategories"
 listed direct children only; "All Items" is an `h2` clipped to 1 px on OJS
 and OPS, "All Books" drawn on OMP; notes td7, td8, td10, td11. A path
 changed from "movable" to "moved": the old address answered 404, the new
@@ -2141,12 +2135,6 @@ Issue report: [pkp-e2e#600](https://github.com/pkp/e2e/issues/600) ([docs/issues
 label, `aria-label` or placeholder. Live-probed 2026-09-25, all three apps:
 the accessibility tree lists it as a `textbox` with no name.
 Issue report: [pkp-e2e#590](https://github.com/pkp/e2e/issues/590) ([docs/issues/U16-A18-delete-category-box-unnamed.md](../../../../docs/issues/U16-A18-delete-category-box-unnamed.md)).
-
-<a id="fn-f-a19"></a>
-**f-a19** — Note g: `catalog.browseTitles` "{$numTitles} Items" (OMP
-"{$numTitles} Titles") has one form for every number. Live-probed
-2026-09-25, all three apps: "Physics" and "Quantum", one item each.
-Issue report: [pkp-e2e#587](https://github.com/pkp/e2e/issues/587) ([docs/issues/U16-A19-one-item-reads-1-items.md](../../../../docs/issues/U16-A19-one-item-reads-1-items.md)), shared with [Catalog browse A1](U68-catalog-browse.md#a1).
 
 <a id="fn-f-a20"></a>
 **f-a20** — Note h: the block's inline style for the class `current` also

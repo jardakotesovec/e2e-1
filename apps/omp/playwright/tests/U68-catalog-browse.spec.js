@@ -14,8 +14,6 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞: no count of one book is read ("1 Titles"); S5's one-book series
- *   pages and second press are read by their books, never their count.
  * - A2 🐞: the cover link is located by class and read by its address,
  *   never by its accessible name.
  * - A3 🐞: a series' page is never read by its heading, trail or tab title,

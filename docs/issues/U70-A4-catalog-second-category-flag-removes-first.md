@@ -252,7 +252,7 @@ Small: a few lines in two ui-library components, tried.
   [`shared/playwright/checks/issues/catalog-second-category-flag-removes-first/walk.js`](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/catalog-second-category-flag-removes-first/walk.js)
   (helpers in its `lib.js`, and the unpublish, "Categories" and publish
   helpers in
-  [`../one-item-reads-1-items/lib.js`](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/one-item-reads-1-items/lib.js))
+  [`category-pages-lib.js`](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/catalog-second-category-flag-removes-first/category-pages-lib.js))
   takes the preconditions and Steps on OMP loaded from the default
   dataset, and reads the book's `features` and `new_releases` rows
   after each group:
