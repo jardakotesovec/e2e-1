@@ -422,93 +422,58 @@ Small: two conditions in two ui-library files, and a unit test.
 A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
 Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/section-editor-not-offered-publish/alternative-fix.diff).
 
-**Decided since, on `pkp/pkp-lib#13808` (2026-12-21):** section editors may publish and assistants may not; and nobody may publish without the permission to edit the publication. Both designs follow the first point. **Neither follows the second**: both still let an editor without that permission publish on OMP and OPS, and on OJS once the version has its stage and issue. The open `pkp/ui-library#1086`, `#1087` and `#1088` do too, and have a test that expects it.
+Reworked on 2026-12-21 to follow the decision on `pkp/pkp-lib#13808` of that day: section editors may publish and assistants may not, and nobody may publish without the permission to edit the publication. The open `pkp/ui-library#1086`, `#1087` and `#1088` are from before it.
 
-**What differs:** the rule changes in the same place, and the same editors get the publish buttons. This one also:
+**What differs:** the first proposal does not follow the second part of the decision. It still lets an editor who may not edit the publication publish on OMP and OPS, and on OJS once the version has its stage and issue. Here one rule covers it, so the first's separate check for journals is not needed. This one also hides the Submission and Production pages' "Schedule For Publication" ("Post the preprint" on OPS) from people who may not publish; today it leads them to a page with nothing to press.
 
-- hides the Submission and Production pages' "Schedule For Publication" ("Post the preprint" on OPS) from people who may not publish; today it leads them to a page with nothing to press;
-- lets the language "Change" follow the permission to edit the publication alone, where the first keeps a second rule for managers;
-- shares one function for "does this version still need its stage or issue?", which the first writes out twice.
+**Tried** on `main` (OJS, OMP, OPS): an assigned section editor, series editor and moderator could publish or post and create a new version, and on OJS and OPS unpublish. An editor without the permission to edit the publication got none of these buttons, and neither did a recommend-only editor or an Author. The same held on OJS for a Guest Editor, who no longer meets the dead end on the Production page, and on OJS and OMP for a Layout Editor. The manager kept every button. The unit test of the rule passes; the buttons have none.
 
-**Tried** on `main` (OJS, OMP, OPS): an assigned section editor, series editor and moderator could publish or post, unpublish, and create a new version. An editor who may only recommend, an Author and an assistant got none of these buttons, and the manager kept all of them. An editor without the permission to edit the publication could publish on OMP and OPS. On OJS a Guest Editor without it got "Unpublish" and "Create New Version" on a published article, and no publish button while the version still needed its stage and issue.
-
-**Still there with both versions:** in that last case the Production page keeps offering the Guest Editor "Schedule For Publication", which leads to a page without a publish button.
-
-The unit tests of the rule pass; the buttons have none.
-
-An editor assigned on the Production stage may publish, unless the assignment is limited to recommending. In the browser `useWorkflowPermissions` owns that rule and its list of roles left out `ROLE_ID_SUB_EDITOR`, the role of section editors, guest editors, series editors and moderators. The role joins the list, and the buttons that lead to the publication from the Submission and Production stages now ask `canPublish` too.
-
-<details>
-<summary>The change, 232 lines without the tests</summary>
+An editor assigned on the Production stage may publish when they may also edit the publication, unless the assignment is limited to recommending. In the browser `useWorkflowPermissions` owns that rule: its list of roles gains `ROLE_ID_SUB_EDITOR`, the role of section editors, guest editors, series editors and moderators, and it now asks for the edit permission too. The buttons that lead to the publication from the Submission and Production pages follow the same `canPublish`.
 
 ```diff
---- a/lib/ui-library/src/pages/workflow/composables/useWorkflowActions.js
-+++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowActions.js
-@@ -30,6 +30,26 @@
- 	WORKFLOW_CHANGE_WORKTYPE: 'workflowChangeWorktype',
- };
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
+@@ -8,7 +8,7 @@
+ }
  
-+/**
-+ * Whether the version's stage, and on a journal its issue, still have to be
-+ * saved to the publication before it can be published
-+ */
-+export function requiresPublicationStage(publication) {
-+	const {isOJS} = useApp();
-+
-+	if (!publication.versionStage) {
-+		return true;
-+	}
-+
-+	return (
-+		isOJS() &&
-+		![
-+			pkp.const.publication.STATUS_READY_TO_PUBLISH,
-+			pkp.const.publication.STATUS_READY_TO_SCHEDULE,
-+		].includes(publication.status)
-+	);
-+}
-+
- export function useWorkflowActions() {
- 	const {t} = useLocalize();
+ export function useWorkflowPermissions({submission, selectedPublication}) {
+-	const {getActiveStage, getStageById} = useSubmission();
++	const {getActiveStage, getLatestPublication, getStageById} = useSubmission();
  
-@@ -110,21 +130,7 @@
- 		{pageInitConfig, selectedPublication, submission},
- 		finishedCallback,
- 	) {
--		const {isOJS} = useApp();
--
--		// if version is unassigned
--		// or OJS specific the publication status not to
--		// STATUS_READY_TO_PUBLISH or STATUS_READY_TO_SCHEDULE,
--		// we need to assign the publication stage and status (for issue or issueless context)
--		const requirePublicationStage = isOJS()
--			? !selectedPublication.versionStage ||
--				![
--					pkp.const.publication.STATUS_READY_TO_PUBLISH,
--					pkp.const.publication.STATUS_READY_TO_SCHEDULE,
--				].includes(selectedPublication.status)
--			: !selectedPublication.versionStage;
--
--		if (requirePublicationStage) {
-+		if (requiresPublicationStage(selectedPublication)) {
- 			return workflowAssignPublicationStage(
- 				{selectedPublication, submission, pageInitConfig},
- 				(publicationData) =>
+ 	const permissions = computed(() => {
+ 		// View title, metadata, etc.
+@@ -63,11 +63,16 @@
+ 			) {
+ 				canAccessProduction = true;
+ 			}
++			// Publishing also saves the version's stage and issue, so it takes the
++			// permission to edit the publication. Read from the submission, which
++			// stays loaded while another version is being selected.
+ 			if (
++				getLatestPublication(submission.value)?.canCurrentUserChangeMetadata &&
+ 				!productionStage.currentUserCanRecommendOnly &&
+ 				hasIntersection(productionStage.currentUserAssignedRoles, [
+ 					pkp.const.ROLE_ID_SITE_ADMIN,
+ 					pkp.const.ROLE_ID_MANAGER,
++					pkp.const.ROLE_ID_SUB_EDITOR,
+ 				])
+ 			) {
+ 				canPublish = true;
+@@ -84,9 +89,8 @@
+ 			canAccessEditorialHistory = true;
+ 		}
+ 
+-		if (canPublish || canEditPublication) {
+-			canChangeSubmissionLanguage = true;
+-		}
++		// The language is saved with the publication's metadata
++		canChangeSubmissionLanguage = canEditPublication;
+ 
+ 		return {
+ 			canAccessPublication,
 --- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
 +++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
-@@ -2,7 +2,10 @@
- import {useSubmission} from '@/composables/useSubmission';
- import {useCurrentUser} from '@/composables/useCurrentUser';
- 
--import {Actions as WorkflowActions} from '../useWorkflowActions';
-+import {
-+	Actions as WorkflowActions,
-+	requiresPublicationStage,
-+} from '../useWorkflowActions';
- import {Actions as DecisionActions} from '../useWorkflowDecisions';
- import {addItemIf} from './workflowConfigHelpers';
- const {
-@@ -234,19 +237,28 @@
+@@ -234,19 +234,28 @@
  			return items;
  		},
  
@@ -546,7 +511,7 @@ An editor assigned on the Production stage may publish, unless the assignment is
  			addItemIf(
  				items,
  				{
-@@ -707,19 +719,28 @@
+@@ -707,19 +716,28 @@
  			return items;
  		},
  
@@ -584,45 +549,6 @@ An editor assigned on the Production stage may publish, unless the assignment is
  
  			addItemIf(
  				items,
-@@ -827,20 +848,26 @@
- 					});
- 				}
- 
--				items.push({
--					component: 'WorkflowActionButton',
--					props: {
--						// 	{{ submission.status === getConstant('STATUS_PUBLISHED') ? publishLabel : schedulePublicationLabel }}
-+				// Saving the stage and issue needs permission to edit the publication
-+				addItemIf(
-+					items,
-+					{
-+						component: 'WorkflowActionButton',
-+						props: {
-+							// 	{{ submission.status === getConstant('STATUS_PUBLISHED') ? publishLabel : schedulePublicationLabel }}
- 
--						label:
--							submission.status === pkp.const.submission.STATUS_PUBLISHED
--								? t('publication.publish')
--								: t('editor.submission.schedulePublication'),
--						isSecondary: true,
--						action:
--							WorkflowActions.WORKFLOW_ASSIGN_TO_ISSUE_AND_SCHEDULE_FOR_PUBLICATION,
-+							label:
-+								submission.status === pkp.const.submission.STATUS_PUBLISHED
-+									? t('publication.publish')
-+									: t('editor.submission.schedulePublication'),
-+							isSecondary: true,
-+							action:
-+								WorkflowActions.WORKFLOW_ASSIGN_TO_ISSUE_AND_SCHEDULE_FOR_PUBLICATION,
-+						},
- 					},
--				});
-+					permissions.canEditPublication ||
-+						!requiresPublicationStage(selectedPublication),
-+				);
- 			} else if (
- 				selectedPublication.status === pkp.const.publication.STATUS_SCHEDULED
- 			) {
 --- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
 +++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
 @@ -114,7 +114,12 @@
@@ -651,46 +577,20 @@ An editor assigned on the Production stage may publish, unless the assignment is
  			);
  
  			addItemIf(
---- a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
-+++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
-@@ -68,6 +68,7 @@
- 				hasIntersection(productionStage.currentUserAssignedRoles, [
- 					pkp.const.ROLE_ID_SITE_ADMIN,
- 					pkp.const.ROLE_ID_MANAGER,
-+					pkp.const.ROLE_ID_SUB_EDITOR,
- 				])
- 			) {
- 				canPublish = true;
-@@ -84,9 +85,8 @@
- 			canAccessEditorialHistory = true;
- 		}
- 
--		if (canPublish || canEditPublication) {
--			canChangeSubmissionLanguage = true;
--		}
-+		// The language is saved with the publication's metadata
-+		canChangeSubmissionLanguage = canEditPublication;
- 
- 		return {
- 			canAccessPublication,
 ```
 
-</details>
+The full diff adds `useWorkflowPermissions.test.js`, on who may publish and who may change the language.
 
-On a journal, publishing first saves the version's stage and issue, which needs permission to edit the publication. Until that is done, the button is hidden from a user who may not edit. `requiresPublicationStage()` is the existing check, now shared with the button.
-
-The full diff adds `useWorkflowPermissions.test.js`, on which roles may publish and who may change the language. The buttons have no unit test.
-
-**3.5** gets the same change of `useWorkflowPermissions` and of the Production-stage buttons. It has no such button on the Submission stage.
+**3.5** needs the same rule, but keeps the edit permission on the submission (`submission.canCurrentUserChangeMetadata`), and has no such button on the Submission page. Not tried there.
 
 **To look at:**
 
-- Assistants on Production (Layout Editor, Proofreader) keep getting no publishing buttons, as decided. The server still accepts a publish request from them.
-- Assistants and recommend-only editors no longer see the stage's "Schedule For Publication" ("Post the preprint" on OPS), which led them to a page with nothing to press.
-- "Change" beside the submission's language now follows the permission to edit the publication alone; managers always have it.
-- Someone assigned twice, once to decide and once only to recommend, still counts as recommend-only.
+- `canPublish` also decides "Unpublish" and "Create New Version", so an editor without the edit permission gets none of the three. The decision names only publishing.
+- The Expected above still gives the Guest Editor "Preview", "Unpublish" and "Create New Version"; with this version they need the edit permission first.
+- Only the page follows the decision. The server still accepts a publish request from an assistant on Production, and from an editor without the edit permission.
+- "Change" beside the submission's language follows the permission to edit the publication alone; managers always have it.
 
-Effort: small, because one role joins the rule and the rest is buttons asking it.
+Effort: small, because one rule changes and three buttons ask it.
 
 ## Evidence
 
