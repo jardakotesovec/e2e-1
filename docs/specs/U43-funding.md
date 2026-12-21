@@ -621,7 +621,7 @@ are the source; badges, Impact and Basis:
 | [A15](#a15) | A grant row deleted or added in "Edit Funder" and left with "Close" is kept, and the next "Save" stores it, so a deleted grant is lost | 🐞 | medium | — |
 | [A19](#a19) | Upgrading a PostgreSQL install to 3.6 stops at the Funding plugin's funders, leaving the database half-upgraded | 🐞 | high | issues (claude), 2026-12-08 — re-verified |
 | [A20](#a20) | Where the 3.6 upgrade moves the Funding plugin's funders, a submission can get the same registry funder twice, or a registry funder in place of the one the journal named | 🐞 | user-visible | — |
-| [A21](#a21) | Where no Funding plugin funder has a Funder Registry ID, the 3.6 upgrade deletes them all and reports nothing | 🐞 | user-visible | — |
+| [A21](#a21) | Where no Funding plugin funder has a Funder Registry ID, the 3.6 upgrade deletes them all and reports nothing | 🐞 | user-visible | @bozana 2026-12-21 · risk accepted |
 | [A2](#a2) | Every publication version shows and edits the same funders list, though the screen presents funding per version | ❓ | minor | — |
 | [A6](#a6) | The typed-text suggestion looks like a registry match, so real funders get saved unlinked without anyone noticing | ❓ | user-visible | — |
 | [A7](#a7) | A funder added after ordering jumps to the top of the saved order | ❓ | minor | — |
@@ -892,6 +892,10 @@ allowed", but the plugin does not repeat that check when it saves, so a
 funder with a name alone can be stored. No release has it: only `main`,
 the coming 3.6.
 Basis: probe, 2026-12-08, on OMP with PostgreSQL; code for OJS, OPS, MySQL and MariaDB. <sup>f-a21</sup>
+
+> **Reviewed — @bozana, 2026-12-21**: confirmed 🐞, risk accepted.
+> Ruling: won't fix. "The Funding plugin was made for funders from the
+> Crossref registry, so a funder without a Fundref ID is bad data."
 
 ### OPS
 
