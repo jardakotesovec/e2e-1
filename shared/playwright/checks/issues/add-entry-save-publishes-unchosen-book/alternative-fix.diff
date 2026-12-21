@@ -1,0 +1,143 @@
+--- a/lib/ui-library/src/components/Form/fields/Autosuggest.vue
++++ b/lib/ui-library/src/components/Form/fields/Autosuggest.vue
+@@ -29,6 +29,12 @@
+ 		:model-value="null"
+ 		class="pkpAutosuggest__autosuggester"
+ 		as="div"
++		@focus.capture="isLeaving = false"
++		@keydown.capture="(event) => (isLeaving = event.key === 'Tab')"
++		@blur.capture="
++			(event) =>
++				(isLeaving = !event.currentTarget.contains(event.relatedTarget))
++		"
+ 		@update:model-value="selectSuggestion"
+ 	>
+ 		<ComboboxInput
+@@ -219,6 +225,8 @@
+ 
+ const localInputValue = ref('');
+ const isFocused = ref(false);
++// Whether the event being handled takes the focus out of the box
++const isLeaving = ref(false);
+ 
+ function handleChange(event) {
+ 	localInputValue.value = event.target.value.trim();
+@@ -231,6 +239,11 @@
+ }
+ 
+ function selectSuggestion(suggestion) {
++	// The Combobox also selects the highlighted option when the box is left.
++	// Only typed text (allowCustom) is kept then, a suggestion has to be picked.
++	if (isLeaving.value && !props.allowCustom) {
++		return;
++	}
+ 	emit('select-suggestion', suggestion);
+ }
+ 
+--- a/lib/ui-library/src/components/Form/fields/FieldAutosuggestPreset.stories.js
++++ b/lib/ui-library/src/components/Form/fields/FieldAutosuggestPreset.stories.js
+@@ -1,3 +1,4 @@
++import {expect, userEvent, waitFor, within} from 'storybook/test';
+ import FieldAutosuggestPreset from './FieldAutosuggestPreset.vue';
+ import FieldBaseMock from '../mocks/field-base';
+ import FieldBaseAutosuggest from '../mocks/field-autosuggest';
+@@ -73,5 +74,44 @@
+ 				height: '300px',
+ 			},
+ 		},
++	},
++};
++
++export const PickedOnlyByUser = {
++	args: {...Base.args, value: [], selected: []},
++	parameters: Base.parameters,
++	play: async ({canvasElement}) => {
++		const canvas = within(canvasElement);
++		const user = userEvent.setup();
++		const input = canvas.getByRole('combobox');
++
++		async function expectNothingSelected() {
++			await waitFor(() => expect(canvas.queryByText('Field Notes')).toBeNull());
++		}
++
++		async function typeWord() {
++			await user.clear(input);
++			await user.type(input, 'Field');
++			await canvas.findByRole('option', {name: 'Field Notes'});
++		}
++
++		// Leaving the field selects nothing
++		await typeWord();
++		await user.tab();
++		await expectNothingSelected();
++
++		await typeWord();
++		await user.click(canvasElement);
++		await expectNothingSelected();
++
++		// Enter and a click on the suggestion select it
++		await typeWord();
++		await user.keyboard('{Enter}');
++		await canvas.findByRole('button', {name: /Field Notes/});
++
++		await user.click(canvas.getByRole('button', {name: /Field Notes/}));
++		await typeWord();
++		await user.click(canvas.getByRole('option', {name: 'Field Notes'}));
++		await canvas.findByRole('button', {name: /Field Notes/});
+ 	},
+ };
+--- a/lib/ui-library/src/components/Form/fields/FieldBaseAutosuggest.mdx
++++ b/lib/ui-library/src/components/Form/fields/FieldBaseAutosuggest.mdx
+@@ -38,6 +38,8 @@
+ 
+ The `value` is submitted with the form.
+ 
++A suggestion is selected only when the user picks it, with a click or with Enter. Leaving the field with a word typed selects nothing, except in fields with `allowCustom`, which keep the typed text.
++
+ ## Inline Labels
+ 
+ Do not use `isLabelInline` unless a designer has recommended this approach. A form that uses inline labels should be designed specifically to support them.
+--- a/lib/ui-library/src/components/Form/fields/FieldBaseAutosuggest.vue
++++ b/lib/ui-library/src/components/Form/fields/FieldBaseAutosuggest.vue
+@@ -355,33 +355,24 @@
+ 		/**
+ 		 * Add a suggested item to the list of selected items
+ 		 *
+-		 * This method may be called without a null item argument
+-		 * when the user types into the field and hits enter. In
+-		 * such cases, select the first autosuggestion result if
+-		 * one exists
+-		 *
+-		 * @param {Object|null} item The item that was selected
++		 * @param {Object} item The item that was selected
+ 		 */
+ 		select(item) {
+-			if (!item) {
+-				if (!this.inputValue || !this.suggestions.length) {
+-					return;
+-				}
+-				item = this.suggestions[0];
+-			}
+ 			this.setSelected([...this.currentSelected, item]);
+ 			this.inputValue = '';
+ 		},
+ 
+ 		/**
+-		 * Respond to selected events from vue-autosuggest
++		 * Respond to select events from the Autosuggest component
+ 		 *
+-		 * This wrapper passes the selected item to the select method.
+-		 *
+-		 * @param {Object|null} suggestion
++		 * @param {Object|undefined} suggestion The picked suggestion, or undefined
++		 *   for typed text (allowCustom). A field that accepts typed text must
++		 *   override this method to turn it into an item.
+ 		 */
+ 		selectSuggestion(suggestion) {
+-			this.select(suggestion ? suggestion : null);
++			if (suggestion) {
++				this.select(suggestion);
++			}
+ 		},
+ 
+ 		/**

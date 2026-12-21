@@ -290,6 +290,112 @@ changes how every listed-choice suggestion box in the three apps
 behaves (the catalog, the email composer, the filters, "Categories"),
 so each needs a check, and the component needs a new test.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/add-entry-save-publishes-unchosen-book/alternative-fix.diff).
+
+**What differs:** the same place and the same idea: leaving the box is no longer a pick. This one also removes the unused fallback in `FieldBaseAutosuggest.select()` that takes the first suggestion, adds a sentence to the field's documentation, and brings a Storybook test.
+
+**Tried** on `main` (OMP): with a word typed and no book chosen, "Save" in "Add Entry" was refused with the form's error, nothing was published and nobody was mailed. Leaving the box with Tab chose nothing. A suggestion clicked and then saved added that book alone, Enter still chose the first suggestion, and a keyword typed without Enter was still saved. Not tried: the email composer's "To", the filters and the category fields, which share the component. The Storybook test was not run.
+
+Only a click or Enter picks a suggestion; leaving the box picks nothing. The rule goes into `Autosuggest.vue`, which turns the Headless UI Combobox's "value changed" into "the user picked this" for every suggestion box. The Combobox also reports the highlighted option on Tab and when the focus leaves, and has no setting against it, so the component notes that the focus is leaving and drops that report.
+
+```diff
+--- a/lib/ui-library/src/components/Form/fields/Autosuggest.vue
++++ b/lib/ui-library/src/components/Form/fields/Autosuggest.vue
+@@ -29,6 +29,12 @@
+ 		:model-value="null"
+ 		class="pkpAutosuggest__autosuggester"
+ 		as="div"
++		@focus.capture="isLeaving = false"
++		@keydown.capture="(event) => (isLeaving = event.key === 'Tab')"
++		@blur.capture="
++			(event) =>
++				(isLeaving = !event.currentTarget.contains(event.relatedTarget))
++		"
+ 		@update:model-value="selectSuggestion"
+ 	>
+ 		<ComboboxInput
+@@ -219,6 +225,8 @@
+ 
+ const localInputValue = ref('');
+ const isFocused = ref(false);
++// Whether the event being handled takes the focus out of the box
++const isLeaving = ref(false);
+ 
+ function handleChange(event) {
+ 	localInputValue.value = event.target.value.trim();
+@@ -231,6 +239,11 @@
+ }
+ 
+ function selectSuggestion(suggestion) {
++	// The Combobox also selects the highlighted option when the box is left.
++	// Only typed text (allowCustom) is kept then, a suggestion has to be picked.
++	if (isLeaving.value && !props.allowCustom) {
++		return;
++	}
+ 	emit('select-suggestion', suggestion);
+ }
+ 
+--- a/lib/ui-library/src/components/Form/fields/FieldBaseAutosuggest.vue
++++ b/lib/ui-library/src/components/Form/fields/FieldBaseAutosuggest.vue
+@@ -355,33 +355,24 @@
+ 		/**
+ 		 * Add a suggested item to the list of selected items
+ 		 *
+-		 * This method may be called without a null item argument
+-		 * when the user types into the field and hits enter. In
+-		 * such cases, select the first autosuggestion result if
+-		 * one exists
+-		 *
+-		 * @param {Object|null} item The item that was selected
++		 * @param {Object} item The item that was selected
+ 		 */
+ 		select(item) {
+-			if (!item) {
+-				if (!this.inputValue || !this.suggestions.length) {
+-					return;
+-				}
+-				item = this.suggestions[0];
+-			}
+ 			this.setSelected([...this.currentSelected, item]);
+ 			this.inputValue = '';
+ 		},
+ 
+ 		/**
+-		 * Respond to selected events from vue-autosuggest
++		 * Respond to select events from the Autosuggest component
+ 		 *
+-		 * This wrapper passes the selected item to the select method.
+-		 *
+-		 * @param {Object|null} suggestion
++		 * @param {Object|undefined} suggestion The picked suggestion, or undefined
++		 *   for typed text (allowCustom). A field that accepts typed text must
++		 *   override this method to turn it into an item.
+ 		 */
+ 		selectSuggestion(suggestion) {
+-			this.select(suggestion ? suggestion : null);
++			if (suggestion) {
++				this.select(suggestion);
++			}
+ 		},
+ 
+ 		/**
+```
+
+Boxes that accept typed text (`allowCustom`: keywords, affiliations) keep taking it on leaving, as today. `FieldBaseAutosuggest.select()` loses its fallback to the first suggestion, the same guess, which nothing reaches today.
+
+The full diff adds a sentence to the field's documentation and a Storybook interaction test, `PickedOnlyByUser` in `FieldAutosuggestPreset.stories.js`: Tab and a click outside select nothing, Enter and a click on the option do.
+
+The Combobox's `multiple` mode does not pick on leaving, but was turned down: it keeps the list open and the typed word in the box after each pick.
+
+This changes every box without `allowCustom`: "Add Entry", the email composer's "To", the dashboard, DOI and submission filters, and the category fields. Someone used to picking with Tab now has to press Enter. A word typed and left is cleared, as Escape does today.
+
+3.5 takes the same diff.
+
+Effort: small, one shared component, but each kind of box above deserves a try by keyboard and by mouse.
+
 ## Evidence
 
 - Kept scripts (helpers in `lib.js` beside them; the Keywords helpers

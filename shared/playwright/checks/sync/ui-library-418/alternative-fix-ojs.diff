@@ -1,0 +1,379 @@
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+@@ -1165,10 +1165,7 @@
+             ], Response::HTTP_NOT_FOUND);
+         }
+ 
+-        $usersIterator = Repo::user()->getCollector()
+-            ->filterByContextIds([$context->getId()])
+-            ->assignedTo($submission->getId(), $stageId)
+-            ->getMany();
++        $usersIterator = Repo::user()->getAssignedUsers($submission->getId(), $stageId);
+ 
+         $map = Repo::user()->getSchemaMap();
+         $currentUser = $request->getUser();
+--- a/lib/pkp/classes/submission/maps/Schema.php
++++ b/lib/pkp/classes/submission/maps/Schema.php
+@@ -810,11 +810,7 @@
+         }
+ 
+         // collect all users assigned to this submission. this retrieves users across all stages.
+-        $usersIterator = Repo::user()
+-            ->getCollector()
+-            ->filterByContextIds([$context->getId()])
+-            ->assignedTo($submission->getId())
+-            ->getMany();
++        $usersIterator = Repo::user()->getAssignedUsers($submission->getId());
+ 
+         // build the array for each user
+         foreach ($usersIterator as $user) {
+--- a/lib/pkp/classes/user/Repository.php
++++ b/lib/pkp/classes/user/Repository.php
+@@ -621,6 +621,22 @@
+ 
+ 
+     /**
++     * Get everybody assigned to a submission, optionally in one stage.
++     *
++     * An assignment stands until it is removed, so this includes disabled
++     * accounts and people whose roles in the context have ended.
++     *
++     * @return LazyCollection<int,User>
++     */
++    public function getAssignedUsers(int $submissionId, ?int $stageId = null): LazyCollection
++    {
++        return $this->getCollector()
++            ->assignedTo($submissionId, $stageId)
++            ->filterByStatus(Collector::STATUS_ALL)
++            ->getMany();
++    }
++
++    /**
+      * Batch load stage assignments for many users for one submission + stage.
+      *
+      * @return array<int,array> [userId => [stageAssignmentPayload...]]
+@@ -635,6 +651,14 @@
+             ->withContextId($contextId)
+             ->get();
+ 
++        $activeUserGroupIds = UserUserGroup::query()
++            ->withContextId($contextId)
++            ->withUserIds($userIds)
++            ->withActive()
++            ->get(['user_user_groups.user_id', 'user_user_groups.user_group_id'])
++            ->toBase()
++            ->mapToGroups(fn (UserUserGroup $userUserGroup) => [$userUserGroup->userId => $userUserGroup->userGroupId]);
++
+         /** @var WorkflowStageDAO $workflowStageDao */
+         $workflowStageDao = DAORegistry::getDAO('WorkflowStageDAO');
+ 
+@@ -655,6 +679,7 @@
+                         'permitMetadataEdit' => (bool)$ug->permitMetadataEdit,
+                         'recommendOnly' => (bool)$ug->recommendOnly,
+                     ],
++                    'isRoleActive' => (bool)$activeUserGroupIds->get($sa->userId)?->contains($sa->userGroupId),
+                     'stageAssignmentStageId' => $stageId,
+                     'recommendOnly' => (bool)$sa->recommendOnly,
+                     'canChangeMetadata' => (bool)$sa->canChangeMetadata,
+--- a/lib/pkp/controllers/grid/users/stageParticipant/form/AddParticipantForm.php
++++ b/lib/pkp/controllers/grid/users/stageParticipant/form/AddParticipantForm.php
+@@ -180,7 +180,7 @@
+         if ($this->_assignmentId) {
+             $stageAssignment = StageAssignment::find($this->_assignmentId);
+ 
+-            $currentUser = Repo::user()->get($stageAssignment->userId);
++            $currentUser = Repo::user()->get($stageAssignment->userId, true);
+ 
+             /** @var UserGroup $userGroup */
+             $userGroup = Repo::userGroup()->get($stageAssignment->userGroupId);
+@@ -251,7 +251,10 @@
+         $userGroupId = (int) $this->getData('userGroupId');
+         $userId = (int) $this->getData('userId');
+ 
+-        return Repo::userGroup()->userInGroup($userId, $userGroupId) && Repo::userGroup()->get($userGroupId) && parent::validate($callHooks);
++        // Only a new assignment needs the user to hold the role: an existing one can outlast it
++        $isUserAssignable = $this->_assignmentId || Repo::userGroup()->userInGroup($userId, $userGroupId);
++
++        return $isUserAssignable && Repo::userGroup()->get($userGroupId) && parent::validate($callHooks);
+     }
+ 
+     /**
+--- a/lib/pkp/schemas/user.json
++++ b/lib/pkp/schemas/user.json
+@@ -323,6 +323,10 @@
+ 						"type": "object",
+ 						"$ref": "#/definitions/UserGroup"
+ 					},
++					"isRoleActive": {
++						"type": "boolean",
++						"description": "Whether the user still holds the role they are assigned in."
++					},
+ 					"stageAssignmentStageId": {
+ 						"type": "integer"
+ 					},
+--- /dev/null
++++ b/lib/pkp/tests/classes/user/AssignedUsersTest.php
+@@ -0,0 +1,122 @@
++<?php
++
++/**
++ * @file tests/classes/user/AssignedUsersTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class AssignedUsersTest
++ *
++ * @ingroup tests_classes_user
++ *
++ * @brief Tests that a submission's assigned users are listed until their assignment is removed.
++ */
++
++namespace PKP\tests\classes\user;
++
++use APP\facades\Repo;
++use Illuminate\Support\Facades\DB;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PKP\core\Core;
++use PKP\tests\PKPTestCase;
++use PKP\user\Repository;
++
++#[CoversClass(Repository::class)]
++class AssignedUsersTest extends PKPTestCase
++{
++    private object $assignment;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        $this->mockRequest();
++        DB::beginTransaction();
++
++        $assignment = DB::table('stage_assignments AS sa')
++            ->join('user_group_stage AS ugs', 'ugs.user_group_id', '=', 'sa.user_group_id')
++            ->first(['sa.submission_id', 'sa.user_id', 'sa.user_group_id', 'ugs.stage_id', 'ugs.context_id']);
++        if (!$assignment) {
++            $this->markTestSkipped('Needs at least one stage assignment.');
++        }
++        $this->assignment = $assignment;
++
++        // Start from an enabled account that holds the assigned role
++        $this->updateUser(['disabled' => 0]);
++        $this->updateRoles(['date_start' => null, 'date_end' => null]);
++    }
++
++    protected function tearDown(): void
++    {
++        DB::rollBack();
++        parent::tearDown();
++    }
++
++    public function testActiveUserIsListed(): void
++    {
++        $this->assertTrue($this->isListed());
++        $this->assertTrue($this->isRoleActive());
++    }
++
++    public function testDisabledUserIsListed(): void
++    {
++        $this->updateUser(['disabled' => 1]);
++
++        $this->assertTrue($this->isListed());
++        $this->assertTrue($this->isRoleActive());
++    }
++
++    public function testUserWithEndedRolesIsListed(): void
++    {
++        $this->updateRoles(['date_end' => Core::getCurrentDate(strtotime('-1 day'))]);
++
++        $this->assertTrue($this->isListed());
++        $this->assertFalse($this->isRoleActive());
++    }
++
++    public function testUserWithDeletedRolesIsListed(): void
++    {
++        DB::table('user_user_groups')->where('user_id', $this->assignment->user_id)->delete();
++
++        $this->assertTrue($this->isListed());
++        $this->assertFalse($this->isRoleActive());
++    }
++
++    private function updateUser(array $values): void
++    {
++        DB::table('users')->where('user_id', $this->assignment->user_id)->update($values);
++    }
++
++    private function updateRoles(array $values): void
++    {
++        DB::table('user_user_groups')->where('user_id', $this->assignment->user_id)->update($values);
++    }
++
++    /**
++     * Whether the user is listed for the submission, and for the stage they are assigned in
++     */
++    private function isListed(): bool
++    {
++        $submissionId = (int) $this->assignment->submission_id;
++        $hasUser = fn (?int $stageId) => Repo::user()
++            ->getAssignedUsers($submissionId, $stageId)
++            ->contains(fn ($user) => $user->getId() == $this->assignment->user_id);
++
++        return $hasUser(null) && $hasUser((int) $this->assignment->stage_id);
++    }
++
++    private function isRoleActive(): bool
++    {
++        $userId = (int) $this->assignment->user_id;
++        $stageAssignments = Repo::user()->stageAssignmentsForUsers(
++            [$userId],
++            (int) $this->assignment->submission_id,
++            (int) $this->assignment->stage_id,
++            (int) $this->assignment->context_id
++        );
++
++        return collect($stageAssignments[$userId])
++            ->firstWhere('stageAssignmentUserGroup.id', (int) $this->assignment->user_group_id)['isRoleActive'];
++    }
++}
+--- a/lib/ui-library/src/managers/ParticipantManager/participantManagerStore.js
++++ b/lib/ui-library/src/managers/ParticipantManager/participantManagerStore.js
+@@ -53,6 +53,7 @@
+ 						recommendOnly: stageAssignment.recommendOnly,
+ 						displayInitials: participant.displayInitials,
+ 						canLoginAs: participant.canLoginAs,
++						disabled: participant.disabled,
+ 						_participantFull: participant,
+ 					});
+ 				});
+--- a/lib/ui-library/src/managers/ParticipantManager/useParticipantManagerConfig.js
++++ b/lib/ui-library/src/managers/ParticipantManager/useParticipantManagerConfig.js
+@@ -68,11 +68,14 @@
+ 			});
+ 		}
+ 
+-		actions.push({
+-			label: t('submission.stageParticipants.notify'),
+-			name: Actions.PARTICIPANT_NOTIFY,
+-			icon: 'Email',
+-		});
++		// The app sends nothing to a disabled account
++		if (!participant.disabled) {
++			actions.push({
++				label: t('submission.stageParticipants.notify'),
++				name: Actions.PARTICIPANT_NOTIFY,
++				icon: 'Email',
++			});
++		}
+ 
+ 		if (participant.canLoginAs) {
+ 			actions.push({
+--- /dev/null
++++ b/lib/ui-library/src/managers/ParticipantManager/useParticipantManagerConfig.test.js
+@@ -0,0 +1,51 @@
++import {beforeAll, describe, expect, test} from 'vitest';
++
++const MANAGER = 16;
++const PRODUCTION = 5;
++
++describe('useParticipantManagerConfig', () => {
++	let config;
++
++	beforeAll(async () => {
++		// The imported modules read these when they load
++		global.pkp = {
++			...global.pkp,
++			const: {
++				ROLE_ID_SITE_ADMIN: 1,
++				ROLE_ID_MANAGER: MANAGER,
++				ROLE_ID_SUB_EDITOR: 17,
++				WORKFLOW_STAGE_ID_PRODUCTION: PRODUCTION,
++			},
++			currentUser: {id: 1, roles: [MANAGER]},
++		};
++		const {useParticipantManagerConfig} = await import(
++			'./useParticipantManagerConfig'
++		);
++		config = useParticipantManagerConfig();
++	});
++
++	function getActionNames(participant) {
++		return config
++			.getItemActions({
++				submission: {
++					stages: [{id: PRODUCTION, currentUserAssignedRoles: [MANAGER]}],
++				},
++				submissionStageId: PRODUCTION,
++				participant,
++				participants: {value: []},
++			})
++			.map((action) => action.name);
++	}
++
++	test('a disabled participant can be edited and removed, not notified', () => {
++		expect(getActionNames({id: 2, disabled: false})).toEqual([
++			'participantEdit',
++			'participantNotify',
++			'participantRemove',
++		]);
++		expect(getActionNames({id: 2, disabled: true})).toEqual([
++			'participantEdit',
++			'participantRemove',
++		]);
++	});
++});
+--- a/lib/ui-library/src/managers/ReviewRoundResponseManager/AuthorResponseRequestManager/AuthorResponseRequestManagerStore.js
++++ b/lib/ui-library/src/managers/ReviewRoundResponseManager/AuthorResponseRequestManager/AuthorResponseRequestManagerStore.js
+@@ -64,20 +64,25 @@
+ 		);
+ 
+ 		/**
+-		 * Get the list of assigned authors
++		 * Get the list of assigned authors who can respond: their account is
++		 * enabled and they still hold the author role
+ 		 */
+ 		const authors = computed(() => {
+ 			return (
+-				participants.value?.filter((p) =>
+-					p.stageAssignments?.some(
+-						(sa) =>
+-							sa.stageAssignmentUserGroup?.roleId === pkp.const.ROLE_ID_AUTHOR,
+-					),
++				participants.value?.filter(
++					(p) =>
++						!p.disabled &&
++						p.stageAssignments?.some(
++							(sa) =>
++								sa.isRoleActive &&
++								sa.stageAssignmentUserGroup?.roleId ===
++									pkp.const.ROLE_ID_AUTHOR,
++						),
+ 				) || []
+ 			);
+ 		});
+ 
+-		// Disabled users are left out of participants, so an empty list once loaded means nobody can respond
++		// An empty list once loaded means nobody can respond
+ 		const hasNoActiveAuthors = computed(
+ 			() => !!participants.value && !authors.value.length,
+ 		);
+--- a/docs/dev/swagger-source.json
++++ b/docs/dev/swagger-source.json
+@@ -2623,7 +2623,7 @@
+ 					"Submissions / Participants"
+ 				],
+ 				"summary": "Get assigned participants.",
+-				"description": "Get the participants assigned to a submission.",
++				"description": "Get the participants assigned to a submission. This includes disabled accounts and people whose roles in the context have ended, until their assignment is removed.",
+ 				"parameters": [
+ 					{
+ 						"name": "submissionId",
+@@ -2660,7 +2660,7 @@
+ 					"Submissions / Participants"
+ 				],
+ 				"summary": "Get assigned participants by stage.",
+-				"description": "Get all participants assigned to a submission for a specific workflow stage, such as the review or copyediting stage.",
++				"description": "Get all participants assigned to a submission for a specific workflow stage, such as the review or copyediting stage. This includes disabled accounts and people whose roles in the context have ended, until their assignment is removed.",
+ 				"parameters": [
+ 					{
+ 						"name": "submissionId",
