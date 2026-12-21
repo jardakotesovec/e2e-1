@@ -679,6 +679,13 @@ no cleanup fixture.
   list. A page object that types into one returns only after
   `termSuggestionsApplied(page)` (`shared/playwright/support/term-suggestions.js`),
   and nothing empties, re-types or reads the list before it.
+- **A legacy form's error marks come a quarter second late.**
+  `FormHandler.showErrors` (`lib/pkp/js/controllers/form/FormHandler.js`)
+  draws the `label.error` marks and the "Please fill in required fields."
+  notice 250 ms after the change that set them off, so a read taken right
+  after a pick or a typed value sees the form before them (an absence read
+  passes vacuously). Wait for the mark with `expect(…).toBeVisible()`, or
+  poll for longer than that quarter second before reading it absent.
 - **Settings › Users & Roles › Users is a Vue table** (`<user-access-manager>`),
   not a legacy grid: each row has an ellipsis menu ("Edit", "Email", "Remove
   User", "Disable User"); "Edit" leaves the modal for

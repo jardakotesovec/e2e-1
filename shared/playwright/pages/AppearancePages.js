@@ -176,7 +176,12 @@ class ThemeForm extends AppearanceForm {
         return (await this.themeSelect.locator('option').allInnerTexts()).map(flat);
     }
 
-    /** A choice ("Typography", "Usage statistics display options") by its label. */
+    /**
+     * A choice ("Typography", "Usage statistics display options") by its label. The name is
+     * the radio's whole label, description included ("Noto Serif: A serif variant of Google's
+     * digital-native font."), so a short label finds nothing: match by value
+     * (`form.locator('input[value="notoSerif"]')`) or by a name pattern (`/^Noto Serif:/`).
+     */
     choice(label) {
         return this.form.getByRole('radio', {name: label, exact: true});
     }
