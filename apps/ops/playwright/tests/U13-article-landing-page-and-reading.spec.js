@@ -29,6 +29,7 @@
  *   only (S6).
  * - A9 🐞: S6 leaves "MLA" ticked, so the list always opens.
  * - A10 🐞: no reference carries an address in parentheses (S1).
+ * - A18 🐞: on the 1st of a month S7 skips "Kelp Forests"' bar read.
  * - OPS1 🐞: no new version is previewed.
  * - OPS2 🐞, OPS3 🐞: S2 types the URL-Path preprint's number address
  *   alone (no galley or version part) and never a current galley's number
@@ -62,7 +63,9 @@
  * `restrictSiteAccess` (S5), `context.name` (S6) and the two languages
  * (S8); S7's "Harbour Currents" with `datePublished: '2024-03-05'`, a
  * "Word" galley of the suite's own `preprint.docx` and `usage: [{daysAgo:
- * 1, fileViews: [3, 2]}]`. A seeded category is named by its own path
+ * 1, fileViews: [3, 2]}]`; S7's "Kelp Forests", posted today, with a "PDF"
+ * galley and `usage: [{daysAgo: 2, fileViews: [2]}, {daysAgo: 35,
+ * fileViews: [1]}]`, downloads that predate its posting. A seeded category is named by its own path
  * (`eng`, not `applied-science/eng`: the key refuses the parent's prefix).
  * S3's second version is made on screen as the server's Manager ("Create
  * New Version" once the version has loaded, the title changed on "Title &
@@ -930,6 +933,21 @@ test.describe('article landing page and reading', () => {
             published: true,
             usage: [{daysAgo: 1, fileViews: [3, 2]}],
         });
+        // "Kelp Forests": posted today, its "PDF" downloaded twice the day
+        // before yesterday and once 35 days ago, before it was posted
+        // (footnote s; Rule 17b).
+        const kelp = await opsApi.createSubmission({
+            tag: `${tag}k`,
+            context: tag,
+            submitter: author,
+            title: 'Kelp Forests',
+            galleys: [{label: 'PDF', file: 'preprint.pdf'}],
+            published: true,
+            usage: [
+                {daysAgo: 2, fileViews: [2]},
+                {daysAgo: 35, fileViews: [1]},
+            ],
+        });
         const seeded = await opsApi.createSubmission({
             tag: `${tag}p`,
             context: SERVER,
@@ -1014,6 +1032,31 @@ test.describe('article landing page and reading', () => {
         await expect
             .poll(async () => Object.fromEntries(await stats.timeline())[dayLabel(utcDay(1))], {timeout: 30_000})
             .toBe('5');
+
+        // Downloads made before publication: "Files" still pressed, the day
+        // before yesterday reads 2, "Kelp Forests"' two "PDF" downloads (read
+        // on the same day-by-day chart as yesterday's, which on the 1st or
+        // 2nd of a month reaches back into the month before). The visitor's
+        // "Kelp Forests" chart shows January to the current month, every bar
+        // at 0 (A3: the drawn chart only): the downloads made before the
+        // posting day are left out, while "Harbour Currents"' bar above
+        // carried its 5 (Rule 17b). On the 1st of a month the bar read is
+        // skipped: that day's chart is A18's.
+        await expect
+            .poll(async () => Object.fromEntries(await stats.timeline())[dayLabel(utcDay(2))], {timeout: 30_000})
+            .toBe('2');
+        await landing.goto(kelp.submissionId);
+        await expect(landing.title()).toHaveText('Kelp Forests');
+        await expect(landing.mainSection('Downloads')).toHaveCount(1);
+        await expect(landing.downloadsChart().locator('h2.label')).toHaveText('Downloads');
+        if (utcToday().endsWith('-01')) {
+            testInfo.annotations.push({type: 'skip-read', description: 'A18: on the 1st of a month "Kelp Forests"\' bar read is skipped'});
+        } else {
+            await expect.poll(() => chartMonths(landing), {timeout: 30_000}).toEqual(thisYear);
+            const kelpChart = await landing.chartReading();
+            expect(kelpChart && kelpChart.type).toBe('bar');
+            expect(kelpChart && kelpChart.values).toEqual(thisYear.map(() => 0));
+        }
 
         // Control: the seeded server, at "Do not display…", shows no
         // "Downloads" section on a preprint's page (Settings bullet 6).

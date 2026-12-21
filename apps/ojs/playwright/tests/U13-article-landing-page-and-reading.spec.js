@@ -13,6 +13,7 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * - A3 ❓, A17 ❓: S7 reads the drawn chart and its visible heading.
+ * - A18 🐞: on the 1st of a month S7 skips "Kelp Forests"' bar read.
  * - A5 🐞: S4's Author's and unassigned Section Editor's "View submission"
  *   is not pressed.
  * - A6 🐞: the older version's browser tab is never read.
@@ -22,7 +23,7 @@
  * - OJS11 ❓: S6's primary IEEE citation is read as containing the chosen one.
  * - OJS16 🐞: S1 types the old supplementary-file address on an article
  *   whose one galley has a file.
- * - A1, A4, A7, A9, A10, A12, A13, A14, A18, A19, OJS2–OJS5, OJS7–OJS10,
+ * - A1, A4, A7, A9, A10, A12, A13, A14, A19, OJS2–OJS5, OJS7–OJS10,
  *   OJS12–OJS15: not on these scenarios' paths. OPS1–OPS9: the OPS tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -1045,7 +1046,7 @@ test.describe('article landing page and reading', () => {
             plugins: {pdfjsviewerplugin: {enabled: false}},
             themeOptions: {displayStats: 'bar'},
         });
-        const [{submissionId}, harbour, seeded] = await Promise.all([
+        const [{submissionId}, harbour, seeded, kelp] = await Promise.all([
             ojsApi.createSubmission({
                 tag,
                 context: tag,
@@ -1076,6 +1077,21 @@ test.describe('article landing page and reading', () => {
                 title: 'Tidal Patterns in Coastal Waters',
                 published: true,
                 issue: {volume: 1, number: 2, year: 2014},
+            }),
+            // "Kelp Forests": published today, two "PDF" downloads counted
+            // the day before yesterday and one 35 days ago, all before its
+            // publication day (footnote s).
+            ojsApi.createSubmission({
+                tag: `${tag}k`,
+                context: tag,
+                submitter: author,
+                title: 'Kelp Forests',
+                galleys: [{label: 'PDF', file: 'article.pdf'}],
+                published: true,
+                usage: [
+                    {daysAgo: 2, fileViews: [2]},
+                    {daysAgo: 35, fileViews: [1]},
+                ],
             }),
         ]);
         const landing = new ArticleLandingPage(page, tag);
@@ -1144,6 +1160,27 @@ test.describe('article landing page and reading', () => {
         await stats.goto();
         await stats.pressChart('Files');
         await expect.poll(async () => Object.fromEntries(await stats.timeline())[dayLabel(yesterday)], {timeout: 30_000}).toBe('5');
+
+        // Downloads made before publication: "Files" still pressed, the day
+        // before yesterday reads 2, the two "PDF" downloads of "Kelp
+        // Forests"; its own chart shows January of this year to the current
+        // month, every month at 0 (A3: the drawn chart is read), those
+        // downloads and the one of 35 days ago left out as made before its
+        // publication day (Rule 17b). On the 1st of a month the chart frame
+        // stands with no bars instead (A18 🐞): the bar read is skipped.
+        await expect.poll(async () => Object.fromEntries(await stats.timeline())[dayLabel(utcDay(2))], {timeout: 30_000}).toBe('2');
+        const kelpLanding = new ArticleLandingPage(page, tag);
+        await kelpLanding.goto(kelp.submissionId);
+        await expect(kelpLanding.title()).toHaveText('Kelp Forests');
+        await expect(kelpLanding.mainSection(TEXT.downloadsHeading)).toBeVisible();
+        await expect(kelpLanding.downloadsChart().locator('canvas')).toBeVisible();
+        if (todayCandidates().some((day) => day.endsWith('-01'))) {
+            testInfo.annotations.push({type: 'A18', description: 'the 1st of a month: "Kelp Forests"\' bar read skipped'});
+        } else {
+            const kelpMonths = monthLabels(now.year, 1, now.year, now.month);
+            await expect.poll(async () => (await chartBars(kelpLanding)).labels, {timeout: 30_000}).toEqual(kelpMonths);
+            expect((await chartBars(kelpLanding)).values).toEqual(kelpMonths.map(() => 0));
+        }
 
         // Control: the seeded journal, at the install default, shows no
         // "Downloads" section on an article's page, read the same way

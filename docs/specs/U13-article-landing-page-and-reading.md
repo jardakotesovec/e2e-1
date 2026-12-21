@@ -1163,12 +1163,15 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
    Given: a visitor, signed out, and the Journal Manager, on a scratch
    journal (preprint server) with "PDF.JS PDF Viewer" off and "Usage
    statistics display options" set to "Use bar type of the chart for
-   usage statistics display.", and two published articles: "Tidal
+   usage statistics display.", and three published articles: "Tidal
    Patterns", published today, carrying a galley "PDF" (the file
-   "article.pdf"; "preprint.pdf" on a preprint server); and "Harbour
+   "article.pdf"; "preprint.pdf" on a preprint server); "Harbour
    Currents", published on 2024-03-05, carrying the galleys "PDF" and
    "Word" (a Word file), whose downloads the usage statistics counted
-   yesterday: three of "PDF" and two of "Word".
+   yesterday: three of "PDF" and two of "Word"; and "Kelp Forests",
+   published today, carrying a galley "PDF", whose downloads the usage
+   statistics counted before that day: two the day before yesterday and
+   one 35 days ago.
 
    - **"PDF" with the viewer off**: open "Tidal Patterns" and press
      "PDF": "article.pdf" ("preprint.pdf") downloads, and the browser
@@ -1200,6 +1203,15 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      presses "Files" above its chart: the chart reads 5 for yesterday,
      the figure of "Harbour Currents"' bar (Rule
      17b; [Statistics — usage](U64-usage-statistics.md)).
+   - **Downloads made before publication**: on the Journal Manager's
+     Statistics chart, "Files" still pressed, the day before yesterday
+     reads 2, the two "PDF" downloads of "Kelp Forests". The visitor
+     opens "Kelp Forests": its chart shows every
+     month from January of this year to the current month at 0
+     ([A3](#a3)), those two downloads and the one of 35 days ago left
+     out, as they were made before the day the article was first
+     published (Rule 17b; on the 1st of a month the chart frame stands
+     instead with no bars and no month labels, [A18](#a18)).
    - **Control**: the seeded journal, at the install default "Do not
      display submission usage statistics chart for reader.", shows no
      "Downloads" section on an article published there (Settings
@@ -1407,18 +1419,15 @@ Left out of the scenarios above, by reason:
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
     "HTML") pressed on its preview opening the reader with no outdated
     notice, while an older published version's reader keeps it [incidental 2026-10-02]
-  - the "Downloads" chart leaving out downloads made before the
-    article was first published: an article published today whose
-    "PDF" downloads were counted in an earlier month and earlier in the
-    current month shows every month at 0, and one published months ago
-    leaves out the downloads before its publication day, while the
-    Journal Manager's Statistics › "Articles" ("Preprints") with
-    "Files" pressed counts them all (Rule 17b) [incidental 2026-12-21]
 - **Rarely met**:
   - a galley whose component was made a dependent one after the galley
     was built, which the page no longer lists (Rule 10; Settings
     bullet 11)
 - **Nothing new to test**:
+  - an article published months ago, whose "Downloads" chart leaves out
+    the downloads counted before its publication day while Statistics
+    with "Files" pressed counts them (Rule 17b): the same cut at the
+    publication day scenario 7's "Kelp Forests" shows
   - a section's "Omit author names for section items from issues' table
     of contents." ticked {OJS}: the table of contents and "Current
     Issue" without the author line, the other lists with it (Settings
@@ -3478,7 +3487,10 @@ with `plugins: {pdfjsviewerplugin: {enabled: false}}` and
 `datePublished: '2024-03-05'`, the galleys "PDF" and "Word"
 (`article.docx` on OJS; the OPS suite brings a Word fixture of its
 own) and `usage: [{daysAgo: 1, fileViews: [3, 2]}]`, the counted downloads Rule 17c says a scenario
-seeds, and the statistics read as `manager`; scenario 8 with `context.supportedLocales` and
+seeds, "Kelp Forests" with the galley "PDF" and
+`usage: [{daysAgo: 2, fileViews: [2]}, {daysAgo: 35, fileViews: [1]}]`
+(published that day, so the downloads predate its publication), and
+the statistics read as `manager`; scenario 8 with `context.supportedLocales` and
 `supportedSubmissionLocales` `['en', 'fr_CA']`, the title, abstract and
 `keywords` as locale maps and the "HTML" galley at `locale: 'fr_CA'`
 (a `/fr_CA/` address switches the session to French, seed facts, so the
