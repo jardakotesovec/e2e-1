@@ -9,7 +9,8 @@
  * whose header lists what the suite deliberately does not cover; on top of
  * it, here:
  * - U10 OMP2 🐞: S5 reads the press's first page of "Physics" (two books
- *   under "All Books"), never the missing page links.
+ *   under "All Books") and its second at the typed address, never the
+ *   missing page links.
  * - A12, A18 🐞: S2 types in the delete dialog's box by its place and never
  *   reads the "Select Categories" window's arrow column heading.
  * - A27 🐞: S6 reads "Oceans" after the jobs by its list, and its second
@@ -321,6 +322,16 @@ test.describe('Categories (queue-drained category pages)', () => {
         const first = (await cat.itemTitles().allInnerTexts()).map((t) => t.trim());
         expect(first.every((t) => results.includes(t)), `the two listed are of the three (${first})`).toBe(true);
         await expect(cat.item('Draft Theory')).toHaveCount(0);
+
+        // A press's later page, at its typed address {OMP} (Rule 9): the
+        // same page followed by "?categoryPage=2" lists the third book,
+        // neither of the first page's two (its heading is the arrival).
+        await visitor.goto(`${cat.url('physics')}?categoryPage=2`);
+        await expect(cat.heading()).toHaveText('Physics');
+        await expect(cat.itemTitles()).toHaveCount(1);
+        const third = results.filter((t) => !first.includes(t));
+        expect(third, 'the first page showed two of the three').toHaveLength(1);
+        await expect(cat.itemTitles()).toHaveText(third);
 
         // Back up the breadcrumb: "Science" opens its page (Rule 11).
         await cat.crumbLink('Science').click();

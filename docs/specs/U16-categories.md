@@ -659,6 +659,23 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      a MySQL or MariaDB site the one ending in "category/natural-science"
      opens the page headed "Science" and the one ending in
      "category/Arts" the page headed "Arts" (Rules 4, 5, 5a, 13).
+   - **Other cover sizes** {OMP} (Press Manager): open Settings › Website
+     › "Appearance" › "Advanced": "Cover Image Max Width" reads 106 and
+     "Cover Image Max Height" 100, with the line "Images will be reduced
+     when larger than this size but will never be blown up or stretched
+     to fit these dimensions.". Type 50 in "Cover Image Max Width" and 40
+     in "Cover Image Max Height" and press "Save". Open Settings › Press ›
+     "Categories" again, on the "Science" row press "More Actions" ›
+     "Edit" and press "Save" without a new picture: "Category saved"
+     shows. The visitor reloads the address ending in
+     "category/NATURAL-SCIENCE": the page's picture, opened at its own
+     address, is still 100 × 100 pixels, the small copy it showed before
+     the sizes changed. On the "Arts" row press "More Actions" ›
+     "Edit", upload the same 400 × 400 PNG in "Cover Image" and press
+     "Save". The visitor opens the address ending in "category/arts": the
+     page's picture, opened at its own address, is 40 × 40 pixels, a
+     small copy no more than 50 wide and 40 high (Settings bullet 6;
+     Rule 12).
    - **Control**: the article's "Publication Settings" page ("Catalog
      Entry", "Preprint entry"), reloaded, now holds "Categories" under
      "Placement", with "Selected: None" and the button "Select
@@ -836,6 +853,9 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      heading "All Books" over the first two books and no page numbers
      ([Appearance & theming](U10-appearance-and-theming.md#omp2) records
      the missing pages) (Fields, the category's page; Rule 9).
+   - **A press's later page, at its typed address** {OMP}: open the same
+     page's address followed by "?categoryPage=2": the list shows the
+     third book, neither of the two the first page showed (Rule 9).
    - **Back up the breadcrumb**: press "Science" in the breadcrumb:
      "Science"'s page opens again (Rule 11).
    - **An unknown address**: open the journal's address followed by
@@ -901,6 +921,9 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    "Mathematics", named in English only, and a visitor, signed out, in a
    second browser.
 
+   - **"Sidebar" before the plugin**: open Settings › Website ›
+     "Appearance" › "Setup": "Sidebar" holds no box "Browse Block"
+     (Settings bullet 7).
    - **The plugin**: open Settings › Website › "Plugins" › "Installed
      Plugins": "Browse Block" is unticked. Tick it (Settings bullet 7).
    - **Placed**: reload the page and open "Appearance" › "Setup":
@@ -940,6 +963,16 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      the "Arts" link is grayed, with a grey bar at its left (Rule 15).
    - **Another category's link**: press "Science": its page opens, and
      the block marks the "Science" link (Rule 15).
+   - **The window's "Close" and "Cancel"**: open Settings › Website ›
+     "Plugins" and press "Settings" on the "Browse Block" row, untick
+     "Categories" and press the window's "Close": the browser asks "The
+     data on this form has changed. Do you wish to continue without
+     saving?". Answer "Cancel": the window stays open. Press "Close"
+     again and answer "OK": the window closes. Press "Settings" on the
+     "Browse Block" row again, untick "Categories" and press the window's
+     own "Cancel": nothing asks, and the window closes. The visitor
+     reloads the page: the block still holds the line "Categories" and
+     the links "Arts", "Physics" and "Science" (Settings bullet 8).
    - **"Categories" unticked**: open Settings › Website › "Plugins" and
      press "Settings" on the "Browse Block" row: a window holds the group
      "Browse Possibilities" with the boxes "New releases", "Categories"
@@ -1004,39 +1037,6 @@ Left out of the scenarios above, by reason:
   - a PNG saved as a category's "Cover Image", its full-size picture's
     address offering it under a name ending in ".png" ([A25](#a25)): the
     guard the regression report proposes [upstream 2026-10-19]
-  - {OMP} a press's "Cover Image Max Width" and "Cover Image Max Height"
-    changed: a category given a picture afterwards gets a small copy of
-    the new size, one saved again without a new picture keeps its old
-    copy (Settings bullet 6) [sweep 2026-12-21]
-  - {OMP} a later page of a press's category page, opened at its typed
-    address ("?categoryPage=2") (Rule 9) [sweep 2026-12-21]
-  - {OMP} the "Browse Block" settings window's "Close" with a box
-    changed, the browser's question answered "Cancel" and then "OK", and
-    the window's own "Cancel" dropping a change (Settings bullet 8;
-    scenario 8 opens the window) [sweep 2026-12-21]
-  - {OJS OPS} "Sidebar" offering no "Browse Block" box before the plugin
-    is enabled, read before scenario 7's "The plugin" (Settings bullet
-    7) [sweep 2026-12-21]
-  - {OJS OMP} scenario 1's "A journal with no category": "Add Category"
-    read at the top right of the "Categories" table, as the preprint
-    server's suite reads it (Fields, the "Categories" tab) [sweep 2026-12-21]
-  - {OJS OMP} scenario 1's "A top-level category": "Category saved" read
-    at the top right, as the preprint server's suite reads it (Rule 4)
-    [sweep 2026-12-21]
-  - {OPS} scenario 1's "The window's fields, in two languages": the
-    sentence "Select the editorial users who should be assigned
-    automatically to all new submissions to this category." read in the
-    window, what stands under it staying unasserted ([OPS1](#ops1);
-    Fields, "Editorial Assignments") [sweep 2026-12-21]
-  - {OPS} scenario 3's "The "Select Categories" window": the window read
-    opening from the right, as the journal's and press's suites read it
-    (Fields, the "Select Categories" window) [sweep 2026-12-21]
-  - {OJS} scenario 4's "The Author's step": the reload read reopening
-    the wizard on "Upload Files", before the three "Continue" presses,
-    as the press's and preprint server's suites read it [sweep 2026-12-21]
-  - {OPS} scenario 7's "The block": the grey bar at the left of the
-    marked "Arts" link, and none beside the other links, as the
-    journal's suite reads it (Rule 14) [sweep 2026-12-21]
 - **Register carries it**:
   - A2 ("Order of articles" set to another choice, with no effect on the
     page; Rule 10; Settings bullet 3)
@@ -2037,7 +2037,9 @@ set `[queues] job_runner = Off`, so no page load runs them. Scenario 1:
 (`givenName` "Eve", `familyName` "Editor") on OJS and OMP, and one submitted item taken to Production
 by `decisions` (OJS `['sendExternalReview', 'accept',
 'sendToProduction']`, OMP `['skipExternalReview', 'sendToProduction']`,
-none on OPS); the picture is the fixture `profile-image-400.png`.
+none on OPS); the picture is the fixture `profile-image-400.png`. On
+OMP "Other cover sizes" changes the press's sizes on screen (106 and
+100 on a new press, seed-facts) and gives "Arts" the same fixture.
 Scenario 1 runs on PostgreSQL on every push, PR and local fleet, and on
 MySQL 8.0 and MariaDB 10.11 in the daily configurations run
 (`e2e-matrix.yml`) and on the `mysql` and `mariadb` lines
@@ -2078,9 +2080,11 @@ background jobs" step is a `runJobs()`.
 Scenario 7 {OJS OPS}: `context.supportedLocales` and
 `supportedFormLocales` `['en', 'fr_CA']`, `title` maps `{en, fr_CA}`
 ("Mathematics" `en` alone); the plugin and the sidebar box ticked on
-screen. Scenario 8 {OMP}: the "Browse Block" arrives enabled on a new
+screen, "Sidebar" read before the plugin is (a new journal's and
+server's list holds no "Browse Block", seed-facts). Scenario 8 {OMP}: the "Browse Block" arrives enabled on a new
 press with its three boxes ticked (seed-facts); the sidebar box and the
-block's "Settings" are changed on screen. The seeded `publicknowledge`
+block's "Settings" are changed on screen, the window's "Close"
+question being the browser's own dialog. The seeded `publicknowledge`
 carries the seven categories of seed-facts on every app and is only
 read. The automatic assignment cannot be shown on a scratch context
 (A13).

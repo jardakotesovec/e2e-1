@@ -40,9 +40,9 @@
  * S4 two categories and an Author's `submitted: false` draft carrying its
  * Article Text (`files[]`), the "Categories" setting left as a new journal
  * has it and changed on screen; S7 the tree with French names (`title`
- * maps), the plugin and the sidebar box ticked on screen. The visitor is a
- * browser context with an empty storage state (patterns.md, parallel
- * lesson 8); every signed-in actor gets its own `asUser` context. Every
+ * maps), "Sidebar" read before the plugin is enabled, the plugin and the
+ * sidebar box ticked on screen. The visitor is a browser context with an
+ * empty storage state (patterns.md, parallel lesson 8); every signed-in actor gets its own `asUser` context. Every
  * absence is read settled and paired with a positive control taken the
  * same way (M4, M6). Everything here runs in the parallel `ojs` project.
  */
@@ -125,6 +125,34 @@ async function expectFromRight(page, locator) {
 }
 
 /**
+ * `locator` at the top right of `frame`: its right edge in the frame's right
+ * half and its top at or above the frame's, read once its box has settled.
+ */
+async function expectTopRightOf(locator, frame, what) {
+    await expect(async () => {
+        const box = await locator.boundingBox();
+        const outer = await frame.boundingBox();
+        expect(box && outer, `${what}: both have a box`).toBeTruthy();
+        expect(box.x + box.width, what).toBeGreaterThan(outer.x + outer.width / 2);
+        expect(box.y, what).toBeLessThanOrEqual(outer.y);
+    }).toPass({timeout: 5_000});
+}
+
+/**
+ * `locator` at the window's top right: its right edge in the viewport's right
+ * half and its top in the upper third, read once its box has settled.
+ */
+async function expectAtTopRight(page, locator, what) {
+    const viewport = page.viewportSize();
+    await expect(async () => {
+        const box = await locator.boundingBox();
+        expect(box, `${what}: it has a box`).not.toBeNull();
+        expect(box.x + box.width, what).toBeGreaterThan(viewport.width / 2);
+        expect(box.y, what).toBeLessThan(viewport.height / 3);
+    }).toPass({timeout: 5_000});
+}
+
+/**
  * The manager's "Active submissions" filtered by one category through the
  * "Filters" window's "Categories" field: `typed` in the box, the
  * suggestion `line` chosen, "Apply Filters", bounded by the list's reload.
@@ -165,12 +193,13 @@ test.describe('Categories', () => {
         const placement = page.getByRole('group', {name: 'Placement'});
 
         // A journal with no category: the table headed "Categories", "Add
-        // Category", the two columns, "No Items".
+        // Category" at its top right, the two columns, "No Items".
         await tab.goto();
         await expect(tab.addButton()).toBeVisible();
         await expect(tab.columnHeader('Category Name')).toBeVisible();
         await expect(tab.columnHeader('Assigned To')).toBeVisible();
         await expect(tab.nameCells()).toHaveText(['No Items']);
+        await expectTopRightOf(tab.addButton(), tab.table(), '"Add Category" at the table\'s top right');
 
         // The article's "Publication Settings" has no "Categories" field; the
         // "Placement" group's "Section" is the control that the form is there.
@@ -224,6 +253,7 @@ test.describe('Categories', () => {
         expect((await win.save()).status()).toBe(200);
         await expect(win.root()).toHaveCount(0);
         await expect(tab.savedNotice()).toBeVisible();
+        await expectAtTopRight(page, tab.savedNotice().first(), '"Category saved" at the top right');
         await expect(tab.assignedTo('Science')).toHaveText('Eve Editor');
 
         // Refused paths: a path taken, then one with a space; "arts" saves
@@ -600,10 +630,12 @@ test.describe('Categories', () => {
 
         // The Author's step, reloaded: "Categories", its line, "Selected:
         // None", "Select Categories" (Fields, the picker; Actors row 3).
-        // A reload opens the wizard on its first step with the later steps
-        // not yet reached (T-ojs-2): back to the step by "Continue".
+        // A reload opens the wizard on its first step, "Upload Files", with
+        // the later steps not yet reached (T-ojs-2; U21 Rule 8): back to the
+        // step by "Continue".
         await authorPage.reload();
         await wizard.expectLoaded();
+        await wizard.expectStep('Upload Files');
         await wizard.continueTo('Details');
         await wizard.continueTo('Contributors');
         await wizard.continueTo('For the Editors');
@@ -667,8 +699,18 @@ test.describe('Categories', () => {
         await expect(cat.heading()).toHaveText('Arts');
         await expect(block.root()).toHaveCount(0);
 
-        // The plugin: "Browse Block" unticked, then ticked (Settings bullet 7).
+        // "Sidebar" before the plugin: no box "Browse Block"; "Information
+        // Block" in the same list is the read's control, and "Placed" below
+        // the positive one (Settings bullet 7).
         const page = await actorPage(asUser, manager);
+        const settings = new WebsiteSettings(page, tag);
+        await settings.goto();
+        let setup = await settings.open('appearance-setup');
+        await expect(setup.sidebar.box('Information Block')).toBeVisible();
+        await expect(setup.sidebar.row('Browse Block')).toHaveCount(0);
+        await expect(setup.sidebar.box('Browse Block')).toHaveCount(0);
+
+        // The plugin: "Browse Block" unticked, then ticked (Settings bullet 7).
         const plugins = new PluginsTab(page, tag);
         await plugins.goto();
         await expect(plugins.enabledBox('browseblockplugin')).not.toBeChecked();
@@ -676,9 +718,8 @@ test.describe('Categories', () => {
         await expect(plugins.enabledBox('browseblockplugin')).toBeChecked();
 
         // Placed: "Sidebar" holds "Browse Block", unticked; ticked and saved.
-        const settings = new WebsiteSettings(page, tag);
         await settings.goto();
-        const setup = await settings.open('appearance-setup');
+        setup = await settings.open('appearance-setup');
         await expect(setup.sidebar.box('Browse Block')).toBeVisible();
         await expect(setup.sidebar.box('Browse Block')).not.toBeChecked();
         await setup.sidebar.box('Browse Block').check();

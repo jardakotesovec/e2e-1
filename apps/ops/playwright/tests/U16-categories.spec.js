@@ -100,6 +100,23 @@ async function actorPage(asUser, username) {
     return (await asUser(username)).newPage();
 }
 
+/**
+ * A window that opens from the right: its right edge on the viewport's, its
+ * left edge in from the left, read once its slide-in has settled (the OJS
+ * and OMP suites' read).
+ */
+async function expectFromRight(page, locator) {
+    const viewport = page.viewportSize();
+    await expect(async () => {
+        const box = await locator.boundingBox();
+        expect(box, 'the window has a box').not.toBeNull();
+        expect(viewport, 'the page has a viewport').not.toBeNull();
+        if (!box || !viewport) return;
+        expect(Math.abs(box.x + box.width - viewport.width)).toBeLessThanOrEqual(2);
+        expect(box.x).toBeGreaterThan(0);
+    }).toPass({timeout: 5_000});
+}
+
 /** Open a preprint's workflow and its "Preprint entry" page; wait for the page's form. */
 async function openEntry(page, contextPath, submissionId) {
     await openWorkflow(page, contextPath, submissionId);
@@ -174,7 +191,8 @@ test.describe('categories', () => {
         await expect(window.goToButton('Path')).toBeVisible();
         await expect(window.root()).toBeVisible();
 
-        // The window's fields, in two languages (Fields; OPS1 not read).
+        // The window's fields, in two languages: "Editorial Assignments"
+        // reads its sentence (Fields; what stands under it, OPS1, not read).
         await expect(window.label('Name in French').filter({visible: true})).toHaveCount(0);
         await expect(window.nameBox()).toBeVisible();
         await window.languageButton('French').click();
@@ -185,6 +203,8 @@ test.describe('categories', () => {
         await expect(window.field('Path')).toContainText(/preprints\/category\/path/);
         await expect(window.field('Order of preprints')).toBeVisible();
         expect(await window.orderChosen()).toBe('Publication date (newest first)');
+        await expect(window.root()).toContainText('Editorial Assignments');
+        await expect(window.root().getByText('Select the editorial users who should be assigned automatically to all new submissions to this category.')).toBeVisible();
 
         // A top-level category (Rule 4; Fields, the tab).
         await window.nameBox().fill('Science');
@@ -431,8 +451,10 @@ test.describe('categories', () => {
         await expect(picker.removeButtons()).toHaveCount(0);
         expect(asked).toEqual([]);
 
-        // The "Select Categories" window (Fields; Rule 16a; A12 not read).
+        // The "Select Categories" window, opening from the right (Fields;
+        // Rule 16a; A12 not read).
         let window = await picker.openWindow();
+        await expectFromRight(page, window.root());
         await expect(window.root().getByRole('heading', {name: 'Select Categories'})).toBeVisible();
         await expect(window.nameHeader()).toBeVisible();
         expect(await window.read()).toEqual([
@@ -599,6 +621,16 @@ test.describe('categories', () => {
         await expect(category.heading()).toHaveText('Arts');
         await expect(visitor.locator('.block_browse')).toHaveCount(0);
 
+        // "Sidebar" before the plugin: no box "Browse Block" in a list that
+        // has its rows (the "Placed" read below is its positive control;
+        // Settings bullet 7).
+        const website = new WebsiteSettings(page, tag, {thumbnailField: 'serverThumbnail'});
+        await website.goto();
+        let setup = await website.open('appearance-setup');
+        await expect(setup.sidebar.rows().first()).toBeVisible({timeout: T});
+        await expect(setup.sidebar.row('Browse Block')).toHaveCount(0);
+        expect(await setup.sidebar.labels()).not.toContain('Browse Block');
+
         // The plugin: "Browse Block" unticked, then ticked (Settings bullet 7).
         const plugins = new PluginsTab(page, tag);
         await plugins.goto();
@@ -608,9 +640,8 @@ test.describe('categories', () => {
 
         // Placed: "Sidebar" holds "Browse Block", unticked; ticked and saved
         // (Settings bullet 7).
-        const website = new WebsiteSettings(page, tag, {thumbnailField: 'serverThumbnail'});
         await website.goto();
-        const setup = await website.open('appearance-setup');
+        setup = await website.open('appearance-setup');
         expect((await setup.sidebar.read()).find((r) => r.label === 'Browse Block')).toEqual({label: 'Browse Block', checked: false});
         await setup.sidebar.box('Browse Block').check();
         await setup.save();
@@ -635,6 +666,15 @@ test.describe('categories', () => {
         const arts = await block.look('Arts');
         const zoology = await block.look('Zoology');
         expect(arts.color).not.toBe(zoology.color);
+        // The grey bar at the "Arts" link's left, none beside the others
+        // (the OJS suite's read).
+        expect(parseFloat(arts.barWidth)).toBeGreaterThan(0);
+        expect(arts.barStyle).toBe('solid');
+        const [r, g, b] = (arts.barColor.match(/\d+/g) || []).map(Number);
+        expect(r === g && g === b, `the bar is grey (${arts.barColor})`).toBe(true);
+        for (const name of ['Mathematics', 'Science', 'Physics', 'Optics', 'Zoology']) {
+            expect((await block.look(name)).barStyle, `no bar beside "${name}"`).toBe('none');
+        }
         // The breadcrumb's last step has no bar (Rule 14).
         await expect(category.currentCrumb()).toHaveText('Arts');
         await expect(category.currentCrumb()).toHaveCSS('border-left-style', 'none');

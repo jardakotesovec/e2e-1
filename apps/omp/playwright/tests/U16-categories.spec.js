@@ -37,13 +37,16 @@
  * throwaway accounts (the username twice as password), as footnote s says:
  * S1 English and French under "UI" and "Forms" (`context.supportedLocales`,
  * `supportedFormLocales`), an `editor` "Eve Editor" (a Press editor) and a
- * book taken to Production by `decisions`; S3 the tree (`categories[]`)
+ * book taken to Production by `decisions`, the press's "Cover Image Max
+ * Width" and "Height" (106 and 100 on a new press, seed-facts) changed on
+ * screen as the scenario says; S3 the tree (`categories[]`)
  * and a Series Editor (`sectionEditor`) in the book's `participants[]`;
  * S4 two categories and an Author's `submitted: false` draft carrying its
  * Book Manuscript (`files[]`), the "Categories" setting left as a new press
  * has it and changed on screen; S8 the tree, the "Browse Block" enabled
  * with its three boxes ticked as a new press has it (seed-facts), the
- * sidebar box and the block's "Settings" changed on screen. The visitor is
+ * sidebar box and the block's "Settings" changed on screen, the window's
+ * "Close" question answered as the browser's own dialog. The visitor is
  * a browser context with an empty storage state (patterns.md, parallel
  * lesson 8); every signed-in actor gets its own `asUser` context. Every
  * absence is read settled and paired with a positive control taken the
@@ -135,6 +138,67 @@ async function expectFromRight(page, locator) {
 }
 
 /**
+ * Whether `inner` sits at the top right of `outer` (a backend screen, so no
+ * stylesheet wait): its right edge past `outer`'s middle and its top no
+ * lower than `outer`'s, read once both boxes have settled. The OPS suite's
+ * S1 read, kept local while CategoriesPages.js is another author's.
+ */
+async function expectAtTopRightOf(inner, outer, what) {
+    await expect(async () => {
+        const box = await inner.boundingBox();
+        const frame = await outer.boundingBox();
+        expect(box && frame, `${what}: both have a box`).toBeTruthy();
+        expect(box.x + box.width, `${what}: right of the middle`).toBeGreaterThan(frame.x + frame.width / 2);
+        expect(box.y, `${what}: at the top`).toBeLessThanOrEqual(frame.y);
+    }).toPass({timeout: 5_000});
+}
+
+/**
+ * Whether a notice sits at the top right of the viewport: its right edge
+ * past the middle, its top in the upper third (the OPS suite's read).
+ */
+async function expectAtTopRightOfScreen(page, notice) {
+    const viewport = page.viewportSize();
+    await expect(async () => {
+        const box = await notice.boundingBox();
+        expect(box, 'the notice has a box').not.toBeNull();
+        expect(box.x + box.width, 'the notice is right of the middle').toBeGreaterThan(viewport.width / 2);
+        expect(box.y, 'the notice is in the upper third').toBeLessThan(viewport.height / 3);
+    }).toPass({timeout: 5_000});
+}
+
+/**
+ * A category page's picture opened at its own address: the address the
+ * visitor's page draws it from, opened in a browser of its own (a fresh
+ * context, so no copy the visitor's browser kept from an earlier read
+ * stands in for the server's answer); returns the picture's pixel size.
+ *
+ * @param {import('@playwright/test').Browser} browser
+ * @param {string} baseURL
+ * @param {CategoryPage} cat the visitor's category page, open
+ */
+async function pictureAtItsAddress(browser, baseURL, cat) {
+    await expect(cat.picture()).toBeVisible();
+    const src = await cat.picture().getAttribute('src');
+    expect(src, 'the picture has an address').toBeTruthy();
+    const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
+    try {
+        const page = await context.newPage();
+        const response = await page.goto(src);
+        expect(response && response.status(), `${src} answers 200`).toBe(200);
+        expect(response.headers()['content-type'] || '', `${src} answers a picture`).toMatch(/^image\//);
+        const img = page.locator('img').first();
+        await expect.poll(() => img.evaluate((el) => (/** @type {HTMLImageElement} */ (el)).naturalWidth), {timeout: 30_000}).toBeGreaterThan(0);
+        return await img.evaluate((el) => {
+            const i = /** @type {HTMLImageElement} */ (el);
+            return {width: i.naturalWidth, height: i.naturalHeight};
+        });
+    } finally {
+        await context.close();
+    }
+}
+
+/**
  * The manager's "Active submissions" filtered by one category through the
  * "Filters" window's "Categories" field: `typed` in the box, the
  * suggestion `line` chosen, "Apply Filters", bounded by the list's reload.
@@ -154,7 +218,7 @@ async function filterByCategory(page, contextPath, typed, line) {
 }
 
 test.describe('Categories', () => {
-    test('S1: Build the category tree', async ({asUser, ompApi, visitor}, testInfo) => {
+    test('S1: Build the category tree', async ({asUser, browser, baseURL, ompApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s1', testInfo);
         const {manager, author} = await seedPress(ompApi, tag, {
@@ -181,6 +245,7 @@ test.describe('Categories', () => {
         await expect(tab.columnHeader('Category Name')).toBeVisible();
         await expect(tab.columnHeader('Assigned To')).toBeVisible();
         await expect(tab.nameCells()).toHaveText(['No Items']);
+        await expectAtTopRightOf(tab.addButton(), tab.table(), '"Add Category" at the table\'s top right');
 
         // The book's "Catalog Entry" has no "Categories" field; the
         // "Placement" group's "Series" is the control that the form is there.
@@ -235,6 +300,7 @@ test.describe('Categories', () => {
         expect((await win.save()).status()).toBe(200);
         await expect(win.root()).toHaveCount(0);
         await expect(tab.savedNotice()).toBeVisible();
+        await expectAtTopRightOfScreen(page, tab.savedNotice().first());
         await expect(tab.assignedTo('Science')).toHaveText('Eve Editor');
 
         // Refused paths: a path taken, then one with a space; "arts" saves
@@ -392,6 +458,40 @@ test.describe('Categories', () => {
             await cat.goto('Arts');
             await expect(cat.heading()).toHaveText('Arts');
         }
+
+        // Other cover sizes {OMP} (Settings bullet 6; Rule 12): Settings ›
+        // Website › "Appearance" › "Advanced" reads 106 and 100 with the help
+        // line; 50 and 40 saved. "Science" saved again without a new picture
+        // keeps its 100 × 100 small copy; "Arts" given the same 400 × 400 PNG
+        // gets a 40 × 40 one; each picture read at its own address.
+        const website = new WebsiteSettings(page, tag, {thumbnailField: 'pressThumbnail'});
+        await website.goto();
+        const advanced = await website.open('advanced');
+        const maxWidth = advanced.form.getByLabel('Cover Image Max Width', {exact: true});
+        const maxHeight = advanced.form.getByLabel('Cover Image Max Height', {exact: true});
+        await expect(maxWidth).toHaveValue('106');
+        await expect(maxHeight).toHaveValue('100');
+        await expect(advanced.form).toContainText(
+            'Images will be reduced when larger than this size but will never be blown up or stretched to fit these dimensions.'
+        );
+        await maxWidth.fill('50');
+        await maxHeight.fill('40');
+        await advanced.save();
+        await tab.goto();
+        win = await tab.openEdit('Science');
+        expect((await win.save()).status()).toBe(200);
+        await expect(win.root()).toHaveCount(0);
+        await expect(tab.savedNotice()).toBeVisible();
+        await cat.goto('NATURAL-SCIENCE');
+        await expect(cat.heading()).toHaveText('Science');
+        expect(await pictureAtItsAddress(browser, baseURL, cat), 'the old small copy kept').toEqual({width: 100, height: 100});
+        win = await tab.openEdit('Arts');
+        expect((await win.uploadCover(path.join(FILES, 'profile-image-400.png'))).status()).toBe(200);
+        expect((await win.save()).status()).toBe(200);
+        await expect(win.root()).toHaveCount(0);
+        await cat.goto('arts');
+        await expect(cat.heading()).toHaveText('Arts');
+        expect(await pictureAtItsAddress(browser, baseURL, cat), 'a small copy at the new sizes').toEqual({width: 40, height: 40});
 
         // Control: "Catalog Entry", reloaded, now holds "Categories" under
         // "Placement", "Selected: None" and "Select Categories".
@@ -693,12 +793,58 @@ test.describe('Categories', () => {
         await expect(visitor).toHaveURL(/\/category\/science$/);
         expect(await block.markedNames()).toEqual(['Science']);
 
+        // The window's "Close" and "Cancel" (Settings bullet 8): with
+        // "Categories" unticked, "Close" makes the browser ask; "Cancel" there
+        // keeps the window, "OK" closes it. The window's own "Cancel" asks
+        // nothing (the question "Close" raised, caught by the same listener,
+        // is the positive control; the window gone bounds the wait) and
+        // closes it. The visitor's reloaded block still lists the categories.
+        const plugins = new PluginsTab(page, tag);
+        const asked = [];
+        let answer = 'dismiss';
+        const onDialog = async (dialog) => {
+            asked.push({type: dialog.type(), message: dialog.message()});
+            if (answer === 'accept') await dialog.accept();
+            else await dialog.dismiss();
+        };
+        page.on('dialog', onDialog);
+        try {
+            await plugins.goto();
+            let blockSettings = await new BrowseBlockSettings(page).open(plugins);
+            await blockSettings.box('Categories').uncheck();
+            const close = blockSettings.root().getByRole('button', {name: 'Close', exact: true});
+            await close.click();
+            await expect.poll(() => asked.length).toBe(1);
+            expect(asked[0]).toEqual({type: 'confirm', message: 'The data on this form has changed. Do you wish to continue without saving?'});
+            await expect(blockSettings.group()).toBeVisible();
+            await expect(blockSettings.box('Categories')).not.toBeChecked();
+            answer = 'accept';
+            await close.click();
+            await expect(blockSettings.root()).toHaveCount(0);
+            expect(asked).toHaveLength(2);
+            answer = 'dismiss';
+            await plugins.goto();
+            blockSettings = await new BrowseBlockSettings(page).open(plugins);
+            await blockSettings.box('Categories').uncheck();
+            const cancel = blockSettings.root().getByRole('button', {name: 'Cancel', exact: true})
+                .or(blockSettings.root().getByRole('link', {name: 'Cancel', exact: true}));
+            await cancel.click();
+            await expect(blockSettings.root()).toHaveCount(0);
+            expect(asked, 'the window\'s own "Cancel" asks nothing').toHaveLength(2);
+        } finally {
+            page.off('dialog', onDialog);
+        }
+        await cat.reload();
+        await expect(cat.heading()).toHaveText('Science');
+        await expect(block.submenu('Categories')).toHaveCount(1);
+        await expect(block.submenuLinks('Categories')).toHaveCount(3);
+        expect(await names()).toEqual(['Arts', 'Physics', 'Science']);
+
         // "Categories" unticked: the window's "Browse Possibilities" with its
         // three boxes ticked; "Categories" unticked and saved; the reloaded
         // block keeps "Browse" and "New Releases" (the positive control) but
         // has no line "Categories" and no category link (Settings bullet 8;
         // Rule 15).
-        const plugins = new PluginsTab(page, tag);
         await plugins.goto();
         const blockSettings = await new BrowseBlockSettings(page).open(plugins);
         await expect(blockSettings.group()).toBeVisible();
