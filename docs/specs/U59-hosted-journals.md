@@ -818,6 +818,12 @@ Left out of the scenarios above, by reason:
   - {OPS} the path "0" on "Create Server" refused with "A path is
     required." under "Path", not a raw code ([OPS1](#ops1)): the guard
     the issue report proposes [report 2026-10-02]
+  - "Create Journal" saved with a language whose code names a script
+    as "Primary locale" (Serbian (Latin), `sr_Latn`, installed and
+    ticked under "Languages"), creating the journal; and on a site whose
+    only enabled language is Serbian (Latin), a new journal saved with
+    it: the guard the issue report for `pkp/pkp-lib#14074` proposed,
+    once a refusal and fixed on `main` and 3.5 [report 2026-12-21]
 - **Rarely met**:
   - exactly one journal enabled publicly, where the site's address opens
     that journal instead of the list (Rule 19; Settings bullet 4): a
