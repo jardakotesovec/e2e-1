@@ -428,9 +428,15 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.menuLink(this.labels.reviewStage);
     }
 
-    /** A review-round sub-entry ("Review Round N"). */
-    roundLink(round) {
-        return this.menuLink(`Review Round ${round}`);
+    /**
+     * A review-round sub-entry ("Review Round N"). A press lists rounds under
+     * both "Internal Review" and "External Review": pass the stage's label to
+     * scope it, since the bare call takes whichever stage's rounds are listed.
+     */
+    roundLink(round, stage) {
+        const name = `Review Round ${round}`;
+        if (!stage) return this.menuLink(name);
+        return this.menu().getByRole('treeitem', {name: stage, exact: true}).getByRole('link', {name, exact: true});
     }
 
     /** The version nodes under the publication group (newest last). */
