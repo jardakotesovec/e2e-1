@@ -15,7 +15,7 @@
 // Neighbour, on every run: the other records of the list keep their datestamps from
 // step 1 to step 7, and the list with until=<the day the dataset was built> is read at
 // every step (compare with the fix in and out; on OPS that list fails without the fix,
-// which is report U19-OPS1-preprint-server-oai-until-fails.md).
+// which was report U19-OPS1, pkp-e2e#252, fixed by pkp/ops#1594 on 2026-12-21).
 //
 // Reset first:  npm run fleet-prep -- --feature issues-a18 --dataset 2 --reset
 // Run (main):   PROBE_FEATURE=issues-a18 PROBE_AGENT=a18 node bin/probe.js omp,ops shared/playwright/checks/issues/oai-datestamp-stays-after-edit-republish/walk.js   (ojs for the control)

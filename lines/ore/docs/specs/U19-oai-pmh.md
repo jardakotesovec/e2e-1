@@ -1137,8 +1137,9 @@ Left out of the scenarios above, by reason:
   - the guard for A20, retired: a section's set holding an article
     unpublished today, asked with `from` tomorrow and with `until`
     yesterday, leaving its deleted record out, and with `from` today
-    listing it {OJS OPS} (Rules 8, 9d; scenario 5's journal unpublishes
-    nothing) [report 2026-12-16]
+    listing it {OJS OPS} (Rules 8, 9d; once [A1](#a1) is fixed: a
+    scratch journal's own address and its set site-wide leave its
+    deleted records out) [report 2026-12-16]
 - **Rarely met**:
   - a list longer than one answer holds (more than 100 records), paged
     with "Resume" to its last part (Rule 13): only a harvester pages
@@ -2022,7 +2023,7 @@ Issue report: [pkp-e2e#341](https://github.com/pkp/e2e/issues/341) ([docs/issues
 
 <a id="fn-f-omp3"></a>
 **f-omp3** — Live-probed 2026-09-26: note q10, the OMP part. Code: note j.
-Issue report: [pkp-e2e#299](https://github.com/pkp/e2e/issues/299) ([docs/issues/U19-OMP3-oai-unknown-set-lists-other-records.md](../../../../docs/issues/U19-OMP3-oai-unknown-set-lists-other-records.md)).
+Issue report: pkp-e2e#299, closed at the merge of pkp/omp#2667 (pkp/pkp-lib#13903; the report and its walk deleted; git keeps them).
 
 <a id="fn-f-omp4"></a>
 **f-omp4** — Live-probed 2026-09-26: a book published with its abstract saved empty on "Title & Abstract" made the press's ListRecords, its GetRecord and the site-wide `set={press}` list answer 500, while the site-wide first page (without the book) and ListIdentifiers answered; the server log: `Dc11SchemaPublicationFormatAdapter::addLocalizedElements(): Argument #3 ($localizedValues) must be of type array, null given`. The book was unpublished again at once. Code: note f (`Dc11SchemaPublicationFormatAdapter::addLocalizedElements(…, array $localizedValues)` receives `$publication->getData('abstract')`, null when never set; OMP's "Title & Abstract" does not require the abstract). Fixed by pkp/omp#2490 (the `(array)` cast and `?array`, as pkp/ojs#5753 did for OJS): walked 2026-10-05 at the PR head `bd8c5a28c6`, before its merge, on the default dataset (the issue report's steps, its kept walk): after the abstract is emptied the press's ListRecords, the site-wide list with and without `set=publicknowledge` and GetRecord of book 14's format answer 200, book 14's record with 20 elements and no `dc:description`; the abstract typed back gives the 21st.
@@ -2044,7 +2045,7 @@ Issue report (the Search spec's OMP3 and OPS4, this entry under its "Reach"): [d
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Live-probed 2026-09-26: note q11, the preprint server part. Code: note l; the column name `a.last-modified` came with ops `5df1969511` "pkp/pkp-lib#6963 Port OAI rewrite to Laravel to OPS" (2021-06-11). Postgres answers "column … does not exist".
-Issue report: [pkp-e2e#252](https://github.com/pkp/e2e/issues/252) ([docs/issues/U19-OPS1-preprint-server-oai-until-fails.md](../../../../docs/issues/U19-OPS1-preprint-server-oai-until-fails.md)).
+Issue report: pkp-e2e#252, closed at the merge of pkp/ops#1594 (pkp/pkp-lib#13903; the report and its walk deleted; git keeps them).
 
 <a id="fn-f-ops3"></a>
 **f-ops3** — Live-probed 2026-09-26: "Working Paper" typed in a section's "Identify items posted in this section as a(n)"; its preprint's record read the two eu-repo words only, and the preprint's page, signed out, did not show the words. Code: note f; ops `512707bc6d` "Additional changes to OAI in PPS" (2019-11-21) removed `getIdentifyType()` from the adapter; the section form still offers the field (`sectionForm.tpl`, `manager.sections.identifyType`).

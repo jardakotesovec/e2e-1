@@ -1,5 +1,6 @@
-// Helpers of walk.js (issue reports docs/issues/U19-A2-oai-from-until-ignore-time-of-day.md and
-// docs/issues/U19-A3-oai-impossible-date-accepted.md). Requiring this file runs nothing.
+// Helpers of oai-impossible-date-accepted/walk.js (issue report
+// docs/issues/U19-A3-oai-impossible-date-accepted.md); kept when the U19-A2 report and its
+// walk were deleted at the merge of pkp/ojs#6266 (pkp/pkp-lib#13903). Requiring this file runs nothing.
 const {screen, shot} = require('../../../probe');
 const {oai} = require('../oai-own-address-loses-deleted-records/lib');
 
