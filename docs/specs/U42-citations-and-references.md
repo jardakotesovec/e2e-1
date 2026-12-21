@@ -434,16 +434,14 @@ typed. Nothing asks first. The one exception is an author row added in
     this item? This action cannot be undone." with "OK" and "Cancel". OK
     removes the data citation from this version; Cancel leaves it.
     <sup>l</sup>
-23. **Ordering.** Until an order is saved, the table keeps no order of
-    its own: data citations usually show in the order they were added,
-    but can come back in another order on a later visit ⚠ [A8](#a8).
+23. **Ordering.** Data citations show in the order they were added.
     "Order" puts the table in ordering mode: each row's "…" menu gives
     way to up and down arrows, which have no names for a screen reader
     ⚠ [A19](#a19), and the button reads **"Save Order"**. Pressing it
     saves the order shown, which then holds across reloads, and leaves
-    ordering mode. A data citation added after an order was saved
-    appears first, above every ordered row ([A8](#a8)). <sup>m</sup>
-    <sup>q18</sup>
+    ordering mode. A data citation added after an order was saved goes
+    last, below the ordered rows, and keeps that place on reload.
+    <sup>m</sup> <sup>q18</sup>
 24. **Data citations while submitting.** While the journal asks for or
     requires data citations, the "Details" step shows a **"Data"** section
     headed "Data" with "Information about the research data associated with
@@ -1043,8 +1041,8 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      and then "Dataset C", each with "Supporting data without specifying
      whether they were generated or analyzed (supporting)." as
      "Relationship type" and nothing else: the table lists "Ocean
-     temperature records, revised", "Dataset B" and "Dataset C", in no
-     fixed order ([A8](#a8)). Press "Order": each row's "…" menu gives
+     temperature records, revised", "Dataset B" and "Dataset C". Press
+     "Order": each row's "…" menu gives
      way to up and down arrows ([A19](#a19)), and the button reads "Save
      Order"; press the up arrow on "Dataset C" until it is the first row
      and press "Save Order": the menus come back and the table lists
@@ -1159,6 +1157,10 @@ Left out of the scenarios above, by reason:
   - the guard for A10 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a data citation added in the submission wizard's "Data" section shows in its table and on "Review" at once, without a reload [report 2026-10-04]
   - the guard for A2 (issue report `docs/issues/U42-A2-pasted-repeat-reference-dropped-saved.md`): "Add" with a paste that repeats a listed reference keeps the repeated line in the box and says it was skipped, while the new lines are added [report 2026-10-04]
   - the guard for A3 (issue report `docs/issues/U42-A3-reference-search-keeps-rows-without-word.md`): "Search references here" with a word or a digit no row shows (such as "false", or "5" on a list of five references without a 5) keeps no row, and a word a row shows keeps that row [report 2026-10-04]
+  - Rule 23, the order of new data citations (A8 retired): scenario 6's
+    three data citations listed in the order they were added, and one
+    added after "Save Order" listed last, also after a reload
+    [upstream 2026-12-21]
   - the guard for A15 (issue report `docs/issues/U42-A15-data-citation-identifier-cannot-be-removed.md`): on "Edit Data Citation", choosing the empty "Identifier type" and clearing "Identifier" removes the identifier, and a cleared "Repository", "Year" or "URL" is gone on the next "Edit" [report 2026-10-04]
 - **Rarely met**:
   - a DOI written with its angle-bracket part as it is, as in
@@ -1201,8 +1203,6 @@ Left out of the scenarios above, by reason:
   - A3 (the search keeping rows whose text lacks the typed word; Rule 8)
   - A4 (the lookup text saying "this Journal" on a press or a preprint
     server; Rule 10; scenario 5 passes it)
-  - A8 (a new data citation with no place in the order: none before
-    an order is saved, first after one; Rule 23; scenario 6 passes it)
   - A9 (data citations at "Require…" warning on "Review" without
     stopping the submission; Rule 24)
   - A10 (the wizard's Data Citations table unchanged after a save on a
@@ -1273,7 +1273,6 @@ entry notes otherwise; the team settles them on spec review.
 | [A2](#a2) | Pasting a reference already in the list drops it silently, and the References page still says "Saved" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A3](#a3) | "Search references here" keeps references whose text does not contain the typed word | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A4](#a4) | On a press or a preprint server, the References page says metadata lookup "is enabled for this Journal" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A8](#a8) | A data citation added after the Data Citations table was ordered appears first, not last | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | An author can submit with no data citations when the journal requires them | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A10](#a10) | On a press or preprint server, the submission wizard's data citations and funders still read empty after a save | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A13](#a13) | "Edit citation" keeps an author row added or deleted before "Close", and the next "Save" stores it | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
@@ -1343,22 +1342,6 @@ affected, and lookup itself works the same. It shows only once a manager
 has ticked "Enable references structuring and metadata lookup" (Settings
 › Workflow › "Metadata"), which is off in a new press or server.
 Basis: probe, 2026-10-04. <sup>f-a4</sup>
-
-<a id="a8"></a>
-**A8 — A data citation added after the Data Citations table was ordered appears first, not last** · 🐞 · low.
-An editor orders a publication's data citations ("Order", the arrows,
-"Save Order") and then adds another one. The new data citation appears
-first, above every row that was ordered, and stays there after a reload,
-where an editor expects it at the end. Several added after one saved
-order all go to the top, in the order they were added, above the ordered
-rows. The editor sees the new row at the top and can move it down with
-the arrows and save the order again. It needs data citations turned on
-("Enable data citation metadata", off by default). Every export of the
-publication's data citations lists them in the order the table shows: a
-journal's JATS export and its Crossref and DataCite deposits, and a
-preprint server's Crossref deposit.
-Basis: probe, 2026-10-04.
-<sup>f-a8</sup>
 
 <a id="a9"></a>
 **A9 — An author can submit with no data citations when the journal requires them** · 🐞 · medium.
@@ -1593,6 +1576,9 @@ Report: paused — written and read 2026-10-23, held until a related item is set
 
 <a id="a7"></a>
 **A7 — A DOI in a reference typed while submitting is not recorded as its DOI when metadata lookup is off** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13308, pkp/pkp-lib#13318).
+
+<a id="a8"></a>
+**A8 — A data citation added after the Data Citations table was ordered appears first, not last** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13917, for pkp/pkp-lib#13436).
 
 <a id="a12"></a>
 **A12 — An arXiv ID entered for a reference or a data citation loses its version, or is refused with it** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13479, for pkp/pkp-lib#13477).
@@ -2234,25 +2220,19 @@ data citations.
 **m** — Ordering. `dataCitationManagerStore.js` `useOrdering()`: "Order"
 starts it, rows render `TableCellOrder` (up/down) instead of the menu,
 "Save Order" PUTs the id sequence to `…/dataCitations/order`
-(`saveOrder()`: `seq` = position + 1); `cancelSorting` has no button.
-`PKPDataCitationController::add()` sets no `seq`; the `data_citations.seq`
-column defaults to 0 (`MetadataMigration`, upgrade `I6278_DataCitations`);
-`DataCitation::scopeOrderBySeq()` sorts by `seq` alone, with no tie-breaker
-(the funders' query adds the row id). Live-probed 2026-09-24 (Rule 23),
-all three apps: "Dataset A", "B", "C" added in that order listed A, B, C,
-also after an edit of A to "Dataset A1" and a reload; "Order" swapped each
-row's menu for two icon-only buttons with no name and the button read "Save
-Order"; C moved up twice and saved read C, A1, B, also after a reload;
-"Dataset D" added then listed first, also after a reload and after saving
-the order again with no move. Code read 2026-09-26 (Rule 23, the order
-before a save): every data citation added and not yet ordered holds `seq`
-0, so they tie and `orderBy('seq')` leaves them in the order PostgreSQL
-returns the rows, which is their order on disk: usually the order added,
-but a row an edit rewrote, or one written into space freed by a delete,
-can come back elsewhere. The probe's A, B, C order was that storage order,
-not one the app keeps. Several data citations added after a saved order
-tie at 0 the same way, above the ordered rows. After "Save Order" every
-row holds a distinct `seq`, so the saved order is fixed.
+(`saveOrder()`: `seq` = position, from 0); `cancelSorting` has no button.
+`PKPDataCitationController::add()` gives a new data citation the next
+`seq` (`Repo::dataCitation()->getNextSeq()`: 0 for the first, otherwise
+the highest + 1), and `DataCitation::scopeOrderBySeq()` sorts by `seq`,
+then the row id. Driven at the PR head `a7a785c623` (pkp/pkp-lib#13917,
+for pkp/pkp-lib#13436), before its merge, 2026-12-21, on OJS through the
+API (`checks/sync/pkp-lib-13917/walk-order.js`): A, B, C added list A, B,
+C with `seq` 0, 1, 2; saved as C, A, B (0, 1, 2); D and E added after
+list C, A, B, D, E (3, 4), where the base listed D, E, C, A, B (both at
+0). Live-probed 2026-09-24 (Rule 23), all three apps, before that
+change: "Order" swapped each row's menu for two icon-only buttons with no
+name and the button read "Save Order"; C moved up twice and saved read C,
+A1, B, also after a reload.
 
 <a id="fn-n"></a>
 **n** — Reviewer. `ReviewerViewMetadataLinkAction` passes
@@ -2482,7 +2462,7 @@ address showed "10.1234/abcd" on the row's identifier line and in the
 Identifier box of "Edit".
 
 <a id="fn-q18"></a>
-**q18** — Live-probed 2026-09-24 (Rule 23; A8): note m.
+**q18** — Live-probed 2026-09-24 (Rule 23): note m.
 
 <a id="fn-q19"></a>
 **q19** — Live-probed 2026-09-24 (Rule 24; A9), all three apps: the Data
@@ -2784,13 +2764,6 @@ Issue report: [pkp-e2e#879](https://github.com/pkp/e2e/issues/879) ([docs/issues
 exists only in lib/pkp's `locale/en/submission.po`; neither OMP's nor OPS's
 `locale/en` overrides it. Live-probed 2026-09-24: q12.
 Issue report: [pkp-e2e#869](https://github.com/pkp/e2e/issues/869) ([docs/issues/U42-A4-press-server-lookup-text-says-journal.md](../issues/U42-A4-press-server-lookup-text-says-journal.md)).
-
-<a id="fn-f-a8"></a>
-**f-a8 — A8 evidence.** Note m. The funders list shows the same behavior
-after a saved order (*Funding*, A7). Live-probed 2026-09-24 (the data
-citation added after a saved order): note m. Code read 2026-09-26 (the
-order before a save): note m; not yet seen out of order on screen.
-Issue report: [pkp-e2e#876](https://github.com/pkp/e2e/issues/876) ([docs/issues/U42-A8-data-citation-added-after-order-goes-first.md](../issues/U42-A8-data-citation-added-after-order-goes-first.md)).
 
 <a id="fn-f-a9"></a>
 **f-a9 — A9 evidence.** `Context::getRequiredMetadata()` includes

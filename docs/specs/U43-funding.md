@@ -116,8 +116,8 @@ Please correct these errors and try again."
    that assistive technology can announce ⚠ [A5](#a5), and the button
    relabels **"Save Order"**. Moving rows and pressing Save Order persists
    the sequence, and the landing page lists funders in this order. A funder
-   added after an ordering was saved appears first, above every previously
-   ordered row, and keeps that place ⚠ [A7](#a7). <sup>e</sup>
+   added after an ordering was saved goes last, below the ordered rows, and
+   keeps that place on reload. <sup>e</sup>
 8. **Read-only presentation.** For a viewer who may not edit the
    publication (Actors & permissions), the same list renders with "Add
    Funder" and "Order" grayed out and no "…" menus on the rows. <sup>a</sup>
@@ -539,6 +539,9 @@ Left out of the scenarios above, by reason:
     `docs/issues/U41-A10-name-boxes-labels-run-together.md`): a
     hand-entered funder's name boxes, each named for its own language
     alone [report 2026-10-03]
+  - Rule 7, a funder added after a saved order (A7 retired): in scenario
+    1, a funder added after "Save Order" is listed last, also after a
+    reload [upstream 2026-12-21]
   - the guard for A4 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a funder added in the submission wizard shows in its table and on "Review" at once, without a reload [report 2026-10-04]
 - **Nothing new to test**:
   - grant validation on while the registry service is unreachable, the
@@ -553,7 +556,6 @@ Left out of the scenarios above, by reason:
   - A5 (the ordering arrows without an accessible name; Rule 7; scenario
     1 passes them)
   - A6 (the typed-text suggestion styled like a registry match; Fields)
-  - A7 (a funder added after a saved order landing first; Rule 7)
   - A10 (a registry name for a funder the copy lacks, on an install
     whose server reaches the registry; Fields)
   - A12 (a save with only a non-primary language filled accepted; Fields)
@@ -624,7 +626,6 @@ are the source; badges, Impact and Basis:
 | [A21](#a21) | Where no Funding plugin funder has a Funder Registry ID, the 3.6 upgrade deletes them all and reports nothing | 🐞 | user-visible | @bozana 2026-12-21 · risk accepted |
 | [A2](#a2) | Every publication version shows and edits the same funders list, though the screen presents funding per version | ❓ | minor | — |
 | [A6](#a6) | The typed-text suggestion looks like a registry match, so real funders get saved unlinked without anyone noticing | ❓ | user-visible | — |
-| [A7](#a7) | A funder added after ordering jumps to the top of the saved order | ❓ | minor | — |
 | [A8](#a8) | Re-enabling funder metadata resets the submission-time level to "Do not request" | ❓ | minor | — |
 | [A10](#a10) | A registry name for a funder the install's registry copy lacks has never been seen | ❓ | latent | — |
 | [A11](#a11) | The grant-number rejection message has never been seen on screen | ❓ | latent | — |
@@ -705,15 +706,6 @@ Question: should the manual option be visually set apart, or listed last?
 Lean: defect-shaped. The registry link is the feature's point, and it is
 silently lost.
 Basis: probe. <sup>f-a6</sup>
-
-<a id="a7"></a>
-**A7 — A new funder jumps ahead of a saved order** · ❓ · minor.
-A funder added after the list was ordered appears first, above every
-previously ordered row, and keeps that place on reload. The published page
-shows the same sequence.
-Question: intended, or should new funders append after the ordered rows?
-Lean: defect. Appending is what a saved ordering implies.
-Basis: probe. <sup>f-a7</sup>
 
 <a id="a8"></a>
 **A8 — Re-enabling funder metadata resets the submission-time level** · ❓ · minor.
@@ -911,6 +903,9 @@ Basis: probe. <sup>f-ops1</sup>
 
 <a id="a1"></a>
 **A1 — "Require" warns without enforcing** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13003).
+
+<a id="a7"></a>
+**A7 — A new funder jumps ahead of a saved order** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13917, for pkp/pkp-lib#13436).
 
 <a id="a9"></a>
 **A9 — A failed funder search shows nothing** · ✅ · retired. Not reproduced: a failed search opens a window.
@@ -1114,10 +1109,15 @@ delete this item? This action cannot be undone."), buttons `common.ok` /
 `grid.action.saveOrdering` ("Save Order");
 `FunderManagerCellActions.vue` swaps the row menu for `TableCellOrder`
 up/down while sorting; save PUTs the id sequence to `…/funders/order`
-(`PKPFunderController::saveOrder()`, sequence numbers written 1..n;
-`getMany` orders by sequence — a never-reordered funder holds sequence 0,
-which is why a newly added funder lists FIRST among previously ordered
-ones: A7, live-probed 2026-08-28, held on reload). Delete dialog and
+(`PKPFunderController::saveOrder()`, sequence numbers written 0..n-1;
+`add()` gives a new funder the next one, `Repo::funder()->getNextSeq()`:
+0 for the first, otherwise the highest + 1; `getMany` orders by sequence,
+then the row id). Driven at the PR head `a7a785c623` (pkp/pkp-lib#13917,
+for pkp/pkp-lib#13436), before its merge, 2026-12-21, on OJS through the
+API (`checks/sync/pkp-lib-13917/walk-order.js`): A, B, C added list A, B,
+C; saved as C, A, B; D and E added after list C, A, B, D, E, where the
+base listed D, E, C, A, B (a new funder held sequence 0 and ordering wrote
+1..n; live-probed 2026-08-28 before that change). Delete dialog and
 ordering flow live-confirmed 2026-08-28. Silence: `PKPFunderController`
 writes no email, no
 notification and no event-log entry on any of its five operations (code
@@ -1319,8 +1319,7 @@ one published without funders as the absence control. The submission is
 seeded `published: true`; the funders are recorded on it through the
 workflow panel by the Journal Manager (ready account; the edit gate
 allows it on a published item, Actors), and the order is saved with the
-workflow's "Order" / "Save Order" after all three are recorded, so A7's
-jump-ahead does not apply. On a press the landing page is the catalog
+workflow's "Order" / "Save Order" after all three are recorded. On a press the landing page is the catalog
 book page; on a preprint server the posted preprint's page. Live-run
 2026-08-28 on all three apps, absence controls clean. The registry
 funder is NSERC, put into the install's copy with `POST site` `rors` and
@@ -1456,11 +1455,6 @@ Issue report: [pkp-e2e#755](https://github.com/pkp/e2e/issues/755) ([docs/issues
 pre-highlighted, without the country subscript or ROR icon a registry
 option carries. Live-observed 2026-08-28: two independent probe sessions
 picked the typed-text option while intending the registry match.
-
-<a id="fn-f-a7"></a>
-**f-a7 — A7 evidence.** fn-e's sequence mechanics (new funder holds
-sequence 0; ordering writes 1..n). Live-probed 2026-08-28 (OJS): the new
-funder listed first above the ordered rows and held that place on reload.
 
 <a id="fn-f-a8"></a>
 **f-a8 — A8 evidence.** Live-probed 2026-08-28 on OJS (including after a

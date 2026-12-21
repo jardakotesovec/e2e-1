@@ -10,7 +10,7 @@
  *
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of
- * everything else left out): A2, A3, A4, A8, A9, A10, A11, A13, A14,
+ * everything else left out): A2, A3, A4, A9, A10, A11, A13, A14,
  * A15, A16, A17, A19, A24, A25, A26, A27, A29, A30.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -1029,8 +1029,8 @@ test.describe('citations and references', () => {
             ]);
         }
 
-        // Ordering: two more; the table lists the three in no fixed order
-        // until an order is saved (A8); "Order" swaps the menus for arrows
+        // Ordering: two more; the table lists the three (their order is
+        // not read: the spec's Planned item); "Order" swaps the menus for arrows
         // and reads "Save Order"; the up arrow on C until it is first (none
         // when it already is), each press moving it one place; saved: the
         // menus are back, C first and the other two as they stood; a reload

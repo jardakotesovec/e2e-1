@@ -19,8 +19,6 @@
  *   no "Edit" saves another row's text.
  * - A3 🐞: every search word is one the matching row's own text carries.
  * - A4 🐞: the lookup text is read by its opening words, never "Journal".
- * - A8 🐞: S6 reads the three data citations in any order before an order
- *   is saved, and adds none after it.
  * - A9 🐞, A11 ❓, A15 🐞: no scenario here requires data citations, reads
  *   them on the book page, or clears a saved identifier.
  * - A10 🐞: S7 reloads the wizard after its add before reading the table.
@@ -1131,8 +1129,8 @@ test.describe('citations and references', () => {
             ]);
         }
 
-        // Ordering: two more; the table lists the three in no fixed order
-        // until an order is saved (A8); "Order" swaps the menus for arrows
+        // Ordering: two more; the table lists the three (their order is
+        // not read: the spec's Planned item); "Order" swaps the menus for arrows
         // and reads "Save Order"; the up arrow on C until it is first (none
         // when it already is), each press moving it one place; saved: the
         // menus are back, C first and the other two as they stood; a reload

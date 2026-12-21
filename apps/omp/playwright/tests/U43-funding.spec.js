@@ -16,7 +16,7 @@
  *
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of
- * everything else left out): A2, A3, A4, A5, A6, A7, A8, A10, A11, A12,
+ * everything else left out): A2, A3, A4, A5, A6, A8, A10, A11, A12,
  * A15, A16, A17, OPS1.
  *
  * Seeding: scenario endpoints only. S2, S3 and S5 run on the seeded press
@@ -745,7 +745,7 @@ test.describe('Funding (U43)', () => {
         // under the chosen funder read French (their English labels absent);
         // the pre-filled box left as it is and saved: the panel closes and
         // the funder is listed at once and after a reload (Rule 14; no
-        // position asserted, A7).
+        // position asserted).
         const addFr = funding.topControls('Trier').filter({hasNotText: 'Trier'});
         await expect(addFr).toHaveCount(1);
         await addFr.click();
@@ -911,7 +911,7 @@ test.describe('Funding (U43)', () => {
         // install's copy holds, picked through the panel with the
         // browser-side search stubbed (as in s1); then "Second Foundation"
         // is moved first with "Order" / "Save Order" (every funder added
-        // before the ordering, so A7 never applies).
+        // before the ordering).
         const managerPage = await (await asUser('manager.maya')).newPage();
         await stubRegistrySearch(managerPage, {records: [NSERC_RECORD]});
         let funding = await openFunding(managerPage, PK, withFunder.submissionId);

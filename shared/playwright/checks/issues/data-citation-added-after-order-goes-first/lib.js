@@ -1,4 +1,4 @@
-// Helpers for the Data Citations table walks (issue reports U42-A8 and U42-A15). Requiring this
+// Helpers for the Data Citations table walks (issue reports U42-A8, retired, and U42-A15). Requiring this
 // file runs nothing. Built on the U46 A5 arrows walk's moves (../ordering-arrows-unnamed/walk.js):
 // the workflow page object, the "Data" publication page, the "Add Data Citation" panel.
 const {idle} = require('../../../probe');

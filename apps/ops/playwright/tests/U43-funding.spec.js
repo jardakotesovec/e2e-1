@@ -17,7 +17,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * A2 ❓, A3 🐞, A4 🐞, A5 🐞, A6 ❓, A7 ❓, A8 ❓, A10 ❓, A11 ❓, A12 ❓,
+ * A2 ❓, A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 ❓, A10 ❓, A11 ❓, A12 ❓,
  * A15 🐞, A16 ❓.
  *
  * Hermeticity: the Funder field queries the public ROR registry from the
@@ -662,8 +662,7 @@ test.describe('Funding (U43)', () => {
 
             // The French "Save": the panel closes and "Fondation Exemple"
             // is listed at once; reloaded, it is still listed, beside
-            // "Test Foundation" (its position is A7's question, not
-            // asserted) (Rule 14).
+            // "Test Foundation" (its position not asserted) (Rule 14).
             const frSaved = fr.waitForResponse(
                 (r) =>
                     r.url().includes('/funders') &&

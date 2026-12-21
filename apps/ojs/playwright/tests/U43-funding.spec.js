@@ -15,8 +15,6 @@
  * - A4 🐞: a press and preprint-server matter; S2 reads the table at once.
  * - A5 🐞: the ordering arrows are reached positionally; nothing reads
  *   their names, nor the name boxes' labels.
- * - A7 ❓: S1 and S3 add every funder before ordering; the funder S1 adds
- *   through the French panel is read for presence, never position.
  * - A8 ❓: S4 picks the "Do not request…" level itself on the re-tick.
  * - A10 ❓, A11 ❓: not on these scenarios' paths (no server reaching
  *   the registry).
@@ -732,7 +730,7 @@ test.describe('funding', () => {
         // text picked, the panel's "Add" under the grants, "Save", "Close"
         // and the "Delete" under the chosen funder read French; the
         // pre-filled box left as it is, the French "Save" closes the panel
-        // and the funder is listed at once (no position asserted, A7) and
+        // and the funder is listed at once (no position asserted) and
         // after a reload (Rule 14).
         await funding.addButtonBeside(FR.order).click();
         const frPanel = funding.anyPanel();
