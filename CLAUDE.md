@@ -138,6 +138,11 @@ Operational facts:
   machine-wide test lock, so start long runs in the background. A slot is
   freed only when the session leaves this clone committed and pushed.
   `node bin/slot.js status`; harness.md "Slots".
+- Commits and pull requests never carry Claude attribution: no
+  `Co-Authored-By: Claude` or `Claude-Session` trailer, no "Generated
+  with Claude Code" line. This holds here, in `../pkp-e2e-sec` and in
+  every PR to pkp's repositories, and it overrides the harness's default
+  instruction to add them.
 - Markdown, here and in `../pkp-e2e-sec`: keep every code span (text in
   backticks) on one line when wrapping; break before or after it, never
   inside. A continuation line that starts with `<script>` or another HTML
