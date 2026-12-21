@@ -22,6 +22,10 @@
 > - The port is now based on pkp's `stable-3_4_0` tips with pkp-lib#14066 merged (ojs `e39c06da51`, omp
 >   `a94dd5103`, ops `b7d6efdfce`, pkp-lib `c0bff44f51`, ui-library `a82664be`, tinymce `5072395`); OMP and OPS
 >   carry the same package and `vue.config.js` change and their own rebuilt `js/pkp.min.js`.
+> - Legacy menu bar kept (the maintainer's ruling, 2026-12-21): `menubar: false` removed from `SiteHandler.js`'s
+>   defaults, so 3.4's `FullscreenStateChanged init` handler shows it in fullscreen only again; `promotion: false`
+>   added, as TinyMCE 8's upgrade link otherwise keeps the menu row visible outside fullscreen. Row A3 is superseded
+>   on that point.
 > - The lockfiles and `js/pkp.min.js` are not in `port-src.diff`: `npm install` and `tools/minify.sh`
 >   regenerate them (the walk used the full diff kept in the slot's `.reports/tmce8/3_4/after4-ojs.diff`, after3 before the table option).
 

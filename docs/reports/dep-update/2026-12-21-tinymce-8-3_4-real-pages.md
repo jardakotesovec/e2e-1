@@ -41,13 +41,14 @@ Nothing was pushed to pkp's repositories.
     skin. Dialogs (link, image, source code) use larger type, and the Vue
     fields are 30 to 70 px taller (the one-line title is not), from the
     status bar.
-  - **Legacy fullscreen loses its menu bar** (File, Edit, View, Insert,
-    Format, Tools). This is 3.5's `menubar: false`, which the port copied.
-    3.4 hides the menu bar except in fullscreen (`SiteHandler.js`), and 3.5
-    and `main` still carry that show/hide code with nothing to show, so it
-    reads as lost in the upgrade. Under the maintainer's rule the port
-    should drop `menubar: false`; not yet done (screenshot
-    `08c-block-fullscreen`).
+  - **Legacy fullscreen's menu bar** (File, Edit, View, Insert, Format,
+    Tools; pkp-lib#505, 2015: the basic toolbar, more tools in
+    fullscreen): the first port copied 3.5's `menubar: false` and lost it.
+    Kept now (the maintainer's ruling, 2026-12-21): no `menubar: false`,
+    3.4's show/hide code shows it in fullscreen only, and `promotion:
+    false` keeps TinyMCE 8's "Get all features" link out of that row,
+    which otherwise stays visible outside fullscreen. Walked again
+    (`06`, `08`): as on 3.4.
   - The title field's formatting button ("A") shows while the field is not
     focused; 3.4 hides it until focus (`04a-title-field`).
   - After a link is made through the dialog, 5.10 leaves the link text
@@ -89,8 +90,8 @@ and 10; WebKit needs system libraries the VM lacks.
 source files from the OJS app root, against 3.4 with pkp-lib#14066's update)
 and `PORT-NOTES.md` beside it, which walks the inventory rows. In short:
 
-- As 3.5: `license_key: 'gpl'`, skin `tinymce-5`, `menubar: false`,
-  `sandbox_iframes: false`, `convert_unsafe_embeds` left at 8's default, no
+- As 3.5: `license_key: 'gpl'`, skin `tinymce-5` (`menubar: false` in the
+  Vue field only, as 3.4 had it), `sandbox_iframes: false`, `convert_unsafe_embeds` left at 8's default, no
   `paste`/`noneditable` plugins, `models/dom`, Promise upload handlers, the
   deactivate and multilingual guards, toolbar buttons added before init,
   `tinymce.get(id)` in the Cypress commands.
@@ -179,7 +180,7 @@ applied to OJS, OMP and OPS (each with its own rebuilt `js/pkp.min.js`).
   the check reads the port as it is in them.
 - 3.3 (the `modern` theme, the Vue field's prepared-content button, the
   word counter rewrite).
-- The `menubar` change above, OMP and OPS, image upload itself, right to
+- Image upload itself, right to
   left, WebKit, and the apps' Cypress suites on the port.
 
 ## Reproducing

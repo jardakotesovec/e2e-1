@@ -120,7 +120,7 @@ index efadc062fa..66979979f6 100644
  
  				editor = tinyMCE.EditorManager.createEditor(id, settings).render();
 diff --git a/lib/pkp/js/controllers/SiteHandler.js b/lib/pkp/js/controllers/SiteHandler.js
-index aeb2c7a177..8f74dd54a8 100644
+index aeb2c7a177..4397fda359 100644
 --- a/lib/pkp/js/controllers/SiteHandler.js
 +++ b/lib/pkp/js/controllers/SiteHandler.js
 @@ -117,6 +117,15 @@
@@ -161,7 +161,7 @@ index aeb2c7a177..8f74dd54a8 100644
  				convert_urls: false,
  				forced_root_block: 'p',
  				paste_auto_cleanup_on_paste: true,
-@@ -155,7 +168,13 @@
+@@ -155,7 +168,14 @@
  				statusbar: false,
  				content_css: contentCSS,
  				browser_spellcheck: true,
@@ -169,14 +169,15 @@ index aeb2c7a177..8f74dd54a8 100644
 +				contextmenu: false,
 +				skin: 'tinymce-5',
 +				license_key: 'gpl',
-+				menubar: false,
++				// The menu bar is shown in fullscreen only; no upgrade link in it
++				promotion: false,
 +				sandbox_iframes: false,
 +				// Keep column widths on the cells, as TinyMCE 5 did
 +				table_use_colgroups: false
  			};
  
  			// Support image uploads
-@@ -166,26 +185,27 @@
+@@ -166,26 +186,27 @@
  				tinymceParamDefaults.remove_script_host = false;
  				// https://www.tiny.cloud/docs/general-configuration-guide/upload-images/
  				tinymceParamDefaults.images_upload_handler = function(
@@ -224,7 +225,7 @@ index aeb2c7a177..8f74dd54a8 100644
  					});
  				};
  			}
-@@ -205,6 +225,10 @@
+@@ -205,6 +226,10 @@
  			tinymceParams.setup =
  					$.pkp.controllers.SiteHandler.prototype.triggerTinyMCESetup;
  
@@ -235,7 +236,7 @@ index aeb2c7a177..8f74dd54a8 100644
  			tinyMCE.init(tinymceParams);
  		}
  	};
-@@ -226,35 +250,60 @@
+@@ -226,35 +251,60 @@
  
  
  	/**
@@ -313,7 +314,7 @@ index aeb2c7a177..8f74dd54a8 100644
  
  		// Add a fake HTML5 placeholder when the editor is intitialized
  		tinyMCEObject.on('init', function(tinyMCEObject) {
-@@ -292,8 +341,10 @@
+@@ -292,8 +342,10 @@
  		});
  
  		tinyMCEObject.on('deactivate', function(tinyMCEObject) {
@@ -326,7 +327,7 @@ index aeb2c7a177..8f74dd54a8 100644
  				$('#mcePlaceholder-' + tinyMCEObject.id).show();
  			}
  		});
-@@ -313,21 +364,6 @@
+@@ -313,21 +365,6 @@
  					});
  		});
  

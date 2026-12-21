@@ -6,7 +6,8 @@ const APP = process.env.APP || 'ojs';
 const sfx = process.argv[4] ? `-${process.argv[4]}` : "";
 const B = JSON.parse(fs.readFileSync(path.join(dir, `walk-before-${engine}${sfx}-${APP}.json`)));
 const A = JSON.parse(fs.readFileSync(path.join(dir, `walk-after-${engine}${sfx}-${APP}.json`)));
-const keys = ['stored', 'edited', 'loaded', 'aboutTyped', 'teamPasted', 'descPasted', 'aboutReloaded', 'titleEdited', 'absEdited', 'readerLinks'];
+// KEYS=a,b,… names the values to compare (walk33.js records more than walk34.js).
+const keys = process.env.KEYS ? process.env.KEYS.split(',') : ['stored', 'edited', 'loaded', 'aboutTyped', 'teamPasted', 'descPasted', 'aboutReloaded', 'titleEdited', 'absEdited', 'readerLinks'];
 for (const step of Object.keys(B.steps)) {
     const b = B.steps[step], a = A.steps[step] || {};
     console.log(`\n## ${step}: before ${b.ok ? 'ok' : 'FAIL'}, after ${a.ok ? 'ok' : 'FAIL'}`);
