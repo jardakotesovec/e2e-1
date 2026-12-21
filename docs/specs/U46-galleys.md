@@ -872,6 +872,7 @@ Alpha1 once Alpha's label is changed. The same looseness puts a new
 galley at the end of the list or at the top (Rule 8d). Once an order is
 saved, an edit keeps the galley's place.
 Basis: probe, 2026-10-02. <sup>f-a7</sup>
+Report: refresh owed — pkp/pkp-lib#13917 (`d08bbe78ae`, merged 2026-12-21) gives a new data citation the next position (`Repo::dataCitation()->getNextSeq()`) and sorts data citations by position, then id (`DataCitation::scopeOrderBySeq()`): the report's remark that data citations share the pattern no longer holds (2026-12-21)
 
 <a id="a8"></a>
 **A8 — A good "Save" in the galley window shows an earlier refused "URL Path" as a red notice** · 🐞 · low.

@@ -1,6 +1,7 @@
-// Issue report U43 A19 (docs/issues/U43-A19-upgrade-funding-plugin-postgresql-fails.md): upgrading a
-// PostgreSQL install whose Funding plugin holds a funder to 3.6 (`main`) stops at the step that moves
-// the plugin's funders. The Steps, per app:
+// Written for issue report U43 A19 (pkp-e2e#1187, closed 2026-12-21: fixed by pkp/pkp-lib#13917,
+// d08bbe78ae): upgrading a PostgreSQL install whose Funding plugin holds a funder to 3.6 (`main`)
+// stopped at the step that moves the plugin's funders; it now completes. Kept for U43 A21's
+// evidence (IR_MODE=noid below). The Steps, per app:
 //   precondition: the stable-3_5_0 default dataset install (the 3.5 dataset fleet), the Funding
 //     plugin installed and enabled for publicknowledge, one funder ("National Science Foundation",
 //     Fundref 100000001, grant u43ir1208f-1) on OJS submission 5 / OMP 4 / OPS 1. The test install
@@ -22,7 +23,6 @@
 //   PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-ir1208f-3_5 --dataset 6 --reset
 //   bin/app-lock.sh shared ojs,omp,ops -- env PROBE_FEATURE=issues-ir1208f PROBE_AGENT=ir1208f \
 //     node bin/probe.js all shared/playwright/checks/issues/upgrade-funding-plugin-postgresql-fails/walk.js
-// The fix trial: PROBE_RUN=fix (walk), nb-in and nb-out (IR_MODE=nb), harness.md "Trying a fix".
 // On the 3.5 line (PKP_E2E_LINE=stable-3_5_0 PROBE_FEATURE=issues-ir1208f-3_5 PROBE_RUN=r35) step 2
 // runs the 3.5 code's own upgrade tool on the 3.5 database: there is no 3.6 step to reach.
 // Records: walk[-<run>]-<app> or nb[-<run>]-<app>, screens and the upgrade logs in the agent folder.
