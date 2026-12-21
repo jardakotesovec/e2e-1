@@ -9,6 +9,7 @@ export OUT=/tmp/pkp-lib-14083; mkdir -p $OUT
 python3 -I pocheck.py <repo dir> <base sha> <head sha> <label>   # writes $OUT/<label>.json, prints counts
 python3 -I vsen.py <repo dir> <head sha> <label>                 # an edit that drops a link or a placeholder the English string has
 python3 -I textdiff.py <label> …                                 # the visible text an edit changes
+python3 -I vsen_skeleton.py <repo dir> <head sha> <label>       # each changed string's tag structure against the English one
 ```
 
 `pocheck.py` parses every `.po` file at the head and, for each string
