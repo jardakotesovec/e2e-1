@@ -19,8 +19,10 @@
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 // Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/issues/archive-issues-no-set-order/walk.js
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 in front of both, and PROBE_RUN=r35 in front of the run
-// Facts: .reports/<feature>/<id>/walk-facts[-<run>]-ojs.json
-const {forEachApp, launch, signIn, record} = require('../../../probe');
+// Facts: .reports/<feature>/<id>/walk-facts[-<run>]-ojs.json; at steps 6 and 9 they also hold a
+// database read (SELECT and EXPLAIN only): each published issue's place in the table, the archive's
+// query and the plan PostgreSQL picks for it.
+const {forEachApp, launch, signIn, record, serverLog} = require('../../../probe');
 const L = require('./lib');
 
 const NEW = 'Vol. 3 No. 1 (2016): u50a13';
@@ -30,8 +32,12 @@ forEachApp(async (app) => {
     if (app.name !== 'ojs') return;
     if (!app.dataset) throw new Error('walk.js runs on a dataset fleet');
     const f = {app: app.name, line: app.line || 'main', expected: EXPECTED};
+    const log = serverLog(app);
+    const mark = log.mark();
+    const scriptErrors = [];
     const {page, close} = await launch(app);
     page.setDefaultTimeout(L.T);
+    page.on('pageerror', (e) => scriptErrors.push(String(e && e.message || e)));
     try {
         // 1
         await signIn(page, 'dbarnes');
@@ -46,17 +52,23 @@ forEachApp(async (app) => {
         await L.snap(page, 'step5-back-issues');
         // 6
         f.step6 = await L.archives(page, app.contextPath, 'step6');
+        f.db6 = L.dbArchive(app);
         // 7
         f.step7 = await L.saveIssueData(page, app.contextPath, 'Vol. 1 No. 2 (2014)');
         // 8
         f.step8 = await L.backIssues(page, app.contextPath);
         // 9
         f.step9 = await L.archives(page, app.contextPath, 'step9');
+        f.db9 = L.dbArchive(app);
         const same = (list) => list.length === EXPECTED.length && EXPECTED.every((e, i) => list[i].includes(e));
         f.result = {step5Expected: same(f.step5), step6Expected: same(f.step6), step8Expected: same(f.step8), step9Expected: same(f.step9)};
         for (const k of ['step5', 'step6', 'step8', 'step9']) console.log(`[fact] ${f.line} ${k}: ${f[k].join(' | ')}`);
         console.log(`[fact] result ${JSON.stringify(f.result)} step3 ${f.step3} step7 ${f.step7}`);
+        for (const k of ['db6', 'db9']) console.log(`[fact] ${k} ${JSON.stringify(f[k])}`);
     } finally {
+        f.serverErrors = log.since(mark, {only: app.contextPath});
+        f.scriptErrors = scriptErrors;
+        console.log(`[fact] serverErrors ${f.serverErrors.length} scriptErrors ${scriptErrors.length}`);
         record('walk-facts', f);
         await close();
     }

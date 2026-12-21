@@ -473,8 +473,10 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
 25a. **The archive's order.** Once an order is saved on "Back Issues"
     (Rule 20), the archive lists the issues in that order. Before one is
     saved, it lists them in no set order: neither the current issue
-    first nor newest first, as "Back Issues" does ⚠ [A13](#a13).
-    <sup>u</sup> <sup>td13</sup>
+    first nor newest first, as "Back Issues" does ⚠ [A13](#a13). Split
+    into pages, a page can then repeat an issue from another page while
+    another issue appears on no page ⚠ [A13](#a13).
+    <sup>u</sup> <sup>td13</sup> <sup>f-a13</sup>
 26. **A "Full Issue" link.** A PDF opens in the journal's PDF reader: a
     bar across the top holds a return arrow (read to a screen reader as
     "Return to Issue Details") and the issue's name, both leading back to
@@ -1214,9 +1216,10 @@ Left out of the scenarios above, by reason:
     on a journal with an interface-only language, "Create Issue Galley"
     offering only the languages "Save" accepts [report 2026-10-02]
   - the guard for A13 (issue report
-    `docs/issues/U50-A13-archive-issues-no-set-order.md`): issues
-    published out of order and one's "Issue Data" saved, then "Archives"
-    reading as "Back Issues", no order saved [report 2026-10-02]
+    `docs/issues/U50-A13-archive-issues-no-set-order.md`): with no order
+    saved, nine issues published and "Items per page" at 2, every page of
+    "Archives" lists the issues in "Back Issues" order, each issue on
+    exactly one page [report 2026-10-02]
   - the guard for A1 (issue report
     `docs/issues/U50-A1-create-issue-ticked-title-passing-notice.md`):
     a ticked, empty "Title" on "Create Issue" refused with its message
@@ -1349,7 +1352,7 @@ settles them on spec review.
 | [A8](#a8) | "Future Issues" lists "No. 10" before "No. 2" of the same volume and year | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | An issue galley in an interface-only language is refused as if no language were chosen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | After "Delete" on an issue, its offline articles still read "Published" and History records no unpublishing | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A13](#a13) | A journal's "Archives" lists its issues in no set order until a manager orders "Back Issues" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A13](#a13) | A journal's "Archives" lists its issues in no set order, and its pages can skip one, until a manager orders "Back Issues" | 🐞 | medium | issues (claude), 2026-12-21 — re-verified |
 | [A14](#a14) | A galley address that names no galley of the issue fails with an empty page | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A16](#a16) | With only "Description" changed on "Issue Data", another tab opens without the unsaved-change question | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | An article whose newer version was published with "Don't Assign To An Issue" stays listed in the issue, under the newer title, linking to a page that names no issue | 🐞 | medium | issues (claude), 2026-12-21 — re-verified |
@@ -1500,21 +1503,21 @@ an article taken offline this way can stay offline unnoticed.
 Basis: probe, 2026-10-02. <sup>f-a12</sup>
 
 <a id="a13"></a>
-**A13 — A journal's "Archives" lists its issues in no set order until a manager orders "Back Issues"** · 🐞 · medium.
+**A13 — A journal's "Archives" lists its issues in no set order, and its pages can skip one, until a manager orders "Back Issues"** · 🐞 · medium.
 A reader opens a journal's "Archives" and expects its issues in the
 order the editors see on "Back Issues": the current issue first, then
 the rest newest first. Until a Journal Manager saves an order with
-"Order" on "Back Issues", the archive instead lists them in the order
-the database happens to return. That order stays the same from one visit
-to the next, but it has nothing to do with the issues' dates. On
-PostgreSQL, a "Save" on an issue's "Issue Data" can also move that issue
-to the end of the list, though not on every journal. Nobody is
-told, and "Back Issues" looks right, so editors have no reason to check.
-Saving an order once on "Back Issues" fixes the archive. This reaches
-every journal with two or more published issues that has never saved an
-order. Every new journal starts without one, and no upgrade saves one.
-Basis: probe, 2026-10-02. <sup>f-a13</sup>
-Report: refresh owed — the fold of 2026-12-08 saw two "Issue Data" saves leave the archive's order unchanged on four new journals (PostgreSQL, Default and Eidos themes, six reads after each save), so the Summary's "On PostgreSQL it also changes whenever an editor saves an issue." is narrowed to "can … though not on every journal"; the Cause's account of the move (`IssueHandler::archive()`'s `ORDERBY_SEQUENCE` query read in storage order, an `UPDATE` writing a new row version) held on the dataset walk of the Steps but not on those journals, where the order followed neither the issues' IDs nor their places in the table, and the Steps' step 7 and the proposed guard's save rest on it (2026-12-08)
+"Order" on "Back Issues", the archive instead lists them in an order the
+database picks, which has nothing to do with the issues' dates. When
+the archive runs to several pages, a page can repeat an issue from
+another page, and another issue then appears on no page at all.
+
+Nobody is told, and "Back Issues" looks right, so editors have no
+reason to check. Saving an order once on "Back Issues" fixes the
+archive. This reaches every journal with two or more published issues
+that has never saved an order: every new journal starts without one,
+and no upgrade saves one.
+Basis: probe, 2026-10-02; issue report walk, 2026-12-21. <sup>f-a13</sup>
 
 <a id="a14"></a>
 **A14 — A wrong galley address fails with an empty page** · 🐞 · medium · crash: server.
@@ -1955,7 +1958,7 @@ Issue report: [pkp-e2e#408](https://github.com/pkp/e2e/issues/408) ([docs/issues
 
 <a id="fn-f-a13"></a>
 **f-a13** — Live-probed 2026-09-25 (td13; Rule 25a), OJS, three journals, before any saved order: "Back Issues" 2025, 2026, 2024 (2025 current) against "Archives" 2024, 2026, 2025; "Back Issues" 2023, 2022, 2021 against 2021, 2022, 2023; after an unpublish, 2020, 2026, 2025 against 2026, 2020, 2025. Mechanism: note u, the archive orders by the saved order alone. Walked 2026-10-02 by the issue report, three walks on PKP's default test dataset (PostgreSQL; `main` and `stable-3_5_0`): a "Save" with nothing changed on an issue's "Issue Data" moved that issue to the end of the archive. Driven 2026-12-08 (A13), OJS `main` (`baf7bfcec1`), PostgreSQL, two runs, four scratch journals of four or five published issues, two under the Default theme and two under Eidos, no order saved: two "Issue Data" saves (each rewriting the issue's row and moving its place in the table) left the archive's order as it was, at six reads after each save, and the archive's query run six times in the database returned that order each time. The order matched the issues' IDs on one journal and neither their IDs nor their places in the table on another. What decides the order PostgreSQL returns was not established.
-Issue report: [pkp-e2e#412](https://github.com/pkp/e2e/issues/412) ([docs/issues/U50-A13-archive-issues-no-set-order.md](../issues/U50-A13-archive-issues-no-set-order.md)).
+Issue report: [pkp-e2e#412](https://github.com/pkp/e2e/issues/412) ([docs/issues/U50-A13-archive-issues-no-set-order.md](../issues/U50-A13-archive-issues-no-set-order.md)). Walked 2026-12-21 (issue report refresh, kept walk `shared/playwright/checks/issues/archive-issues-no-set-order/paging.js`), OJS `main`, PKP's default test dataset on PostgreSQL, no order saved, nine published issues, "Items per page" at 2: "Vol. 1 No. 2 (2014)" on pages 1 and 2, "Vol. 3 No. 1 (2016)" on no page; with the report's fix tried, each issue once, in "Back Issues" order.
 
 <a id="fn-f-a14"></a>
 **f-a14** — Live-probed 2026-09-25 (td14; Rule 26), OJS, eight times over three runs: `issue/view/{id}/999`, `/{id}/nosuch`, `/{urlPath}/999` and another issue's galley each answered 500 with an empty title and body. Server log: "Uncaught TypeError: PKP\core\PKPRequest::redirect(): Argument #4 ($path) must be of type ?array, int given" in `IssueHandler.php`, the unknown-galley redirect of `initialize()` (note x). Code read: `stable-3_5_0` passes the path as a list; not driven there.
