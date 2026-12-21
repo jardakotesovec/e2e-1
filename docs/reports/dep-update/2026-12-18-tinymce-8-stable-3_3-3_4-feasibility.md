@@ -27,6 +27,10 @@ configuration on the old editor and on 8.12.0:
   those 432 are byte-identical too. The maintainer's ruling: the `<br>`
   difference is no problem, so the port can keep 8's default. The title
   field matches on all 434.
+- **The maintainer's ruling (2026-12-21):** the `<br>` change and the
+  empty paragraph from `<p><p>` typos are accepted (the translations get
+  fixed in a separate commit). Everything else keeps the behaviour 3.3
+  and 3.4 have today, the Vue field's link conversion included.
 - **Typing** (paragraphs, line breaks, bold and italic, superscript,
   links, `{$variable}` chips, lists, spaces) stores the same HTML, apart
   from two places where 8 is better and 4.x was buggy.
