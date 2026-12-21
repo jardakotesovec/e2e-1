@@ -1,0 +1,35 @@
+diff --git a/classes/services/PKPNavigationMenuService.php b/classes/services/PKPNavigationMenuService.php
+index 8baf0aa2d3..8b37ccd644 100755
+--- a/classes/services/PKPNavigationMenuService.php
++++ b/classes/services/PKPNavigationMenuService.php
+@@ -212,6 +212,8 @@ class PKPNavigationMenuService
+                     $templateMgr->assign('navigationMenuItem', $navigationMenuItem);
+                     if ($currentUser->hasRole([Role::ROLE_ID_MANAGER, Role::ROLE_ID_ASSISTANT, Role::ROLE_ID_REVIEWER, Role::ROLE_ID_AUTHOR], $contextId) || $currentUser->hasRole([Role::ROLE_ID_SITE_ADMIN], PKPApplication::SITE_CONTEXT_ID)) {
+                         $displayTitle = $templateMgr->fetch('frontend/components/navigationMenus/dashboardMenuItem.tpl');
++                        // Markup for the templates: navigationMenu.tpl prints it instead of the escaped title
++                        $navigationMenuItem->setData('titleHtml', $displayTitle);
+                         $navigationMenuItem->setTitle($displayTitle, Locale::getLocale());
+                     }
+                     break;
+diff --git a/templates/frontend/components/navigationMenu.tpl b/templates/frontend/components/navigationMenu.tpl
+index 9b8a06638c..63d91bae29 100644
+--- a/templates/frontend/components/navigationMenu.tpl
++++ b/templates/frontend/components/navigationMenu.tpl
+@@ -21,7 +21,7 @@
+ 			{/if}
+ 			<li class="{$liClass|escape}">
+ 				<a href="{$navigationMenuItemAssignment->navigationMenuItem->getUrl()|escape}">
+-					{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}
++					{if $navigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{$navigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{else}{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}{/if}
+ 				</a>
+ 				{if $navigationMenuItemAssignment->navigationMenuItem->getIsChildVisible()}
+ 					<ul>
+@@ -29,7 +29,7 @@
+ 							{if $childNavigationMenuItemAssignment->navigationMenuItem->getIsDisplayed()}
+ 								<li class="{$liClass|escape}">
+ 									<a href="{$childNavigationMenuItemAssignment->navigationMenuItem->getUrl()|escape}">
+-										{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}
++										{if $childNavigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{$childNavigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{else}{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}{/if}
+ 									</a>
+ 								</li>
+ 							{/if}
