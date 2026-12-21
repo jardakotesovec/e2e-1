@@ -26,7 +26,7 @@ function wizard(page, app) {
 
 /**
  * Settings › Workflow › "Review" › "Review Forms": "Create Review Form" with the title, then the
- * row's "Edit" › "Form Items" › "Create New Item" per item (`{question, type, required}`), the
+ * row's "Edit" › "Form Items" › "Create New Item" per item (`{question, type, required, options}`), the
  * window closed, and the row's "Active" box ticked with "OK". Returns the row's text.
  */
 async function createActiveReviewForm(page, app, {title, items}) {
@@ -42,7 +42,7 @@ async function createActiveReviewForm(page, app, {title, items}) {
     await forms.openWindowTab('Form Items');
     for (const item of items) {
         await forms.openCreateItem();
-        await forms.saveItem({question: item.question, required: !!item.required, type: item.type});
+        await forms.saveItem({question: item.question, required: !!item.required, type: item.type, options: item.options || []});
     }
     const listed = (await forms.itemRows().allInnerTexts()).map((t) => flat(t, 120));
     await forms.closeWindow();
@@ -151,6 +151,27 @@ async function stepMessages(page) {
     });
 }
 
+/**
+ * Every "This field is required." label in the step's form, shown or not, read at once (no wait):
+ * its `for`, the fieldset or section it sits in, and whether it is on screen; and the box.
+ */
+async function errorLabels(page) {
+    return page.locator('#reviewStep3Form').evaluate((form) => {
+        const flat = (s) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim());
+        const shown = (e) => !!(e && (e.offsetWidth || e.offsetHeight) && getComputedStyle(e).visibility !== 'hidden');
+        const box = form.querySelector('#reviewStep3MessageBox');
+        return {
+            box: box ? shown(box) : null,
+            labels: [...form.querySelectorAll('label.error')].map((l) => {
+                const fs = l.closest('fieldset[id^="reviewFormResponses-"]');
+                const sec = l.closest('.section');
+                return {text: flat(l.textContent), for: l.getAttribute('for'), id: l.id, shown: shown(l), fieldset: fs ? fs.id : null,
+                    section: sec ? flat(sec.innerText).slice(0, 60) : null};
+            }),
+        };
+    });
+}
+
 /** Press "Save for Later": what the form posted, the answer, the notice, then what the step shows. */
 async function saveForLater(page, app) {
     const w = wizard(page, app);
@@ -186,4 +207,4 @@ async function submitReview(page, app) {
     return out;
 }
 
-module.exports = {T, sleep, flat, CASES, createActiveReviewForm, openWorkflow, giveReviewForm, openStep3, answerBox, typeAnswer, stepMessages, saveForLater, submitReview};
+module.exports = {T, sleep, flat, CASES, errorLabels, createActiveReviewForm, openWorkflow, giveReviewForm, openStep3, answerBox, typeAnswer, stepMessages, saveForLater, submitReview};

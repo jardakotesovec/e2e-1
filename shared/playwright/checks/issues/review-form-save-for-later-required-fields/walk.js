@@ -22,6 +22,13 @@
 //   after the refusal; (journal) "Accept Submission" chosen and an answer typed into "u28i verdict"
 //   (the box must go); "Save for Later" again; then `jjanssen`, whose review has no form: "Save
 //   for Later" (the notice alone).
+// MODE=radio (refresh of 2026-12-21; runs on the same reset as MODE=walk, since it uses the other
+//   reviewer and another form): `dbarnes` makes "u28hk1221b radio form" ("u28hk1221b choice", Radio
+//   buttons, required, "Yes"/"No"; "u28hk1221b remark", Single line text box) and gives it to Paul
+//   Hudson; `phudson` on step 3 makes a first change: (journal) "Accept Submission" chosen under
+//   "Recommendation", (press) "u28hk1221b note" typed into "u28hk1221b remark". The step is read at
+//   once and again 1.5 s later (FormHandler shows the marks on a 250 ms timer), with every error
+//   label in the form, shown or not; then "Save for Later"; then "Submit Review", "OK".
 //
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 // Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js ojs,omp shared/playwright/checks/issues/review-form-save-for-later-required-fields/walk.js
@@ -34,6 +41,13 @@ const MODE = process.env.MODE || 'walk';
 const FORM = 'u28i review form';
 const OPTIONAL = 'u28i comments';
 const REQUIRED = 'u28i verdict';
+const RFORM = 'u28hk1221b radio form';
+const RCHOICE = 'u28hk1221b choice';
+const RREMARK = 'u28hk1221b remark';
+const RITEMS = [
+    {question: RCHOICE, type: 'Radio buttons (you can only choose one)', required: true, options: ['Yes', 'No']},
+    {question: RREMARK, type: 'Single line text box'},
+];
 const ITEMS = [
     {question: OPTIONAL, type: 'Extended text box'},
     {question: REQUIRED, type: 'Single line text box', required: true},
@@ -54,8 +68,26 @@ forEachApp(async (app) => {
         return o[key];
     };
     const snap = async (label) => { record(label, await screen(page)); await shot(page, label).catch(() => {}); };
-    const who = MODE === 'nb' ? c.neighbour : c.reviewer;
+    const who = MODE === 'walk' ? c.reviewer : c.neighbour;
     try {
+        if (MODE === 'radio') {
+            await step('form', async () => { await signIn(page, 'dbarnes'); return L.createActiveReviewForm(page, app, {title: RFORM, items: RITEMS}); }); // 9
+            await step('given', async () => L.giveReviewForm(page, app, c.id, who.name, RFORM));                                                           // 10
+            await step('open', async () => { await signIn(page, who.username); return L.openStep3(page, app, c.id, {accept: true}); });                   // 11
+            await step('fresh', async () => { await snap('a14-radio-11-step3'); return {...(await L.stepMessages(page)), labels: await L.errorLabels(page)}; });
+            await step('firstChange', async () => {                                                                                                       // 12
+                const rec = page.locator('#reviewStep3Form select[name="reviewerRecommendationId"], #reviewStep3Form select[name="recommendation"]');
+                let did;
+                if (await rec.count()) { await rec.focus(); await rec.selectOption({label: 'Accept Submission'}); did = 'Recommendation: Accept Submission'; }
+                else { const box = L.answerBox(page, RREMARK); await box.click(); await box.pressSequentially('u28hk1221b note', {delay: 20}); did = `typed into ${RREMARK}`; }
+                const atOnce = await L.errorLabels(page);
+                return {did, atOnce};
+            });
+            await step('settled', async () => { await L.sleep(1500); await snap('a14-radio-13-settled'); return {...(await L.stepMessages(page)), labels: await L.errorLabels(page)}; }); // 13
+            await step('saved', async () => { const s = await L.saveForLater(page, app); await snap('a14-radio-14-saved'); return {...s, labels: await L.errorLabels(page)}; });   // 14
+            await step('refusedSubmit', async () => { const s = await L.submitReview(page, app); await snap('a14-radio-15-refused'); return {...s, labels: await L.errorLabels(page)}; }); // 15
+            return;
+        }
         await step('form', async () => { await signIn(page, 'dbarnes'); return L.createActiveReviewForm(page, app, {title: FORM, items: ITEMS}); }); // 1-3
         await step('given', async () => L.giveReviewForm(page, app, c.id, who.name, FORM));                                                          // 4
         await step('open', async () => { await signIn(page, who.username); return L.openStep3(page, app, c.id, {accept: true}); });                  // 5

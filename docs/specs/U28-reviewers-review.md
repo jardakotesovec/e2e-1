@@ -1198,7 +1198,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A9](#a9) | A second request, or a "Send Reminder" window opened and cancelled, kills the reviewer's one-click link, which then shows a bare "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A10](#a10) | A reviewer's one-click review link shows a blank page in a browser signed in as another user | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A reviewer's own review is listed under "Previous Reviews" once the submission has a later round | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A14](#a14) | Typing a first answer on a review form shows the reviewer "Please fill in required fields."; "Save for Later" then shows its notice beside it | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A14](#a14) | A reviewer's first answer on a review form brings up "Please fill in required fields.", still shown after "Save for Later" | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [A15](#a15) | Unsaved free-form review text is lost without a warning when the reviewer leaves step 3, while a changed "Recommendation" or review-form answer is guarded | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | With strict mode on, step 3's "Reviewer Files" list stays on "Loading" with no "Upload File" | 🐞 | low | — |
 | [A18](#a18) | On its due date a review already reads as overdue, to the reviewer and to the editor | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
@@ -1447,37 +1447,35 @@ request was declined, or who has none, may see it.
 Basis: probe (2026-09-05, both apps). <sup>[f-a13](#fn-a13)</sup>
 
 <a id="a14"></a>
-**A14 — Typing a first answer on a review form shows the reviewer "Please fill in required fields."; "Save for Later" then shows its notice beside it** · 🐞 · low.
+**A14 — A reviewer's first answer on a review form brings up "Please fill in required fields.", still shown after "Save for Later"** · 🐞 · low.
 A reviewer whose review uses a review form types a first answer on the
 review's third step, "3. Download & Review". At once the step shows
 the box "Please fill in required fields." / "Some required fields are
 not filled in. Please complete them before submitting your review."
 under the buttons, and "This field is required." under every required
-question not yet answered. On a journal the same mark also shows under
-"Recommendation". On a journal, a first change to "Recommendation" on
-a form whose only required question is a radio group shows the box
-alone, and the radio group stays unmarked until a refused submit marks
-it. These are
-the messages of a refused "Submit Review",
-and the reviewer has pressed nothing.
+question not yet answered, a radio group included. These are the
+messages of a refused "Submit Review", and the reviewer has pressed
+nothing.
 
-"Save for Later" is not what brings the messages: pressed afterwards,
-it shows "Your changes have been saved." beside them. The save goes
-through, a reload shows the saved answers without the messages, and
-the review can be finished and submitted.
+"Save for Later" pressed afterwards shows "Your changes have been
+saved." beside them. The save goes through, a reload clears the
+messages, and the review can be finished and submitted. The messages
+come back at the first answer of every later visit while a required
+answer is still missing.
 
-It shows on a review form with a required question, and on a journal
-on every review form, because "Recommendation" counts as a required
-answer. A review without a review form is not affected.
+On a press it happens when the form has a required question. On a
+journal it happens with every review form, because "Recommendation"
+counts as a required answer and gets the mark too. A review without a
+review form is not affected.
 
 The QA of the change that brought the box in accepted the messages
-appearing after the first answer. This report asks the team to decide
-whether that stands, and proposes the fix for the case that it does
-not.
+after the first answer. This report's view is that they are a fault,
+because the box tells the reviewer a submit was refused when none was
+made; the team decides, and the report's fix is for the case that it
+agrees.
 
 On a press the box's first line is a raw key ([OMP3](#omp3)).
-Basis: probe, 2026-10-02. <sup>[f-a14](#fn-a14)</sup>
-Report: refresh owed — the fold of 2026-12-20 narrowed the reach: on a journal, a first change to "Recommendation" on a form whose only required question is a radio group shows the box with no mark under that radio group (two such forms, four runs), so the report's "the marks appear under every unanswered required field" at each answer chosen needs a walk; of the report's names this touches `reviewStep3Required.js` (its `change keyup` handler calling `$form.valid()`) and jquery-validation's `valid()` and `form()`; the Proposed fix's `checkForm()` is not touched (2026-12-20)
+Basis: probe, 2026-10-02; issue report walk, 2026-12-21. <sup>[f-a14](#fn-a14)</sup>
 
 <a id="a15"></a>
 **A15 — An unsaved free-form review is dropped without a warning** · 🐞 · medium.
@@ -3039,7 +3037,13 @@ form and with a form of one required radio group and one optional
 single line: "Accept Submission" chosen in "Recommendation" as the
 first change showed the box under the buttons and no mark under the
 radio group; on a form with a required single line the same choice
-showed the box and the mark under the single line (one run).
+showed the box and the mark under the single line (one run). Those
+reads were taken right after the choice: the box shows at once, and
+`FormHandler.showErrors()` draws the marks on a 250 ms timer. The issue
+report's walk of 2026-12-21 (`MODE=radio`, OJS and OMP, `main` and
+3.5) read "This field is required." under the radio group about a
+quarter of a second after "Accept Submission" was chosen (OJS) or a
+first answer typed in the other question (OMP).
 Issue report: [docs/issues/U28-A14-review-form-save-for-later-required-fields.md](../issues/U28-A14-review-form-save-for-later-required-fields.md), filed as [pkp-e2e#596](https://github.com/pkp/e2e/issues/596).
 
 <a id="fn-a15"></a>
