@@ -476,8 +476,11 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     second side window, "Modify Review", stacked over the first. That
     window names the submission, repeats "You are modifying a submitted
     review. All modifications will be recorded in the activity log." and
-    {OJS} shows a "Submitted recommendation:" line. These are editable
-    there:
+    {OJS} shows a "Submitted recommendation:" line. Above the editable
+    parts it repeats the view window's "Download Review Form" menu, with
+    the same four entries (Rule 15), and, on a submitted review, the dated
+    line "Review Submitted: {date and time}" (Rule 14a). These are
+    editable there:
     - The "For author and editor" comment, under the note "If this is an
       open peer review, this comment will also appear publicly alongside
       the article.". When the assignment carries a review form, the form
@@ -514,6 +517,37 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       unticked records no answer. A saved change shows in the view window
       at once and adds or removes the row's badge (Rule 2).
 
+    A row of a "Radio buttons" or "Checkboxes" question is deleted with
+    its red "×" in the review form's item window before the form's first
+    review request (or on a copy of the form before any review), so the
+    reviewer answers from the rows left. On such a question the window
+    misreads some answers
+    ⚠ [→ Review setup & review forms A22](U29-review-setup-and-review-forms.md#a22): <sup>i</sup>
+    a pick on a row above the deleted one shows right; a pick on the row
+    right after it shows nothing picked, or that box unticked; a pick
+    further down shows as the row above it. With a pick on the row right
+    after the deleted one, "Save Changes" is refused, even with nothing
+    changed:
+    - The page notice reads "The form was not saved because 1 error(s)
+      were encountered. Please correct these errors and try again.". The
+      window stays open, nothing is marked beside any question, and
+      nothing is saved. <sup>i</sup>
+    - The window's summary reads "Please correct one error.", and its
+      "Jump to next error" moves nothing. The one error it lists, read out
+      by a screen reader, is "Go to reviewFormResponses: The response
+      submitted for the review question with element ID {number} is not
+      valid.": it names no question. <sup>i</sup>
+    - "Save Changes" then stays disabled, even once the editor picks that
+      row or ticks that box again. Only closing the window with "Cancel"
+      ("Yes" if the "Warning" below asks) and pressing "Modify Review"
+      again gives a window that saves. <sup>i</sup>
+
+    In that new window, the radio question picked again saves ("Your
+    changes have been saved."). Review Details and "View changes" then
+    read the row picked, while the reviewer's own review and the decision
+    email to the author (read on "Decline Submission") read the row below
+    it. A box ticked again there is refused in the same way. <sup>i</sup>
+
     {OJS} The "Recommendation" select lists the journal's active
     recommendations as they stood when the workflow page loaded (the
     "Activate" tick on Settings › Workflow › Review › "Reviewer
@@ -546,10 +580,16 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     "Warning" first asks "The data on this form has changed. Do you wish
     to continue without saving?" with "Yes" and "No". "Yes" drops the
     change, and the window opened again shows the comment as it was; "No"
-    leaves the edit window open with the change kept. "Save Changes" saves
-    and closes the edit window with no notice, and the view window refreshes showing "Last modified by {user
-    full name}" under its title along with the edited values. There is no
-    further confirmation, with one exception: a review already marked
+    leaves the edit window open with the change kept. "Save Changes" saves,
+    closes the edit window and shows the page notice "Your changes have
+    been saved.", whether or not anything changed. The view window
+    refreshes with the edited values; once a save has changed something,
+    it reads "Last modified by {user full name}" under its title. A save
+    that changes nothing on a submitted review leaves that line as it
+    was, so a review nobody has changed still shows none; on a request
+    whose review is not submitted, every save submits it and brings the
+    line (Rule 14d). There is no further
+    confirmation, with one exception: a review already marked
     complete whose assignment has "Publicly Show Reviewer Comments" ticked
     (Edit window) gets the dialog "Save changes to this review?" / "This
     review is publicly visible. Saving your changes will update it
@@ -859,9 +899,12 @@ under the prompt "Record the response on behalf of the reviewer". Submit
   row it shows "Updated Competing Interests" over "Previous Competing
   Interests", each "Competing Interests declared: YES" over "Competing
   Interests: {statement}", even for an answer of "I do not have any
-  competing interests", whose statement is empty ⚠ [A39](#a39). What
-  "View changes" shows for a changed review-form answer is open
-  ⚠ [A48](#a48). A file added through the window's "Upload"
+  competing interests", whose statement is empty ⚠ [A39](#a39). On a
+  review-form row it shows "Updated Form Responses" over "Previous Form
+  Responses", each listing every question with its answer as a read-only
+  radio, box or text box. Whether an answer written as markup runs there
+  as script is open ⚠ [A48](#a48), and a question that lost a row reads
+  there as in "Modify Review" (Rule 14b). A file added through the window's "Upload"
   is logged at once, saved or not, as 'Revision "{file}" was uploaded for
   file {N}.' under the editor's name. On a request whose review is not
   submitted, that file also shows in the reviewer's own "Reviewer Files"
@@ -1799,6 +1842,9 @@ Left out of the scenarios above, by reason:
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older review-read request sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
+  - the page notice "Your changes have been saved." as the "Modify Review" window closes on "Save Changes", with something changed and with nothing changed (Rule 14b) [incidental 2026-12-21]
+  - a "Save Changes" with nothing changed on a submitted review nobody has modified, leaving the view window with no "Last modified by" line (Rule 14b) [incidental 2026-12-21]
+  - the "Download Review Form" menu with its four entries and the "Review Submitted: {date and time}" line in the "Modify Review" window (Rule 14b) [incidental 2026-12-21]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1891,6 +1937,7 @@ Left out of the scenarios above, by reason:
   - the reviewer's own file listed under "Reviewer Files", read-only, in the Review Details window, before the submit and after it (Rules 14a, 14c; *Reviewer's review*, scenarios 6 and 7)
   - the "Information Center" window a "Reviewer Files" row's "More Information" opens, and the two alerts and the "Loading" an assistant-level participant meets there (Rule 14a; *Submission files*, its findings A3 and A27)
   - new reviewers no longer asked about competing interests once the "Competing Interests" policy is emptied (Settings; *Reviewer's review*, scenario 13)
+  - a review on a form whose "Radio buttons" or "Checkboxes" question lost a row: the answer misread in "Modify Review" and "View changes", the save refused and the window left unable to save, and the editor's re-pick reaching the reviewer and the author as the row below (Rule 14b, Side effects; *Review setup & review forms*, its finding A22)
 
 ## Findings register
 
@@ -3408,7 +3455,8 @@ was uploaded for file {N}.' log line under the editor's name; with a review
 form, the form's title, the fixed line "The questions this journal asks
 reviewers to answer." (`editor.review.reviewerForm.description.default`)
 on both apps (finding OMP6) and the questions as fields, an empty required one refused
-on screen with no request sent; a successful save shows no notice. Rule
+on screen with no request sent; a successful save showed no notice then
+(it has shown one since ui-library `964319d1`, below). Rule
 14c: the window opened from the "Review Details" entry of an unanswered, an
 accepted and a declined request, "Notified:" / "Confirmed:" / "Confirmed:",
 both comment blocks "-", "No Items", {OJS} "Recommendation -", a star
@@ -3583,7 +3631,8 @@ or the assignment's own (`Rule::exists` on `reviewer_recommendations`),
 which is finding A59 (note f-a59). After another recommendation was
 chosen, "Cancel" asked the "Warning" with "Yes" / "No", and "No" left
 the window open with the choice kept; on OMP the same after typing.
-Every control save closed the window with no notice on both apps (on OMP
+Every control save closed the window with no notice on both apps, before
+the notice of 2026-12-09 below (on OMP
 the save sends `reviewerRecommendationId: null`, 200). Kept script
 `shared/playwright/checks/U27/I27I/i27i.js` (`PARTS=modify`).
 Driven 2026-12-18 (Rules 14a–14c, Side effects; OJS and OMP `main`,
@@ -3656,6 +3705,62 @@ question followed directly by its answer, with no "*" after any
 question, required or not; the author's "Read Review" window of the
 same review marks the required ones (*Review stage & rounds* Rule 15).
 Kept script `shared/playwright/checks/U26/I1220/i1220.js`.
+Driven 2026-12-21 (Rule 14b, Side effects; OJS and OMP `main`, ojs
+`66a863333d` / omp `085e01ca7`, lib/pkp `9ad78fb9db` / `9c2fa5dd11`,
+ui-library `ca5a92e5` / `f8f56a67`; a scratch journal or press per run,
+five runs on OJS and four on OMP, each fact in at least two per app; the
+Journal editor or Press editor in every editor window, the Journal
+Manager or Press Manager deleting the rows; OPS has no review stage).
+Every save that went through showed the page notice "Your changes have
+been saved." and closed the window, with no browser dialog: with and
+without a review form, a change saved or none, and the re-pick below.
+ui-library `964319d1` (2026-12-09, pkp/pkp-lib#13523) added
+`notify(t('common.changesSaved'))` after the close in
+`useReviewDetailsEdit.js` `handleFormSubmission()`, on every successful
+save. After a save that changed something the view window read "Last
+modified by {name}" over the new value, on the same page and after a
+reload. After one that changed nothing, on a submitted review no one had
+modified, it read no such line on the same page or after a reload, the
+stored `last_modified_by_id` stayed empty, and no Activity Log row was
+added: `ReviewAssignmentController::editReview()` sets `lastModifiedById`
+only when the review changed or has no `dateCompleted` yet (Rule 14d's
+save). The edit window showed "Download Review Form" and "Review
+Submitted: {date}" above the form, with and without a review form;
+pressed, the menu listed the four entries of Rule 15 (not pressed), and
+pressed again it closed with the window still open. Its information
+section is the view window's (`useReviewDetailsForm.js`). The required
+single-line question emptied: "This field is required." under it, the
+summary "Please correct one error." with "Jump to next error" and the
+screen-reader item "Go to {question}: This field is required.", no
+request sent, nothing stored; "Cancel" then asked the "Warning". Deleted
+row: the Journal Manager deleted "Beta" from a radio and a checkbox item
+("Alpha Beta Gamma Delta") with the row's red "×" (stored options
+`{"0":"Alpha","2":"Gamma","3":"Delta"}`). A reviewer's "Gamma" on the
+radio opened with nothing picked, another's ticked "Gamma" opened
+unticked, their other answers (on "Alpha", above the deleted row) preset
+right; a pick further down ("Delta") was not driven here, and reads as
+the row above it in the probes of *Review setup & review forms* A22.
+"Save Changes" with nothing
+changed sent the save (POST `…/reviewAssignments/{id}/review`), answered
+422 `{"reviewFormResponses":["The response submitted for the review
+question with element ID {n} is not valid."]}`
+(`api.submissions.reviews.422.invalidReviewFormResponse`, `EditReview`),
+and the window's error list read "Go to reviewFormResponses: …", the
+request field's name. "Save Changes" then stayed disabled with "Gamma"
+picked or ticked again (no request), and "Jump to next error" left the
+focus on the button. In a fresh window the radio re-picked as "Gamma"
+saved (200): the reviewer's own step 3 then showed "Delta" picked, the
+"Decline Submission" email quoted "I1221 GQ1 radio Delta", and Review
+Details and "View changes" showed "Gamma". The checkbox ticked afresh
+posted `[1,2]` and was refused again (422). The reviewer's step 3
+offers the remaining options at the values 0, 1, 2, "Modify Review" at
+0, 2, 3. "View changes" on the "…Review Form." rows opened "View
+Review", "Updated Form Responses" over "Previous Form Responses"
+(capitals by CSS), every question with its answer disabled: "Alpha" over
+"Gamma" for a change on an intact form, "Gamma" over nothing for the
+re-pick. No response of 500 or more and no page error in any run. Kept
+script `shared/playwright/checks/U27/I1221/i1221.js` (`PART=required`
+for the required question).
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):
@@ -5082,7 +5187,8 @@ Submission"; the select had value "" and no option chosen, its options
 "Revisions Required", "Resubmit for Review" and "Decline Submission"
 (the active ones). "Save Changes" after an edit to the comment sent
 the PUT `…/review` with `reviewerRecommendationId` of "Accept
-Submission", answered 200, and closed the window with no notice; after
+Submission", answered 200, and closed the window with no notice (before
+the notice of note i); after
 a reload the row read "Accept Submission" and the view window
 "Recommendation: Accept Submission", and the stored value was
 unchanged. Mechanism: the select's value is the assignment's
