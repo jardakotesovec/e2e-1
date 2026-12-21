@@ -249,9 +249,9 @@ message. <sup>m</sup>
 
 | Error Code | Message | When |
 |------------|---------|------|
-| badVerb | "Illegal OAI verb" | no request name, or one that is not among the six (as written: "identify" is refused) <sup>m</sup> |
+| badVerb | "Illegal OAI verb" | no request name, one that is not among the six (as written: "identify" is refused), or the name given twice <sup>m</sup> |
 | badArgument | "Missing {argument} parameter" | a required argument is missing <sup>m</sup> |
-| badArgument | "Multiple values are not allowed for the {argument} parameter" | never answered: an argument given twice fails instead ⚠ [A16](#a16) <sup>m</sup> |
+| badArgument | "Multiple values are not allowed for the {argument} parameter" | an argument the request takes, given twice <sup>m</sup> |
 | badArgument | "{argument} is an illegal parameter" | an argument the request does not take, or any argument beside `resumptionToken` (Rule 13) <sup>m</sup> |
 | badArgument | "Identifier is not in a valid format" | a GetRecord `identifier` not of the shape the table "A record's header" gives; {OMP OPS} only one without the app's `oai:{repository identifier}:publicationFormat/` (`…:preprint/`) start ⚠ [A17](#a17) <sup>m</sup> |
 | badArgument | "Illegal from parameter" · "Illegal until parameter" | a date not written "YYYY-MM-DD" or "YYYY-MM-DDThh:mm:ssZ" (Rule 9) <sup>m</sup> |
@@ -273,7 +273,8 @@ message. <sup>m</sup>
    from the address (or from a form sent to it). A request with a name
    or argument it does not take is refused, as the table "Errors" says;
    the answer to a refused name or a wrong argument does not repeat the
-   request's arguments. <sup>c</sup> <sup>m</sup>
+   request's arguments. A name or argument given twice is refused too,
+   the argument by name. <sup>c</sup> <sup>m</sup>
 3. **What a journal lists.** A journal's address lists one record per
    article of that journal whose current version is published. An
    article still in the workflow, one scheduled in an issue that is not
@@ -903,6 +904,13 @@ footnote. <sup>s</sup>
      "OAI Identifier" of "Tidal Patterns" with its closing number
      replaced by 0: "idDoesNotExist", "No matching identifier in this
      repository" (Rule 15).
+   - **An argument given twice**: open
+     `…/oai?verb=ListRecords&metadataPrefix=oai_dc&metadataPrefix=oai_dc`:
+     "badArgument", "Multiple values are not allowed for the
+     metadataPrefix parameter"; the same with `&set={journal path}` given
+     twice beside one `metadataPrefix`: "… for the set parameter"; and
+     `…/oai?verb=Identify&verb=Identify`: "badVerb", "Illegal OAI verb"
+     (Rule 2).
    - **A paging token**: open `…/oai?verb=ListRecords&resumptionToken=abc`:
      "badResumptionToken", "The requested resumptionToken is invalid or
      has expired"; with `&metadataPrefix=oai_dc` added: "badArgument",
@@ -1315,11 +1323,6 @@ Left out of the scenarios above, by reason:
     published book (preprint) edited, then unpublished and published again:
     the record's datestamp moves each time and `from` today lists it {OMP
     OPS} (once fixed) [report 2026-10-01]
-  - the guard for A16 (issue report
-    `docs/issues/U19-A16-oai-argument-twice-server-error.md`): a request
-    that gives `metadataPrefix`, `set` or `verb` twice answering the
-    protocol's refusal ("Multiple values are not allowed for the …
-    parameter", "Illegal OAI verb") (once fixed) [report 2026-10-01]
   - the guard for A17 (issue report
     `docs/issues/U19-A17-oai-malformed-identifier-answers-record.md`):
     GetRecord of an identifier with letters after the number, or with the
@@ -1469,8 +1472,8 @@ Left out of the scenarios above, by reason:
     Rule 23a)
   - A13, A21 (a journal's MARC records read in French with an
     untranslated key; a section's French set identifier; Rule 19)
-  - A16, A17 (an argument given twice; a malformed identifier on a press
-    and a preprint server; the table "Errors")
+  - A17 (a malformed identifier on a press and a preprint server; the
+    table "Errors")
   - A18 {OMP OPS} (a datestamp that stays put after an edit or a second
     publish; Rule 5)
   - A19 (the set of a section that no longer exists, or left behind by
@@ -1523,7 +1526,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A12](#a12) | A journal's MARC records in OAI-PMH do not follow the schemas they name, and software reading them misses the journal, the issue date, the ISSN or the affiliations {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A13](#a13) | A journal's MARC records read in French carry an untranslated key in place of the version's name {OJS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | A journal's MARC records in OAI-PMH write the publication date in field 008 with "%" signs ("%26%09%30 %2026") {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A16](#a16) | An OAI-PMH request that gives an argument twice gets a server error instead of the refusal message | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A17](#a17) | OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format" {OMP OPS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | A press's or preprint server's OAI record keeps its earlier datestamp after an edit or a second publish {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A19](#a19) | An OAI set left behind by a changed section abbreviation or a deleted section is listed but lists nothing {OJS OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
@@ -1731,22 +1733,6 @@ gets, without any error, "%26%09" as the date, "30 %" as the year and
 blanks as the language code. The same record in Dublin Core carries the
 date correctly.
 Basis: probe, 2026-10-01. <sup>f-a15</sup>
-
-<a id="a16"></a>
-**A16 — An OAI-PMH request that gives an argument twice gets a server error instead of the refusal message** · 🐞 · low · crash: server.
-The app fails with a server error when a harvester sends an OAI-PMH
-request that gives an argument twice, such as
-`metadataPrefix=oai_dc&metadataPrefix=oai_dc`. The harvester expects the
-refusal "Multiple values are not allowed for the metadataPrefix
-parameter", or "Illegal OAI verb" when the repeated argument is `verb`.
-It gets an empty page with status 500 instead. Such a request is
-malformed and is refused on every version, so no record and no
-well-formed request is affected, and the next request is answered as
-usual. Every request name and every argument is affected, at a
-journal's, press's or preprint server's own OAI-PMH address and at the
-site-wide one.
-Basis: probe, 2026-10-01. <sup>f-a16</sup>
-Report: refresh owed — the report's link to U19-OPS1 is dead: that report was deleted when pkp/ops#1594 merged (2026-12-21, pkp/pkp-lib#13903); pkp-e2e#252 is its issue. The classes the report rests on (lib/pkp `classes/oai/OAI.php`) did not move (2026-12-21)
 
 <a id="a17"></a>
 **A17 — OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format"** {OMP OPS} · 🐞 · low.
@@ -1984,6 +1970,9 @@ Since: 2026-06-09 · Basis: probe, 2026-10-03. <sup>f-ops5</sup>
 <a id="a2"></a>
 **A2 — OAI-PMH lists ignore the time of day in "from" and "until" and return the whole day's records** · ✅ · retired. Fixed by pkp/ojs#6266, pkp/omp#2667, pkp/ops#1594 (pkp/pkp-lib#13903), at the PR heads before their merge.
 
+<a id="a16"></a>
+**A16 — An OAI-PMH request that gives an argument twice gets a server error instead of the refusal message** · ✅ · retired. Fixed by pkp/pkp-lib#14093 (pkp/pkp-lib#14078), at the PR head before its merge.
+
 <a id="a20"></a>
 **A20 — Asked for a section's set, OAI lists return its deleted records whatever "from" and "until" say** {OJS OPS} · ✅ · retired. Fixed by pkp/ojs#6266 and pkp/ops#1594 (pkp/pkp-lib#13903), at the PR heads before their merge.
 
@@ -2028,7 +2017,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **b** — Access. OJS and OPS `OAIHandler.php` call `PKPSessionGuard::disableSession()` at file load and override `validate()` (not calling the parent) and `requireSSL()` (false); they do not override `authorize()`, so `PKPHandler::authorize()` adds `RestrictedSiteAccessPolicy` (applies when the context's `restrictSiteAccess` is set; permits when `Validation::isLoggedIn()` or the page is a login exemption: `user`, `login`, `help`, `header`, `sidebar`, `payment`, `invitation`, not `oai`) and, only when the session is enabled, `UserRolesRequiredPolicy`. On denial `PKPPageRouter::handleAuthorizationFailure()` redirects to Login when `$request->getUser()` is empty. `PKPPageRouter::route()` sends a signed-out request for a context that is not enabled to `login` (checked only while the session is enabled, which is before the OAI handler's file is loaded). OJS and OPS `validate()` also decode an `Authorization: Bearer` API key into `setApiToken()`, after the access decision; nothing the OAI interface serves depends on it (UNASSIGNED item 36). OMP `OAIHandler` also calls `PKPSessionGuard::disableSession()` at file load, overrides `authorize()` to call the parent and then return false when `[oai] oai` is off, and has no `validate()` override. On all three apps the session is still read on this page, so a signed-in browser is answered as signed in (Rule 18), and `jats` sees its user (note h). Settings access: `CanAccessSettingsPolicy` ([→ settings access](U07-journal-identity-and-about-pages.md#settings-access)). "Enable this journal to appear publicly on the site": `ContextService::edit()` (OJS, OMP, OPS) inserts tombstones for every published submission when `enabled` goes off and deletes them when it comes back (note n). Live-probed 2026-09-26 (Actors preamble, rows 1–3; Rule 18): note q1.
 
 <a id="fn-c"></a>
-**c** — `OAI::__construct()` reads the parameters from `HTTP_RAW_POST_DATA`, else the raw `QUERY_STRING` through `OAIUtils::parseStr()` (a repeated key becomes an array), else `$_GET`/`$_POST`, then `OAIUtils::prepInput()` (`urldecode`). `OAI::execute()` switches on `verb` exactly (`GetRecord`, `Identify`, `ListIdentifiers`, `ListMetadataFormats`, `ListRecords`, `ListSets`), else `error('badVerb', 'Illegal OAI verb')`. `checkParams($required, $optional)`: `verb` plus the required ones must exist and be single; optional ones single; any other key is `"{k} is an illegal parameter"`. With `resumptionToken`, `checkParams(['resumptionToken'])` runs first, so any other argument is illegal. `OAIConfig`: `granularity` 'YYYY-MM-DDThh:mm:ssZ', `tokenLifetime` 86400, `maxIdentifiers` 500, `maxRecords` from `[oai] oai_max_records` (100 when unset), `maxSets` 50 (only its non-zero value is used; `listSets()` pages by `maxRecords`). Live-probed 2026-09-26 (the two addresses, the six requests; Rule 2), all three apps: every request and argument answered as the tables give them; a form sent by POST answered as the address does; `verb=identify` answered "Illegal OAI verb" and `metadataprefix=oai_dc` "Missing metadataPrefix parameter"; ListRecords held 100 records per answer at the site-wide address, ListIdentifiers 500 on OJS (OMP and OPS held fewer than 500 records in all); a context with more than one language, and the site, answered the plain address with a 302 to `…/en/oai`, a one-language scratch context at `…/oai` (note u). A repeated argument: note f-a16.
+**c** — `OAI::__construct()` reads the parameters from `HTTP_RAW_POST_DATA`, else the raw `QUERY_STRING` through `OAIUtils::parseStr()` (a repeated key becomes an array), else `$_GET`/`$_POST`, then `OAIUtils::prepInput()` (`urldecode`). `OAI::execute()` switches on `verb` exactly (`GetRecord`, `Identify`, `ListIdentifiers`, `ListMetadataFormats`, `ListRecords`, `ListSets`), else `error('badVerb', 'Illegal OAI verb')`. `checkParams($required, $optional)`: `verb` plus the required ones must exist and be single; optional ones single; any other key is `"{k} is an illegal parameter"`. With `resumptionToken`, `checkParams(['resumptionToken'])` runs first, so any other argument is illegal. `OAIConfig`: `granularity` 'YYYY-MM-DDThh:mm:ssZ', `tokenLifetime` 86400, `maxIdentifiers` 500, `maxRecords` from `[oai] oai_max_records` (100 when unset), `maxSets` 50 (only its non-zero value is used; `listSets()` pages by `maxRecords`). Live-probed 2026-09-26 (the two addresses, the six requests; Rule 2), all three apps: every request and argument answered as the tables give them; a form sent by POST answered as the address does; `verb=identify` answered "Illegal OAI verb" and `metadataprefix=oai_dc` "Missing metadataPrefix parameter"; ListRecords held 100 records per answer at the site-wide address, ListIdentifiers 500 on OJS (OMP and OPS held fewer than 500 records in all); a context with more than one language, and the site, answered the plain address with a 302 to `…/en/oai`, a one-language scratch context at `…/oai` (note u). A repeated argument: `verb` given twice is an array, which `execute()` refuses as `badVerb`; any other argument given twice, `checkParams()` refuses by name (pkp/pkp-lib#14093, driven at its head `5b605986df` before its merge, all three apps, on PKP's default test dataset: `metadataPrefix`, `set`, `from`, `identifier`, `resumptionToken` twice, at a context's and the site-wide address).
 
 <a id="fn-d"></a>
 **d** — `OAI::identify()` writes `repositoryName` (through `prepOutput`), `baseURL` (the config's `baseUrl`, `$request->url(null, 'oai')`), `protocolVersion` "2.0", `adminEmail`, `earliestDatestamp` (`OAIUtils::UTCDate()`, which prints the current time for 0), `deletedRecord` "persistent", `granularity`, `compression` gzip and deflate when zlib is loaded, an `oai-identifier` description (scheme "oai", `repositoryIdentifier`, delimiter ":", `sampleIdentifier`) and a `toolkit` description (title, author "Public Knowledge Project", version, URL). `JournalOAI::repositoryInfo()`: with a journal, `getLocalizedName()` and `getData('contactEmail')`; without, the site's `getLocalizedTitle()` and `getLocalizedContactEmail()`; sample `articleIdToIdentifier(1)`; toolkit "Open Journal Systems", `VersionDAO::getCurrentVersion()->getVersionString()`, "https://pkp.sfu.ca/ojs/". OMP `PressOAI::repositoryInfo()`: `publicationFormatIdToIdentifier(1)`, "Open Monograph Press", `getVersionString(false)`, "https://pkp.sfu.ca/omp/". OPS `ServerOAI::repositoryInfo()`: `preprintIdToIdentifier(1)`, "Open Preprint Systems", "https://pkp.sfu.ca/ops/". `PKPOAIDAO::getEarliestDatestamp()` orders the record query by `last_modified` and takes the first row's datestamp, or 0. Journal texts: `publisherInstitution` (OJS "Publisher"), `publisher` (OMP "Press Publisher Name"), `onlineIssn`, `printIssn`, `contactEmail` (U07 Fields). Live-probed 2026-09-26 (the Identify table; Settings bullet 12), all three apps: "2.0", "persistent", "YYYY-MM-DDThh:mm:ssZ", "Admin Email" the scratch context's principal contact email, the repository identifiers `ojs-test.localhost`, `omp-test.localhost` and `ops-test.localhost`, the three sample identifiers, "3.6.0.0" and the three product addresses; `<compression>` gzip and deflate in the XML, neither word on the page; "Repository Name" in French at `…/fr_CA/oai`. "Earliest Datestamp": note f-a1.
@@ -2058,7 +2047,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **l** — Dates: `OAI::extractDateParams()` → `OAIUtils::UTCtoTimestamp()`: `^\d\d\d\d-\d\d-\d\d$` or `^(…)T(\d\d:\d\d:\d\d)Z$`, then `strtotime("{date} UTC")`, returning "invalid" only for a non-matching string (a `false` from `strtotime` passes as `false`, A3; PHP rolls "2026-02-30" over); `from > until` and differing lengths are refused; a day-only `until` gets `+ 86399`. Each app's `OAIDAO::getRecordsRecordSetQuery()` compares the datestamp's column with `>= date('Y-m-d H:i:s', $from)` and `< date('Y-m-d H:i:s', $until + 1)`, to the second, `until` taking in its own second whatever fraction of it the database holds, in the live and the deleted-records halves alike (`dot.date_deleted`), and puts the deleted records' `set_spec = $set OR set_spec LIKE '$set:%'` in brackets, so the dates bind a set's deleted records too (pkp/pkp-lib#13903: pkp/ojs#6266, pkp/omp#2667, pkp/ops#1594). Before it the DAOs compared the day only (`whereDate()`), OPS's `until` named a column that does not exist (`a.last-modified`, a server error), and the unbracketed `OR` let a section's set's deleted records past the dates. OMP's deleted half now also takes `LIKE '$set:%'`, so a press's set holds its series' deleted records, and tests the press and series it was given with `isset()`, so the 0 an unknown one resolves to (note j) matches nothing. Driven 2026-12-16 at the PR heads `e64343c96e` (ojs), `47400faba4` (omp) and `7651c27221` (ops), before their merge, by the five issue reports' kept walks on PKP's test dataset and by U19 scenario 5: a `from` one second after the newest record and an `until` one second before the oldest listed nothing, the exact second listed it, the day forms were unchanged; a section's set's deleted record followed the dates; OPS `until` listed the preprints; a press's set listed its series' deleted records; an unknown set or series listed nothing on a press. Live-probed 2026-09-26 (Rules 9, 9a–9d), before the change: note q11.
 
 <a id="fn-m"></a>
-**m** — `OAI::error($code, $message)`: for `badVerb` and `badArgument` the `<request>` element carries no attributes; for the others it repeats the request's parameters. "Multiple values are not allowed for the {argument} parameter" is never reached: `OAIUtils::parseStr()` makes a repeated key an array, and `OAI::getParam()`, typed `?string`, throws a TypeError before `checkParams()` can refuse it (A16). Messages as in the table, from `OAI.php` and `OAIMetadataFormat_JATS.php`. `listSets()` answers `noSetHierarchy` "This repository does not support sets" when no set exists, which a site with a journal never meets. `listMetadataFormats()` answers `noMetadataFormats` "No metadata formats are available" when no format plugin is enabled, which cannot happen (the DC format cannot be disabled). Live-probed 2026-09-26 (Errors; Rules 2, 14), all three apps, 35 refusals each: notes q15, q16, f-a16.
+**m** — `OAI::error($code, $message)`: for `badVerb` and `badArgument` the `<request>` element carries no attributes; for the others it repeats the request's parameters. "Multiple values are not allowed for the {argument} parameter": `OAIUtils::parseStr()` makes a repeated key an array, which `checkParams()` and `execute()` read from `$this->params` itself, since `OAI::getParam()` is typed `?string` (pkp/pkp-lib#14093; before it, the TypeError of the retired A16). Messages as in the table, from `OAI.php` and `OAIMetadataFormat_JATS.php`. `listSets()` answers `noSetHierarchy` "This repository does not support sets" when no set exists, which a site with a journal never meets. `listMetadataFormats()` answers `noMetadataFormats` "No metadata formats are available" when no format plugin is enabled, which cannot happen (the DC format cannot be disabled). Live-probed 2026-09-26 (Errors; Rules 2, 14), all three apps, 35 refusals each: notes q15, q16.
 
 <a id="fn-n"></a>
 **n** — Deleted records (tombstones, `data_object_tombstones` with their set objects). OJS `ArticleTombstoneManager`: `reconcileTombstonesOnUnpublish()` (from `Repo::publication()->unpublish()`, `delete()` of a published publication, and `IssueGridHandler::deleteIssue()`) inserts the bare identifier's tombstone when no published version is left; `reconcileTombstonesOnPublish()` deletes it; `IssueGridHandler::unpublishIssue()` unpublishes and re-publishes each article into the now-unpublished issue (status scheduled), leaving the tombstone; `insertTombstonesByContext()` / `deleteTombstonesByContextId()` on `enabled` changes and before a context is deleted. OPS `Repository::updateStatus()` inserts a `PreprintTombstoneManager` tombstone when the submission leaves `STATUS_PUBLISHED` and deletes it when it returns. OMP `PublicationFormatTombstoneManager`: on `unpublish()` for each format of the version, on a format's "Format Availability" or approval change (`PublicationFormatGridHandler::setAvailable()` / `setApproved()`), deleted on publish. The tombstone query (note e) joins the context's set objects with `->when(isset($journalId), function ($query, $journalId) { … use ($journalId) … (int) $journalId })` in OJS and `->when(isset($pressId), function ($query, $pressId) …)` in OMP: Laravel passes the condition (`true`) as the closure's second argument, so the join asks for context 1 (A1); OPS writes `function ($query) use ($serverId)`. Fixed by pkp/pkp-lib#13566 (2026-10-22): OJS and OMP now write `function ($query) use ($journalId)` (`$pressId`, `$seriesId`) on `main`, `stable-3_5_0` and `stable-3_4_0`; OJS `ore` keeps the old closure (note q8a). Without a context (site-wide) no join applies; with a `set`, the site-wide query takes the journal's filter and loses its deleted records the same way (A1). The site-wide union lists the tombstones after every context's live rows (Rule 6); at an OMP press's own address the first press's tombstones, which carry its `press_id`, sort before the press's own rows (2026-09-29, note q8). A context removed under Hosted Journals leaves its tombstones on OJS and OMP and none on OPS (OPS4). On OMP and OPS, unpublishing, publishing again and saving a published version leave `submissions.last_modified` where it was (read in the database, A18). Live-probed 2026-09-26 (Rules 4, 4a, 4b, 16b; Side effects): notes q8, q17, f-ops4. Live-probed 2026-10-03 (Rule 4c; Side effects): "Return to Workflow" sets the submission's status to queued while its version stays published, which OPS `Repository::updateStatus()` answers with a tombstone and OMP's record query, reading `ms.status`, answers by leaving the formats out; notes f-omp8, f-ops5.
@@ -2206,10 +2195,6 @@ Issue report: [pkp-e2e#228](https://github.com/pkp/e2e/issues/228) ([docs/issues
 <a id="fn-f-a15"></a>
 **f-a15** — Live-probed 2026-09-26, OJS: every `oai_marc` and `marcxml` record read `"%26%09%26 %2026                        eng  "`, quotes included. Code: note g (`datePublished|date_format:"%y%m%d %Y"`; the `%` signs are printed as they stand).
 Issue report: [pkp-e2e#306](https://github.com/pkp/e2e/issues/306) ([docs/issues/U19-A15-oai-marc-008-date-percent-signs.md](../issues/U19-A15-oai-marc-008-date-percent-signs.md)).
-
-<a id="fn-f-a16"></a>
-**f-a16** — Live-probed 2026-09-26, all three apps (OJS twice): `verb=ListRecords&metadataPrefix=oai_dc&metadataPrefix=oai_dc`, and the same with `set` twice, answered 500 with an empty body; the server log: `PKP\oai\OAI::getParam(): Return value must be of type ?string, array returned`; the next Identify answered. Code: notes c, m.
-Issue report: [pkp-e2e#287](https://github.com/pkp/e2e/issues/287) ([docs/issues/U19-A16-oai-argument-twice-server-error.md](../issues/U19-A16-oai-argument-twice-server-error.md)). The team's copy is `pkp/pkp-lib#14078` (2026-12-19).
 
 <a id="fn-f-a17"></a>
 **f-a17** — Live-probed 2026-09-26: note q16. Code: note e (OMP and OPS accept any identifier containing their start and cast the rest with `(int)`).

@@ -21,7 +21,7 @@
  *
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of the
- * rest): A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 🐞, A16 🐞, A17 🐞, A18 🐞, OMP2 ❓,
+ * rest): A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 🐞, A17 🐞, A18 🐞, OMP2 ❓,
  * OMP6 🐞, OMP7 ❓, OMP8 🐞.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
@@ -645,6 +645,9 @@ test.describe('OAI-PMH', () => {
             [tag, 'verb=ListRecords&metadataPrefix=marcxml', 'cannotDisseminateFormat', M.noFormat],
             [tag, 'verb=GetRecord&metadataPrefix=oai_dc&identifier=foo', 'badArgument', M.badIdentifier],
             [tag, `verb=GetRecord&metadataPrefix=oai_dc&identifier=${encodeURIComponent(noSuchId)}`, 'idDoesNotExist', M.noIdentifier],
+            [tag, 'verb=ListRecords&metadataPrefix=oai_dc&metadataPrefix=oai_dc', 'badArgument', M.multiple('metadataPrefix')],
+            [tag, `verb=ListRecords&metadataPrefix=oai_dc&set=${tag}&set=${tag}`, 'badArgument', M.multiple('set')],
+            [tag, 'verb=Identify&verb=Identify', 'badVerb', M.badVerb],
             [tag, 'verb=ListRecords&resumptionToken=abc', 'badResumptionToken', M.badToken],
             [tag, 'verb=ListRecords&resumptionToken=abc&metadataPrefix=oai_dc', 'badArgument', M.illegal('metadataPrefix')],
         ];

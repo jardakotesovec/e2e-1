@@ -22,8 +22,8 @@
  * - A4 🐞: no last part's "Resume" is read.
  * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
  * - A6 ❓, A14 ❓: no "Supporting Agencies", "Rights" or "Source" is read; no galley language.
- * - A16 🐞, A17 🐞: no argument is given twice; S4's malformed identifier
- *   lacks the `…:preprint/` start, the one shape the server refuses.
+ * - A17 🐞: S4's malformed identifier lacks the `…:preprint/` start, the
+ *   one shape the server refuses.
  * - A18 🐞: no datestamp is read after an edit or a second "Post".
  * - A19 🐞: no section is deleted or given another abbreviation.
  * - A21 ❓: nothing is read in French.
@@ -586,6 +586,9 @@ test.describe('OAI-PMH', () => {
             ['verb=ListRecords&metadataPrefix=marcxml', 'cannotDisseminateFormat', M.noFormat],
             ['verb=GetRecord&metadataPrefix=oai_dc&identifier=foo', 'badArgument', M.badIdentifier],
             [`verb=GetRecord&metadataPrefix=oai_dc&identifier=${encodeURIComponent(noSuchId)}`, 'idDoesNotExist', M.noIdentifier],
+            ['verb=ListRecords&metadataPrefix=oai_dc&metadataPrefix=oai_dc', 'badArgument', M.multiple('metadataPrefix')],
+            [`verb=ListRecords&metadataPrefix=oai_dc&set=${tag}&set=${tag}`, 'badArgument', M.multiple('set')],
+            ['verb=Identify&verb=Identify', 'badVerb', M.badVerb],
             ['verb=ListRecords&resumptionToken=abc', 'badResumptionToken', M.badToken],
             ['verb=ListRecords&resumptionToken=abc&metadataPrefix=oai_dc', 'badArgument', M.illegal('metadataPrefix')],
         ];

@@ -26,8 +26,7 @@
  *   on, no member without a galley.
  * - A12 🐞, A15 🐞: MARC records are read by field values; 008 never.
  * - A13 🐞, A21 ❓: nothing is read in French.
- * - A16 🐞, A17 🐞: no argument is given twice.
- * - A18 🐞, OMP*, OPS*: the press's and the preprint server's, in those suites.
+ * - A17 🐞, A18 🐞, OMP*, OPS*: the press's and the preprint server's, in those suites.
  * - A19 🐞: no section is deleted.
  * - A27 ❓: S11 does not read the earlier version's "Resource Identifier".
  * - A28 🐞: no two sections share a set name ("Odd Notes"' sets by
@@ -595,6 +594,9 @@ test.describe('OAI-PMH', () => {
             ['verb=ListRecords&metadataPrefix=jats', 'cannotDisseminateFormat', M.noFormat],
             ['verb=GetRecord&metadataPrefix=oai_dc&identifier=foo', 'badArgument', M.badIdentifier],
             [`verb=GetRecord&metadataPrefix=oai_dc&identifier=${encodeURIComponent(noSuchId)}`, 'idDoesNotExist', M.noIdentifier],
+            ['verb=ListRecords&metadataPrefix=oai_dc&metadataPrefix=oai_dc', 'badArgument', M.multiple('metadataPrefix')],
+            [`verb=ListRecords&metadataPrefix=oai_dc&set=${tag}&set=${tag}`, 'badArgument', M.multiple('set')],
+            ['verb=Identify&verb=Identify', 'badVerb', M.badVerb],
             ['verb=ListRecords&resumptionToken=abc', 'badResumptionToken', M.badToken],
             ['verb=ListRecords&resumptionToken=abc&metadataPrefix=oai_dc', 'badArgument', M.illegal('metadataPrefix')],
         ];
