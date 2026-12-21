@@ -422,6 +422,8 @@ Small: two conditions in two ui-library files, and a unit test.
 A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
 Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/section-editor-not-offered-publish/alternative-fix.diff).
 
+**Decided since, on `pkp/pkp-lib#13808` (2026-12-21):** section editors may publish and assistants may not; and nobody may publish without the permission to edit the publication. Both designs follow the first point. **Neither follows the second**: both still let an editor without that permission publish on OMP and OPS, and on OJS once the version has its stage and issue. The open `pkp/ui-library#1086`, `#1087` and `#1088` do too, and have a test that expects it.
+
 **What differs:** the rule changes in the same place, and the same editors get the publish buttons. This one also:
 
 - hides the Submission and Production pages' "Schedule For Publication" ("Post the preprint" on OPS) from people who may not publish; today it leads them to a page with nothing to press;
@@ -683,7 +685,7 @@ The full diff adds `useWorkflowPermissions.test.js`, on which roles may publish 
 
 **To look at:**
 
-- For the team to decide: the server also lets assistants on Production (Layout Editor, Proofreader) publish, while the page keeps offering them no publishing buttons, as today.
+- Assistants on Production (Layout Editor, Proofreader) keep getting no publishing buttons, as decided. The server still accepts a publish request from them.
 - Assistants and recommend-only editors no longer see the stage's "Schedule For Publication" ("Post the preprint" on OPS), which led them to a page with nothing to press.
 - "Change" beside the submission's language now follows the permission to edit the publication alone; managers always have it.
 - Someone assigned twice, once to decide and once only to recommend, still counts as recommend-only.
