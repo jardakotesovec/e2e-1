@@ -585,8 +585,8 @@ The full diff adds `useWorkflowPermissions.test.js`, on who may publish and who 
 
 **To look at:**
 
-- `canPublish` also decides "Unpublish" and "Create New Version", so an editor without the edit permission gets none of the three. The decision names only publishing.
-- The Expected above still gives the Guest Editor "Preview", "Unpublish" and "Create New Version"; with this version they need the edit permission first.
+- `canPublish` also decides "Unpublish" and "Create New Version", so an editor without the edit permission gets none of the three. The maintainer confirmed that these two follow the same rule (2026-12-21).
+- The Expected above is from before the decision: it still gives the Guest Editor "Preview", "Unpublish" and "Create New Version" without the edit permission.
 - Only the page follows the decision. The server still accepts a publish request from an assistant on Production, and from an editor without the edit permission.
 - "Change" beside the submission's language follows the permission to edit the publication alone; managers always have it.
 
