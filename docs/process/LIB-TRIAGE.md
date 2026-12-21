@@ -235,9 +235,8 @@ who knows the first one's answer mostly confirms it.
 - **They agree**: the row is written from the two reads.
 - **They disagree on bug or not** (a `cannot tell` or an `unread` from
   one reader counts): a third agent makes the call, never the session
-  itself. It is the `lib-judge` agent (`.claude/agents/lib-judge.md`,
-  which pins Mythos 5.2 whatever model the session is on), rendered
-  from `briefs/lib-judge.md`, one agent for all the splits of a batch.
+  itself. It is the `lib-judge` agent (`.claude/agents/lib-judge.md`),
+  rendered from `briefs/lib-judge.md`, one agent for all the splits of a batch.
   It sees both reads, checks the point they part on in the code and
   the specs, and decides. The row is written from its verdict and says
   that the reads split, what each said and why one fell; a `Rule:`

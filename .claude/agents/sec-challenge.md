@@ -1,6 +1,6 @@
 ---
 name: sec-challenge
-description: The independent second check on Mythos 5.2, whatever model the session is on, of a security judgment the sec-report agent (Opus 5.6) made for OJS, OMP or OPS. Use it for two things only: (1) the challenger of a medium or high finding and its fix, at the refinement; (2) the second read of a fix of a medium or high finding ("does this fix close sec-NNN?"). It is also the second step for a live check a safety classifier stopped. Give it the claim and the code, or the patch, never the first verdict. Its usage is limited: every other security judgment and live check is the sec-report agent's; the rule is ../pkp-e2e-sec/security_policy.md "Who judges".
+description: The independent second check on Mythos 5.2, whatever model the session is on, of a security judgment the sec-report agent (Opus 5.6) made for OJS, OMP or OPS. Use it for two things only: (1) the challenger of a medium or high finding and its fix, at the refinement; (2) the second read of a fix of a medium or high finding ("does this fix close sec-NNN?"). Give it the claim and the code, or the patch, never the first verdict. Its usage is limited: every other security judgment and live check is the sec-report agent's; the rule is ../pkp-e2e-sec/security_policy.md "Who judges".
 model: claude-mythos-5-2
 ---
 

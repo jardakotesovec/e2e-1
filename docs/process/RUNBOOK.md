@@ -96,11 +96,8 @@ orchestrator.
     disabled by construction, app changes go through maintainer-reviewed
     PRs, a bad push gets a follow-up commit, never a force-push. Before
     committing, `npm run check-models` must pass: it lists every agent of
-    the session that was stopped or served another model and blocks on any
-    but the security probe and a narrow rerun after a stop ("Model
-    discipline"; for the probe, add `(finished on <model>)` to its
-    finding's `verified` line). Gate: the
-    commit on `origin/main`.
+    the session that a safety stop hit or another model served, and blocks
+    on any ("Model discipline"). Gate: the commit on `origin/main`.
 11. **Report.** What was built, the register highlights, anything
     low-confidence; if
     anything was routed to the private security repo, the verification
@@ -196,31 +193,18 @@ Test files cite these by number, so the numbers are stable.
   whichever the session was started on. Subagents inherit the session model, no
   per-role pins: no agent is launched on another model because its task
   looks light. The exceptions follow below.
-- A refusal or safeguard flag is not the end of the run: the agent
-  carries on with its task after the notice instead of winding down, and
-  the safeguard then serves the rest on a fallback model (Opus 5.5 →
-  Opus 4.8 and Sonnet 5.5 → Sonnet 5, for example). The agent cannot tell it was
-  switched, so `npm run check-models` (the transcript) names the model,
-  never the agent's own word. When the flag is a false positive on
-  legitimate work (security work most often: the maintainers have access
-  to PKP's advisories) and the piece is still undone, it is rerun cut as
-  narrow as it goes (one task, such as one reproduction or the
-  reproduction script for a security issue), briefed with what is
-  already settled and made self-contained (the rows it acts on created by
-  the agent itself on the disposable install, the clean-up said), in this
-  order until one gets through: a fresh agent on the session's model,
-  description ending "(narrow rerun)"; then Agent `model: sonnet`,
-  "(Sonnet fallback)"; then, in an Opus session, `model: fable`,
-  "(Fable fallback)".
-  `npm run check-models` allows these only in a session that recorded a
-  stop. The session carries on with the result on its own model, and the
-  result names the model that served it. A spec is written on the
-  session's model only; an issue report partly served by another model
-  lands like any other, its Model bullet saying so (MAINTENANCE "Issue
-  reports"). When the flag is not a false positive, or every step above
-  is stopped too: record the gate reached in the PROGRESS note and stop
-  for maintainer review. A technical stall is not a flag: respawn on a
-  narrower slice, at most twice.
+- **A safety stop pauses the work, and the maintainer is told at once.** A
+  stop is a safety-classifier notice in any agent, or an agent served by
+  another model than its own (an agent cannot tell it was switched;
+  `npm run check-models` reads it from the transcript). Nothing is rerun,
+  on any model, even when the stop looks like a false positive. The
+  session says in the thread which agent it was, on which piece and which
+  model served it (for security work the finding's id, never its
+  content), records the gate reached in the PROGRESS note, and commits
+  none of that agent's work until the maintainer answers how it goes on.
+  Security work follows the same rule, the verification probe included.
+  A technical stall is not a safety stop: respawn on a narrower slice, at
+  most twice.
 - Security judgment has its own agents, in a session on any model
   (`../pkp-e2e-sec/security_policy.md` "Who judges"). Any agent notices
   a suspicion and routes it unverified; judging it and checking it live
@@ -233,20 +217,7 @@ Test files cite these by number, so the numbers are stable.
   (MAINTENANCE "Security assessment"). A medium or high finding, and the
   check of its fix, also get the blind second check of the
   `sec-challenge` agent, which pins Mythos 5.2.
-  `npm run check-models` allows each on its model. A stop in one
-  follows the private repo's rule.
-- The pkp-lib session's third read is on Mythos 5.2: when its two
-  readers disagree whether an issue is a bug, the `lib-judge` agent
-  (`.claude/agents/lib-judge.md`, which pins that model) makes the call
-  (LIB-TRIAGE.md "The two reads"); `npm run check-models` allows that
-  agent on that model. An issue it was stopped on goes to that
-  process's "For a person" list.
-- The security verification probe has one more allowance: a stop there, or
-  the rest of its run served on another model, does not hold up the
-  feature. Its verdict stands with the model named on the finding's
-  `verified` line, and a finding it could not settle stays `verified: no`
-  for the maintainer. It writes only to the private security repo and its
-  own folder, so nothing it produced reaches other work.
+  `npm run check-models` allows each on its model.
 - The orchestrator never probes, verifies or edits a spec inline (the
   `status:` flip excepted); agents that drive screens are always fresh, one
   or two at a time, cut for about 40 browser calls each (an agent still

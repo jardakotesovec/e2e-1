@@ -443,14 +443,13 @@ issue assigned to the developer who made the change (sync loop step
 to the same reads. A maintainer's own session may work a spec too: it first gives
 the entries it takes a `Report: paused — taken in the maintainer's
 session (<date>)` line and pushes, so the morning's session leaves them
-alone, and replaces the line when it is done. The model
-check for this work (`bin/check-models.mjs --stops-warn`) blocks
-nothing: a report partly served by another model lands like any
-other, and its Model bullet says so (REPORT.md "The header"), so the
-team knows to check it more closely;
-a classifier stop is reported, and the attempt is never re-sent on the
-same model: a false positive's piece goes to a narrow rerun
-(RUNBOOK "Model discipline").
+alone, and replaces the line when it is done.
+
+A safety stop in this work pauses the report it hit and is told to the
+maintainer at once, like any other (RUNBOOK "Model discipline"). A report
+the maintainer lets go on after another model served part of it says so in
+its Model bullet (REPORT.md "The header"), so the team knows to check it
+more closely.
 
 1. **Set up.** Start on the right code ("Session hygiene"), the
    stable-3_5_0 checkouts included (`npm run fetch-apps -- --line
