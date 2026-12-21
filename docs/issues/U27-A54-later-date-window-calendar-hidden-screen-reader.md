@@ -267,7 +267,7 @@ Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blo
 
 **What differs:** nothing; both designs arrived at the same change.
 
-**Tried** on `main` (OJS): in "Edit Review" and "Add Reviewer", opened from the workflow and from the dashboard, the calendar sat inside the window and its months, days and arrows were there for a screen reader. It opened under its box, also after the window was cancelled and opened again. A date picked by mouse was saved, and one could be picked by keyboard. No screen reader was used. There is no unit test.
+**Tried** on `main` (OJS, OMP): in "Edit Review" and "Add Reviewer", opened from the workflow and from the dashboard, the calendar sat inside the window and its months, days and arrows were there for a screen reader. On OJS it opened under its box, also after the window was cancelled and opened again. A date picked by mouse was saved, and one could be picked by keyboard. No screen reader was used. There is no unit test.
 
 Open the calendar inside the window its date box is in. All legacy date boxes share jQuery UI's one calendar, which sits at the end of the page's body, and an open window hides everything outside itself from screen readers. `FormHandler.js` creates these date boxes, so it is the place to say where their calendar goes.
 

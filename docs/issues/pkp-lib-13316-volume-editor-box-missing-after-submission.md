@@ -224,6 +224,228 @@ new Edited Volume.
 Medium: a few lines each, but in three repositories (pkp-lib, OMP and
 ui-library) that must land together, with a JavaScript build.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix-ojs.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/volume-editor-box-missing-after-submission/alternative-fix-ojs.diff), [alternative-fix-omp.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/volume-editor-box-missing-after-submission/alternative-fix-omp.diff), [alternative-fix-ops.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/volume-editor-box-missing-after-submission/alternative-fix-ops.diff).
+
+**What differs:** the two put the rule in different places.
+
+- **The first** keeps one contributor form for the whole dashboard page. OMP adds the box to it, and the browser takes the box out again for books that are not Edited Volumes. It is the smaller change.
+- **This one** asks the server for the form of the submission on screen, as 3.5 already does for the metadata form. The rule then lives only in OMP's `ContributorForm`, which the submission wizard uses too. It needs a new API route and touches all three apps; the first considered this way and turned it down as too much for one field.
+
+**Tried** on 3.5. OMP: on an Edited Volume "Edit" offered the "Volume Editor" box, ticking it was saved, and the book page then credited that person alone. A Monograph showed no box, and got it without a reload once it was switched to Edited Volume with "Contributors" open. The wizard still offered the box. OJS, OMP and OPS: a contributor could be added and edited in the workflow. The unit test passes on OMP; the code style checks were not run.
+
+Let the workflow ask the server for the contributor form of the submission it shows, the way it already gets the metadata form: a `_components/…` route in pkp-lib and one method an app overrides, like `getMetadataForm()`. OMP's own `ContributorForm` then decides about the "Volume Editor" box in the workflow as it does in the wizard. The copy built once per dashboard page, before any submission is known, goes away.
+
+<details>
+<summary>The change, 189 lines without the tests</summary>
+
+```diff
+--- a/api/v1/submissions/SubmissionController.php
++++ b/api/v1/submissions/SubmissionController.php
+@@ -18,6 +18,7 @@
+ namespace APP\API\v1\submissions;
+ 
+ use APP\components\forms\publication\CatalogEntryForm;
++use APP\components\forms\publication\ContributorForm;
+ use APP\components\forms\publication\MetadataForm;
+ use APP\components\forms\publication\PublicationLicenseForm;
+ use APP\components\forms\submission\AudienceForm;
+@@ -170,5 +171,14 @@
+         $submissionLocale = $submission->getData('locale');
+ 
+         return response()->json($this->getLocalizedForm($publicationLicenseForm, $submissionLocale, $locales), Response::HTTP_OK);
++    }
++
++    /**
++     * Get the form for adding or editing a contributor, using the
++     * press-specific form that offers the volume editor box for edited volumes.
++     */
++    protected function getContributorForm(string $url, array $locales, Submission $submission, Context $context): ContributorForm
++    {
++        return new ContributorForm($url, $locales, $submission, $context);
+     }
+ }
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+@@ -35,6 +35,7 @@
+ use Illuminate\Support\LazyCollection;
+ use PKP\affiliation\Affiliation;
+ use PKP\components\forms\FormComponent;
++use PKP\components\forms\publication\ContributorForm;
+ use PKP\components\forms\publication\PKPCitationsForm;
+ use PKP\components\forms\publication\PKPMetadataForm;
+ use PKP\components\forms\publication\PKPPublicationIdentifiersForm;
+@@ -117,6 +118,7 @@
+         'getPublicationIdentifierForm',
+         'getPublicationLicenseForm',
+         'getPublicationTitleAbstractForm',
++        'getPublicationContributorForm',
+         'getChangeLanguageMetadata'
+     ];
+ 
+@@ -320,6 +322,7 @@
+                 Route::get('metadata', $this->getPublicationMetadataForm(...))->name('submission.publication._components.metadata');
+                 Route::get('reference', $this->getPublicationReferenceForm(...))->name('submission.publication._components.reference');
+                 Route::get('titleAbstract', $this->getPublicationTitleAbstractForm(...))->name('submission.publication._components.titleAbstract');
++                Route::get('contributor', $this->getPublicationContributorForm(...))->name('submission.publication._components.contributor');
+                 Route::get('changeLanguageMetadata', $this->getChangeLanguageMetadata(...))->name('submission.publication._components.changeLanguageMetadata');
+             })->whereNumber(['submissionId', 'publicationId']);
+         });
+@@ -405,6 +408,7 @@
+                 'getPublicationIdentifierForm',
+                 'getPublicationLicenseForm',
+                 'getPublicationTitleAbstractForm',
++                'getPublicationContributorForm',
+                 'getChangeLanguageMetadata'
+             ]
+         )) {
+@@ -2145,6 +2149,34 @@
+         $titleAbstract = new TitleAbstractForm($data['publicationApiUrl'], $locales, $data['publication']);
+ 
+         return response()->json($this->getLocalizedForm($titleAbstract, $submissionLocale, $locales), Response::HTTP_OK);
++    }
++
++    /**
++     * Get the form to add or edit a contributor of the publication
++     */
++    protected function getPublicationContributorForm(Request $illuminateRequest): JsonResponse
++    {
++        $data = $this->getSubmissionAndPublicationData($illuminateRequest);
++
++        if (isset($data['error'])) {
++            return response()->json(['error' => $data['error']], $data['status']);
++        }
++
++        $submission = $data['submission']; /** @var Submission $submission */
++        $context = $data['context']; /** @var Context $context */
++        $locales = $this->getPublicationFormLocales($context, $submission);
++        $contributorForm = $this->getContributorForm($data['publicationApiUrl'] . '/contributors', $locales, $submission, $context);
++
++        return response()->json($this->getLocalizedForm($contributorForm, $submission->getData('locale'), $locales), Response::HTTP_OK);
++    }
++
++    /**
++     * Get the form for adding or editing a contributor. Applications may
++     * override this to supply their own form.
++     */
++    protected function getContributorForm(string $url, array $locales, Submission $submission, Context $context): ContributorForm
++    {
++        return new ContributorForm($url, $locales, $submission, $context);
+     }
+ 
+     /**
+--- a/lib/pkp/pages/dashboard/PKPDashboardHandler.php
++++ b/lib/pkp/pages/dashboard/PKPDashboardHandler.php
+@@ -22,7 +22,6 @@
+ use APP\handler\Handler;
+ use APP\template\TemplateManager;
+ use PKP\components\forms\decision\LogReviewerResponseForm;
+-use PKP\components\forms\publication\ContributorForm;
+ use PKP\controllers\grid\users\reviewer\PKPReviewerGridHandler;
+ use PKP\core\JSONMessage;
+ use PKP\core\PKPApplication;
+@@ -133,14 +132,6 @@
+ 
+         $filtersForm = $this->getSubmissionFiltersForm($userRoles, $context);
+ 
+-        // ContributorsForm
+-        $contributorForm = new ContributorForm(
+-            'emit',
+-            [],
+-            null,
+-            $context
+-        );
+-
+         $selectRevisionDecisionForm = new \PKP\components\forms\decision\SelectRevisionDecisionForm();
+         $selectRevisionRecommendationForm = new \PKP\components\forms\decision\SelectRevisionRecommendationForm();
+ 
+@@ -170,7 +161,6 @@
+                     'isReviewerSuggestionEnabled' => (bool)$context->getData('reviewerSuggestionEnabled'),
+                 ],
+                 'componentForms' => [
+-                    'contributorForm' => $contributorForm->getConfig(),
+                     'logResponseForm' => $logResponseForm->getConfig(),
+                 ]
+             ]
+--- a/lib/ui-library/src/managers/ContributorManager/contributorManagerStore.js
++++ b/lib/ui-library/src/managers/ContributorManager/contributorManagerStore.js
+@@ -1,11 +1,10 @@
+ import {defineComponentStore} from '@/utils/defineComponentStore';
+ 
+-import {computed} from 'vue';
++import {computed, watch} from 'vue';
+ import {useUrl} from '@/composables/useUrl';
+ import {useLocalize} from '@/composables/useLocalize';
+-import {useForm} from '@/composables/useForm';
++import {useFetch} from '@/composables/useFetch';
+ import {useDataChanged} from '@/composables/useDataChanged';
+-import {useDashboardPageStore} from '@/pages/dashboard/dashboardPageStore.js';
+ 
+ export const useContributorManagerStore = defineComponentStore(
+ 	'contributorManager',
+@@ -16,20 +15,37 @@
+ 			`submissions/${props.submission.id}/publications/__publicationId__`,
+ 		);
+ 
+-		const dashboardStore = useDashboardPageStore();
++		// The form depends on the submission, e.g. on the work type in OMP
++		const {apiUrl: contributorFormUrl} = useUrl(
++			computed(
++				() =>
++					`submissions/${props.submission.id}/publications/${props.publication.id}/_components/contributor`,
++			),
++		);
++		const {data: contributorForm, fetch: fetchContributorForm} =
++			useFetch(contributorFormUrl);
+ 
+-		const {form, setLocalesForSubmission} = useForm(
+-			dashboardStore.componentForms.contributorForm,
++		watch(
++			[
++				contributorFormUrl,
++				() => props.submission.workType,
++				() => props.canEdit,
++			],
++			() => {
++				if (props.canEdit) {
++					fetchContributorForm();
++				}
++			},
++			{immediate: true},
+ 		);
+ 
+-		setLocalesForSubmission(props.submission);
+-
+ 		const {triggerDataChange} = useDataChanged();
+ 
+ 		const contributorsListPanelProps = computed(() => {
+ 			return {
+-				canEditPublication: props.canEdit,
+-				form: form.value,
++				// Contributors can be edited once their form has arrived
++				canEditPublication: props.canEdit && !!contributorForm.value,
++				form: contributorForm.value ?? {},
+ 				id: 'contributors',
+ 				items: props.publication.authors,
+ 				title: t('publication.contributors'),
+```
+
+</details>
+
+The full diffs also drop that form from three Storybook mocks. OMP's adds `tests/classes/submission/ContributorFormTest.php`: the submissions API's form has the box for an Edited Volume and not for a Monograph. OJS's names the new component in the API description. OPS takes the lib parts alone.
+
+Always sending the box from OMP's dashboard and hiding it on screen by work type was turned down: it would be a second copy of the rule.
+
+What changes for others: the list shows at once, but "Add Contributor" and "Edit" appear when the form has arrived. A plugin that changes the form through `Form::config::before` now meets it in the API request, not in the dashboard page's.
+
+Look at a Monograph switched to Edited Volume with "Contributors" open: the box should come without a reload. Books whose page credits every contributor stay so until someone ticks the box.
+
+This is for 3.5 only; on `main` a contributor role replaced the box.
+
+Effort: medium, a new API route and the workflow's contributor list in all three apps.
+
 ## Evidence
 
 - Kept script:
