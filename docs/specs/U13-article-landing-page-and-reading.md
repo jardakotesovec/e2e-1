@@ -494,13 +494,20 @@ Top to bottom: <sup>j</sup>
       "All time" under it. "All time" widens it to every month from that
       January and then reads "Last 12 months", which narrows it back.
       <sup>l</sup>
-    - 17b. **What it counts.** It counts what the Statistics ›
-      "Articles" chart counts with "Files" pressed: each download or
-      reader opening of a main galley's file (Rule 10), a Word file's
-      included ([Statistics — usage](U64-usage-statistics.md), its Rules 1 and
-      10). Its table's "File Views" and "Total" leave a Word file out
+    - 17b. **What it counts.** It counts the downloads the Statistics ›
+      "Articles" chart ("Preprints" on a preprint server) counts with
+      "Files" pressed: each download or reader opening of a main galley's
+      file (Rule 10), a Word file's included
+      ([Statistics — usage](U64-usage-statistics.md), its Rules 1 and
+      10). It counts only those made on or after the day the article was
+      first published. Downloads made before that day, in an earlier
+      month or earlier in the same month, are left out, so an article
+      published today shows every month at 0 whatever was downloaded
+      before. The Statistics chart counts them, so for the same days its
+      "Files" line can read more than this chart. On the same page, the
+      table's "File Views" and "Total" leave a Word file out
       ⚠ [→ Statistics — usage A17](U64-usage-statistics.md#a17), so for
-      the same days the chart can read more than "File Views".
+      the same days this chart can read more than "File Views".
       <sup>l</sup>
     - 17c. **When counted downloads appear.** A download reaches the
       chart only once the usage statistics have processed its day: the
@@ -1400,6 +1407,13 @@ Left out of the scenarios above, by reason:
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
     "HTML") pressed on its preview opening the reader with no outdated
     notice, while an older published version's reader keeps it [incidental 2026-10-02]
+  - the "Downloads" chart leaving out downloads made before the
+    article was first published: an article published today whose
+    "PDF" downloads were counted in an earlier month and earlier in the
+    current month shows every month at 0, and one published months ago
+    leaves out the downloads before its publication day, while the
+    Journal Manager's Statistics › "Articles" ("Preprints") with
+    "Files" pressed counts them all (Rule 17b) [incidental 2026-12-21]
 - **Rarely met**:
   - a galley whose component was made a dependent one after the galley
     was built, which the page no longer lists (Rule 10; Settings
@@ -3105,6 +3119,28 @@ Live-probed 2026-12-02 (Side effects), OPS, two runs, signed out: a
 preprint seeded with three "PDF" and two "Word" downloads counted
 yesterday read "Downloads: 5 - Submitted 2026-12-02 - Posted 2024-03-05"
 on the home page, while Statistics › "Preprints" read "File Views" 3.
+Live-probed 2026-12-21 (Rules 17 to 17c; A17, A18), OJS and OPS `main`
+two runs each on scratch contexts seeded with dated downloads of the
+"PDF", OMP `main` the same chart on a scratch press: the timeline
+starts at the first version's `datePublished`, so the data handed to
+the page begins at the publication month (an item published
+2026-09-15: `{"2026":{"9":8,"10":0,"11":4,"12":2}}`) and the script
+fills the months from January. Items published that day read every
+month "Jan 2026" … "Dec 2026" at 0 though downloads were seeded for
+2026-11-11 and 2026-12-11; the item published 2026-09-15 read
+September 8 (the publication day's 1 and the 25th's 7, not the 5th's
+3) and August 0 (5 seeded); one published 2024-03-05 read February 2024
+at 0 (9 seeded) under "All time". Statistics › "Articles" / "Preprints",
+the manager, "Last 30 days": the items published that day each "File
+Views" 2, "Total" 2, and "Files" for 2026-12-11 counting them. "Word"
+in, a "Data Set" galley under "Additional Files" out: yesterday's 3
+"PDF", 2 "Word" and 4 "Data" downloads read 5 on the chart and on
+"Files", "File Views" 3. A row of counted downloads added after the
+first opening stayed off the chart on a reload and in a fresh browser
+until `admin` pressed "Delete Data Caches" (POST `admin/clearDataCache`,
+302); a Journal Manager at Administration's address got the
+access-denied page. Theme option "Do not display…" removed the section,
+its canvas and its script; bar and line each drew that chart.
 
 <a id="fn-m"></a>
 **m** — References: OJS `article_details.tpl` and OPS
@@ -3649,7 +3685,13 @@ galley list with `h2.pkp_screen_reader` `submission.downloads`
 role, label or fallback content. Live-probed 2026-10-27, OJS `main` and
 `stable-3_5_0` and OPS `main`, PKP's default test data with the theme
 set to bar: the page's accessibility tree read two consecutive level-2
-headings "Downloads" before the galley links, and no node for the chart.
+headings "Downloads" before the galley links, and between them one
+unnamed `Canvas` node with nothing under it. Live-probed 2026-12-21,
+OJS and OPS `main` (OMP's book page alike), two runs, line and bar: the
+same two headings with only that node (in the tree, no name, no
+children) between them on an item with no references; on one with two
+references "References" and its paragraphs stood between the two
+headings.
 
 <a id="fn-f-a18"></a>
 **f-a18** — Note l: `ThemePlugin::downloadStatsCacheMiss()` passes the
@@ -3670,6 +3712,15 @@ scenario 7's months check at both tries, the chart's month labels empty
 where "Jan 2026" to "Dec 2026" were expected; every run of 2026-11-30
 passed it. The same day on a freshly reset OPS install, the preprint
 published that day showed the same empty chart (no labels).
+Live-probed 2026-12-21, OJS `main` two runs: an article dated
+2027-01-15 and published into a published issue showed "Downloads"
+over an empty frame, no month labels, its data `[]`, while Statistics ›
+"Articles" counted its two seeded downloads ("File Views" 2). On OPS
+the same seed leaves the preprint scheduled and its page answers "404
+Not Found" to a visitor, hence the entry's journal-only later-month
+clause. Items published that day read "Jan 2026" … "Dec 2026" at 0 on
+OJS, OPS and OMP. The 1st-of-month case was not read again (not a 1st;
+next readable 2027-01-01).
 Issue report: [pkp-e2e#1134](https://github.com/pkp/e2e/issues/1134) ([docs/issues/U13-A18-downloads-chart-empty-on-first-of-month.md](../issues/U13-A18-downloads-chart-empty-on-first-of-month.md)).
 
 <a id="fn-f-a19"></a>
