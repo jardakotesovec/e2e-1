@@ -8,7 +8,7 @@
 //         scheduled, and that issue published)
 //   6-7   signed out: "Current" (Vol. 1 No. 2 (2014); 3.5: that issue by
 //         its address, since step 5 made Vol. 2 No. 1 current) and the listed link
-//   8-10  dbarnes: "Back Issues" › "Items", "Edit" › "Table of Contents",
+//   8-13  dbarnes: "Back Issues" › "Items", "Edit" › "Table of Contents",
 //         "Remove" › "OK"; then the issue's page, version 1's page, the
 //         article's "Versions" and the workflow's status
 // Neighbour (`neighbour` as the argument; fix in and out): the dataset's
@@ -16,12 +16,18 @@
 // must stay listed; submission 1's version 1.1 published INTO the issue
 // ("Assign To Current/Back Issue") must stay listed under its title, and
 // "Remove" on it must take the article out of the issue.
+// Neighbour (`unpublish` as the argument; fix in and out): the case pkp/ojs#5713
+// fixed. dbarnes unpublishes "Vol. 1 No. 2 (2014)" ("Unpublish Issue" › "OK"),
+// which moves submission 1's current version onto its unpublished 1.1; the
+// issue, now under "Future Issues", must still read "Items" 2 and list both
+// articles in its "Table of Contents".
 // Reset first: npm run fleet-prep -- --feature <feature> --dataset <n> --reset
-// Run: PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/issues/issue-lists-version-published-outside-it/walk.js [neighbour]
+// Run: PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js ojs shared/playwright/checks/issues/issue-lists-version-published-outside-it/walk.js [neighbour | unpublish]
 const {forEachApp, launch, signIn, signOut, screen, shot, record, idle} = require('../../../probe');
 const L = require('./lib');
 
 const NEIGHBOUR = process.argv.includes('neighbour');
+const UNPUBLISH = process.argv.includes('unpublish');
 const NEW_TITLE = 'The Signalling Theory Dividends Version 2';
 const OLD_TITLE = 'Signalling Theory Dividends';
 
@@ -33,6 +39,22 @@ forEachApp(async (app) => {
     // 3.5 publishes another issue in steps 3-5, so Vol. 1 No. 2 is read from "Archives" by its address.
     const ISSUE_TAIL = line === 'stable-3_5_0' ? 'issue/view/1' : 'issue/current';
     const log = (k, v) => console.log(`[fact] ${k}: ${JSON.stringify(v)}`);
+    if (UNPUBLISH) {
+        const f = {line};
+        const {page, close} = await launch(app);
+        try {
+            await signIn(page, 'dbarnes');
+            f.before = await L.openToc(page, app).then((t) => ({items: t.items, outline: t.outline}));
+            f.unpublish = await L.unpublishIssue(page, app);
+            f.after = await L.futureToc(page, app, L.ISSUE).catch((e) => ({error: L.flat(e.message, 300)}));
+            record('unpublish-toc', await screen(page));
+        } finally {
+            record('unpublish', f);
+            log('unpublish', f);
+            await close();
+        }
+        return;
+    }
     try {
         // Steps 1-5.
         {

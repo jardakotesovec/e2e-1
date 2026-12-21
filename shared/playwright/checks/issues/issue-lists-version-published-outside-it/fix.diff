@@ -1,17 +1,25 @@
 --- a/classes/issue/Issue.php
 +++ b/classes/issue/Issue.php
-@@ -656,7 +656,7 @@
+@@ -661,6 +661,8 @@ class Issue extends \PKP\core\DataObject
+      * Counts the status of the publication assigned to this issue, not of the submission's
+      * current publication: those differ whenever a submission has a newer, unpublished
+      * draft, and unpublishing an issue moves the current publication onto such a draft.
++     * Only the submissions the issue lists are counted: one whose current publication
++     * was published outside the issue is not.
+      */
+     public function getNumArticles(): int
      {
-         return Repo::submission()->getCollector()
-             ->filterByContextIds([$this->getData('journalId')])
--            ->filterByIssueIds([$this->getId()])
+@@ -670,6 +672,7 @@ class Issue extends \PKP\core\DataObject
+                 [$this->getId()],
+                 [PKPPublication::STATUS_SCHEDULED, PKPPublication::STATUS_PUBLISHED]
+             )
 +            ->filterByListedInIssueIds([$this->getId()])
-             ->filterByCurrentPublicationStatus([PKPPublication::STATUS_SCHEDULED, PKPPublication::STATUS_PUBLISHED])
+             ->filterByStatus([Submission::STATUS_QUEUED, Submission::STATUS_SCHEDULED, Submission::STATUS_PUBLISHED])
              ->getCount();
      }
 --- a/classes/issue/maps/Schema.php
 +++ b/classes/issue/maps/Schema.php
-@@ -113,7 +113,7 @@
+@@ -113,7 +113,7 @@ class Schema extends \PKP\core\maps\Schema
                      $submissions = Repo::submission()
                          ->getCollector()
                          ->filterByContextIds([$issue->getJournalId()])
@@ -22,7 +30,7 @@
                      foreach ($submissions as $submission) {
 --- a/classes/section/DAO.php
 +++ b/classes/section/DAO.php
-@@ -77,7 +77,7 @@
+@@ -77,7 +77,7 @@ class DAO extends \PKP\section\DAO
  
              $submissionsCollector = Repo::submission()->getCollector()
                  ->filterByContextIds([$issue->getJournalId()])
@@ -33,21 +41,18 @@
              // Extend the submissions query to fetch the list of section IDs instead
 --- a/classes/submission/Collector.php
 +++ b/classes/submission/Collector.php
-@@ -23,6 +23,7 @@
- class Collector extends \PKP\submission\Collector
+@@ -24,6 +24,7 @@ class Collector extends \PKP\submission\Collector
  {
      public ?array $issueIds = null;
+     public ?array $issuePublicationStatuses = null;
 +    public ?array $listedInIssueIds = null;
      public ?array $sectionIds = null;
      protected ?bool $latestPublished = null;
  
-@@ -37,6 +38,20 @@
-     public function filterByIssueIds(array $issueIds): self
-     {
-         $this->issueIds = $issueIds;
-+        return $this;
-+    }
-+
+@@ -47,6 +48,20 @@ class Collector extends \PKP\submission\Collector
+         return $this;
+     }
+ 
 +    /**
 +     * Limit results to submissions an issue lists: the current publication is
 +     * assigned to one of these issues, or a version is scheduled in one of them.
@@ -59,10 +64,13 @@
 +    public function filterByListedInIssueIds(array $issueIds): self
 +    {
 +        $this->listedInIssueIds = $issueIds;
-         return $this;
-     }
- 
-@@ -76,6 +91,21 @@
++        return $this;
++    }
++
+     /**
+      * Limit results to submissions assigned to these sections
+      */
+@@ -87,6 +102,21 @@ class Collector extends \PKP\submission\Collector
              });
          }
  
@@ -86,7 +94,7 @@
              $q->whereIn('s.submission_id', function ($query) {
 --- a/classes/submission/Repository.php
 +++ b/classes/submission/Repository.php
-@@ -31,7 +31,7 @@
+@@ -31,7 +31,7 @@ class Repository extends \PKP\submission\Repository
      {
          $submissions = $this->getCollector()
              ->filterByContextIds([$contextId])
@@ -97,7 +105,7 @@
              ->getMany();
 --- a/pages/issue/IssueHandler.php
 +++ b/pages/issue/IssueHandler.php
-@@ -376,7 +376,7 @@
+@@ -387,7 +387,7 @@ class IssueHandler extends Handler
  
          $issueSubmissions = Repo::submission()->getCollector()
              ->filterByContextIds([$issue->getJournalId()])
@@ -108,7 +116,7 @@
  
 --- a/plugins/generic/datacite/filter/DataciteXmlFilter.php
 +++ b/plugins/generic/datacite/filter/DataciteXmlFilter.php
-@@ -803,7 +803,7 @@
+@@ -808,7 +808,7 @@ class DataciteXmlFilter extends \PKP\plugins\importexport\native\filter\NativeEx
                  $submissions = Repo::submission()
                      ->getCollector()
                      ->filterByContextIds([$issue->getJournalId()])
@@ -117,7 +125,7 @@
                      ->getMany();
  
                  foreach ($submissions as $relatedArticle) {
-@@ -1300,7 +1300,7 @@
+@@ -1310,7 +1310,7 @@ class DataciteXmlFilter extends \PKP\plugins\importexport\native\filter\NativeEx
          $submissions = Repo::submission()
              ->getCollector()
              ->filterByContextIds([$issue->getJournalId()])
@@ -128,7 +136,7 @@
          $toc = '';
 --- a/plugins/generic/webFeed/WebFeedGatewayPlugin.php
 +++ b/plugins/generic/webFeed/WebFeedGatewayPlugin.php
-@@ -87,7 +87,7 @@
+@@ -87,7 +87,7 @@ class WebFeedGatewayPlugin extends GatewayPlugin
          // If the plugin is configured to display only the latest issue, so we filter by it and apply the needed changes to the query
          if (WebFeedPlugin::hasIssues() && $displayItems === 'issue') {
              $issue = Repo::issue()->getCurrent($context->getId(), true);

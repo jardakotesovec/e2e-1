@@ -1352,8 +1352,8 @@ settles them on spec review.
 | [A13](#a13) | A journal's "Archives" lists its issues in no set order until a manager orders "Back Issues" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A14](#a14) | A galley address that names no galley of the issue fails with an empty page | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A16](#a16) | With only "Description" changed on "Issue Data", another tab opens without the unsaved-change question | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A17](#a17) | An article whose newer version was published with "Don't Assign To An Issue" stays listed in the issue, under the newer title, linking to a page that names no issue | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A18](#a18) | On such an article, "Remove" leaves it in the issue and unpublishes its earlier version, the one the issue published | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A17](#a17) | An article whose newer version was published with "Don't Assign To An Issue" stays listed in the issue, under the newer title, linking to a page that names no issue | 🐞 | medium | issues (claude), 2026-12-21 — re-verified |
+| [A18](#a18) | On such an article, "Remove" leaves it in the issue and unpublishes its earlier version, the one the issue published | 🐞 | medium | issues (claude), 2026-12-21 — re-verified |
 | [A19](#a19) | Saving an issue's "Issue Data" drops it below the other issues published the same day on "Back Issues" | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A21](#a21) | An issue's saved section order changes when a manager reorders the journal's sections | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A23](#a23) | Ordering "Back Issues" drops the current issue to the bottom on PostgreSQL; a new issue lands in a different place on each database | 🐞 | medium | @beaug, 2026-12-10; issues (claude), 2026-11-17 — re-verified |
@@ -1563,7 +1563,7 @@ how it happens. "Unpublish" on the newer version makes the earlier
 version current again, and the issue lists it under its own title. The
 issue should list the version that is in it, or drop the article. One
 cause with A18.
-Basis: probe, 2026-10-02. <sup>f-a17</sup>
+Basis: probe, 2026-10-02; issue report walk, 2026-12-21. <sup>f-a17</sup>
 
 <a id="a18"></a>
 **A18 — "Remove" unpublishes the older version and leaves the article in the issue** · 🐞 · medium.
@@ -1576,8 +1576,7 @@ drops out of the article's "Versions" list, while the article's page and
 its workflow still read "Published". Nothing tells the editor. The
 editor can publish that version again from the workflow, if they notice.
 One cause with A17.
-Basis: probe, 2026-10-02. <sup>f-a18</sup>
-Report: refresh owed — pkp/ojs#5713 (pkp/pkp-lib#13093) makes `Issue::getNumArticles()` count the articles with a scheduled or published version in the issue, declined ones left out, through `APP\submission\Collector::filterByIssueIds()`'s new second argument: after "Remove" "Items" drops from 2 to 1 while the tab and the issue's page keep the article (the report's step 10 Observed "Items still reads 2", its Cause on `getNumArticles()` and `filterByIssueIds()`) (2026-12-17)
+Basis: probe, 2026-10-02; issue report walk, 2026-12-21. <sup>f-a18</sup>
 
 <a id="a19"></a>
 **A19 — Saving an issue's "Issue Data" drops it below the other issues published the same day on "Back Issues"** · 🐞 · low.

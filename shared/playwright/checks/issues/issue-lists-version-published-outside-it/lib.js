@@ -138,4 +138,30 @@ async function workflowStatus(page, app, submissionId) {
     return flat(await pub.leftControls().innerText().catch(() => null), 200);
 }
 
-module.exports = {T, sleep, flat, rel, ISSUE, FUTURE, frameFor, openNewestVersion, publishShown, readIssuePage, readArticlePage, backIssueItems, openToc, removeFromToc, workflowStatus};
+/**
+ * Issues › "Back Issues" › the issue › "Unpublish Issue" › "OK" (copied from
+ * future-issue-schedule-only-publishes-now/lib.js).
+ */
+async function unpublishIssue(page, app, name = ISSUE) {
+    const {IssuesAdmin, ISSUES_TEXT, ISSUES_REQUEST} = require('../../../pages/IssuesPages.js');
+    const issues = new IssuesAdmin(page, app.contextPath);
+    await issues.goto('Back Issues');
+    const q = await issues.openQuestion('Back Issues', name, 'Unpublish Issue', ISSUES_TEXT.unpublishQuestion);
+    const question = flat(await q.innerText(), 200);
+    const r = await issues.answer(q, 'OK', ISSUES_REQUEST.unpublish);
+    await idle(page).catch(() => {});
+    return {question, status: r ? r.status() : null};
+}
+
+/** A "Future Issues" row's "Items" and its "Edit" › "Table of Contents" outline. */
+async function futureToc(page, app, name) {
+    const {IssuesAdmin} = require('../../../pages/IssuesPages.js');
+    const admin = new IssuesAdmin(page, app.contextPath);
+    await admin.goto('Future Issues');
+    const items = flat(await admin.items('Future Issues', name).innerText());
+    const win = await admin.openManagement('Future Issues', name);
+    await win.openTab('Table of Contents');
+    return {items, outline: await win.tocOutline()};
+}
+
+module.exports = {T, sleep, flat, rel, ISSUE, FUTURE, frameFor, openNewestVersion, publishShown, readIssuePage, readArticlePage, backIssueItems, openToc, removeFromToc, workflowStatus, unpublishIssue, futureToc};
