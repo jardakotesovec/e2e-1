@@ -1185,7 +1185,7 @@ trips.
   between tests loses the race with that last request. Test-side, no
   app code involved. Cure: a `cy.logout()` at the end of the "disabled"
   test (or first in "enabled"). Added to pkp/omp#2678 at the
-  maintainer's word (`4209060`, 2026-12-21); once it merges, a red of this
+  maintainer's word (`7000bc8`, 2026-12-21); once it merges, a red of this
   test on OMP 3.3 is a new cause.
 
 - **OJS U13 S2's JATS galley body text not shown in 30 s** (OJS, once,
