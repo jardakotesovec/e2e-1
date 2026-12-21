@@ -10,6 +10,7 @@ python3 -I pocheck.py <repo dir> <base sha> <head sha> <label>   # writes $OUT/<
 python3 -I vsen.py <repo dir> <head sha> <label>                 # an edit that drops a link or a placeholder the English string has
 python3 -I textdiff.py <label> …                                 # the visible text an edit changes
 python3 -I vsen_skeleton.py <repo dir> <head sha> <label>       # each changed string's tag structure against the English one
+PREV=<earlier round's OUT> python3 -I rounddiff.py <label> …     # each edit between two rounds' heads, as [[old=>new]] spans
 ```
 
 `pocheck.py` parses every `.po` file at the head and, for each string
@@ -24,3 +25,8 @@ Round 1, 2026-12-21: no changed string left malformed, no msgid
 changed, one link lost (fr_CA `installer.upgradeInstructions`, said in
 the PR). On OJS `main` the tip has 206 flagged strings and the head 54,
 53 of them the CLI usage text.
+
+Round 3, 2026-12-21: `rounddiff.py` against round 2's output: 69
+distinct edits, each inside an `href` (a broken placeholder in a link's
+target now the English string's); each repaired target checked to be one
+of the English string's `href`s.
