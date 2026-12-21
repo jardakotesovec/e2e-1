@@ -8,7 +8,9 @@
  * publication format, "oai:{repository identifier}:publicationFormat/{n}",
  * Dublin Core the only format, the press and its series its sets). The
  * {OMP} bullets ride inline: S1's two records of a book with two formats
- * and none for a book with no format (OMP1); S5's series' set. The {OMP OPS}
+ * and none for a book with no format (OMP1); S5's series' set, its other
+ * press's path and its series' deleted record (the guards of the retired
+ * OMP3 and OMP9). The {OMP OPS}
  * and {OJS OMP} bullets ride too: S1's book without an abstract (the guard
  * of the retired OMP4), S3's empty press (the guard of the retired A1).
  * S4's "Nothing to list" is {OPS} (on a press, S3's empty press). S7 has no
@@ -27,7 +29,7 @@
  * presses, each path the test's unique tag (plus a letter), one language,
  * with throwaway accounts (the username twice as password): an Author "Ada
  * Author" who submits every book, a Press Manager in S1 (the emptied
- * abstract) and S3; S6's Site Administrator is `admin`. Books are published by the submission scenario
+ * abstract), S3 and S5 (the unpublishes); S6's Site Administrator is `admin`. Books are published by the submission scenario
  * (`published`, no `datePublished`), so every datestamp and "Date" is
  * today, UTC; each book a record is read of carries a format through
  * `publicationFormats[]` (`{name: 'PDF', file: 'article.pdf'}`, S1's
@@ -39,7 +41,7 @@
  * "Tidal Patterns" in it (`series`). S6 passes `restrictSiteAccess` and seeds the press's `country`
  * and `acronym`, so the Hosted Presses "Edit" window saves without a
  * Country picked on screen; the emptied abstract and its publish (S1), the
- * unpublish and second publish (S3) and the Hosted Presses window (S6) are
+ * unpublish and second publish (S3), S5's two unpublishes and the Hosted Presses window (S6) are
  * the screens'.
  *
  * Reading: the visitor is the fixture `page` (no user: signed out). The OAI
@@ -664,14 +666,17 @@ test.describe('OAI-PMH', () => {
         await expect(view.errorHeading()).toHaveCount(0);
     });
 
-    test('S5: Asking by set and by date', async ({ompApi, page, baseURL}, testInfo) => {
+    test('S5: Asking by set and by date', async ({asUser, ompApi, page, baseURL}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag(5, testInfo);
         const coast = `${tag}:coast`;
-        await seedPress(ompApi, tag, {series: [{path: 'coast', title: 'Coastal Studies'}]});
-        await seedPublishedBook(ompApi, tag, 'Tidal Patterns', {series: 'coast'});
-        await seedPublishedBook(ompApi, tag, 'Hill Review');
+        await seedPress(ompApi, tag, {manager: true, series: [{path: 'coast', title: 'Coastal Studies'}]});
+        const tidal = await seedPublishedBook(ompApi, tag, 'Tidal Patterns', {series: 'coast'});
+        const hill = await seedPublishedBook(ompApi, tag, 'Hill Review');
         const oai = new OaiRepository(String(baseURL), tag);
+        const site = new OaiRepository(String(baseURL), SITE_PATH);
+        const first = new OaiRepository(String(baseURL), 'publicknowledge');
         const view = new OaiView(page);
         const today = utcDate();
         const tomorrow = utcDate(1);
@@ -724,6 +729,17 @@ test.describe('OAI-PMH', () => {
         await none({set: 'nosuchset'}, 'set=nosuchset');
         await none({set: `${tag}:nosuch`}, `set=${tag}:nosuch`);
 
+        // Another press's path: the scratch press asked for the install's
+        // first press's set, and the first press for the scratch press's set;
+        // the site-wide address asked for `set=nosuchset`. The site-wide
+        // press's set is the control (Rules 8, 16).
+        await none({set: 'publicknowledge'}, 'set=publicknowledge at the scratch press');
+        expectRefusal(await first.listRecords({set: tag}), 'noRecordsMatch', M.noRecords, `set=${tag} at publicknowledge`);
+        expectRefusal(await site.listRecords({set: 'nosuchset'}), 'noRecordsMatch', M.noRecords, 'set=nosuchset site-wide');
+        const siteSet = await site.listAll('ListRecords', {set: tag});
+        expect(siteSet.error).toBeNull();
+        expect(liveTitles(siteSet)).toEqual(both);
+
         // `from` (Rules 4b, 9).
         expect(liveTitles(await list({set: tag, from: today}))).toEqual(both);
         await none({set: tag, from: tomorrow}, 'from tomorrow');
@@ -759,6 +775,29 @@ test.describe('OAI-PMH', () => {
 
         // Control: a date written right lists both (Rule 9).
         expect(liveTitles(await list({set: tag, from: '2000-01-01'}))).toEqual(both);
+
+        // A series' deleted record in the press's set: the Press Manager
+        // unpublishes "Tidal Patterns" (in "Coastal Studies"), then "Hill
+        // Review" (in no series); the press's set, at its address and the
+        // site-wide one, lists both as deleted records under their
+        // identifiers and sets, and with `from` tomorrow nothing (Rules 4,
+        // 4b, 7d, 8, 9d).
+        const manager = await actorPage(asUser, `${tag}mg`);
+        for (const book of [tidal, hill]) {
+            await openPublishedBook(manager, tag, book.submissionId);
+            await unpublishFromWorkflow(manager);
+        }
+        for (const [where, repo] of [['press', oai], ['site-wide', site]]) {
+            const gone = await repo.listAll('ListRecords', {set: tag});
+            expect(gone.error, `${where}: the press's set`).toBeNull();
+            expect(sorted(gone.headers.map((h) => h.identifier)), `${where}: the press's set`).toEqual(sorted([tidalId, hillId]));
+            for (const [id, sets] of [[tidalId, [coast]], [hillId, [tag]]]) {
+                const record = /** @type {any} */ (recordOf(gone, id));
+                expect(record && record.header.deleted, `${where}: ${id} deleted`).toBe(true);
+                expect(record && record.header.setSpecs, `${where}: ${id}'s set`).toEqual(sets);
+            }
+            expectRefusal(await repo.listRecords({set: tag, from: utcDate(1)}), 'noRecordsMatch', M.noRecords, `${where}: from tomorrow`);
+        }
     });
 
     test('S6: A journal closed to visitors, or taken off the site', async ({asUser, ompApi, page, baseURL}, testInfo) => {

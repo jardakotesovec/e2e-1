@@ -933,7 +933,8 @@ footnote. <sup>s</sup>
    of the application), where the articles "Plus Tides", in "Plus Notes",
    "Zero Tides", in "Zero Notes", and "Bare Tides", in "Bare Notes", are
    published and "Lost Tides", in "Plus Notes", was published and then
-   unpublished.
+   unpublished; {OMP} the scratch press's Press Manager, signed in in
+   another window, for the last bullet.
 
    - **Sections named by their number** {OJS OPS}: open
      {address of Odd Notes}/oai?verb=ListSets ({address of Odd Notes}
@@ -988,6 +989,13 @@ footnote. <sup>s</sup>
      answers "noRecordsMatch", "No matching records in this repository";
      {OMP} so does `set={press path}:nosuch`, a series the press does
      not have (Rules 4b, 8).
+   - **Another press's set** {OMP}: at the press's address,
+     `set=publicknowledge`, the install's first press's path, answers
+     "No matching records in this repository", and so does
+     `set={press path}` at the first press's address,
+     {site address}/index.php/publicknowledge/oai; at the site-wide
+     address, `set=nosuchset` answers the same, and `set={press path}`
+     lists "Tidal Patterns" and "Hill Review" (Rules 8, 16).
    - **`from`**: with the journal's set and `&from=` today's date
      written YYYY-MM-DD it lists both; with tomorrow's date, "No
      matching records in this repository" (Rules 4b, 9).
@@ -1011,7 +1019,16 @@ footnote. <sup>s</sup>
      9; the table "Errors").
    - **Control**: with the journal's set and `from=2000-01-01` it lists
      both: only the way the dates were written was refused (Rule 9).
-     <sup>s</sup>
+   - **A series' deleted record in the press's set** {OMP}: the Press
+     Manager opens "Tidal Patterns" in its workflow and unpublishes it, as
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
+     scenario 3 does, then "Hill Review" the same way. The press's set, at
+     the press's address and the site-wide one, lists both as deleted
+     records under their identifiers, "This record has been deleted.",
+     the header of "Tidal Patterns" with the "setSpec"
+     "{press path}:coast" and that of "Hill Review" with the press's
+     path; with `&from=` tomorrow's date, "No matching records in this
+     repository" (Rules 4, 4b, 7d, 8, 9d). <sup>s</sup>
 
 6. **A journal closed to visitors, or taken off the site** {OJS OMP OPS}
 
@@ -1309,16 +1326,6 @@ Left out of the scenarios above, by reason:
     app's start in its middle, answering "Identifier is not in a valid
     format" on a press and a preprint server, as a journal does
     {OMP OPS} (once fixed) [report 2026-10-01]
-  - the rest of the guard for OMP3, retired: a press asked at its own
-    address for another press's path as `set`, the install's first press
-    beside the scratch one, and the site-wide address asked for
-    `set=nosuchset`, each answering "No matching records in this
-    repository" {OMP} (Rule 8; scenario 5 reads an unknown path and an
-    unknown series at the press's address) [report 2026-10-01]
-  - the guard for OMP9, retired: a press's set, at its address and the
-    site-wide one, listing the deleted record of a book in a series once
-    the book is unpublished, beside that of a book in no series, and
-    leaving both out with `from` tomorrow {OMP} (Rules 8, 9d) [report 2026-12-16]
   - the guard for A3 (issue report
     `docs/issues/U19-A3-oai-impossible-date-accepted.md`): ListRecords and
     ListIdentifiers given a `from` or `until` that is not in the calendar
@@ -1552,6 +1559,7 @@ too: `from=2030-02-30` is answered like a real date in 2030. A date
 written in the wrong shape, such as "30-02-2030", is refused as it
 should be. Both requests do this on every install, with no setup.
 Basis: probe, 2026-10-01. <sup>f-a3</sup>
+Report: refresh owed — the report's link to U19-A2 is dead: that report was deleted when pkp/ojs#6266, pkp/omp#2667 and pkp/ops#1594 merged (2026-12-21, pkp/pkp-lib#13903); pkp-e2e#300 is its issue. The classes the report rests on (lib/pkp `classes/oai/OAI.php`) did not move (2026-12-21)
 
 <a id="a4"></a>
 **A4 — The browser view of the last part of a long OAI-PMH list says "There are more results." and offers a "Resume" that is refused** · 🐞 · low.
@@ -1738,6 +1746,7 @@ usual. Every request name and every argument is affected, at a
 journal's, press's or preprint server's own OAI-PMH address and at the
 site-wide one.
 Basis: probe, 2026-10-01. <sup>f-a16</sup>
+Report: refresh owed — the report's link to U19-OPS1 is dead: that report was deleted when pkp/ops#1594 merged (2026-12-21, pkp/pkp-lib#13903); pkp-e2e#252 is its issue. The classes the report rests on (lib/pkp `classes/oai/OAI.php`) did not move (2026-12-21)
 
 <a id="a17"></a>
 **A17 — OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format"** {OMP OPS} · 🐞 · low.
@@ -1775,6 +1784,7 @@ until 3.3; editing a published version is new with 3.5 and has never
 moved it. A journal's datestamp moves in both cases, because a journal's
 records also take the date of the published version.
 Basis: probe, 2026-10-01. <sup>f-a18</sup>
+Report: refresh owed — pkp/omp#2667 (`23029face0`) and pkp/ops#1594 (`17927c3c95`), merged 2026-12-21 for pkp/pkp-lib#13903, rewrite the `from` and `until` filters of `OAIDAO::_getRecordsRecordSetQuery()` in `classes/oai/omp/OAIDAO.php` and `classes/oai/ops/OAIDAO.php` (`where` to the second, `until` below the next second; OPS's `a.last-modified` gone): the report's two diff excerpts quote the old `whereDate` lines, and its OPS remarks (the `until` list a server error, report U19-OPS1, the diff carrying that fix) no longer hold. `fix-omp.diff` and `fix-ops.diff` are rebased onto the merge (the same `GREATEST`/`COALESCE`, the merged comparisons kept) and walked 2026-12-21 on omp `23029face`, ops `17927c3c95` (dataset 1, PostgreSQL: each step moved the datestamp, `from` today listed the record, `until` yesterday left it out, on both); the U19-OPS1 link is dead (2026-12-21)
 
 <a id="a19"></a>
 **A19 — An OAI set left behind by a changed section abbreviation or a deleted section is listed but lists nothing** {OJS OPS} · 🐞 · medium.
