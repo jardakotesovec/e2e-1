@@ -1,0 +1,25 @@
+# pkp-lib#14083: the HTML in the translations
+
+A static read of the `.po` files the issue's 16 PRs change, run in a
+checkout that has fetched each PR's head (`git fetch <remote>
+pull/<n>/head:pr-<n>`); nothing is driven.
+
+```sh
+export OUT=/tmp/pkp-lib-14083; mkdir -p $OUT
+python3 -I pocheck.py <repo dir> <base sha> <head sha> <label>   # writes $OUT/<label>.json, prints counts
+python3 -I vsen.py <repo dir> <head sha> <label>                 # an edit that drops a link or a placeholder the English string has
+python3 -I textdiff.py <label> …                                 # the visible text an edit changes
+```
+
+`pocheck.py` parses every `.po` file at the head and, for each string
+the PR changes, records the markup errors before and after (unclosed or
+stray tags, spaces inside tags, broken quotes), the visible text with the
+tags stripped, the `{$…}` placeholders and the `href`/`src` values. A
+string the PR leaves alone is listed under `remaining` when it still
+shows a markup error. `plugins.importexport.native.cliUsage` (command
+line text with `<article>` as a placeholder) is a false positive.
+
+Round 1, 2026-12-21: no changed string left malformed, no msgid
+changed, one link lost (fr_CA `installer.upgradeInstructions`, said in
+the PR). On OJS `main` the tip has 206 flagged strings and the head 54,
+53 of them the CLI usage text.
