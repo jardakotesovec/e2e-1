@@ -1,15 +1,19 @@
-// Issue report docs/issues/U13-OJS18-rtl-toc-page-range-order.md (U13 OJS18): in Arabic a page range typed
+// Issue report docs/issues/U13-OJS18-rtl-toc-page-range-order.md (U13 OJS18): in Hebrew and Arabic a page range typed
 // with a hyphen ("71-98") reads left to right in an issue's table of contents. OJS, on PKP's default test
 // dataset (a dataset fleet, harness.md "Dataset fleets"), journal `publicknowledge`, whose article 1 has the
 // pages 71-98. The kit builds nothing; every step is a screen. Helpers: ./lib.js.
 //
 //   P1 admin: "Install Locale": Arabic, Hebrew, Persian    P2 rvaca: "UI" ticked on each
-//   1 signed out: the current issue in Arabic (then Hebrew, Persian, English): the range as drawn
+//   1 signed out: the current issue in Hebrew and Arabic (then Persian, English): the range as drawn
+//     Expected: "98-71" in Hebrew and Arabic. Persian and English stay "71-98", the fix in or out.
 //
 // Modes, each run alone after the steps:
-//   neighbour  read-only: the issue page in the four languages, the home page and a search in Arabic
+//   neighbour  read-only: the issue page in the four languages, the home page and a search in Hebrew and Arabic
 //   endash     dbarnes gives article 17 the pages 99–120 (en dash): the issue page in the four languages, and the
 //              generated JATS of articles 1 (hyphen) and 17 (en dash)
+//   reversed   dbarnes gives article 17 the pages 120-99 (hyphen, the numbers typed in reverse): the issue page in the
+//              four languages, the generated JATS and the article page's Google Scholar tags
+//   again      read-only, after reversed: the issue page in the four languages once more
 //   cite       after endash: rvaca turns on the "Citation Style Language" plugin: "How to Cite", the RIS and the BibTeX
 //              of both articles
 //   sheet      rvaca uploads a "Journal style sheet" with the fix's rule, for Arabic and Hebrew
@@ -24,12 +28,12 @@
 const {forEachApp, launch, signIn, signOut, shot, record, serverLog} = require('../../../probe');
 const L = require('./lib');
 
-const MODE = ['neighbour', 'endash', 'cite', 'sheets', 'sheet', 'eidos'].find((m) => process.argv.includes(m)) || 'steps';
+const MODE = ['neighbour', 'endash', 'reversed', 'again', 'cite', 'sheets', 'sheet', 'eidos'].find((m) => process.argv.includes(m)) || 'steps';
 const LANGS = ['ar', 'he', 'fa', 'en'];
 const ISSUE_PAGE = '/issue/current';
 const ISSUE = 'Vol. 1 No. 2 (2014)';
-const SHEET = '.obj_article_summary .pages:lang(ar)::before,\n.obj_article_summary .pages:lang(he)::before {\n\tcontent: "\\061C";\n}\n';
-const EIDOS_RULE = '.metadata-block-id-pages .metadata-block-content:lang(ar)::before {\n\tcontent: "\\061C";\n}\n';
+const SHEET = '.obj_article_summary .pages:lang(he)::before,\n.obj_article_summary .pages:lang(ar)::before {\n\tcontent: "\\061C";\n}\n';
+const EIDOS_RULE = '.metadata-block-id-pages .metadata-block-content:lang(he)::before,\n.metadata-block-id-pages .metadata-block-content:lang(ar)::before {\n\tcontent: "\\061C";\n}\n';
 const PLACE = `@media (min-width: 768px) {
 	body[dir="rtl"] .obj_article_summary { padding-left: 0; }
 	body[dir="rtl"] .obj_article_summary .authors { padding-right: 0; padding-left: 5em; }
@@ -98,34 +102,43 @@ forEachApp(async (app) => {
         } else if (MODE === 'neighbour') {
             await readIssue('nb');
             for (const [name, p] of [['home', ''], ['search', '/search?query=signalling']]) {
-                await step(`nb ${name} ar`, async () => {
-                    const status = await L.openPublic(page, app, 'ar', p);
-                    const r = await L.readSummaries(page);
-                    await shot(page, `ojs18-nb-${name}-ar`);
-                    return {status, summaries: r.summaries};
-                });
+                for (const lang of ['he', 'ar']) {
+                    await step(`nb ${name} ${lang}`, async () => {
+                        const status = await L.openPublic(page, app, lang, p);
+                        const r = await L.readSummaries(page);
+                        await shot(page, `ojs18-nb-${name}-${lang}`);
+                        return {status, summaries: r.summaries};
+                    });
+                }
             }
-        } else if (MODE === 'endash') {
+        } else if (MODE === 'again') {
+            await readIssue('again');
+        } else if (MODE === 'endash' || MODE === 'reversed') {
+            const typed = MODE === 'endash' ? '99–120' : '120-99';
             await signIn(page, 'dbarnes', {contextPath: app.contextPath});
             await step('W unpublish 17', async () => {
                 await L.openWorkflow(page, app, 17);
                 await L.openEntry(page, 'Title & Abstract');
                 return L.unpublish(page);
             });
-            await step('W pages 99–120', async () => {
+            await step(`W pages ${typed}`, async () => {
                 await L.openEntry(page, L.entryName(app));
-                const r = await L.savePages(page, '99–120');
+                const r = await L.savePages(page, typed);
                 await shot(page, 'ojs18-pages-form');
                 return r;
             });
             await step('W publish 17', () => L.publish(page, ISSUE));
-            await step('JATS 17 (en dash)', () => L.readJatsPages(page));
+            await step(`JATS 17 (${typed})`, () => L.readJatsPages(page));
             await step('JATS 1 (hyphen)', async () => {
                 await L.openWorkflow(page, app, 1);
                 return L.readJatsPages(page);
             });
             await signOut(page);
-            await readIssue('endash');
+            await step('Google Scholar tags 17', async () => {
+                await L.openPublic(page, app, 'en', '/article/view/17');
+                return page.locator('meta[name="citation_firstpage"], meta[name="citation_lastpage"]').evaluateAll((e) => e.map((x) => `${x.name} ${x.content}`));
+            });
+            await readIssue(MODE);
         } else if (MODE === 'cite') {
             await signIn(page, 'rvaca', {contextPath: app.contextPath});
             await step('C plugin box', () => turnOn('Citation Style Language'));

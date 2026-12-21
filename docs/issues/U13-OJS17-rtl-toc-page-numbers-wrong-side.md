@@ -196,7 +196,7 @@ What goes with it:
 - Backport: the diff applies as it stands to 3.5, 3.4 and 3.3.
 - The order of the numbers in a range is another fault, with its own
   report:
-  [On Arabic pages, an article's page range reads backwards](https://github.com/pkp/e2e/blob/main/docs/issues/U13-OJS18-rtl-toc-page-range-order.md).
+  [On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards](https://github.com/pkp/e2e/blob/main/docs/issues/U13-OJS18-rtl-toc-page-range-order.md).
   Its fix is in the same block of `rtl.less`, so the two diffs conflict:
   `git apply` refuses the second in either order. To take both, use
   [fix-both.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/rtl-toc-page-numbers-wrong-side/fix-both.diff),

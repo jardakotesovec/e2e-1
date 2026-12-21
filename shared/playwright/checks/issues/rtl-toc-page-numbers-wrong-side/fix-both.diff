@@ -1,12 +1,13 @@
 --- a/plugins/themes/default/styles/rtl.less
 +++ b/plugins/themes/default/styles/rtl.less
-@@ -151,9 +151,24 @@
+@@ -151,9 +151,25 @@
  	// Article summary
  	.obj_article_summary {
  
-+		// Arabic puts the first page of a range on the right. A hyphen between
-+		// European digits (9-38) keeps the range left-to-right unless an Arabic
-+		// letter mark (U+061C) comes before it.
++		// Hebrew and Arabic put the first page of a range on the right. A hyphen
++		// between European digits (9-38) keeps the range left-to-right unless an
++		// Arabic letter mark (U+061C) comes before it, in Hebrew too.
++		.pages:lang(he):before,
 +		.pages:lang(ar):before {
 +			content: "\061C";
 +		}

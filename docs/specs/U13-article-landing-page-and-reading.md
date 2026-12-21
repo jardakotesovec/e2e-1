@@ -208,7 +208,7 @@ Top to bottom: <sup>j</sup>
 | **Cover image** | — | The current version's cover image, a link to the article's page (Rule 22). <sup>j</sup> |
 | **Title** | — | Title and subtitle, a link to the article's page. <sup>j</sup> |
 | **Authors** | — | The author line described in [Contributors & affiliations](U41-contributors-and-affiliations.md), its Rule 15, left out in an issue's table of contents when the section omits author names {OJS} (Settings bullet 10). <sup>j</sup> |
-| **Pages** {OJS} | — | The version's pages, when set, at the far end of the author line on a screen 768 px wide or wider. In a right-to-left language they stay at the right, on top of the cover when there is one ⚠ [OJS17](#ojs17), and in Arabic a range typed with a hyphen reads backwards, left to right ⚠ [OJS18](#ojs18). <sup>j</sup> |
+| **Pages** {OJS} | — | The version's pages, when set, at the far end of the author line on a screen 768 px wide or wider. In a right-to-left language they stay at the right, on top of the cover when there is one ⚠ [OJS17](#ojs17), and in Hebrew and Arabic a range typed with a hyphen reads backwards, left to right ⚠ [OJS18](#ojs18). <sup>j</sup> |
 | **"DOI:"** {OPS} | — | Meant to show the preprint's DOI as a link; never shows ⚠ [OPS6](#ops6). <sup>j</sup> |
 | **Keywords** {OPS} | — | The current version's keywords, one after another, in no fixed order [A11](#a11). <sup>j</sup> |
 | **Details line** {OPS} | — | "Downloads: {count} - Submitted {date} - Posted {date}", then " - Versions: {count}" once more than one version is posted. <sup>j</sup> |
@@ -1309,8 +1309,8 @@ Left out of the scenarios above, by reason:
   - a Hebrew or Arabic issue page with one article without a cover and
     one with a cover, both with page numbers: the authors line up with
     the title, and the page numbers stand at the far left, clear of the
-    cover ([OJS17](#ojs17)); and in Arabic a range typed with a hyphen
-    reads from the right ([OJS18](#ojs18)): the guards their issue
+    cover ([OJS17](#ojs17)), and a range typed with a hyphen reads
+    from the right ([OJS18](#ojs18)): the guards their issue
     reports propose, once fixed {OJS} [report 2026-12-21]
   - the guard for OPS2 and OPS3 (Rule 1, Rule 13; issue report
     `docs/issues/U13-OPS2-OPS3-ops-number-address-url-path.md`): on a preprint server, a
@@ -1628,7 +1628,7 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [OJS15](#ojs15) | With "eLife Lens Article Viewer" on, an issue's XML galley never opens in the Lens reader | 🐞 | low · crash: server | issues (claude), 2026-10-07 — re-verified |
 | [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a remote or file-less galley | 🐞 | minor · crash: server | — |
 | [OJS17](#ojs17) | In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
-| [OJS18](#ojs18) | On Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98") | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
+| [OJS18](#ojs18) | On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98") | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [OPS1](#ops1) | Previewing a new version adds "This is an outdated version published on {the preview day or its saved date}." | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
 | [OPS2](#ops2) | A preprint with a URL Path loses the galley or version part of its ID address; its HTML and other non-PDF downloads answer "404 Not Found" | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [OPS3](#ops3) | A galley's ID address answers "404 Not Found" once the galley has a URL Path | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
@@ -2194,20 +2194,17 @@ in the same article entries on the home page and in search results.
 Basis: probe, 2026-12-21. <sup>[f-ojs17](#fn-f-ojs17)</sup>
 
 <a id="ojs18"></a>
-**OJS18 — On Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98")** · 🐞 · low.
-An Arabic reader reads a range of numbers from right to left, so pages 71
-to 98 should appear as "98-71", with the first page at the right. In an
-issue's table of contents in the default theme, a range typed with an
-ordinary hyphen appears as "71-98", which reads from the last page to the
-first. On `main` the Eidos theme shows the same on an article's page.
+**OJS18 — On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98")** · 🐞 · low.
+Hebrew and Arabic readers read a range of numbers from right to left, so
+pages 71 to 98 should appear as "98-71", with the first page at the right.
+In an issue's table of contents in the default theme, a range typed with
+an ordinary hyphen appears as "71-98", which they read from the last page
+to the first. On `main` the Eidos theme shows the same on an article's
+page.
 
 No page number is wrong, and a journal can correct its own pages with one
-rule in its style sheet.
-
-Persian is not affected: the W3C's guidance expects "71-98" there. For
-Hebrew there is a conflict to decide: the same guidance supports today's
-display, and a journal running in Hebrew asks for the opposite. The fix
-for Arabic does not wait for that decision.
+rule in its style sheet. Persian usage is mixed, and the fix leaves
+Persian pages as they are.
 Basis: probe, 2026-12-21. <sup>[f-ojs18](#fn-f-ojs18)</sup>
 
 ### OPS
@@ -4074,9 +4071,13 @@ so does a hyphen after an Arabic letter or an Arabic letter mark
 (U+061C). Live-probed 2026-12-21 on OJS `main` `dee1cf2291` and 3.5, the
 default dataset, signed out: "71-98" in Arabic, Hebrew and Persian on the
 issue's page, the home page and search; on `main` also under "Metadata"
-on the Eidos theme's article page. The W3C's "Strings and bidi" says an
-Arabic reader expects 10-12 as "12-10" and that left to right "is fine for Persian (and
-Hebrew)". `PKPPublication::getPageArray()` reads an en dash as a hyphen.
+on the Eidos theme's article page. The Academy of the
+Hebrew Language says a range is written from right to left, pp. 24–37
+among its examples (its post on X, 2018, read through a search engine
+2026-12-21), as Hebrew Wikipedia's style page does. The W3C's "Strings
+and bidi" says an Arabic reader expects 10-12 as "12-10", and calls left
+to right "fine for Persian (and Hebrew)". Persian usage is mixed.
+`PKPPublication::getPageArray()` reads an en dash as a hyphen.
 Issue report: [pkp-e2e#1267](https://github.com/pkp/e2e/issues/1267) ([docs/issues/U13-OJS18-rtl-toc-page-range-order.md](../issues/U13-OJS18-rtl-toc-page-range-order.md)).
 
 <a id="fn-f-ops1"></a>
