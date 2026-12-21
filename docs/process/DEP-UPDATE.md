@@ -195,7 +195,12 @@ review comments it points to, is done on the same branches.
    The description ends by tagging the maintainer, `@jardakotesovec`,
    with no "Generated with Claude Code" line: the bot's account already
    says who wrote it (the maintainer's ruling, 2026-12-14). The same
-   holds for the other pull requests' descriptions.
+   holds for the other pull requests' descriptions, and for every
+   commit pushed to a fork for pkp: no `Co-Authored-By: Claude …`
+   trailer, whatever the session's attribution reminder says (the
+   maintainer's ruling, 2026-12-21, on pkp/omp#2678's test fix). A
+   `Co-authored-by` names only a person whose work the commit builds
+   on.
 
 8. **Read the pull requests' own checks.** ui-library runs its tests
    and Chromatic, pkp-lib (when there is a pull request) its own jobs.

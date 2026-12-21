@@ -1742,7 +1742,9 @@ ruling, 2026-12-16, pkp-lib#13008):
    current tip of that branch, made in a scratch clone outside the
    checkouts (`/tmp`, alternates to the checkouts' objects), titled
    `pkp/pkp-lib#<n> <what it fixes>`, with a `Co-authored-by` for a
-   developer whose PR it builds on. Check that the files the fix
+   developer whose PR it builds on and none for Claude: the bot's
+   account already says who wrote it (the maintainer's ruling,
+   2026-12-21; the same for every commit the bot pushes for pkp). Check that the files the fix
    touches did not change between the tested checkout and that tip.
    Push with `GH_CONFIG_DIR=~/.config/gh-ci`.
 3. **Pull requests against pkp**, one per branch and app, all titled
