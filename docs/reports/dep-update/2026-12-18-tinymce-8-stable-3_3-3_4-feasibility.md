@@ -31,6 +31,9 @@ configuration on the old editor and on 8.12.0:
   empty paragraph from `<p><p>` typos are accepted (the translations get
   fixed in a separate commit). Everything else keeps the behaviour 3.3
   and 3.4 have today, the Vue field's link conversion included.
+- **The real pages on 3.4 (2026-12-21):** a port walked before and after,
+  with screenshots, in
+  [2026-12-21-tinymce-8-3_4-real-pages.md](2026-12-21-tinymce-8-3_4-real-pages.md).
 - **Typing** (paragraphs, line breaks, bold and italic, superscript,
   links, `{$variable}` chips, lists, spaces) stores the same HTML, apart
   from two places where 8 is better and 4.x was buggy.
