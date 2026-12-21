@@ -1,0 +1,11 @@
+--- a/lib/pkp/classes/services/PKPContextService.php
++++ b/lib/pkp/classes/services/PKPContextService.php
+@@ -454,7 +454,7 @@
+         // Disallow empty DOI Prefix when enableDois is true
+         if (isset($props[Context::SETTING_ENABLE_DOIS]) || isset($props[Context::SETTING_DOI_PREFIX])) {
+             $validator->after(function ($validator) use ($context, $props) {
+-                $enableDois = $props[Context::SETTING_ENABLE_DOIS] ?? $context->getData(Context::SETTING_ENABLE_DOIS);
++                $enableDois = $props[Context::SETTING_ENABLE_DOIS] ?? $context?->getData(Context::SETTING_ENABLE_DOIS);
+ 
+                 if ($enableDois && empty($props[Context::SETTING_DOI_PREFIX])) {
+                     $validator->errors()->add(Context::SETTING_DOI_PREFIX, __('doi.manager.settings.doiPrefix.required'));
