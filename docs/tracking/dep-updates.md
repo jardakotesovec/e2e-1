@@ -20,7 +20,7 @@ vue-cli 5, fix needs Node 20). Descriptions:
 delete this row and the forks' branches; after ui-library's merge the
 apps' pointer moves to the merged commit. pkp/omp#2678 **merged** 2026-12-21 10:32 UTC by the maintainer, 35 s
 after its force-push and before any CI ran on that head (omp
-`stable-3_3_0` `b987e7e`; its push run 50781119217 is the first check).
+`stable-3_3_0` `b987e7e`; its push run 50781119217 green on all 12 jobs, `CompetingInterests.spec.js` passing on all 11 test jobs).
 It has no `Submodule update` (removed at his word; head `7000bc8`), so
 OMP's `lib/ui-library` stays at the old pointer until pkp/ui-library#1105
 merges and the pointer moves and carries a test fix at his word
