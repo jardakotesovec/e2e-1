@@ -208,7 +208,7 @@ Top to bottom: <sup>j</sup>
 | **Cover image** | — | The current version's cover image, a link to the article's page (Rule 22). <sup>j</sup> |
 | **Title** | — | Title and subtitle, a link to the article's page. <sup>j</sup> |
 | **Authors** | — | The author line described in [Contributors & affiliations](U41-contributors-and-affiliations.md), its Rule 15, left out in an issue's table of contents when the section omits author names {OJS} (Settings bullet 10). <sup>j</sup> |
-| **Pages** {OJS} | — | The version's pages, when set. <sup>j</sup> |
+| **Pages** {OJS} | — | The version's pages, when set, at the far end of the author line on a screen 768 px wide or wider. In a right-to-left language they stay at the right, on top of the cover when there is one ⚠ [OJS17](#ojs17), and in Arabic a range typed with a hyphen reads backwards, left to right ⚠ [OJS18](#ojs18). <sup>j</sup> |
 | **"DOI:"** {OPS} | — | Meant to show the preprint's DOI as a link; never shows ⚠ [OPS6](#ops6). <sup>j</sup> |
 | **Keywords** {OPS} | — | The current version's keywords, one after another, in no fixed order [A11](#a11). <sup>j</sup> |
 | **Details line** {OPS} | — | "Downloads: {count} - Submitted {date} - Posted {date}", then " - Versions: {count}" once more than one version is posted. <sup>j</sup> |
@@ -1306,6 +1306,12 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - a Hebrew or Arabic issue page with one article without a cover and
+    one with a cover, both with page numbers: the authors line up with
+    the title, and the page numbers stand at the far left, clear of the
+    cover ([OJS17](#ojs17)); and in Arabic a range typed with a hyphen
+    reads from the right ([OJS18](#ojs18)): the guards their issue
+    reports propose, once fixed {OJS} [report 2026-12-21]
   - the guard for OPS2 and OPS3 (Rule 1, Rule 13; issue report
     `docs/issues/U13-OPS2-OPS3-ops-number-address-url-path.md`): on a preprint server, a
     preprint with a URL Path, its non-PDF galley link downloading the
@@ -1522,6 +1528,8 @@ Left out of the scenarios above, by reason:
     preprint's French keywords label; Rules 8, 9, 21)
   - A19 (the PDF and HTML reader pages laid out left to right in Arabic;
     Rule 21b; Fields, the PDF and HTML reader pages)
+  - OJS17 and OJS18 (the page numbers' place and a range's order in a
+    right-to-left language {OJS}; Fields, the article summary)
   - A4 (a galley with no file, and the additional files, in a preprint
     server's lists and in a journal's "Latest Publications" without the
     current issue; Rule 22)
@@ -1619,6 +1627,8 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [OJS14](#ojs14) | A saved link to an older version's galley opens the current version, unannounced, once that galley gets a URL Path | 🐞 | medium | issues (claude), 2026-10-23 — re-verified |
 | [OJS15](#ojs15) | With "eLife Lens Article Viewer" on, an issue's XML galley never opens in the Lens reader | 🐞 | low · crash: server | issues (claude), 2026-10-07 — re-verified |
 | [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a remote or file-less galley | 🐞 | minor · crash: server | — |
+| [OJS17](#ojs17) | In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
+| [OJS18](#ojs18) | On Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98") | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [OPS1](#ops1) | Previewing a new version adds "This is an outdated version published on {the preview day or its saved date}." | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
 | [OPS2](#ops2) | A preprint with a URL Path loses the galley or version part of its ID address; its HTML and other non-PDF downloads answer "404 Not Found" | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [OPS3](#ops3) | A galley's ID address answers "404 Not Found" once the galley has a URL Path | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
@@ -2166,6 +2176,39 @@ the Journal Manager on a published article, and as the Journal Manager
 on one not yet published. No screen links the address: it is met
 through an old link or bookmark, or typed.
 Basis: probe, 2026-12-09. <sup>[f-ojs16](#fn-f-ojs16)</sup>
+
+<a id="ojs17"></a>
+**OJS17 — In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers** · 🐞 · low.
+In English, an issue's table of contents starts each article's authors
+under its title and puts its page numbers at the far end of the same
+line. In a right-to-left language such as Hebrew, Arabic or Persian the
+page numbers stay at the right instead of moving to the far left. When
+the article has a cover image they are printed on top of it, and on a
+dark cover they can hardly be read. Without a cover they take the place
+where the authors should start, and the authors begin further in.
+
+A journal can correct its own pages with a few lines in its style sheet.
+
+It shows in the default theme, in a window 768 pixels wide or wider, and
+in the same article entries on the home page and in search results.
+Basis: probe, 2026-12-21. <sup>[f-ojs17](#fn-f-ojs17)</sup>
+
+<a id="ojs18"></a>
+**OJS18 — On Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98")** · 🐞 · low.
+An Arabic reader reads a range of numbers from right to left, so pages 71
+to 98 should appear as "98-71", with the first page at the right. In an
+issue's table of contents in the default theme, a range typed with an
+ordinary hyphen appears as "71-98", which reads from the last page to the
+first. On `main` the Eidos theme shows the same on an article's page.
+
+No page number is wrong, and a journal can correct its own pages with one
+rule in its style sheet.
+
+Persian is not affected: the W3C's guidance expects "71-98" there. For
+Hebrew there is a conflict to decide: the same guidance supports today's
+display, and a journal running in Hebrew asks for the opposite. The fix
+for Arabic does not wait for that decision.
+Basis: probe, 2026-12-21. <sup>[f-ojs18](#fn-f-ojs18)</sup>
 
 ### OPS
 
@@ -4006,6 +4049,35 @@ answered "404 Not Found". First seen on `stable-3_5_0` (`de74352074`)
 the same day, on an article with a galley saved without an upload,
 while walking pkp/pkp-lib#13660, a DataCite fault with the same
 unguarded call.
+
+<a id="fn-f-ojs17"></a>
+**f-ojs17** — The default theme's `styles/objects/article_summary.less`
+places `.obj_article_summary .pages` with `position: absolute; right: 0`
+and gives `.authors` `padding-right: 5em`, both from the tablet width up.
+`styles/rtl.less` mirrors neither: its `.obj_article_summary` block sets
+`padding-right: 0; padding-left: 5em` on the summary itself, while its
+`.cover` rule floats the cover right, under the page numbers. Reported
+by a user of a journal in Hebrew and passed on by the team, 2026-12-21.
+Live-probed 2026-12-21 on OJS `main` `dee1cf2291` and 3.5, the default
+dataset, 1280 wide, signed out: with a cover on article 1, "71-98"
+stands on it in Hebrew and Arabic and clear of it in English, on the
+issue's page, the home page and search alike.
+Issue report: docs/issues/U13-OJS17-rtl-toc-page-numbers-wrong-side.md.
+
+<a id="fn-f-ojs18"></a>
+**f-ojs18** — `article_summary.tpl` prints the publication's `pages` as
+typed, in a `<div class="pages">` of its own. Under the Unicode
+bidirectional algorithm a hyphen-minus between two European digits
+counts as part of the number, so the range is laid out left to right; an
+en dash, a non-breaking hyphen or a maqaf takes the page's direction, and
+so does a hyphen after an Arabic letter or an Arabic letter mark
+(U+061C). Live-probed 2026-12-21 on OJS `main` `dee1cf2291` and 3.5, the
+default dataset, signed out: "71-98" in Arabic, Hebrew and Persian on the
+issue's page, the home page and search; on `main` also under "Metadata"
+on the Eidos theme's article page. The W3C's "Strings and bidi" says an
+Arabic reader expects 10-12 as "12-10" and that left to right "is fine for Persian (and
+Hebrew)". `PKPPublication::getPageArray()` reads an en dash as a hyphen.
+Issue report: docs/issues/U13-OJS18-rtl-toc-page-range-order.md.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Note f: `preprint_details.tpl` shows the outdated notice

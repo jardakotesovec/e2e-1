@@ -1,0 +1,29 @@
+--- a/plugins/themes/default/styles/rtl.less
++++ b/plugins/themes/default/styles/rtl.less
+@@ -151,9 +151,24 @@
+ 	// Article summary
+ 	.obj_article_summary {
+ 
++		// Arabic puts the first page of a range on the right. A hyphen between
++		// European digits (9-38) keeps the range left-to-right unless an Arabic
++		// letter mark (U+061C) comes before it.
++		.pages:lang(ar):before {
++			content: "\061C";
++		}
++
+ 		@media(min-width: @screen-tablet) {
+-			padding-right: 0;
+-			padding-left: 5em;
++
++			.authors {
++				padding-right: 0;
++				padding-left: 5em;
++			}
++
++			.pages {
++				right: auto;
++				left: 0;
++			}
+ 		}
+ 	}
+ 

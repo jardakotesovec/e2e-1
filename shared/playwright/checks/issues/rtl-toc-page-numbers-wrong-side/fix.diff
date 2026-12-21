@@ -1,0 +1,21 @@
+--- a/plugins/themes/default/styles/rtl.less
++++ b/plugins/themes/default/styles/rtl.less
+@@ -152,8 +152,16 @@
+ 	.obj_article_summary {
+ 
+ 		@media(min-width: @screen-tablet) {
+-			padding-right: 0;
+-			padding-left: 5em;
++
++			.authors {
++				padding-right: 0;
++				padding-left: 5em;
++			}
++
++			.pages {
++				right: auto;
++				left: 0;
++			}
+ 		}
+ 	}
+ 
