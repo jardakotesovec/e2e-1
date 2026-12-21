@@ -552,21 +552,58 @@ test.describe('review setup & review forms', () => {
         await expect(forms.itemRows().nth(0)).toContainText(question);
         await expect(forms.itemRows().nth(1)).toContainText('Other remarks');
 
-        // A removed option (Fields "Review Forms"; Rule 14): the radio
-        // item's "Edit" (headed "Edit"), "Add Item" with "Maybe" fixed by
-        // Enter: three rows. Its red "×": the row goes at once, with no
-        // question: no browser question (the recorder, armed here; control:
-        // the item window's "Close" below asks, read by the same recorder)
-        // and no "Confirm" window (the page's windows still the form's and
-        // the item's, counted the same way before the press). "Save": the
-        // window closes with the notice (its fetch carries it). "Edit"
-        // again: "Yes" and "No" only; "Cancel" closes the window. The item
-        // has no answers, so A22 is not in play.
-        const dialogs = recordBrowserDialogs(page);
+        // A saved option removed, then "Close" or "Cancel" (Rule 14a;
+        // Fields "Review Forms"): the radio item's "Edit" (headed "Edit")
+        // lists "Yes" and "No". The red "×" on "No": once the row has gone
+        // (it fades out, about half a second), no question (this block's
+        // own recorder, armed here; control: the "Close" next asks, read
+        // by the same recorder) and no "Confirm" window (the page's
+        // windows still the form's and the item's, counted the same way
+        // before the press). The window's "Close": the browser asks, "OK"
+        // goes on, the window closes; reopened, "Yes" and "No" both list.
+        // "No" removed again and "Cancel": the window closes with no
+        // question (bounded by the window going); reopened, both still
+        // list. Nothing is saved, so A22 and A23 are not in play.
         const windows = page.getByRole('dialog');
+        const removalDialogs = recordBrowserDialogs(page);
         await forms.control(await forms.rowControls(forms.itemRow(question)), 'Edit').click();
         await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
         await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No'], {useInnerText: true, timeout: 30_000});
+        await expect(windows).toHaveCount(2);
+        await forms.responseOptionRemove('No').click();
+        await expect(forms.responseOptionRow('No')).toHaveCount(0, {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes'], {useInnerText: true});
+        await expect(windows).toHaveCount(2);
+        expect(removalDialogs.messages).toEqual([]);
+        await forms.closeItemWindow();
+        expect(removalDialogs.messages).toEqual([UNSAVED_QUESTION]);
+        expect(removalDialogs.types).toEqual(['confirm']);
+        await expect(forms.itemRows()).toHaveCount(2);
+        await forms.control(await forms.rowControls(forms.itemRow(question)), 'Edit').click();
+        await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No'], {useInnerText: true, timeout: 30_000});
+        await forms.responseOptionRemove('No').click();
+        await expect(forms.responseOptionRow('No')).toHaveCount(0, {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes'], {useInnerText: true});
+        await forms.cancelItemWindow();
+        expect(removalDialogs.messages).toEqual([UNSAVED_QUESTION]);
+        await expect(forms.itemRows()).toHaveCount(2);
+        await forms.control(await forms.rowControls(forms.itemRow(question)), 'Edit').click();
+        await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+        await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No'], {useInnerText: true, timeout: 30_000});
+        removalDialogs.stop();
+
+        // A removed option (Fields "Review Forms"; Rule 14), in the same
+        // window: "Add Item" with "Maybe" fixed by Enter: three rows. Its
+        // red "×": the row goes at once, with no question: no browser
+        // question (the recorder, armed here; control: the item window's
+        // "Close" below asks, read by the same recorder) and no "Confirm"
+        // window (the page's windows still the form's and the item's,
+        // counted the same way before the press). "Save": the window
+        // closes with the notice (its fetch carries it). "Edit" again:
+        // "Yes" and "No" only; "Cancel" closes the window. The item has no
+        // answers, so A22 is not in play.
+        const dialogs = recordBrowserDialogs(page);
         await forms.addResponseOption('Maybe');
         await expect(forms.responseOptionRows()).toHaveText(['Yes', 'No', 'Maybe'], {useInnerText: true});
         await expect(windows).toHaveCount(2);

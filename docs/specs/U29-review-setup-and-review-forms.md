@@ -716,14 +716,25 @@ recipe are in the footnote. <sup>s0</sup>
      the window closes with "Your changes have been saved." and the row is
      listed under "Item". Add a second item "Other remarks" of type
      "Extended text box": it lands under the first (Rule 14; Fields).
-   - **A removed option**: open the "Is the method sound?" row's "Edit"
-     (the item window, headed "Edit"), press "Add Item", type "Maybe" into
-     the new row and fix it with Enter: "Response Options" lists "Yes",
-     "No" and "Maybe". Press the red "×" at the right of "Maybe": the row
-     fades out and is gone, with no question. Once the row has gone,
-     press "Save" (pressed while the row still shows, it keeps "Maybe"
-     [A23](#a23)): the window closes
-     with "Your changes have been saved.". Open the row's "Edit" again:
+   - **A saved option removed, then "Close" or "Cancel"**: open the "Is
+     the method sound?" row's "Edit" (the item window, headed "Edit"):
+     "Response Options" lists "Yes" and "No". Press the red "×" at the
+     right of "No": the row fades out and is gone, with no question. Once
+     the row has gone, press the window's "Close": the browser asks "The
+     data on this form has changed. Do you wish to continue without
+     saving?"; go on: the window closes. Open the row's "Edit" again:
+     "Response Options" lists "Yes" and "No". Press the red "×" at the
+     right of "No" again and, once the row has gone, press "Cancel": the
+     window closes with no question. Open the row's "Edit" again:
+     "Response Options" still lists "Yes" and "No" (Rule 14a; Fields
+     "Review Forms").
+   - **A removed option**: in the same window, press "Add Item", type
+     "Maybe" into the new row and fix it with Enter: "Response Options"
+     lists "Yes", "No" and "Maybe". Press the red "×" at the right of
+     "Maybe": the row fades out and is gone, with no question. Once the
+     row has gone, press "Save" (pressed while the row still shows, it
+     keeps "Maybe" [A23](#a23)): the window closes with "Your changes
+     have been saved.". Open the row's "Edit" again:
      "Response Options" lists "Yes" and "No" only; press "Cancel": the
      window closes (Fields "Review Forms"; Rule 14).
    - **Edit an item**: add a third item "Scratch question" of type "Single
@@ -1028,10 +1039,6 @@ Left out of the scenarios above, by reason:
     answered on the rows after it, read in the editor's "Review Details"
     as the reviewer picked them, and "Modify Review" saving the review;
     waits for the fix [incidental 2026-12-18]
-  - an item's "Edit" window after a saved "Response Options" row's red
-    "×": its "Close" asking "The data on this form has changed. Do you
-    wish to continue without saving?", its "Cancel" asking nothing, and
-    the item reopening with the row either way (Rule 14a) [incidental 2026-12-21]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -2259,7 +2266,12 @@ question with the focus on the window's heading). The "Escape in the
 "Title" box", "The question declined" and "Leaving the page" steps:
 footnote f, 2026-12-04; the declined question is the same `confirm()`
 dismissed, and the leave-page question is the browser's `beforeunload`
-dialog, accepted to go on. The "A removed option" step: footnote f,
+dialog, accepted to go on. The "A saved option removed, then "Close"
+or "Cancel"" step: footnote f, 2026-12-21 (the window's "Close" after
+"No" was removed raised one `confirm()`, accepted to go on, and
+"Cancel" none); "Close" and "Cancel" are pressed once the row has gone,
+and nothing is saved, so nothing there touches A22 or A23. The "A
+removed option" step: footnote f,
 2026-12-18 (the listbuilder's red "×" removed the row with no
 `confirm()`, and the item reopened with the rows left); the row removed
 is the last one, on an item no review has answered, so nothing there

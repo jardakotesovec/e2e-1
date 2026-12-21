@@ -48,7 +48,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, pastLegacyModalCleanup} = require('../support/legacy.js');
 const {motionEnded} = require('../support/motion.js');
 const {waitForEditorReady, editorIdOf} = require('../support/richtext.js');
 
@@ -729,6 +729,9 @@ class ReviewFormsList extends BasePage {
         await this.itemForm.getByRole('link', {name: 'Cancel', exact: true}).click();
         await expect(this.itemForm).toBeHidden({timeout: 30_000});
         await waitForJQueryIdle(this.page);
+        // The closed window's ~300 ms teardown refocuses the opener; a
+        // press made inside it (the next row's "Edit") can lose its click.
+        await pastLegacyModalCleanup(this.page);
     }
 
     /**
@@ -740,6 +743,8 @@ class ReviewFormsList extends BasePage {
         await this.itemWindow().getByRole('button', {name: /^Close/}).first().click();
         await expect(this.itemForm).toBeHidden({timeout: 30_000});
         await waitForJQueryIdle(this.page);
+        // As in cancelItemWindow: past the closed window's teardown.
+        await pastLegacyModalCleanup(this.page);
     }
 
     /** The preview's answer control for a question: the radio/checkbox by label, or the box. */
