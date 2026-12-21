@@ -4062,7 +4062,7 @@ Live-probed 2026-12-21 on OJS `main` `dee1cf2291` and 3.5, the default
 dataset, 1280 wide, signed out: with a cover on article 1, "71-98"
 stands on it in Hebrew and Arabic and clear of it in English, on the
 issue's page, the home page and search alike.
-Issue report: docs/issues/U13-OJS17-rtl-toc-page-numbers-wrong-side.md.
+Issue report: [pkp-e2e#1266](https://github.com/pkp/e2e/issues/1266) ([docs/issues/U13-OJS17-rtl-toc-page-numbers-wrong-side.md](../issues/U13-OJS17-rtl-toc-page-numbers-wrong-side.md)).
 
 <a id="fn-f-ojs18"></a>
 **f-ojs18** — `article_summary.tpl` prints the publication's `pages` as
@@ -4077,7 +4077,7 @@ issue's page, the home page and search; on `main` also under "Metadata"
 on the Eidos theme's article page. The W3C's "Strings and bidi" says an
 Arabic reader expects 10-12 as "12-10" and that left to right "is fine for Persian (and
 Hebrew)". `PKPPublication::getPageArray()` reads an en dash as a hyphen.
-Issue report: docs/issues/U13-OJS18-rtl-toc-page-range-order.md.
+Issue report: [pkp-e2e#1267](https://github.com/pkp/e2e/issues/1267) ([docs/issues/U13-OJS18-rtl-toc-page-range-order.md](../issues/U13-OJS18-rtl-toc-page-range-order.md)).
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Note f: `preprint_details.tpl` shows the outdated notice
