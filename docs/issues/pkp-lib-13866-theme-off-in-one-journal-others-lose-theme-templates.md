@@ -9,7 +9,7 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** `pkp/pkp-lib#1863` for `pkp/pkp-lib#1862` · [5ab96da3ee](https://github.com/pkp/pkp-lib/commit/5ab96da3eeaf62841a27d6bd80be2ee9db4f0cb3) · 2016-10-03 · Nate Wright (NateWr)
-- **Upstream** pkp/pkp-lib#13866 (open), this report's origin; no pull request names it
+- **Upstream** pkp/pkp-lib#13866 (open), this report's origin; no pull request names it. pkp/pkp-lib#14081 (open), covering the same cause through a plugin that overrides a front-end template in some journals and not others (2026-12-21)
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13866`
 - **Checked** 2026-12-08, each branch's tip (the commits in Evidence)
 - **Model** claude-mythos-5-2

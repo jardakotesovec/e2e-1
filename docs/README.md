@@ -58,8 +58,6 @@ history.
   issue tracking it. `npm run lib-triage` prints what is left to read
   and triage, and `npm run lib-triage -- owed` the labels and comments
   the session would write on pkp/pkp-lib and does not.
-  `pkp-lib-triage-first-pass.md` is the quick read of 2026-11-05, kept
-  until the new pass is through.
 - `docs/tracking/assignments.md`: who on the team takes each open
   GitHub issue, by who introduced it or who knows that code best; a
   first version to iterate on.

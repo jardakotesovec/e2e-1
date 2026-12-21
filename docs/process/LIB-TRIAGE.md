@@ -382,12 +382,6 @@ again like new ones.
 - **For a person**: Issue, Title, the case for a bug, the case against,
   Read.
 
-`docs/tracking/pkp-lib-triage-first-pass.md` is the quick read of
-2026-11-05, by one reader and on `main` and 3.5 only. No reader sees
-it. The session uses it for one thing: the pkp-e2e issues it already
-matched to pkp-lib issues are candidates when looking for "the same
-fault". It is deleted when the first pass over the tracker is done.
-
 ## How the team can judge the reads
 
 The process is on trial, and the bug-or-not decision is what the trial

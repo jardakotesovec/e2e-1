@@ -9,7 +9,7 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: none (code; an empty or unfilled suffix was refused)
 - **Introduced** `pkp/pkp-lib#7014` · [75f5c71339](https://github.com/pkp/pkp-lib/commit/75f5c713391f663bef74c309242ff38d40e10c74) · 2022-02-15 · Erik Hanson (ewhanson)
-- **Upstream** pkp/pkp-lib#3317 reported the leftover symbol and was closed in 2021, when 3.3 refused such DOIs; the "None" half had no issue until pkp/pkp-lib#12941 (below). pkp/pkp-lib#12603 (a server error from an empty pattern box) was closed 2026-10-09 as a duplicate of pkp/pkp-lib#12637, which is fixed; pkp/pkp-lib#12941 (open) reports a Crossref deposit refused for an issue's unfinished DOI under "None", and asks for a warning on top
+- **Upstream** pkp/pkp-lib#3317 reported the leftover symbol and was closed in 2021, when 3.3 refused such DOIs; the "None" half had no issue until pkp/pkp-lib#12941 (below). pkp/pkp-lib#12603 (a server error from an empty pattern box) was closed 2026-10-09 as a duplicate of pkp/pkp-lib#12637, which is fixed; pkp/pkp-lib#12941 (open) reports a Crossref deposit refused for an issue's unfinished DOI under "None", and asks for a warning on top; pkp/pkp-lib#14042 (open), covering OMP's book page, which links a format to the prefix-only DOI (2026-12-21)
 - **Tracked in** spec U45 [A2](https://github.com/pkp/e2e/blob/main/docs/specs/U45-dois.md#a2), [A9](https://github.com/pkp/e2e/blob/main/docs/specs/U45-dois.md#a9)
 - **Checked** 2026-10-12, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
