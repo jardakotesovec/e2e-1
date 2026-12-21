@@ -31,6 +31,14 @@
 // "Issues": that issue's DOI; then "Assign DOIs" on "Vol. 1 No. 2 (2014)";
 // then the published issue's reader page.
 //
+// With WALK=galley (OJS, OPS) it takes the report's galley steps, on a fresh
+// dataset: "Setup" with the galleys ticked under "Items with DOIs", "Custom
+// pattern", "%j.%a" in "Submissions" and "%j.%a.g%g.f%f" in the galley box
+// ("Article Galleys" / "Preprint Galleys"); "DOIs": "Assign DOIs" on one
+// work with a galley (OJS 1, OPS 2); its row's DOIs. With WALK=galley-nb
+// it is the fix trial's neighbour for that path: the same setup with
+// "%j.%a.g%g" (every galley fills it), "Assign DOIs" on OJS 17 / OPS 3.
+//
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 // Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<agent> node bin/probe.js all shared/playwright/checks/issues/unfinished-doi-assigned/walk.js
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature <feature>-3_5 --dataset <n> --reset
@@ -41,6 +49,8 @@ const {forEachApp, launch, signIn, screen, shot, record, idle, sql} = require('.
 const T = 20_000;
 const NEIGHBOUR = process.env.WALK === 'neighbour';
 const ISSUE = process.env.WALK === 'issue';
+const GALLEY = process.env.WALK === 'galley' || process.env.WALK === 'galley-nb';
+const GALLEY_NB = process.env.WALK === 'galley-nb';
 const FUTURE_ISSUE = {id: 2, name: 'Vol. 2 No. 1 (2015)'};
 const BACK_ISSUE = {id: 1, name: 'Vol. 1 No. 2 (2014)'};
 const PREFIX = '10.1234';
@@ -57,6 +67,11 @@ const ITEMS = {
         nbPattern: '%j.%a',
         nbCustom: [9],
         nbTyped: 3,
+        // galley steps: the dataset's two works with a galley
+        galleyKind: 'Article galleys, such as a published PDF',
+        galleyBox: 'Article Galleys',
+        galley: [1],
+        galleyNb: [17],
     },
     omp: {
         none: [5, 4],
@@ -77,6 +92,10 @@ const ITEMS = {
         nbPattern: '%j.%a',
         nbCustom: [11],
         nbTyped: 12,
+        galleyKind: 'Preprint galleys, such as a published PDF',
+        galleyBox: 'Preprint Galleys',
+        galley: [2],
+        galleyNb: [3],
     },
 };
 
@@ -85,14 +104,18 @@ forEachApp(async (app) => {
     const items = ITEMS[app.name];
     const {DoiSettings, DoisPage, recordNotices, readerDoiItem} = require('../../../pages/DoisPages.js');
     const {expect} = require('@playwright/test');
-    const facts = {app: app.name, line: app.line || 'main', mode: NEIGHBOUR ? 'neighbour' : ISSUE ? 'issue' : 'walk', run: process.env.PROBE_RUN || null};
+    const facts = {app: app.name, line: app.line || 'main', mode: process.env.WALK || 'walk', run: process.env.PROBE_RUN || null};
     const fact = (k, v) => {
         facts[k] = v;
         console.log(`[fact] ${app.name} ${k}: ${JSON.stringify(v).slice(0, 900)}`);
     };
-    const name = (s) => `${NEIGHBOUR ? 'nb-' : ISSUE ? 'issue-' : ''}${s}`;
+    const name = (s) => `${NEIGHBOUR ? 'nb-' : ISSUE ? 'issue-' : GALLEY_NB ? 'galley-nb-' : GALLEY ? 'galley-' : ''}${s}`;
     if (ISSUE && app.name !== 'ojs') {
         console.log(`[fact] ${app.name} issue mode: OJS only, nothing driven`);
+        return;
+    }
+    if (GALLEY && !items.galley) {
+        console.log(`[fact] ${app.name} galley mode: OJS and OPS only (a press has no galleys), nothing driven`);
         return;
     }
     const storedDois = (ids) =>
@@ -225,6 +248,33 @@ forEachApp(async (app) => {
                 doiLinks: await page.locator('a[href*="doi.org"]').evaluateAll((as) => as.map((a) => `${a.textContent.trim()} -> ${a.getAttribute('href')}`)),
             });
             record(name('i5-issue-page'), await screen(page));
+        } else if (GALLEY) {
+            // step 17: "Setup": prefix, the galleys ticked, "Custom pattern", the two boxes, "Save"
+            const galleyPattern = GALLEY_NB ? '%j.%a.g%g' : '%j.%a.g%g.f%f';
+            await settings.goto('Setup');
+            if ((await settings.prefixBox().inputValue()) !== PREFIX) await settings.prefixBox().fill(PREFIX);
+            await settings.kindBox(items.galleyKind).check();
+            await settings.formatRadio('Custom pattern').check();
+            const subBox = settings.setup.getByRole('textbox', {name: 'Submissions', exact: true});
+            await expect(subBox).toBeVisible({timeout: T});
+            await subBox.fill('%j.%a');
+            const galleyBox = settings.setup.getByRole('textbox', {name: items.galleyBox, exact: true});
+            await expect(galleyBox).toBeVisible({timeout: T});
+            await galleyBox.fill(galleyPattern);
+            const saved = await settings.pressSave(settings.setup);
+            await expect(settings.savedStatus(settings.setup)).toBeVisible({timeout: T});
+            fact('g17 save', {status: saved.status(), kinds: await settings.kinds().catch((e) => String(e).slice(0, 120)), galleyPattern});
+            record(name('g17-setup-saved'), await screen(page));
+            // steps 18-19: "Assign DOIs" on the work, its row's DOIs, and the stored galley rows
+            const ids = GALLEY_NB ? items.galleyNb : items.galley;
+            await assign('g18', ids);
+            fact(
+                'g19 stored galleys',
+                sql(
+                    app,
+                    `select p.submission_id, g.galley_id, d.doi, d.status from publications p join submissions s on s.current_publication_id = p.publication_id join publication_galleys g on g.publication_id = p.publication_id left join dois d on d.doi_id = g.doi_id where p.submission_id in (${ids.join(',')}) order by 1, 2`
+                )
+            );
         } else if (!NEIGHBOUR) {
             // "None": steps 2-5
             await setFormat('2', 'None');

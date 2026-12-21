@@ -2809,11 +2809,11 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A2](#a2) | "None" (and every peer review) gets a DOI that is the prefix and a bare "/" | 🐞 | high | issues (claude), 2026-10-12 — re-verified |
+| [A2](#a2) | "None" (and every peer review) gets a DOI that is the prefix and a bare "/" | 🐞 | high | issues (claude), 2026-12-21 — re-verified |
 | [A3](#a3) | A DOI refused on the DOIs page gets only "Some DOI(s) could not be updated", never the reason | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A4](#a4) | After "Deposit DOIs", the item's agency box says it "has been manually registered", though nobody marked it | 🐞 | low | issues (claude), 2026-11-30 — re-verified |
 | [A8](#a8) | On the DOIs page, a screen reader announces the "DOI Statuses" button and every row's tick box without a name | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A9](#a9) | A pattern symbol with nothing to fill it stays in the DOI | 🐞 | high | issues (claude), 2026-10-12 — re-verified |
+| [A9](#a9) | A pattern symbol with nothing to fill it stays in the DOI | 🐞 | high | issues (claude), 2026-12-21 — re-verified |
 | [A12](#a12) | On the DOIs page, clearing a "Registration" filter chosen after "Unregistered" leaves only published works listed | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A14](#a14) | The "Mark DOIs Needs Sync" window on the DOIs page asks to mark the records "as stale" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | "Deposit DOIs" on a published work with no DOI reports success, and nothing is deposited | 🐞 | medium · crash: server | issues (claude), 2026-10-12 — re-verified |
@@ -2887,7 +2887,7 @@ is created" is not affected: it cannot be saved with "None" or "Custom
 pattern". On a journal with "Peer Review" ticked, every publicly
 shown review that counts as read gets the same bare value, under "None"
 and under "Custom pattern". One cause with [A9](#a9).
-Basis: probe, 2026-10-12. <sup>f-a2</sup>
+Basis: probe, 2026-10-12; issue report walk, 2026-12-21. <sup>f-a2</sup>
 
 <a id="a3"></a>
 **A3 — A DOI refused on the DOIs page gets only "Some DOI(s) could not be updated", never the reason** · 🐞 · low.
@@ -2986,8 +2986,7 @@ its citation tags and in OAI-PMH; Crossref's export would send it. A
 symbol no box fills stays in every DOI made with it: a journal's
 "%f", which the help lists, and a preprint server's "%f", seen in the
 "Article Galleys" and "Preprint Galleys" boxes (Rule 6c). One cause with [A2](#a2).
-Basis: probe, 2026-10-12. <sup>f-a9</sup>
-Report: refresh owed — the fold of 2026-12-04 saw a journal's "%f" in "Article Galleys" stay as typed (`…g93.f%f…`, two runs; the report reads it in the code only) and a preprint server's "%f" in "Preprint Galleys" stay too (`…g24.f%f…`), which the report's Reach does not list; both rest on `generateSuffixPattern()` and `PubIdPlugin::generateCustomPattern()` (OJS, OPS) (2026-12-04)
+Basis: probe, 2026-10-12; issue report walk, 2026-12-21. <sup>f-a9</sup>
 
 <a id="a10"></a>
 **A10 — "Assign DOIs" while a newer version is unpublished gives the DOI to the published version only** · ❓ · user-visible.
