@@ -1168,6 +1168,23 @@ trips.
   cause. Until the patches land, the data suite's reds are this flake
   class; once they land, a keyword or two-"OK" red in those four specs is
   a new cause, and the reds left are (a) and (b).
+  **OMP `CompetingInterests.spec.js` is now the common OMP red**
+  (2026-12-21, asked in the thread about pkp/omp#2678, the 3.3 npm
+  update's check, red on 5 of 12 test jobs, all this test): on the
+  base's push runs since 2026-12-03 it reds 0 to 4 of 11 jobs per run
+  (50100080313: 3, 50025589791: 2, 48198406211: 4, 47444623199: 2,
+  47407186569: 1, 47396516606: 0, 47250973401: 2). Cause, read from the
+  failure screenshots and the `http-access.log` artifacts of pkp/omp
+  runs 50334626584 (pgsql 8.3) and 50100080313 (pgsql 7.4), identical
+  in both: the "disabled" test ends signed in as `dbarnes` (its last
+  step, `findSubmissionAsEditor`, then "Read Review", whose
+  `editor-review-attachments-grid/fetch-grid` is the last request), and
+  the "enabled" test's first `cy.login('dbarnes')` gets
+  `302 GET /index.php/publicknowledge/login` to the dashboard, so
+  `input[id=username]` never appears; Cypress 5.6's cookie clearing
+  between tests loses the race with that last request. Test-side, no
+  app code involved. Cure: a `cy.logout()` at the end of the "disabled"
+  test (or first in "enabled"); not drafted as a patch.
 
 - **OJS U13 S2's JATS galley body text not shown in 30 s** (OJS, once,
   pkp-e2e run 40632510803, the U05 revision branch, 2026-10-28, shard
