@@ -18,7 +18,9 @@ check; Snyk is red on the apps (serialize-javascript 6.0.2, new with
 vue-cli 5, fix needs Node 20). Descriptions:
 `docs/reports/dep-update/2026-12-18-3_3_0-*.md`. On the merge or close:
 delete this row and the forks' branches; after ui-library's merge the
-apps' pointer moves to the merged commit. Regression read of both sets (asked in the thread,
+apps' pointer moves to the merged commit. pkp/omp#2678 also carries a test fix at the maintainer's word
+(2026-12-21, `4209060`: `CompetingInterests.spec.js` signs out at the
+end of its first test; ci-triage's 2026-12-21 paragraph). Regression read of both sets (asked in the thread,
 2026-12-18): `docs/reports/pr-review/2026-12-18-pkp-lib-14066.md`, deleted
 with this row.
 
