@@ -18,8 +18,12 @@ check; Snyk is red on the apps (serialize-javascript 6.0.2, new with
 vue-cli 5, fix needs Node 20). Descriptions:
 `docs/reports/dep-update/2026-12-18-3_3_0-*.md`. On the merge or close:
 delete this row and the forks' branches; after ui-library's merge the
-apps' pointer moves to the merged commit. pkp/omp#2678 has no `Submodule update` (removed at the maintainer's
-word, 2026-12-21; head `7000bc8`) and carries a test fix at his word
+apps' pointer moves to the merged commit. pkp/omp#2678 **merged** 2026-12-21 10:32 UTC by the maintainer, 35 s
+after its force-push and before any CI ran on that head (omp
+`stable-3_3_0` `b987e7e`; its push run 50781119217 is the first check).
+It has no `Submodule update` (removed at his word; head `7000bc8`), so
+OMP's `lib/ui-library` stays at the old pointer until pkp/ui-library#1105
+merges and the pointer moves and carries a test fix at his word
 (`7000bc8`, first pushed as `4209060`: `CompetingInterests.spec.js` signs out at the
 end of its first test; ci-triage's 2026-12-21 paragraph). Regression read of both sets (asked in the thread,
 2026-12-18): `docs/reports/pr-review/2026-12-18-pkp-lib-14066.md`, deleted
