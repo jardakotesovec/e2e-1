@@ -1,151 +1,8 @@
---- a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
-+++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
-@@ -8,7 +8,7 @@
- }
- 
- export function useWorkflowPermissions({submission, selectedPublication}) {
--	const {getActiveStage, getStageById} = useSubmission();
-+	const {getActiveStage, getLatestPublication, getStageById} = useSubmission();
- 
- 	const permissions = computed(() => {
- 		// View title, metadata, etc.
-@@ -63,11 +63,16 @@
- 			) {
- 				canAccessProduction = true;
- 			}
-+			// Publishing also saves the version's stage and issue, so it takes the
-+			// permission to edit the publication. Read from the submission, which
-+			// stays loaded while another version is being selected.
- 			if (
-+				getLatestPublication(submission.value)?.canCurrentUserChangeMetadata &&
- 				!productionStage.currentUserCanRecommendOnly &&
- 				hasIntersection(productionStage.currentUserAssignedRoles, [
- 					pkp.const.ROLE_ID_SITE_ADMIN,
- 					pkp.const.ROLE_ID_MANAGER,
-+					pkp.const.ROLE_ID_SUB_EDITOR,
- 				])
- 			) {
- 				canPublish = true;
-@@ -84,9 +89,8 @@
- 			canAccessEditorialHistory = true;
- 		}
- 
--		if (canPublish || canEditPublication) {
--			canChangeSubmissionLanguage = true;
--		}
-+		// The language is saved with the publication's metadata
-+		canChangeSubmissionLanguage = canEditPublication;
- 
- 		return {
- 			canAccessPublication,
---- /dev/null
-+++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.test.js
-@@ -0,0 +1,102 @@
-+import {beforeAll, describe, expect, test} from 'vitest';
-+import {ref} from 'vue';
-+
-+const EXTERNAL_REVIEW = 3;
-+const PRODUCTION = 5;
-+const MANAGER = 16;
-+const SUB_EDITOR = 17;
-+const ASSISTANT = 4097;
-+const AUTHOR = 65536;
-+
-+describe('useWorkflowPermissions', () => {
-+	let useWorkflowPermissions;
-+
-+	beforeAll(async () => {
-+		// The imported modules read these constants when they load
-+		global.pkp = {
-+			...global.pkp,
-+			const: {
-+				ROLE_ID_SITE_ADMIN: 1,
-+				ROLE_ID_MANAGER: MANAGER,
-+				ROLE_ID_SUB_EDITOR: SUB_EDITOR,
-+				ROLE_ID_ASSISTANT: ASSISTANT,
-+				ROLE_ID_AUTHOR: AUTHOR,
-+				WORKFLOW_STAGE_ID_EXTERNAL_REVIEW: EXTERNAL_REVIEW,
-+				WORKFLOW_STAGE_ID_PRODUCTION: PRODUCTION,
-+			},
-+		};
-+		({useWorkflowPermissions} = await import('./useWorkflowPermissions'));
-+	});
-+
-+	function getPermissions({
-+		roles,
-+		productionRoles = roles,
-+		recommendOnly,
-+		canChangeMetadata = true,
-+		selected = true,
-+	}) {
-+		const publication = {
-+			id: 1,
-+			canCurrentUserChangeMetadata: canChangeMetadata,
-+		};
-+		const submission = ref({
-+			publications: [publication],
-+			stages: [
-+				{
-+					id: EXTERNAL_REVIEW,
-+					isActiveStage: true,
-+					currentUserAssignedRoles: roles,
-+				},
-+				{
-+					id: PRODUCTION,
-+					isActiveStage: false,
-+					currentUserAssignedRoles: productionRoles,
-+					currentUserCanRecommendOnly: recommendOnly,
-+				},
-+			],
-+		});
-+		const selectedPublication = ref(selected ? publication : null);
-+		return useWorkflowPermissions({submission, selectedPublication}).permissions
-+			.value;
-+	}
-+
-+	test.each([
-+		['manager', MANAGER],
-+		['section editor', SUB_EDITOR],
-+	])('%s on the Production stage can publish', (_name, role) => {
-+		expect(getPermissions({roles: [role]}).canPublish).toBe(true);
-+	});
-+
-+	test.each([
-+		['a recommend-only editor', {roles: [SUB_EDITOR], recommendOnly: true}],
-+		[
-+			'an editor who may not edit the publication',
-+			{roles: [SUB_EDITOR], canChangeMetadata: false},
-+		],
-+		['an assistant', {roles: [ASSISTANT]}],
-+		['an author', {roles: [AUTHOR]}],
-+		[
-+			'an editor without the Production stage',
-+			{roles: [SUB_EDITOR], productionRoles: []},
-+		],
-+	])('%s can not publish', (_name, user) => {
-+		expect(getPermissions(user).canPublish).toBe(false);
-+	});
-+
-+	test('publishing stays allowed while another version is loading', () => {
-+		expect(getPermissions({roles: [MANAGER], selected: false}).canPublish).toBe(
-+			true,
-+		);
-+	});
-+
-+	test('changing the language follows the permission to edit the publication', () => {
-+		expect(
-+			getPermissions({roles: [SUB_EDITOR], canChangeMetadata: false})
-+				.canChangeSubmissionLanguage,
-+		).toBe(false);
-+		expect(
-+			getPermissions({roles: [SUB_EDITOR], canChangeMetadata: true})
-+				.canChangeSubmissionLanguage,
-+		).toBe(true);
-+	});
-+});
+diff --git a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
+index 80f8afc0..88e267c2 100644
 --- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
 +++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
-@@ -234,19 +234,28 @@
+@@ -234,19 +234,28 @@ export const WorkflowConfig = {
  			return items;
  		},
  
@@ -183,7 +40,7 @@
  			addItemIf(
  				items,
  				{
-@@ -707,19 +716,28 @@
+@@ -707,19 +716,28 @@ export const WorkflowConfig = {
  			return items;
  		},
  
@@ -221,9 +78,11 @@
  
  			addItemIf(
  				items,
+diff --git a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
+index 8b16e63c..fa6a3922 100644
 --- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
 +++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
-@@ -114,7 +114,12 @@
+@@ -114,7 +114,12 @@ export const WorkflowConfig = {
  			return items;
  		},
  
@@ -237,7 +96,7 @@
  			const items = [];
  			const publicationId = getLatestPublication(submission)?.id;
  
-@@ -129,8 +134,9 @@
+@@ -129,8 +134,9 @@ export const WorkflowConfig = {
  						actionArgs: `publication_${publicationId}_titleAbstract`,
  					},
  				},
@@ -249,3 +108,320 @@
  			);
  
  			addItemIf(
+diff --git a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
+index 5b142ec4..ec4d00f4 100644
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
+@@ -8,7 +8,7 @@ function hasIntersection(arr1, arr2) {
+ }
+ 
+ export function useWorkflowPermissions({submission, selectedPublication}) {
+-	const {getActiveStage, getStageById} = useSubmission();
++	const {getActiveStage, getLatestPublication, getStageById} = useSubmission();
+ 
+ 	const permissions = computed(() => {
+ 		// View title, metadata, etc.
+@@ -63,12 +63,24 @@ export function useWorkflowPermissions({submission, selectedPublication}) {
+ 			) {
+ 				canAccessProduction = true;
+ 			}
++			// Managers and administrators may publish, unpublish and create versions.
++			// An editor assigned to the submission (section editor, guest editor,
++			// series editor, moderator) may when they are allowed to edit the
++			// publication, unless the assignment is "recommend only". The server
++			// applies the same rule, in PublicationPublishPolicy. The permission is read
++			// from the submission, which stays loaded while another version is selected.
++			const isManager = hasIntersection(
++				productionStage.currentUserAssignedRoles,
++				[pkp.const.ROLE_ID_SITE_ADMIN, pkp.const.ROLE_ID_MANAGER],
++			);
++			const isEditorWhoCanEdit =
++				productionStage.currentUserAssignedRoles.includes(
++					pkp.const.ROLE_ID_SUB_EDITOR,
++				) &&
++				getLatestPublication(submission.value)?.canCurrentUserChangeMetadata;
+ 			if (
+ 				!productionStage.currentUserCanRecommendOnly &&
+-				hasIntersection(productionStage.currentUserAssignedRoles, [
+-					pkp.const.ROLE_ID_SITE_ADMIN,
+-					pkp.const.ROLE_ID_MANAGER,
+-				])
++				(isManager || isEditorWhoCanEdit)
+ 			) {
+ 				canPublish = true;
+ 			}
+diff --git a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.test.js b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.test.js
+new file mode 100644
+index 00000000..9a3d2c11
+--- /dev/null
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.test.js
+@@ -0,0 +1,130 @@
++import {expect, test, describe, vi} from 'vitest';
++import {ref} from 'vue';
++
++const {ROLE} = vi.hoisted(() => {
++	const ROLE = {
++		SITE_ADMIN: 1,
++		MANAGER: 16,
++		SUB_EDITOR: 17,
++		ASSISTANT: 4097,
++		AUTHOR: 65536,
++	};
++
++	// The modules below read the role constants while they are imported
++	global.pkp = {
++		const: {
++			ROLE_ID_SITE_ADMIN: ROLE.SITE_ADMIN,
++			ROLE_ID_MANAGER: ROLE.MANAGER,
++			ROLE_ID_SUB_EDITOR: ROLE.SUB_EDITOR,
++			ROLE_ID_ASSISTANT: ROLE.ASSISTANT,
++			ROLE_ID_AUTHOR: ROLE.AUTHOR,
++			WORKFLOW_STAGE_ID_SUBMISSION: 1,
++			WORKFLOW_STAGE_ID_EXTERNAL_REVIEW: 3,
++			WORKFLOW_STAGE_ID_EDITING: 4,
++			WORKFLOW_STAGE_ID_PRODUCTION: 5,
++		},
++		localeKeys: {},
++	};
++
++	return {ROLE};
++});
++
++import {useWorkflowPermissions} from './useWorkflowPermissions';
++
++/**
++ * The permissions of a user who holds `roles` on every stage of a submission
++ * that is in the production stage
++ */
++function getPermissions({
++	roles,
++	recommendOnly = false,
++	canChangeMetadata = true,
++	isPublicationLoaded = true,
++}) {
++	const publication = {id: 1, canCurrentUserChangeMetadata: canChangeMetadata};
++	const submission = ref({
++		publications: [publication],
++		stages: [1, 3, 4, 5].map((id) => ({
++			id,
++			isActiveStage: id === 5,
++			currentUserAssignedRoles: roles,
++			currentUserCanRecommendOnly: recommendOnly,
++		})),
++	});
++	const selectedPublication = ref(isPublicationLoaded ? publication : null);
++
++	return useWorkflowPermissions({submission, selectedPublication}).permissions
++		.value;
++}
++
++describe('useWorkflowPermissions', () => {
++	describe('canPublish', () => {
++		test('a manager can publish', () => {
++			expect(getPermissions({roles: [ROLE.MANAGER]}).canPublish).toBe(true);
++		});
++
++		test('a site administrator can publish', () => {
++			expect(getPermissions({roles: [ROLE.SITE_ADMIN]}).canPublish).toBe(true);
++		});
++
++		test('an editor assigned to the submission can publish', () => {
++			expect(getPermissions({roles: [ROLE.SUB_EDITOR]}).canPublish).toBe(true);
++		});
++
++		test('an editor who may not edit the publication can not publish', () => {
++			expect(
++				getPermissions({roles: [ROLE.SUB_EDITOR], canChangeMetadata: false})
++					.canPublish,
++			).toBe(false);
++		});
++
++		test('a manager or administrator can publish whatever their assignment allows', () => {
++			[ROLE.MANAGER, ROLE.SITE_ADMIN].forEach((role) => {
++				expect(
++					getPermissions({roles: [role], canChangeMetadata: false}).canPublish,
++				).toBe(true);
++			});
++		});
++
++		test('an editor can still publish while another version is loading', () => {
++			expect(
++				getPermissions({roles: [ROLE.SUB_EDITOR], isPublicationLoaded: false})
++					.canPublish,
++			).toBe(true);
++		});
++
++		test('a "recommend only" editor can not publish', () => {
++			expect(
++				getPermissions({roles: [ROLE.SUB_EDITOR], recommendOnly: true})
++					.canPublish,
++			).toBe(false);
++		});
++
++		test('an assistant can not publish', () => {
++			expect(getPermissions({roles: [ROLE.ASSISTANT]}).canPublish).toBe(false);
++		});
++
++		test('an author can not publish', () => {
++			expect(getPermissions({roles: [ROLE.AUTHOR]}).canPublish).toBe(false);
++		});
++	});
++
++	describe('canChangeSubmissionLanguage', () => {
++		test('a manager can change the language', () => {
++			expect(
++				getPermissions({roles: [ROLE.MANAGER], canChangeMetadata: false})
++					.canChangeSubmissionLanguage,
++			).toBe(true);
++		});
++
++		test('an editor can when they may edit the publication', () => {
++			expect(
++				getPermissions({roles: [ROLE.SUB_EDITOR]}).canChangeSubmissionLanguage,
++			).toBe(true);
++			expect(
++				getPermissions({roles: [ROLE.SUB_EDITOR], canChangeMetadata: false})
++					.canChangeSubmissionLanguage,
++			).toBe(false);
++		});
++	});
++});
+diff --git a/lib/pkp/api/v1/submissions/PKPSubmissionController.php b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+index 4f2746c0bd..354454e515 100644
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+@@ -73,6 +73,7 @@ use PKP\security\authorization\ContextAccessPolicy;
+ use PKP\security\authorization\DecisionWritePolicy;
+ use PKP\security\authorization\internal\SubmissionCompletePolicy;
+ use PKP\security\authorization\PublicationAccessPolicy;
++use PKP\security\authorization\PublicationPublishPolicy;
+ use PKP\security\authorization\PublicationWritePolicy;
+ use PKP\security\authorization\StageRolePolicy;
+ use PKP\security\authorization\SubmissionAccessPolicy;
+@@ -148,10 +149,14 @@ class PKPSubmissionController extends PKPBaseController
+     /** @var array Handlers that must be authorized to access a submission's production stage */
+     public $requiresProductionStageAccess = [
+         'addPublication',
++        'deletePublication',
++    ];
++
++    /** @var array Handlers that must be authorized to publish, unpublish or version a publication */
++    public $requiresPublishAccess = [
+         'versionPublication',
+         'publishPublication',
+         'unpublishPublication',
+-        'deletePublication',
+     ];
+ 
+     /** @var array Roles that can access a submission's production stage */
+@@ -420,6 +425,11 @@ class PKPSubmissionController extends PKPBaseController
+             $this->addPolicy(new StageRolePolicy($this->productionStageAccessRoles, WORKFLOW_STAGE_ID_PRODUCTION, false));
+         }
+ 
++        if (in_array($actionName, $this->requiresPublishAccess)) {
++            $allowAuthors = in_array(Role::ROLE_ID_AUTHOR, $this->productionStageAccessRoles);
++            $this->addPolicy(new PublicationPublishPolicy($request, $args, $roleAssignments, $allowAuthors));
++        }
++
+         if ($actionName === 'addDecision') {
+             $this->addPolicy(new SubmissionCompletePolicy($request, $args));
+             $this->addPolicy(new DecisionWritePolicy($request, $args, (int) $request->getUserVar('decision'), $request->getUser()));
+diff --git a/lib/pkp/classes/security/authorization/PublicationPublishPolicy.php b/lib/pkp/classes/security/authorization/PublicationPublishPolicy.php
+new file mode 100644
+index 0000000000..9e780b46f4
+--- /dev/null
++++ b/lib/pkp/classes/security/authorization/PublicationPublishPolicy.php
+@@ -0,0 +1,61 @@
++<?php
++
++/**
++ * @file classes/security/authorization/PublicationPublishPolicy.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class PublicationPublishPolicy
++ *
++ * @ingroup security_authorization
++ *
++ * @brief Class to control who may publish or unpublish a publication, or create a new version of it
++ *
++ * Managers and administrators may. An editor assigned to the production stage may when they
++ * are allowed to edit the publication and the assignment is not "recommend only". Assistants
++ * may not. The workflow page offers its publishing buttons by the same rule, in
++ * useWorkflowPermissions() of the UI Library.
++ */
++
++namespace PKP\security\authorization;
++
++use PKP\core\PKPRequest;
++use PKP\security\authorization\internal\ContextPolicy;
++use PKP\security\authorization\internal\PublicationCanBeEditedPolicy;
++use PKP\security\Role;
++
++class PublicationPublishPolicy extends ContextPolicy
++{
++    /**
++     * Constructor
++     *
++     * @param PKPRequest $request
++     * @param array $args request arguments
++     * @param array $roleAssignments
++     * @param bool $allowAuthors Whether the application lets the authors of a submission
++     *  publish. They do not need the permission to edit the publication, which an author
++     *  never has once it is published.
++     */
++    public function __construct($request, &$args, $roleAssignments, bool $allowAuthors = false)
++    {
++        parent::__construct($request);
++
++        // Can the user access this publication?
++        $this->addPolicy(new PublicationAccessPolicy($request, $args, $roleAssignments));
++
++        $publishPolicy = new PolicySet(PolicySet::COMBINING_PERMIT_OVERRIDES);
++
++        if ($allowAuthors) {
++            $publishPolicy->addPolicy(new StageRolePolicy([Role::ROLE_ID_AUTHOR], WORKFLOW_STAGE_ID_PRODUCTION, false));
++        }
++
++        $editorPolicy = new PolicySet(PolicySet::COMBINING_DENY_OVERRIDES);
++        $editorPolicy->addPolicy(new StageRolePolicy([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR], WORKFLOW_STAGE_ID_PRODUCTION, false));
++        $editorPolicy->addPolicy(new PublicationCanBeEditedPolicy($request, 'api.submissions.403.userCantEdit'));
++        $publishPolicy->addPolicy($editorPolicy);
++
++        $this->addPolicy($publishPolicy);
++    }
++}
+diff --git a/lib/pkp/controllers/modals/publish/PublishHandler.php b/lib/pkp/controllers/modals/publish/PublishHandler.php
+index 641115695b..45b560eee4 100644
+--- a/lib/pkp/controllers/modals/publish/PublishHandler.php
++++ b/lib/pkp/controllers/modals/publish/PublishHandler.php
+@@ -26,7 +26,7 @@ use APP\template\TemplateManager;
+ use PKP\core\JSONMessage;
+ use PKP\core\PKPApplication;
+ use PKP\core\PKPRequest;
+-use PKP\security\authorization\PublicationAccessPolicy;
++use PKP\security\authorization\PublicationPublishPolicy;
+ use PKP\security\authorization\SubmissionAccessPolicy;
+ use PKP\security\Role;
+ 
+@@ -45,7 +45,7 @@ class PublishHandler extends Handler
+     {
+         parent::__construct();
+         $this->addRoleAssignment(
+-            [Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_ASSISTANT],
++            [Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN],
+             ['publish']
+         );
+     }
+@@ -71,7 +71,8 @@ class PublishHandler extends Handler
+     public function authorize($request, &$args, $roleAssignments)
+     {
+         $this->addPolicy(new SubmissionAccessPolicy($request, $args, $roleAssignments));
+-        $this->addPolicy(new PublicationAccessPolicy($request, $args, $roleAssignments));
++        $allowAuthors = array_key_exists(Role::ROLE_ID_AUTHOR, $roleAssignments);
++        $this->addPolicy(new PublicationPublishPolicy($request, $args, $roleAssignments, $allowAuthors));
+         return parent::authorize($request, $args, $roleAssignments);
+     }
+ 
