@@ -248,6 +248,15 @@ Small: commits already merged on `main` and `ore` that apply to
 `stable-3_5_0` with only the peer-review hunk dropped, about 30 lines
 in all, with the two tests.
 
+## Alternative proposed fix
+
+No second design is needed: most of this fix has since been made on `stable-3_5_0`, and the rest is in open pull requests.
+
+- **The lost window** is fixed. `pkp/ui-library#1098` (merged 2026-12-17) gives each dialog an id, so a confirmation that finishes late closes only itself and not the "Error" window that replaced it. This puts the rule in the dialog store, where every confirmation gets it, and not in `DoiListPanel.vue` as proposed above; a second design made for this comparison, following `main`, came to the same change.
+- **The missing reasons** are in `pkp/pkp-lib#14040`, `pkp/ojs#6261` and `pkp/ops#1590` (open on 2026-12-21), which list the schema's errors in that window.
+
+What is left for this issue is to merge those three.
+
 ## Evidence
 
 - Kept script:
