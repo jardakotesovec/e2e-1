@@ -1,0 +1,19 @@
+--- a/lib/pkp/js/controllers/form/FormHandler.js
++++ b/lib/pkp/js/controllers/form/FormHandler.js
+@@ -69,7 +69,15 @@
+ 				altField: '#' + $this.prop('id') + '-altField',
+ 				altFormat: 'yy-mm-dd',
+ 				dateFormat: $('#' + $this.prop('id') + '-altField')
+-						.attr('data-date-format')
++						.attr('data-date-format'),
++				// All date boxes share one calendar, in the page's body. A dialog hides
++				// the body from screen readers, so bring the calendar into the dialog.
++				beforeShow: function(input, inst) {
++					var $dialog = $(input).closest('[role="dialog"]');
++					inst.dpDiv
++							.appendTo($dialog.length ? $dialog : 'body')
++							.removeAttr('aria-hidden');
++				}
+ 			});
+ 
+ 			$this.prop('name', $this.prop('name') + '-removed');

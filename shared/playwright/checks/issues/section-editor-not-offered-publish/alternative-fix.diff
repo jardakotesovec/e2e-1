@@ -1,0 +1,321 @@
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowActions.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowActions.js
+@@ -30,6 +30,26 @@
+ 	WORKFLOW_CHANGE_WORKTYPE: 'workflowChangeWorktype',
+ };
+ 
++/**
++ * Whether the version's stage, and on a journal its issue, still have to be
++ * saved to the publication before it can be published
++ */
++export function requiresPublicationStage(publication) {
++	const {isOJS} = useApp();
++
++	if (!publication.versionStage) {
++		return true;
++	}
++
++	return (
++		isOJS() &&
++		![
++			pkp.const.publication.STATUS_READY_TO_PUBLISH,
++			pkp.const.publication.STATUS_READY_TO_SCHEDULE,
++		].includes(publication.status)
++	);
++}
++
+ export function useWorkflowActions() {
+ 	const {t} = useLocalize();
+ 
+@@ -110,21 +130,7 @@
+ 		{pageInitConfig, selectedPublication, submission},
+ 		finishedCallback,
+ 	) {
+-		const {isOJS} = useApp();
+-
+-		// if version is unassigned
+-		// or OJS specific the publication status not to
+-		// STATUS_READY_TO_PUBLISH or STATUS_READY_TO_SCHEDULE,
+-		// we need to assign the publication stage and status (for issue or issueless context)
+-		const requirePublicationStage = isOJS()
+-			? !selectedPublication.versionStage ||
+-				![
+-					pkp.const.publication.STATUS_READY_TO_PUBLISH,
+-					pkp.const.publication.STATUS_READY_TO_SCHEDULE,
+-				].includes(selectedPublication.status)
+-			: !selectedPublication.versionStage;
+-
+-		if (requirePublicationStage) {
++		if (requiresPublicationStage(selectedPublication)) {
+ 			return workflowAssignPublicationStage(
+ 				{selectedPublication, submission, pageInitConfig},
+ 				(publicationData) =>
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
+@@ -2,7 +2,10 @@
+ import {useSubmission} from '@/composables/useSubmission';
+ import {useCurrentUser} from '@/composables/useCurrentUser';
+ 
+-import {Actions as WorkflowActions} from '../useWorkflowActions';
++import {
++	Actions as WorkflowActions,
++	requiresPublicationStage,
++} from '../useWorkflowActions';
+ import {Actions as DecisionActions} from '../useWorkflowDecisions';
+ import {addItemIf} from './workflowConfigHelpers';
+ const {
+@@ -234,19 +237,28 @@
+ 			return items;
+ 		},
+ 
+-		getActionItems: ({submission, selectedStageId, selectedReviewRound}) => {
++		getActionItems: ({
++			submission,
++			selectedStageId,
++			selectedReviewRound,
++			permissions,
++		}) => {
+ 			let items = [];
+ 
+ 			const publicationId = getLatestPublication(submission)?.id;
+-			items.push({
+-				component: 'WorkflowActionButton',
+-				props: {
+-					label: t('editor.submission.schedulePublication'),
+-					isPrimary: true,
+-					action: 'navigateToMenu',
+-					actionArgs: `publication_${publicationId}_titleAbstract`,
++			addItemIf(
++				items,
++				{
++					component: 'WorkflowActionButton',
++					props: {
++						label: t('editor.submission.schedulePublication'),
++						isPrimary: true,
++						action: 'navigateToMenu',
++						actionArgs: `publication_${publicationId}_titleAbstract`,
++					},
+ 				},
+-			});
++				permissions.canPublish,
++			);
+ 			addItemIf(
+ 				items,
+ 				{
+@@ -707,19 +719,28 @@
+ 			return items;
+ 		},
+ 
+-		getActionItems: ({submission, selectedStageId, selectedReviewRound}) => {
++		getActionItems: ({
++			submission,
++			selectedStageId,
++			selectedReviewRound,
++			permissions,
++		}) => {
+ 			const items = [];
+ 			const publicationId = getLatestPublication(submission)?.id;
+ 
+-			items.push({
+-				component: 'WorkflowActionButton',
+-				props: {
+-					label: t('editor.submission.schedulePublication'),
+-					isPrimary: true,
+-					action: 'navigateToMenu',
+-					actionArgs: `publication_${publicationId}_titleAbstract`,
++			addItemIf(
++				items,
++				{
++					component: 'WorkflowActionButton',
++					props: {
++						label: t('editor.submission.schedulePublication'),
++						isPrimary: true,
++						action: 'navigateToMenu',
++						actionArgs: `publication_${publicationId}_titleAbstract`,
++					},
+ 				},
+-			});
++				permissions.canPublish,
++			);
+ 
+ 			addItemIf(
+ 				items,
+@@ -827,20 +848,26 @@
+ 					});
+ 				}
+ 
+-				items.push({
+-					component: 'WorkflowActionButton',
+-					props: {
+-						// 	{{ submission.status === getConstant('STATUS_PUBLISHED') ? publishLabel : schedulePublicationLabel }}
++				// Saving the stage and issue needs permission to edit the publication
++				addItemIf(
++					items,
++					{
++						component: 'WorkflowActionButton',
++						props: {
++							// 	{{ submission.status === getConstant('STATUS_PUBLISHED') ? publishLabel : schedulePublicationLabel }}
+ 
+-						label:
+-							submission.status === pkp.const.submission.STATUS_PUBLISHED
+-								? t('publication.publish')
+-								: t('editor.submission.schedulePublication'),
+-						isSecondary: true,
+-						action:
+-							WorkflowActions.WORKFLOW_ASSIGN_TO_ISSUE_AND_SCHEDULE_FOR_PUBLICATION,
++							label:
++								submission.status === pkp.const.submission.STATUS_PUBLISHED
++									? t('publication.publish')
++									: t('editor.submission.schedulePublication'),
++							isSecondary: true,
++							action:
++								WorkflowActions.WORKFLOW_ASSIGN_TO_ISSUE_AND_SCHEDULE_FOR_PUBLICATION,
++						},
+ 					},
+-				});
++					permissions.canEditPublication ||
++						!requiresPublicationStage(selectedPublication),
++				);
+ 			} else if (
+ 				selectedPublication.status === pkp.const.publication.STATUS_SCHEDULED
+ 			) {
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
+@@ -114,7 +114,12 @@
+ 			return items;
+ 		},
+ 
+-		getActionItems: ({submission, selectedStageId, selectedReviewRound}) => {
++		getActionItems: ({
++			submission,
++			selectedStageId,
++			selectedReviewRound,
++			permissions,
++		}) => {
+ 			const items = [];
+ 			const publicationId = getLatestPublication(submission)?.id;
+ 
+@@ -129,8 +134,9 @@
+ 						actionArgs: `publication_${publicationId}_titleAbstract`,
+ 					},
+ 				},
+-				getActiveStage(submission).id ===
+-					pkp.const.WORKFLOW_STAGE_ID_PRODUCTION,
++				permissions.canPublish &&
++					getActiveStage(submission).id ===
++						pkp.const.WORKFLOW_STAGE_ID_PRODUCTION,
+ 			);
+ 
+ 			addItemIf(
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
+@@ -68,6 +68,7 @@
+ 				hasIntersection(productionStage.currentUserAssignedRoles, [
+ 					pkp.const.ROLE_ID_SITE_ADMIN,
+ 					pkp.const.ROLE_ID_MANAGER,
++					pkp.const.ROLE_ID_SUB_EDITOR,
+ 				])
+ 			) {
+ 				canPublish = true;
+@@ -84,9 +85,8 @@
+ 			canAccessEditorialHistory = true;
+ 		}
+ 
+-		if (canPublish || canEditPublication) {
+-			canChangeSubmissionLanguage = true;
+-		}
++		// The language is saved with the publication's metadata
++		canChangeSubmissionLanguage = canEditPublication;
+ 
+ 		return {
+ 			canAccessPublication,
+--- /dev/null
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.test.js
+@@ -0,0 +1,87 @@
++import {beforeAll, describe, expect, test} from 'vitest';
++import {ref} from 'vue';
++
++const EXTERNAL_REVIEW = 3;
++const PRODUCTION = 5;
++const MANAGER = 16;
++const SUB_EDITOR = 17;
++const ASSISTANT = 4097;
++const AUTHOR = 65536;
++
++describe('useWorkflowPermissions', () => {
++	let useWorkflowPermissions;
++
++	beforeAll(async () => {
++		// The imported modules read these constants when they load
++		global.pkp = {
++			...global.pkp,
++			const: {
++				ROLE_ID_SITE_ADMIN: 1,
++				ROLE_ID_MANAGER: MANAGER,
++				ROLE_ID_SUB_EDITOR: SUB_EDITOR,
++				ROLE_ID_ASSISTANT: ASSISTANT,
++				ROLE_ID_AUTHOR: AUTHOR,
++				WORKFLOW_STAGE_ID_EXTERNAL_REVIEW: EXTERNAL_REVIEW,
++				WORKFLOW_STAGE_ID_PRODUCTION: PRODUCTION,
++			},
++		};
++		({useWorkflowPermissions} = await import('./useWorkflowPermissions'));
++	});
++
++	function getPermissions({
++		roles,
++		productionRoles = roles,
++		recommendOnly,
++		canChangeMetadata = false,
++	}) {
++		const submission = ref({
++			stages: [
++				{
++					id: EXTERNAL_REVIEW,
++					isActiveStage: true,
++					currentUserAssignedRoles: roles,
++				},
++				{
++					id: PRODUCTION,
++					isActiveStage: false,
++					currentUserAssignedRoles: productionRoles,
++					currentUserCanRecommendOnly: recommendOnly,
++				},
++			],
++		});
++		const selectedPublication = ref({
++			canCurrentUserChangeMetadata: canChangeMetadata,
++		});
++		return useWorkflowPermissions({submission, selectedPublication}).permissions
++			.value;
++	}
++
++	test.each([
++		['manager', MANAGER],
++		['section editor', SUB_EDITOR],
++	])('%s on the Production stage can publish', (_name, role) => {
++		expect(getPermissions({roles: [role]}).canPublish).toBe(true);
++	});
++
++	test.each([
++		['a recommend-only editor', {roles: [SUB_EDITOR], recommendOnly: true}],
++		['an assistant', {roles: [ASSISTANT]}],
++		['an author', {roles: [AUTHOR]}],
++		[
++			'an editor without the Production stage',
++			{roles: [SUB_EDITOR], productionRoles: []},
++		],
++	])('%s can not publish', (_name, user) => {
++		expect(getPermissions(user).canPublish).toBe(false);
++	});
++
++	test('changing the language follows the permission to edit the publication', () => {
++		expect(
++			getPermissions({roles: [SUB_EDITOR]}).canChangeSubmissionLanguage,
++		).toBe(false);
++		expect(
++			getPermissions({roles: [SUB_EDITOR], canChangeMetadata: true})
++				.canChangeSubmissionLanguage,
++		).toBe(true);
++	});
++});

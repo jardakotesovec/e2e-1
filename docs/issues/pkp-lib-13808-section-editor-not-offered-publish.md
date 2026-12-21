@@ -417,6 +417,279 @@ without the edit permission published (tried).
 
 Small: two conditions in two ui-library files, and a unit test.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/section-editor-not-offered-publish/alternative-fix.diff).
+
+**What differs:** the rule changes in the same place, and the same editors get the publish buttons. This one also:
+
+- hides the Submission and Production pages' "Schedule For Publication" ("Post the preprint" on OPS) from people who may not publish; today it leads them to a page with nothing to press;
+- lets the language "Change" follow the permission to edit the publication alone, where the first keeps a second rule for managers;
+- shares one function for "does this version still need its stage or issue?", which the first writes out twice.
+
+**Tried** on `main` (OJS, OMP, OPS): an assigned section editor, series editor and moderator could publish or post, unpublish, and create a new version. An editor who may only recommend, an Author and an assistant got none of these buttons, and the manager kept all of them. An editor without the permission to edit the publication could publish on OMP and OPS. On OJS a Guest Editor without it got "Unpublish" and "Create New Version" on a published article, and no publish button while the version still needed its stage and issue.
+
+**Still there with both versions:** in that last case the Production page keeps offering the Guest Editor "Schedule For Publication", which leads to a page without a publish button.
+
+The unit tests of the rule pass; the buttons have none.
+
+An editor assigned on the Production stage may publish, unless the assignment is limited to recommending. In the browser `useWorkflowPermissions` owns that rule and its list of roles left out `ROLE_ID_SUB_EDITOR`, the role of section editors, guest editors, series editors and moderators. The role joins the list, and the buttons that lead to the publication from the Submission and Production stages now ask `canPublish` too.
+
+<details>
+<summary>The change, 232 lines without the tests</summary>
+
+```diff
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowActions.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowActions.js
+@@ -30,6 +30,26 @@
+ 	WORKFLOW_CHANGE_WORKTYPE: 'workflowChangeWorktype',
+ };
+ 
++/**
++ * Whether the version's stage, and on a journal its issue, still have to be
++ * saved to the publication before it can be published
++ */
++export function requiresPublicationStage(publication) {
++	const {isOJS} = useApp();
++
++	if (!publication.versionStage) {
++		return true;
++	}
++
++	return (
++		isOJS() &&
++		![
++			pkp.const.publication.STATUS_READY_TO_PUBLISH,
++			pkp.const.publication.STATUS_READY_TO_SCHEDULE,
++		].includes(publication.status)
++	);
++}
++
+ export function useWorkflowActions() {
+ 	const {t} = useLocalize();
+ 
+@@ -110,21 +130,7 @@
+ 		{pageInitConfig, selectedPublication, submission},
+ 		finishedCallback,
+ 	) {
+-		const {isOJS} = useApp();
+-
+-		// if version is unassigned
+-		// or OJS specific the publication status not to
+-		// STATUS_READY_TO_PUBLISH or STATUS_READY_TO_SCHEDULE,
+-		// we need to assign the publication stage and status (for issue or issueless context)
+-		const requirePublicationStage = isOJS()
+-			? !selectedPublication.versionStage ||
+-				![
+-					pkp.const.publication.STATUS_READY_TO_PUBLISH,
+-					pkp.const.publication.STATUS_READY_TO_SCHEDULE,
+-				].includes(selectedPublication.status)
+-			: !selectedPublication.versionStage;
+-
+-		if (requirePublicationStage) {
++		if (requiresPublicationStage(selectedPublication)) {
+ 			return workflowAssignPublicationStage(
+ 				{selectedPublication, submission, pageInitConfig},
+ 				(publicationData) =>
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
+@@ -2,7 +2,10 @@
+ import {useSubmission} from '@/composables/useSubmission';
+ import {useCurrentUser} from '@/composables/useCurrentUser';
+ 
+-import {Actions as WorkflowActions} from '../useWorkflowActions';
++import {
++	Actions as WorkflowActions,
++	requiresPublicationStage,
++} from '../useWorkflowActions';
+ import {Actions as DecisionActions} from '../useWorkflowDecisions';
+ import {addItemIf} from './workflowConfigHelpers';
+ const {
+@@ -234,19 +237,28 @@
+ 			return items;
+ 		},
+ 
+-		getActionItems: ({submission, selectedStageId, selectedReviewRound}) => {
++		getActionItems: ({
++			submission,
++			selectedStageId,
++			selectedReviewRound,
++			permissions,
++		}) => {
+ 			let items = [];
+ 
+ 			const publicationId = getLatestPublication(submission)?.id;
+-			items.push({
+-				component: 'WorkflowActionButton',
+-				props: {
+-					label: t('editor.submission.schedulePublication'),
+-					isPrimary: true,
+-					action: 'navigateToMenu',
+-					actionArgs: `publication_${publicationId}_titleAbstract`,
++			addItemIf(
++				items,
++				{
++					component: 'WorkflowActionButton',
++					props: {
++						label: t('editor.submission.schedulePublication'),
++						isPrimary: true,
++						action: 'navigateToMenu',
++						actionArgs: `publication_${publicationId}_titleAbstract`,
++					},
+ 				},
+-			});
++				permissions.canPublish,
++			);
+ 			addItemIf(
+ 				items,
+ 				{
+@@ -707,19 +719,28 @@
+ 			return items;
+ 		},
+ 
+-		getActionItems: ({submission, selectedStageId, selectedReviewRound}) => {
++		getActionItems: ({
++			submission,
++			selectedStageId,
++			selectedReviewRound,
++			permissions,
++		}) => {
+ 			const items = [];
+ 			const publicationId = getLatestPublication(submission)?.id;
+ 
+-			items.push({
+-				component: 'WorkflowActionButton',
+-				props: {
+-					label: t('editor.submission.schedulePublication'),
+-					isPrimary: true,
+-					action: 'navigateToMenu',
+-					actionArgs: `publication_${publicationId}_titleAbstract`,
++			addItemIf(
++				items,
++				{
++					component: 'WorkflowActionButton',
++					props: {
++						label: t('editor.submission.schedulePublication'),
++						isPrimary: true,
++						action: 'navigateToMenu',
++						actionArgs: `publication_${publicationId}_titleAbstract`,
++					},
+ 				},
+-			});
++				permissions.canPublish,
++			);
+ 
+ 			addItemIf(
+ 				items,
+@@ -827,20 +848,26 @@
+ 					});
+ 				}
+ 
+-				items.push({
+-					component: 'WorkflowActionButton',
+-					props: {
+-						// 	{{ submission.status === getConstant('STATUS_PUBLISHED') ? publishLabel : schedulePublicationLabel }}
++				// Saving the stage and issue needs permission to edit the publication
++				addItemIf(
++					items,
++					{
++						component: 'WorkflowActionButton',
++						props: {
++							// 	{{ submission.status === getConstant('STATUS_PUBLISHED') ? publishLabel : schedulePublicationLabel }}
+ 
+-						label:
+-							submission.status === pkp.const.submission.STATUS_PUBLISHED
+-								? t('publication.publish')
+-								: t('editor.submission.schedulePublication'),
+-						isSecondary: true,
+-						action:
+-							WorkflowActions.WORKFLOW_ASSIGN_TO_ISSUE_AND_SCHEDULE_FOR_PUBLICATION,
++							label:
++								submission.status === pkp.const.submission.STATUS_PUBLISHED
++									? t('publication.publish')
++									: t('editor.submission.schedulePublication'),
++							isSecondary: true,
++							action:
++								WorkflowActions.WORKFLOW_ASSIGN_TO_ISSUE_AND_SCHEDULE_FOR_PUBLICATION,
++						},
+ 					},
+-				});
++					permissions.canEditPublication ||
++						!requiresPublicationStage(selectedPublication),
++				);
+ 			} else if (
+ 				selectedPublication.status === pkp.const.publication.STATUS_SCHEDULED
+ 			) {
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js
+@@ -114,7 +114,12 @@
+ 			return items;
+ 		},
+ 
+-		getActionItems: ({submission, selectedStageId, selectedReviewRound}) => {
++		getActionItems: ({
++			submission,
++			selectedStageId,
++			selectedReviewRound,
++			permissions,
++		}) => {
+ 			const items = [];
+ 			const publicationId = getLatestPublication(submission)?.id;
+ 
+@@ -129,8 +134,9 @@
+ 						actionArgs: `publication_${publicationId}_titleAbstract`,
+ 					},
+ 				},
+-				getActiveStage(submission).id ===
+-					pkp.const.WORKFLOW_STAGE_ID_PRODUCTION,
++				permissions.canPublish &&
++					getActiveStage(submission).id ===
++						pkp.const.WORKFLOW_STAGE_ID_PRODUCTION,
+ 			);
+ 
+ 			addItemIf(
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js
+@@ -68,6 +68,7 @@
+ 				hasIntersection(productionStage.currentUserAssignedRoles, [
+ 					pkp.const.ROLE_ID_SITE_ADMIN,
+ 					pkp.const.ROLE_ID_MANAGER,
++					pkp.const.ROLE_ID_SUB_EDITOR,
+ 				])
+ 			) {
+ 				canPublish = true;
+@@ -84,9 +85,8 @@
+ 			canAccessEditorialHistory = true;
+ 		}
+ 
+-		if (canPublish || canEditPublication) {
+-			canChangeSubmissionLanguage = true;
+-		}
++		// The language is saved with the publication's metadata
++		canChangeSubmissionLanguage = canEditPublication;
+ 
+ 		return {
+ 			canAccessPublication,
+```
+
+</details>
+
+On a journal, publishing first saves the version's stage and issue, which needs permission to edit the publication. Until that is done, the button is hidden from a user who may not edit. `requiresPublicationStage()` is the existing check, now shared with the button.
+
+The full diff adds `useWorkflowPermissions.test.js`, on which roles may publish and who may change the language. The buttons have no unit test.
+
+**3.5** gets the same change of `useWorkflowPermissions` and of the Production-stage buttons. It has no such button on the Submission stage.
+
+**To look at:**
+
+- For the team to decide: the server also lets assistants on Production (Layout Editor, Proofreader) publish, while the page keeps offering them no publishing buttons, as today.
+- Assistants and recommend-only editors no longer see the stage's "Schedule For Publication" ("Post the preprint" on OPS), which led them to a page with nothing to press.
+- "Change" beside the submission's language now follows the permission to edit the publication alone; managers always have it.
+- Someone assigned twice, once to decide and once only to recommend, still counts as recommend-only.
+
+Effort: small, because one role joins the rule and the rest is buttons asking it.
+
 ## Evidence
 
 - Kept script:

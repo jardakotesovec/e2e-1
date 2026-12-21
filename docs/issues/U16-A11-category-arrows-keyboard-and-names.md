@@ -271,6 +271,97 @@ window.
 Small: two files in ui-library following an existing pattern, with no
 data or API change.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/category-arrows-keyboard-and-names/alternative-fix.diff).
+
+**What differs:** nothing in the fix. This one adds a Storybook story of an expandable table and comments on the cell's properties.
+
+**Tried** on `main` (OJS): on "Categories" the arrow took the focus, opened with Enter and closed with Space, and was named "Expand sub-categories" when closed and "Collapse sub-categories" when open. A row without sub-categories had no arrow. In "Select Categories" the arrows worked the same way, and ticking a category and saving still did. The story's own test was not run.
+
+Make the arrow a real button in `TableCellTreeExpand.vue`, the one cell that draws it for every expandable table: the button itself takes the press, is named for what pressing does, and is there only when the row has something to open. `CategoryTreeRow.vue` had passed its two names the wrong way round, which hid that the cell always chose the "collapse" one (`props.isExpanded.value` is never set); both are put right together.
+
+```diff
+--- a/lib/ui-library/src/components/Table/TableCellTreeExpand.vue
++++ b/lib/ui-library/src/components/Table/TableCellTreeExpand.vue
+@@ -4,13 +4,16 @@
+ 			class="flex justify-center"
+ 			:style="{'padding-inline-end': `${depth + 0.5}rem`}"
+ 		>
+-			<button data-cy="category-manager-toggle-sub-categories">
++			<button
++				v-if="isDisplayed"
++				type="button"
++				data-cy="category-manager-toggle-sub-categories"
++				@click="emit('toggle')"
++			>
+ 				<Icon
+-					v-if="isDisplayed"
+ 					class="h-6 w-6 cursor-pointer text-primary"
+ 					:icon="isExpanded ? 'Dropup' : 'Dropdown'"
+ 					:aria-hidden="true"
+-					@click="emit('toggle', itemId)"
+ 				/>
+ 				<span class="sr-only">
+ 					{{ toggleText }}
+@@ -29,14 +32,17 @@
+ const {t} = useLocalize();
+ 
+ const props = defineProps({
++	/** Whether the row has anything to expand. Without it the cell stays empty */
+ 	isDisplayed: {type: Boolean, required: true, default: false},
+ 	isExpanded: {type: Boolean, required: true, default: false},
++	/** Name of the button while the row is closed */
+ 	expandLabel: {
+ 		type: String,
+ 		required: false,
+ 		// default is handled in computed property to be able to reference `t`
+ 		default: () => null,
+ 	},
++	/** Name of the button while the row is open */
+ 	collapseLabel: {
+ 		type: String,
+ 		required: false,
+@@ -49,8 +55,8 @@
+ const emit = defineEmits(['toggle']);
+ 
+ const toggleText = computed(() =>
+-	props.isExpanded.value
+-		? props.expandLabel || t('list.expand')
+-		: props.collapseLabel || t('list.collapse'),
++	props.isExpanded
++		? props.collapseLabel || t('list.collapse')
++		: props.expandLabel || t('list.expand'),
+ );
+ </script>
+--- a/lib/ui-library/src/managers/CategoryManager/CategoryTreeRow.vue
++++ b/lib/ui-library/src/managers/CategoryManager/CategoryTreeRow.vue
+@@ -12,8 +12,8 @@
+ 			:is-expanded="categoryManagerStore.expanded.includes(category.id)"
+ 			:is-displayed="category.subCategories?.length"
+ 			:depth="depth"
+-			:expand-label="t('manager.category.collapseSubcategories')"
+-			:collapse-label="t('manager.category.expandSubcategories')"
++			:expand-label="t('manager.category.expandSubcategories')"
++			:collapse-label="t('manager.category.collapseSubcategories')"
+ 			@toggle="categoryManagerStore.toggleItemExpansion(category.id)"
+ 		/>
+ 	</TableRow>
+```
+
+The `itemId` the cell sent with `toggle` is dropped: it is not a property of the cell, so it was always undefined, and no listener reads it.
+
+The full diff adds a Storybook story with an interaction test, `WithExpandableRow` in `Table.stories.js`: Enter opens the row, Space closes it, the name follows, and a row with nothing under it has no button.
+
+The vocabulary window and the citations list use the same cell. They pass no names of their own, so they get the keyboard and the right "Expand"/"Collapse" without a change.
+
+`aria-expanded` is left out on purpose: the name already changes with the state, and a screen reader would read "Collapse, expanded".
+
+Look at the tab order on the Categories tab: rows without subcategories lose their empty stop.
+
+Effort: small, two components and a story, with no change on the server.
+
 ## Evidence
 
 - Kept script:

@@ -339,6 +339,135 @@ and out.
 
 Small: one method in one shared handler, reusing two existing rules.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/author-editor-editorial-view-refused/alternative-fix.diff).
+
+**What differs:** both redirect the editorial address to "My Submissions". This one does it before the page's role check, and that changes who is helped. An Author with no editorial role, who follows the link in a discussion email, is refused today with "The current role does not have access to this operation." (spec U05 [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U05-notifications-center-and-email-preferences.md#a16)). With this version they reach their submission; with the first they are still refused.
+
+It also corrects the list of decisions the server offers, which the first names as a later step. For an unfinished submission the first leads to the submission wizard; this one opens it under "My Submissions", as that address does today.
+
+**Tried** on `main` (OJS, OMP, OPS): an Author who is also a manager reached their own submission in the author's view, by the address and by the link in the discussion email. The same person kept the editorial view on someone else's submission, and an editor kept it on this one. Tried on OJS alone: an Author who is also a section editor, and an Author with no editorial role; both reached the author's view. The unit tests pass; the redirect has none.
+
+A user whose only part in a submission is as its author should get the author's view, whichever address they come by. The server already knows this from `getAccessibleWorkflowStages()`, so the editorial address now asks it and sends such a user to "My Submissions" with the submission open. That covers the discussion email, every other email built on `{$submissionUrl}`, emails already sent, and bookmarks.
+
+The decision buttons broke the same rule: `checkDecisionPermissions()` gave a manager's decisions to someone assigned in another role. It now falls back to the manager role only when there is no assignment on the stage, as `DecisionAllowedPolicy` does.
+
+```diff
+--- a/lib/pkp/classes/submission/maps/Schema.php
++++ b/lib/pkp/classes/submission/maps/Schema.php
+@@ -1212,12 +1212,14 @@
+     */
+     protected function checkDecisionPermissions(int $stageId, Submission $submission, User $user, int $contextId): array
+     {
+-        /** @var StageAssignment[] $editorsStageAssignments*/
+-        $editorsStageAssignments = StageAssignment::withSubmissionIds([$submission->getId()])
++        $stageAssignments = StageAssignment::with(['userGroup'])
++            ->withSubmissionIds([$submission->getId()])
+             ->withStageIds([$stageId])
+-            ->withRoleIds([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
+             ->withUserId($user->getId())
+             ->get();
++        $editorsStageAssignments = $stageAssignments->filter(
++            fn (StageAssignment $stageAssignment) => in_array($stageAssignment->userGroup->roleId, [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
++        );
+ 
+         $makeRecommendation = $makeDecision = false;
+         // if the user is assigned several times in an editorial role, check his/her assignments permissions i.e.
+@@ -1230,10 +1232,10 @@
+             }
+         }
+ 
+-        // If user is not assigned to the submission,
++        // If user is not assigned to this stage in any role,
+         // see if the user is manager, and
+-        // if the group is recommendOnly
+-        if (!$makeRecommendation && !$makeDecision) {
++        // if the group is recommendOnly. DecisionAllowedPolicy applies the same rule.
++        if ($stageAssignments->isEmpty()) {
+             $userGroups = Repo::userGroup()->userUserGroups($user->getId(), $contextId);
+             foreach ($userGroups as $userGroup) {
+                 if (in_array($userGroup->roleId, [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN])) {
+--- a/lib/pkp/classes/user/Repository.php
++++ b/lib/pkp/classes/user/Repository.php
+@@ -216,6 +216,21 @@
+     }
+ 
+     /**
++     * Whether the user opens a submission as its author and nothing else
++     *
++     * Someone also assigned in an editorial role works on it as an editor.
++     */
++    public function canOnlyAccessAsAuthor(int $userId, Submission $submission): bool
++    {
++        $roleIds = array_merge(
++            ...array_values($this->getAccessibleWorkflowStages($userId, $submission->getData('contextId'), $submission))
++        );
++        $editorialRoleIds = Application::get()->getWorkflowTypeRoles()[PKPApplication::WORKFLOW_TYPE_EDITORIAL];
++
++        return in_array(Role::ROLE_ID_AUTHOR, $roleIds) && !array_intersect($editorialRoleIds, $roleIds);
++    }
++
++    /**
+      * Retrieve user roles which give access to (certain) submission workflow stages
+      * returns [
+      *   stage ID => [role IDs]
+--- a/lib/pkp/pages/dashboard/PKPDashboardHandler.php
++++ b/lib/pkp/pages/dashboard/PKPDashboardHandler.php
+@@ -119,8 +119,36 @@
+             $pkpPageRouter->redirectHome($request);
+         }
+ 
++        // Before the role check, which refuses authors without an editorial role
++        if ($this->dashboardPage === DashboardPage::EditorialDashboard) {
++            $this->redirectAuthorToMySubmissions($request);
++        }
++
+         $this->addPolicy(new PKPSiteAccessPolicy($request, null, $roleAssignments));
+         return parent::authorize($request, $args, $roleAssignments);
++    }
++
++    /**
++     * Send a submission's author from its editorial address to their own view
++     *
++     * Emails give every recipient the editorial address.
++     */
++    protected function redirectAuthorToMySubmissions(PKPRequest $request): void
++    {
++        $user = $request->getUser();
++        $context = $request->getContext();
++        $submissionId = (int) $request->getUserVar('workflowSubmissionId');
++        if (!$user || !$context || !$submissionId) {
++            return;
++        }
++
++        $submission = Repo::submission()->get($submissionId, $context->getId());
++        if ($submission && Repo::user()->canOnlyAccessAsAuthor($user->getId(), $submission)) {
++            $request->redirectUrl($request->url(null, 'dashboard', 'mySubmissions', null, array_filter([
++                'workflowSubmissionId' => $submissionId,
++                'workflowMenuKey' => $request->getUserVar('workflowMenuKey'),
++            ])));
++        }
+     }
+ 
+     /**
+```
+
+The full diff adds `AuthorWithEditorialRoleTest.php`: a manager assigned as author, as author and editor, and not assigned. The redirect itself has no unit test.
+
+Changing `{$submissionUrl}` was turned down: one email can go to several people, and bookmarks would stay wrong. `getWorkflowUrlByUserRoles()` does not decide the redirect because it also sends an author who is assigned as editor to the author's view, against `pkp/pkp-lib#10768`.
+
+**3.5** can take the same change.
+
+**To look at:**
+
+- The redirect runs before the role check, so an author with no editorial role, whom the editorial address refuses, now reaches their submission from the email too.
+- A manager assigned only as an assistant loses the decision buttons, which the server refused.
+- A manager who only reviews the submission still gets the editorial view, because the server admits them there.
+
+Effort: small, because the access rule exists and two places now ask it.
+
 ## Evidence
 
 - Kept script:

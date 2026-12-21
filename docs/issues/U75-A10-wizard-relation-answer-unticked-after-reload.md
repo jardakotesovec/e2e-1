@@ -202,6 +202,98 @@ has not been published elsewhere." after a reload.
 
 Small: about an hour with the test.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-relation-answer-unticked-after-reload/alternative-fix.diff).
+
+**What differs:** the change to the form is the same. This one also moves the rule that clears the DOI into `edit()`. With the form alone, an Author who changes the saved answer to "not published elsewhere" sends the old DOI along, and it stays stored.
+
+**Tried** on `main` (OPS): after a reload "For Readers" showed the saved answer and its DOI, and going on to "Review" kept both. After changing the answer to "not published elsewhere", the stored DOI was gone; with the first proposal it was still there. A draft that was never answered still showed no choice ticked, and "Relations" in the workflow still saved and showed its answer. The unit tests pass.
+
+`RelationForm` takes the publication again, as an optional argument, and starts with its saved relation. The wizard already passes it. The dashboard builds the form without one and fills it in the browser, so it does not change.
+
+With the DOI back in the form, a second rule matters. The form sends the DOI also while its field is hidden, so an Author who changes the answer to "not published elsewhere" would keep the old DOI stored, and the Crossref deposit reads the DOI without checking the answer. OPS's `Repository::relate()` clears it, but the wizard saves through the general publication edit. The rule therefore moves from `relate()` into `edit()`, which both use.
+
+```diff
+--- a/classes/components/forms/publication/RelationForm.php
++++ b/classes/components/forms/publication/RelationForm.php
+@@ -31,8 +31,10 @@
+      * Constructor
+      *
+      * @param string $action URL to submit the form to
++     * @param ?Publication $publication The publication whose relation the form shows.
++     *   Leave it out when the form is filled in the browser.
+      */
+-    public function __construct($action)
++    public function __construct(string $action, ?Publication $publication = null)
+     {
+         $this->action = $action;
+         $this->locales = [];
+@@ -41,7 +43,7 @@
+         $this->addField(new FieldOptions('relationStatus', [
+             'label' => __('publication.relation.label'),
+             'type' => 'radio',
+-            'value' => null,
++            'value' => $publication?->getData('relationStatus'),
+             'options' => [
+                 [
+                     'value' => Publication::PUBLICATION_RELATION_UNKNOWN,
+@@ -59,7 +61,7 @@
+         ]))
+             ->addField(new FieldText('vorDoi', [
+                 'label' => __('publication.relation.vorDoi'),
+-                'value' => null,
++                'value' => $publication?->getData('vorDoi'),
+                 'size' => 'large',
+                 'showWhen' => ['relationStatus', Publication::PUBLICATION_RELATION_PUBLISHED],
+             ]));
+--- a/classes/publication/Repository.php
++++ b/classes/publication/Repository.php
+@@ -198,6 +198,18 @@
+         }
+     }
+ 
++    /** @copydoc \PKP\publication\Repository::edit() */
++    public function edit(Publication $publication, array $params): Publication
++    {
++        // Only a preprint published elsewhere has the DOI of a published version.
++        // The relation form also sends the DOI while its field is hidden.
++        if (isset($params['relationStatus']) && $params['relationStatus'] != Publication::PUBLICATION_RELATION_PUBLISHED) {
++            $params['vorDoi'] = '';
++        }
++
++        return parent::edit($publication, $params);
++    }
++
+     /** @copydoc \PKP\publication\Repository::delete() */
+     public function delete(Publication $publication, false|int|null $submissionStatus = null): void
+     {
+@@ -217,9 +229,6 @@
+      */
+     public function relate(Publication $publication, int $relationStatus, ?string $vorDoi = '')
+     {
+-        if ($relationStatus !== Publication::PUBLICATION_RELATION_PUBLISHED) {
+-            $vorDoi = '';
+-        }
+         $this->edit($publication, [
+             'relationStatus' => $relationStatus,
+             'vorDoi' => $vorDoi,
+```
+
+The full diff adds `RelationFormTest` (the form shows the saved relation, and is unanswered without a publication) and `RepositoryTest` (an edit keeps the DOI only for "published elsewhere", and leaves it alone when the relation is not part of the edit).
+
+Turned down: filling the form in the browser, as the workflow's "Relations" does. The wizard's forms all come filled from the server.
+
+3.5 can take the same change; there the test's "relation not entered" case goes, since that choice does not exist.
+
+To look at:
+
+- DOIs already erased cannot be recovered.
+- Preprints stored as "not published elsewhere" with a DOI keep it until their relation is saved again.
+
+Effort: small, because the form gets back an argument its caller already passes, and one rule moves within a class.
+
 ## Evidence
 
 - A Playwright script that takes the Steps on an install loaded from

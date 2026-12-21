@@ -405,6 +405,106 @@ These neighbouring cases were walked with the fix in and out:
 
 Small: a few lines in two ui-library files, and two short tests.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-stage-entry-page-of-no-round/alternative-fix.diff).
+
+**What differs:** the same two changes. Here the menu refuses every item that opens nothing, where the first refuses only headings that group other items. It also removes two settings in OMP's menu that nothing reads, and brings unit tests.
+
+**Tried** on `main` (OJS, OMP): pressing "Review" ("Internal Review", "External Review" on OMP) while its round was open only folded the heading, for the editor and for the Author, and the round's page stayed. Its panels and "Add Reviewer" worked. A review stage without a round still opened its "has not yet been initiated" page, and an address naming the bare stage opened the submission's usual first page. The unit tests pass.
+
+The side menu may make an item active only when the item opens something. `useSideMenu` owns that rule, but `setActiveItemKey()` accepted any key it found, including a heading that only folds its items and an entry that only runs an action. It now refuses those and returns `false`, and the workflow page then opens its usual first item, as it already does for an unknown key.
+
+A review stage with rounds also carried a page of its own although its pages are the rounds'. `getWorkflowItem()` now gives a stage a page only when it has no rounds.
+
+```diff
+--- a/lib/ui-library/src/composables/useSideMenu.js
++++ b/lib/ui-library/src/composables/useSideMenu.js
+@@ -150,12 +150,24 @@
+ 	}
+ 
+ 	/**
++	 * Check if a menu item opens something of its own. Items that only hold
++	 * other items, or only run an action, never become the active item.
++	 * @param {Object} item - The menu item to check
++	 * @returns {boolean} True if the item can be the active item
++	 */
++	function isSelectable(item) {
++		return !!(item.link || item.state || item.itemType === 'search');
++	}
++
++	/**
+ 	 * Set the active menu item and expand parent items
+ 	 * @param {string} [key=''] - Key of the item to set as active
+-	 * @returns {boolean} True if the item was found and set, false otherwise
++	 * @returns {boolean} True if the item was found and set, false if there is
++	 *   no such item or it can not be selected
+ 	 */
+ 	function setActiveItemKey(key = '') {
+-		if (!findItemByKey(items.value, key)) {
++		const item = findItemByKey(items.value, key);
++		if (!item || !isSelectable(item)) {
+ 			return false;
+ 		}
+ 
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOJS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOJS.js
+@@ -32,11 +32,14 @@
+ 		key: `workflow_${stageId}`,
+ 		label: label,
+ 		colorStripe: isActive ? StageColors[stageId] : null,
+-		state: {
+-			primaryMenuItem: 'workflow',
+-			stageId: stageId,
+-			title: getWorkflowTitle(label),
+-		},
++		// A stage that holds review rounds only folds them: its pages are the rounds'
++		state: items?.length
++			? undefined
++			: {
++					primaryMenuItem: 'workflow',
++					stageId: stageId,
++					title: getWorkflowTitle(label),
++				},
+ 		items,
+ 	};
+ }
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOMP.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOMP.js
+@@ -64,7 +64,6 @@
+ 				label: t('workflow.review.internalReview'),
+ 				isActive:
+ 					activeStage.id === pkp.const.WORKFLOW_STAGE_ID_INTERNAL_REVIEW,
+-				isDisabled: internalReviewItems.length,
+ 				items: internalReviewItems,
+ 			}),
+ 		);
+@@ -75,7 +74,6 @@
+ 				label: t('workflow.review.externalReview'),
+ 				isActive:
+ 					activeStage.id === pkp.const.WORKFLOW_STAGE_ID_EXTERNAL_REVIEW,
+-				isDisabled: externalReviewItems.length,
+ 				items: externalReviewItems,
+ 			}),
+ 		);
+```
+
+The two `isDisabled` arguments removed on OMP were read by nothing.
+
+The full diff adds `useSideMenu.test.js` (which items can become active) and `useWorkflowNavigationConfig.test.js` (stages with and without rounds, on OJS and OMP), and states the rule in `useSideMenu.mdx`.
+
+Checks for a missing round in each review page's configuration were turned down: every page added later would need its own.
+
+**3.5** can take the same two changes; the code there has the same shape.
+
+**To look at:**
+
+- `useSideMenu` is available to plugins. A plugin's menu item with neither `link` nor `state` can no longer be made active by its key.
+- With a review stage open before its first round, create the round: the stage's own page is gone once the menu refreshes, so check that the panel moves on to the round.
+
+Effort: small, because it is one check in the menu and one condition in the navigation.
+
 ## Evidence
 
 - Kept script:

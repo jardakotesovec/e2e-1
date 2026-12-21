@@ -1,0 +1,188 @@
+--- a/plugins/generic/pflPlugin/PflPlugin.php
++++ b/plugins/generic/pflPlugin/PflPlugin.php
+@@ -16,11 +16,13 @@
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Cache;
+ use PKP\facades\Locale;
++use PKP\i18n\interfaces\LocaleInterface;
+ use PKP\plugins\GenericPlugin;
+ use PKP\plugins\Hook;
+ use PKP\plugins\PluginRegistry;
+ use PKP\linkAction\request\AjaxModal;
+ use PKP\linkAction\LinkAction;
++use PKP\core\Core;
+ use PKP\core\PKPString;
+ use APP\core\Application;
+ use PKP\core\JSONMessage;
+@@ -191,6 +193,27 @@
+     }
+ 
+     /**
++     * Get the language of the label: the page's own if the label is translated
++     * to it, else its base language (fr for fr_CA), else English.
++     */
++    public function getLabelLocale(): string
++    {
++        $files = glob(Core::getBaseDir() . "/{$this->getPluginPath()}/pfl/locale/*.json") ?: [];
++        $locales = array_map(fn (string $file) => basename($file, '.json'), $files);
++        return \Locale::lookup($locales, Locale::getLocale()) ?: LocaleInterface::DEFAULT_LOCALE;
++    }
++
++    /**
++     * Format a percentage the way the page's language writes it, or as "45%"
++     * if the plugin has no translation for it.
++     */
++    public function formatPercentage(int|float|string|null $number): string
++    {
++        return Locale::getBundle()->translateSingular('plugins.generic.pfl.percentage', ['num' => $number])
++            ?? "{$number}%";
++    }
++
++    /**
+      * Hook handler to display article PFL
+      */
+     function displayArticlePfl(string $hookName, array $args): bool
+@@ -304,21 +327,21 @@
+         $templateMgr->assign([
+             'pflData' => [
+                 'baseUrl' => "{$request->getBaseUrl()}/{$this->getPluginPath()}/pfl",
+-                'locale' =>  Locale::getLocale(),
++                'locale' => $this->getLabelLocale(),
+                 'values' => [
+                     'pflReviewerCount' => $this->getReviewerCount($article->getId()),
+                     'pflReviewerCountClass' => $statistics['pflReviewerCountClass'],
+                     'pflDataAvailabilityValue' => $pflDataAvailabilityValue,
+                     'pflDataAvailabilityValueUrl' => $pflDataAvailabilityValueUrl,
+-                    'pflDataAvailabilityPercentClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflDataAvailabilityPercentClass']]),
++                    'pflDataAvailabilityPercentClass' => $this->formatPercentage($statistics['pflDataAvailabilityPercentClass']),
+                     'pflFundersValue' => $pflFundersValue,
+                     'pflFundersCount' => $pflFundersValueUrl,
+-                    'pflNumHaveFundersClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflNumHaveFundersClass']]),
++                    'pflNumHaveFundersClass' => $this->formatPercentage($statistics['pflNumHaveFundersClass']),
+                     'pflCompetingInterestsValue' => $pflCompetingInterestsValue,
+                     'pflCompetingInterestsValueUrl' => $pflCompetingInterestsValueUrl,
+-                    'pflCompetingInterestsPercentClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflCompetingInterestsPercentClass']]),
+-                    'pflAcceptedPercent' => __('plugins.generic.pfl.percentage', ['num' => $acceptanceRate]),
+-                    'pflNumAcceptedClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflNumAcceptedClass']]),
++                    'pflCompetingInterestsPercentClass' => $this->formatPercentage($statistics['pflCompetingInterestsPercentClass']),
++                    'pflAcceptedPercent' => $this->formatPercentage($acceptanceRate),
++                    'pflNumAcceptedClass' => $this->formatPercentage($statistics['pflNumAcceptedClass']),
+                     'pflDaysToPublication' => $publicationDate->diff($submissionDate)->format('%a'),
+                     'pflDaysToPublicationClass' =>  $statistics['pflDaysToPublicationClass'],
+                     'pflIndexList' => $pflIndexListTransformed,
+@@ -487,7 +510,7 @@
+ 
+         $templateMgr->addHeader(
+             'pfl_locale',
+-            '<link rel="preload" href="'. $pflPath .'locale/'. Locale::getLocale() .'.json" as="fetch" crossorigin="anonymous">'
++            '<link rel="preload" href="'. $pflPath .'locale/'. $this->getLabelLocale() .'.json" as="fetch" crossorigin="anonymous">'
+         );
+ 
+         $templateMgr->addStyleSheet(
+--- a/plugins/generic/pflPlugin/templates/pfl.tpl
++++ b/plugins/generic/pflPlugin/templates/pfl.tpl
+@@ -10,7 +10,7 @@
+ 
+ <section class="item pflPlugin">
+ 
+-<publication-facts-label></publication-facts-label>
++<publication-facts-label lang="{$pflData.locale|replace:'_':'-'}"></publication-facts-label>
+ <script>
+ 
+ window.addEventListener("DOMContentLoaded", () => {
+--- /dev/null
++++ b/plugins/generic/pflPlugin/tests/PflPluginTest.php
+@@ -0,0 +1,93 @@
++<?php
++
++/**
++ * @file plugins/generic/pflPlugin/tests/PflPluginTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class PflPluginTest
++ *
++ * @brief Tests for the language the Publication Facts Label is shown in
++ */
++
++namespace APP\plugins\generic\pflPlugin\tests;
++
++use APP\plugins\generic\pflPlugin\PflPlugin;
++use Mockery;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PKP\core\Core;
++use PKP\facades\Locale;
++use PKP\tests\PKPTestCase;
++
++#[CoversClass(PflPlugin::class)]
++class PflPluginTest extends PKPTestCase
++{
++    private \PKP\i18n\Locale $locale;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        $this->locale = Locale::getFacadeRoot();
++    }
++
++    protected function tearDown(): void
++    {
++        Locale::swap($this->locale);
++        parent::tearDown();
++    }
++
++    /**
++     * Get the plugin as it runs on a page in the given language
++     */
++    private function getPlugin(string $pageLocale): PflPlugin
++    {
++        $mock = Mockery::mock($this->locale::class)->makePartial();
++        $mock->shouldReceive('getLocale')->andReturn($pageLocale);
++        $mock->shouldReceive('isSupported')->andReturn(false);
++        Locale::swap($mock);
++
++        $plugin = new PflPlugin();
++        $plugin->pluginPath = 'plugins/generic/pflPlugin';
++        Locale::registerPath(Core::getBaseDir() . "/{$plugin->pluginPath}/locale");
++        return $plugin;
++    }
++
++    public static function labelLocales(): array
++    {
++        return [
++            'own labels' => ['fr', 'fr'],
++            'own regional labels' => ['pt_BR', 'pt_BR'],
++            'labels of the base language' => ['fr_CA', 'fr'],
++            'labels of the base language, Spanish' => ['es_MX', 'es'],
++            'no labels' => ['de', 'en'],
++            'no labels, with a script' => ['sr_Cyrl', 'en'],
++        ];
++    }
++
++    #[DataProvider('labelLocales')]
++    public function testLabelLocaleHasLabels(string $pageLocale, string $expected): void
++    {
++        $plugin = $this->getPlugin($pageLocale);
++
++        self::assertSame($expected, $plugin->getLabelLocale());
++        self::assertFileExists(Core::getBaseDir() . "/{$plugin->pluginPath}/pfl/locale/{$expected}.json");
++    }
++
++    public static function percentages(): array
++    {
++        return [
++            'translated' => ['tr', '%45'],
++            'translation without the key' => ['fi', '45%'],
++            'no translation' => ['fr_CA', '45%'],
++        ];
++    }
++
++    #[DataProvider('percentages')]
++    public function testPercentageIsNeverALocaleKey(string $pageLocale, string $expected): void
++    {
++        self::assertSame($expected, $this->getPlugin($pageLocale)->formatPercentage(45));
++    }
++}

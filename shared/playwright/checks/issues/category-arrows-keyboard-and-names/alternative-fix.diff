@@ -1,0 +1,146 @@
+--- a/lib/ui-library/src/components/Table/Table.stories.js
++++ b/lib/ui-library/src/components/Table/Table.stories.js
+@@ -10,9 +10,11 @@
+ import TableRowGroupWrapper from './TableRowGroupWrapper.vue';
+ import PkpButton from '@/components/Button/Button.vue';
+ import TablePagination from './TablePagination.vue';
++import TableCellTreeExpand from './TableCellTreeExpand.vue';
+ 
+ import ButtonRow from '@/components/ButtonRow/ButtonRow.vue';
+ import {http, HttpResponse} from 'msw';
++import {expect, userEvent, waitFor, within} from 'storybook/test';
+ 
+ import articleStats from '@/components/Table/mocks/articleStats.js';
+ import multiLevelHeaders from '@/components/Table/mocks/multiLevelHeaders';
+@@ -561,4 +563,66 @@
+ 	}),
+ 
+ 	args: {},
++};
++
++export const WithExpandableRow = {
++	render: (args) => ({
++		components: {
++			PkpTable,
++			TableHeader,
++			TableBody,
++			TableRow,
++			TableColumn,
++			TableCell,
++			TableCellTreeExpand,
++		},
++		setup() {
++			const isExpanded = ref(false);
++
++			return {args, isExpanded};
++		},
++		template: `
++			<PkpTable aria-label="Example for expandable rows">
++				<TableHeader>
++					<TableColumn>Title</TableColumn>
++					<TableColumn><span class="sr-only">Expand</span></TableColumn>
++				</TableHeader>
++				<TableBody>
++					<TableRow>
++						<TableCell :is-row-header="true">Applied Science</TableCell>
++						<TableCellTreeExpand
++							:is-displayed="true"
++							:is-expanded="isExpanded"
++							@toggle="isExpanded = !isExpanded"
++						/>
++					</TableRow>
++					<TableRow v-if="isExpanded">
++						<TableCell :is-row-header="true">Engineering</TableCell>
++						<TableCellTreeExpand :is-displayed="false" :is-expanded="false" />
++					</TableRow>
++				</TableBody>
++			</PkpTable>
++		`,
++	}),
++
++	args: {},
++
++	play: async ({canvasElement}) => {
++		const canvas = within(canvasElement);
++		const user = userEvent.setup();
++
++		canvas.getByRole('button', {name: 'Expand'}).focus();
++		await user.keyboard('{Enter}');
++		await canvas.findByText('Engineering');
++
++		// The row with nothing under it has no button
++		await expect(canvas.getAllByRole('button')).toHaveLength(1);
++
++		await expect(canvas.getByRole('button', {name: 'Collapse'})).toHaveFocus();
++		await user.keyboard(' ');
++		await waitFor(() => expect(canvas.queryByText('Engineering')).toBeNull());
++		await expect(
++			canvas.getByRole('button', {name: 'Expand'}),
++		).toBeInTheDocument();
++	},
+ };
+--- a/lib/ui-library/src/components/Table/TableCellTreeExpand.vue
++++ b/lib/ui-library/src/components/Table/TableCellTreeExpand.vue
+@@ -4,13 +4,16 @@
+ 			class="flex justify-center"
+ 			:style="{'padding-inline-end': `${depth + 0.5}rem`}"
+ 		>
+-			<button data-cy="category-manager-toggle-sub-categories">
++			<button
++				v-if="isDisplayed"
++				type="button"
++				data-cy="category-manager-toggle-sub-categories"
++				@click="emit('toggle')"
++			>
+ 				<Icon
+-					v-if="isDisplayed"
+ 					class="h-6 w-6 cursor-pointer text-primary"
+ 					:icon="isExpanded ? 'Dropup' : 'Dropdown'"
+ 					:aria-hidden="true"
+-					@click="emit('toggle', itemId)"
+ 				/>
+ 				<span class="sr-only">
+ 					{{ toggleText }}
+@@ -29,14 +32,17 @@
+ const {t} = useLocalize();
+ 
+ const props = defineProps({
++	/** Whether the row has anything to expand. Without it the cell stays empty */
+ 	isDisplayed: {type: Boolean, required: true, default: false},
+ 	isExpanded: {type: Boolean, required: true, default: false},
++	/** Name of the button while the row is closed */
+ 	expandLabel: {
+ 		type: String,
+ 		required: false,
+ 		// default is handled in computed property to be able to reference `t`
+ 		default: () => null,
+ 	},
++	/** Name of the button while the row is open */
+ 	collapseLabel: {
+ 		type: String,
+ 		required: false,
+@@ -49,8 +55,8 @@
+ const emit = defineEmits(['toggle']);
+ 
+ const toggleText = computed(() =>
+-	props.isExpanded.value
+-		? props.expandLabel || t('list.expand')
+-		: props.collapseLabel || t('list.collapse'),
++	props.isExpanded
++		? props.collapseLabel || t('list.collapse')
++		: props.expandLabel || t('list.expand'),
+ );
+ </script>
+--- a/lib/ui-library/src/managers/CategoryManager/CategoryTreeRow.vue
++++ b/lib/ui-library/src/managers/CategoryManager/CategoryTreeRow.vue
+@@ -12,8 +12,8 @@
+ 			:is-expanded="categoryManagerStore.expanded.includes(category.id)"
+ 			:is-displayed="category.subCategories?.length"
+ 			:depth="depth"
+-			:expand-label="t('manager.category.collapseSubcategories')"
+-			:collapse-label="t('manager.category.expandSubcategories')"
++			:expand-label="t('manager.category.expandSubcategories')"
++			:collapse-label="t('manager.category.collapseSubcategories')"
+ 			@toggle="categoryManagerStore.toggleItemExpansion(category.id)"
+ 		/>
+ 	</TableRow>

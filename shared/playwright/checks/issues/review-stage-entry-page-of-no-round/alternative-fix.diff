@@ -1,0 +1,238 @@
+--- a/lib/ui-library/src/composables/useSideMenu.js
++++ b/lib/ui-library/src/composables/useSideMenu.js
+@@ -150,12 +150,24 @@
+ 	}
+ 
+ 	/**
++	 * Check if a menu item opens something of its own. Items that only hold
++	 * other items, or only run an action, never become the active item.
++	 * @param {Object} item - The menu item to check
++	 * @returns {boolean} True if the item can be the active item
++	 */
++	function isSelectable(item) {
++		return !!(item.link || item.state || item.itemType === 'search');
++	}
++
++	/**
+ 	 * Set the active menu item and expand parent items
+ 	 * @param {string} [key=''] - Key of the item to set as active
+-	 * @returns {boolean} True if the item was found and set, false otherwise
++	 * @returns {boolean} True if the item was found and set, false if there is
++	 *   no such item or it can not be selected
+ 	 */
+ 	function setActiveItemKey(key = '') {
+-		if (!findItemByKey(items.value, key)) {
++		const item = findItemByKey(items.value, key);
++		if (!item || !isSelectable(item)) {
+ 			return false;
+ 		}
+ 
+--- a/lib/ui-library/src/composables/useSideMenu.mdx
++++ b/lib/ui-library/src/composables/useSideMenu.mdx
+@@ -18,7 +18,7 @@
+ 				action: 'openModal',
+ 				actionArgs: {},
+ 			},
+-			{label: 'Item 1.2', key: 'menuItem1_2'},
++			{label: 'Item 1.2', key: 'menuItem1_2', state: {name: 'item1_2'}},
+ 		],
+ 	},
+ 	{
+@@ -76,6 +76,10 @@
+ - `onUpdate:expandedKeys`: Function - Event handler to update expandedKeys.
+ - `onUpdate:activeItemKey`: Function - Event handler to update activeItemKey
+ 
++### Which items can be active
++
++An item becomes the active one only when it has a `link` or a `state`, or is a search box. An item that only holds other `items` folds and unfolds them, and an item that only has an `action` runs it: neither changes the active item.
++
+ ### selectedItem
+ 
+ A computed property that finds and returns the current selected item object from the items array based on the `activeItemKey` value.
+@@ -86,23 +90,23 @@
+ 		label: 'Menu Item 1',
+ 		key: 'menuItem1',
+ 		items: [
+-			{label: 'Item 1.1', key: 'menuItem1_1'},
+-			{label: 'Item 1.2', key: 'menuItem1_2'},
++			{label: 'Item 1.1', key: 'menuItem1_1', state: {name: 'item1_1'}},
++			{label: 'Item 1.2', key: 'menuItem1_2', state: {name: 'item1_2'}},
+ 		],
+ 	},
+ 	{
+ 		label: 'Menu Item 2',
+ 		key: 'menuItem2',
+-		items: [{label: 'Item 2.1', key: 'menuItem2_1'}],
++		items: [{label: 'Item 2.1', key: 'menuItem2_1', state: {name: 'item2_1'}}],
+ 	},
+ ];
+ 
+-const {selectedItem} = useSideMenu(items, 'menuItem2_1'); // will return {label: 'Item 2.1', key: 'menuItem2_1'}
++const {selectedItem} = useSideMenu(items, {activeItemKey: 'menuItem2_1'}); // selectedItem.value is the item with the key 'menuItem2_1'
+ ```
+ 
+ ### setActiveItemKey
+ 
+-This function allows you to set a new active item key dynamically from within your component or from other components that consume the `useSideMenu` composable. It accepts a string that represents the key of the item you want to set as active. This value will be assigned to the `activeItemKey` ref. Additionally, the function updates the `expandedKeys` to include the parent keys of the active item, while retaining the initially expanded keys set in the API.
++This function allows you to set a new active item key dynamically from within your component or from other components that consume the `useSideMenu` composable. It accepts a string that represents the key of the item you want to set as active. This value will be assigned to the `activeItemKey` ref. It returns `false`, and changes nothing, when there is no such item or the item can not be active. Additionally, the function updates the `expandedKeys` to include the parent keys of the active item, while retaining the initially expanded keys set in the API.
+ 
+ ```javascript
+ const {activeItemKey, setActiveItemKey} = useSideMenu(items, {
+--- /dev/null
++++ b/lib/ui-library/src/composables/useSideMenu.test.js
+@@ -0,0 +1,57 @@
++import {describe, expect, test, vi} from 'vitest';
++import {useSideMenu} from './useSideMenu';
++
++const items = [
++	{
++		key: 'workflow',
++		label: 'Workflow',
++		items: [
++			{key: 'submission', label: 'Submission', state: {stageId: 1}},
++			{
++				key: 'review',
++				label: 'Review',
++				items: [{key: 'round1', label: 'Round 1', state: {stageId: 3}}],
++			},
++			{key: 'createVersion', label: 'Create', action: 'createNewVersion'},
++		],
++	},
++	{key: 'issues', label: 'Issues', link: 'http://mock/issues'},
++];
++
++describe('useSideMenu', () => {
++	test.each(['round1', 'issues'])('selects %s, which has a page', (key) => {
++		const {setActiveItemKey, selectedItem} = useSideMenu(items);
++		expect(setActiveItemKey(key)).toBe(true);
++		expect(selectedItem.value.key).toBe(key);
++	});
++
++	test.each(['workflow', 'review', 'createVersion', 'unknown'])(
++		'keeps the active item when asked for %s',
++		(key) => {
++			const {setActiveItemKey, selectedItem} = useSideMenu(items, {
++				activeItemKey: 'submission',
++			});
++			expect(setActiveItemKey(key)).toBe(false);
++			expect(selectedItem.value.key).toBe('submission');
++		},
++	);
++
++	test('expands the parents of the selected item', () => {
++		const {setActiveItemKey, expandedKeys} = useSideMenu(items);
++		setActiveItemKey('round1');
++		expect(expandedKeys.value).toEqual({workflow: true, review: true});
++	});
++
++	test('an action item runs its action without being selected', () => {
++		const onActionFn = vi.fn();
++		const {sideMenuProps, selectedItem} = useSideMenu(items, {
++			activeItemKey: 'submission',
++			onActionFn,
++		});
++		sideMenuProps.value.items[0].items[2].command();
++		expect(onActionFn).toHaveBeenCalledWith('createNewVersion', {
++			key: 'createVersion',
++		});
++		expect(selectedItem.value.key).toBe('submission');
++	});
++});
+--- /dev/null
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfig.test.js
+@@ -0,0 +1,55 @@
++import {beforeAll, describe, expect, test} from 'vitest';
++
++const SUBMISSION = 1;
++const INTERNAL_REVIEW = 2;
++const EXTERNAL_REVIEW = 3;
++
++describe('workflow side menu', () => {
++	let configs;
++
++	beforeAll(async () => {
++		// The imported modules read these constants when they load
++		global.pkp = {
++			...global.pkp,
++			const: {
++				WORKFLOW_STAGE_ID_SUBMISSION: SUBMISSION,
++				WORKFLOW_STAGE_ID_INTERNAL_REVIEW: INTERNAL_REVIEW,
++				WORKFLOW_STAGE_ID_EXTERNAL_REVIEW: EXTERNAL_REVIEW,
++				WORKFLOW_STAGE_ID_EDITING: 4,
++				WORKFLOW_STAGE_ID_PRODUCTION: 5,
++			},
++			localeKeys: {},
++		};
++		const {useWorkflowNavigationConfigOJS} = await import(
++			'./useWorkflowNavigationConfigOJS'
++		);
++		const {useWorkflowNavigationConfigOMP} = await import(
++			'./useWorkflowNavigationConfigOMP'
++		);
++		configs = {
++			ojs: useWorkflowNavigationConfigOJS({publicationSettings: {}}),
++			omp: useWorkflowNavigationConfigOMP({publicationSettings: {}}),
++		};
++	});
++
++	function getStageItem(app, stageId, reviewRounds) {
++		const submission = {
++			stages: [{id: stageId, isActiveStage: true}],
++			reviewRounds,
++		};
++		const [workflow] = configs[app].getMenuItems({submission, permissions: {}});
++		return workflow.items.find((item) => item.key === `workflow_${stageId}`);
++	}
++
++	test.each([
++		['ojs', EXTERNAL_REVIEW],
++		['omp', INTERNAL_REVIEW],
++		['omp', EXTERNAL_REVIEW],
++	])('%s: stage %i has a page only until it has a round', (app, stageId) => {
++		expect(getStageItem(app, stageId, []).state.stageId).toBe(stageId);
++
++		const stage = getStageItem(app, stageId, [{id: 7, stageId, round: 1}]);
++		expect(stage.state).toBeUndefined();
++		expect(stage.items[0].state.reviewRoundId).toBe(7);
++	});
++});
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOJS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOJS.js
+@@ -32,11 +32,14 @@
+ 		key: `workflow_${stageId}`,
+ 		label: label,
+ 		colorStripe: isActive ? StageColors[stageId] : null,
+-		state: {
+-			primaryMenuItem: 'workflow',
+-			stageId: stageId,
+-			title: getWorkflowTitle(label),
+-		},
++		// A stage that holds review rounds only folds them: its pages are the rounds'
++		state: items?.length
++			? undefined
++			: {
++					primaryMenuItem: 'workflow',
++					stageId: stageId,
++					title: getWorkflowTitle(label),
++				},
+ 		items,
+ 	};
+ }
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOMP.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowNavigationConfig/useWorkflowNavigationConfigOMP.js
+@@ -64,7 +64,6 @@
+ 				label: t('workflow.review.internalReview'),
+ 				isActive:
+ 					activeStage.id === pkp.const.WORKFLOW_STAGE_ID_INTERNAL_REVIEW,
+-				isDisabled: internalReviewItems.length,
+ 				items: internalReviewItems,
+ 			}),
+ 		);
+@@ -75,7 +74,6 @@
+ 				label: t('workflow.review.externalReview'),
+ 				isActive:
+ 					activeStage.id === pkp.const.WORKFLOW_STAGE_ID_EXTERNAL_REVIEW,
+-				isDisabled: externalReviewItems.length,
+ 				items: externalReviewItems,
+ 			}),
+ 		);

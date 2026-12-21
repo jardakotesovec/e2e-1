@@ -1,0 +1,188 @@
+--- a/classes/components/forms/publication/RelationForm.php
++++ b/classes/components/forms/publication/RelationForm.php
+@@ -31,8 +31,10 @@
+      * Constructor
+      *
+      * @param string $action URL to submit the form to
++     * @param ?Publication $publication The publication whose relation the form shows.
++     *   Leave it out when the form is filled in the browser.
+      */
+-    public function __construct($action)
++    public function __construct(string $action, ?Publication $publication = null)
+     {
+         $this->action = $action;
+         $this->locales = [];
+@@ -41,7 +43,7 @@
+         $this->addField(new FieldOptions('relationStatus', [
+             'label' => __('publication.relation.label'),
+             'type' => 'radio',
+-            'value' => null,
++            'value' => $publication?->getData('relationStatus'),
+             'options' => [
+                 [
+                     'value' => Publication::PUBLICATION_RELATION_UNKNOWN,
+@@ -59,7 +61,7 @@
+         ]))
+             ->addField(new FieldText('vorDoi', [
+                 'label' => __('publication.relation.vorDoi'),
+-                'value' => null,
++                'value' => $publication?->getData('vorDoi'),
+                 'size' => 'large',
+                 'showWhen' => ['relationStatus', Publication::PUBLICATION_RELATION_PUBLISHED],
+             ]));
+--- a/classes/publication/Repository.php
++++ b/classes/publication/Repository.php
+@@ -198,6 +198,18 @@
+         }
+     }
+ 
++    /** @copydoc \PKP\publication\Repository::edit() */
++    public function edit(Publication $publication, array $params): Publication
++    {
++        // Only a preprint published elsewhere has the DOI of a published version.
++        // The relation form also sends the DOI while its field is hidden.
++        if (isset($params['relationStatus']) && $params['relationStatus'] != Publication::PUBLICATION_RELATION_PUBLISHED) {
++            $params['vorDoi'] = '';
++        }
++
++        return parent::edit($publication, $params);
++    }
++
+     /** @copydoc \PKP\publication\Repository::delete() */
+     public function delete(Publication $publication, false|int|null $submissionStatus = null): void
+     {
+@@ -217,9 +229,6 @@
+      */
+     public function relate(Publication $publication, int $relationStatus, ?string $vorDoi = '')
+     {
+-        if ($relationStatus !== Publication::PUBLICATION_RELATION_PUBLISHED) {
+-            $vorDoi = '';
+-        }
+         $this->edit($publication, [
+             'relationStatus' => $relationStatus,
+             'vorDoi' => $vorDoi,
+--- /dev/null
++++ b/tests/classes/components/forms/publication/RelationFormTest.php
+@@ -0,0 +1,44 @@
++<?php
++
++/**
++ * @file tests/classes/components/forms/publication/RelationFormTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class RelationFormTest
++ *
++ * @brief Tests the values the relation form starts with.
++ */
++
++namespace APP\tests\classes\components\forms\publication;
++
++use APP\components\forms\publication\RelationForm;
++use APP\publication\Publication;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PKP\tests\PKPTestCase;
++
++#[CoversClass(RelationForm::class)]
++class RelationFormTest extends PKPTestCase
++{
++    public function testShowsTheSavedRelation(): void
++    {
++        $publication = new Publication();
++        $publication->setData('relationStatus', Publication::PUBLICATION_RELATION_PUBLISHED);
++        $publication->setData('vorDoi', 'https://doi.org/10.1234/vor');
++
++        $form = new RelationForm('https://example.org/publications/1', $publication);
++
++        $this->assertSame(Publication::PUBLICATION_RELATION_PUBLISHED, $form->getField('relationStatus')->value);
++        $this->assertSame('https://doi.org/10.1234/vor', $form->getField('vorDoi')->value);
++    }
++
++    public function testIsUnansweredWithoutAPublication(): void
++    {
++        $form = new RelationForm('emit');
++
++        $this->assertNull($form->getField('relationStatus')->value);
++        $this->assertNull($form->getField('vorDoi')->value);
++    }
++}
+--- /dev/null
++++ b/tests/classes/publication/RepositoryTest.php
+@@ -0,0 +1,75 @@
++<?php
++
++/**
++ * @file tests/classes/publication/RepositoryTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class RepositoryTest
++ *
++ * @brief Tests the relation DOI that is stored when a publication is edited.
++ */
++
++namespace APP\tests\classes\publication;
++
++use APP\core\Request;
++use APP\publication\DAO;
++use APP\publication\Publication;
++use APP\publication\Repository;
++use APP\submission\Repository as SubmissionRepository;
++use PHPUnit\Framework\Attributes\CoversMethod;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PKP\services\PKPSchemaService;
++use PKP\tests\PKPTestCase;
++use RuntimeException;
++
++#[CoversMethod(Repository::class, 'edit')]
++class RepositoryTest extends PKPTestCase
++{
++    private const DOI = 'https://doi.org/10.1234/vor';
++
++    protected function getMockedContainerKeys(): array
++    {
++        return [SubmissionRepository::class];
++    }
++
++    public static function provideParams(): array
++    {
++        return [
++            'published elsewhere' => [['relationStatus' => Publication::PUBLICATION_RELATION_PUBLISHED, 'vorDoi' => self::DOI], self::DOI],
++            'not published elsewhere' => [['relationStatus' => Publication::PUBLICATION_RELATION_NONE, 'vorDoi' => self::DOI], ''],
++            'relation not entered' => [['relationStatus' => Publication::PUBLICATION_RELATION_UNKNOWN], ''],
++            'edit of something else' => [['pages' => '1-2'], self::DOI],
++        ];
++    }
++
++    #[DataProvider('provideParams')]
++    public function testKeepsTheDoiOnlyWhenPublishedElsewhere(array $params, string $expected): void
++    {
++        app()->instance(SubmissionRepository::class, $this->createStub(SubmissionRepository::class));
++
++        $saved = null;
++        $dao = $this->createStub(DAO::class);
++        $dao->method('update')->willReturnCallback(function (Publication $publication) use (&$saved) {
++            $saved = $publication;
++            // Leave edit() here, before it reads the database and writes the event log
++            throw new RuntimeException('saved');
++        });
++
++        $publication = new Publication();
++        $publication->setData('submissionId', 1);
++        $publication->setData('relationStatus', Publication::PUBLICATION_RELATION_PUBLISHED);
++        $publication->setData('vorDoi', self::DOI);
++
++        $repository = new Repository($dao, $this->createStub(Request::class), app(PKPSchemaService::class));
++        try {
++            $repository->edit($publication, $params);
++        } catch (RuntimeException $e) {
++            $this->assertSame('saved', $e->getMessage());
++        }
++
++        $this->assertSame($expected, $saved?->getData('vorDoi'));
++    }
++}

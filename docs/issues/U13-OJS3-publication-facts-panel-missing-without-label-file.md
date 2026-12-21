@@ -246,6 +246,124 @@ Finnish, Italian or Portuguese page still prints the raw percentage key.
 A proposal. Small: two helpers and seven changed lines in one plugin
 file, and a submodule bump, tried.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/publication-facts-panel-missing-without-label-file/alternative-fix.diff).
+
+**What differs:** the idea is the same: the page's language, then its base language, then English. This one keeps the language choice in one method and the percentages in another, states the panel's language in `lang` when it differs from the page's, and brings unit tests.
+
+**Tried** on `main` (OJS), together with the fix of [pkp-e2e#211](https://github.com/pkp/e2e/issues/211): the panel showed its labels and percentages on an English page and on a French (Canada) page, where the French labels were used. The unit tests cover pages in languages without labels, such as German; none was opened on screen.
+
+**For the team to decide**, with either version: whether readers of a language without labels should see the English panel at all. The discussion on `pkp/pflPlugin#41` leans against it.
+
+Show the panel in a language it has labels for: the page's own, else its base language (`fr` for `fr_CA`), else English. `PflPlugin` gets one method that answers this from the label files it ships, and both places that name a label file, the panel's data and the preload link, use it. The percentages go through one method too, which writes "45%" where the plugin has no translation of the format.
+
+```diff
+--- a/plugins/generic/pflPlugin/PflPlugin.php
++++ b/plugins/generic/pflPlugin/PflPlugin.php
+@@ -16,11 +16,13 @@
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Cache;
+ use PKP\facades\Locale;
++use PKP\i18n\interfaces\LocaleInterface;
+ use PKP\plugins\GenericPlugin;
+ use PKP\plugins\Hook;
+ use PKP\plugins\PluginRegistry;
+ use PKP\linkAction\request\AjaxModal;
+ use PKP\linkAction\LinkAction;
++use PKP\core\Core;
+ use PKP\core\PKPString;
+ use APP\core\Application;
+ use PKP\core\JSONMessage;
+@@ -191,6 +193,27 @@
+     }
+ 
+     /**
++     * Get the language of the label: the page's own if the label is translated
++     * to it, else its base language (fr for fr_CA), else English.
++     */
++    public function getLabelLocale(): string
++    {
++        $files = glob(Core::getBaseDir() . "/{$this->getPluginPath()}/pfl/locale/*.json") ?: [];
++        $locales = array_map(fn (string $file) => basename($file, '.json'), $files);
++        return \Locale::lookup($locales, Locale::getLocale()) ?: LocaleInterface::DEFAULT_LOCALE;
++    }
++
++    /**
++     * Format a percentage the way the page's language writes it, or as "45%"
++     * if the plugin has no translation for it.
++     */
++    public function formatPercentage(int|float|string|null $number): string
++    {
++        return Locale::getBundle()->translateSingular('plugins.generic.pfl.percentage', ['num' => $number])
++            ?? "{$number}%";
++    }
++
++    /**
+      * Hook handler to display article PFL
+      */
+     function displayArticlePfl(string $hookName, array $args): bool
+@@ -304,21 +327,21 @@
+         $templateMgr->assign([
+             'pflData' => [
+                 'baseUrl' => "{$request->getBaseUrl()}/{$this->getPluginPath()}/pfl",
+-                'locale' =>  Locale::getLocale(),
++                'locale' => $this->getLabelLocale(),
+                 'values' => [
+                     'pflReviewerCount' => $this->getReviewerCount($article->getId()),
+                     'pflReviewerCountClass' => $statistics['pflReviewerCountClass'],
+                     'pflDataAvailabilityValue' => $pflDataAvailabilityValue,
+                     'pflDataAvailabilityValueUrl' => $pflDataAvailabilityValueUrl,
+-                    'pflDataAvailabilityPercentClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflDataAvailabilityPercentClass']]),
++                    'pflDataAvailabilityPercentClass' => $this->formatPercentage($statistics['pflDataAvailabilityPercentClass']),
+                     'pflFundersValue' => $pflFundersValue,
+                     'pflFundersCount' => $pflFundersValueUrl,
+-                    'pflNumHaveFundersClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflNumHaveFundersClass']]),
++                    'pflNumHaveFundersClass' => $this->formatPercentage($statistics['pflNumHaveFundersClass']),
+                     'pflCompetingInterestsValue' => $pflCompetingInterestsValue,
+                     'pflCompetingInterestsValueUrl' => $pflCompetingInterestsValueUrl,
+-                    'pflCompetingInterestsPercentClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflCompetingInterestsPercentClass']]),
+-                    'pflAcceptedPercent' => __('plugins.generic.pfl.percentage', ['num' => $acceptanceRate]),
+-                    'pflNumAcceptedClass' => __('plugins.generic.pfl.percentage', ['num' => $statistics['pflNumAcceptedClass']]),
++                    'pflCompetingInterestsPercentClass' => $this->formatPercentage($statistics['pflCompetingInterestsPercentClass']),
++                    'pflAcceptedPercent' => $this->formatPercentage($acceptanceRate),
++                    'pflNumAcceptedClass' => $this->formatPercentage($statistics['pflNumAcceptedClass']),
+                     'pflDaysToPublication' => $publicationDate->diff($submissionDate)->format('%a'),
+                     'pflDaysToPublicationClass' =>  $statistics['pflDaysToPublicationClass'],
+                     'pflIndexList' => $pflIndexListTransformed,
+@@ -487,7 +510,7 @@
+ 
+         $templateMgr->addHeader(
+             'pfl_locale',
+-            '<link rel="preload" href="'. $pflPath .'locale/'. Locale::getLocale() .'.json" as="fetch" crossorigin="anonymous">'
++            '<link rel="preload" href="'. $pflPath .'locale/'. $this->getLabelLocale() .'.json" as="fetch" crossorigin="anonymous">'
+         );
+ 
+         $templateMgr->addStyleSheet(
+--- a/plugins/generic/pflPlugin/templates/pfl.tpl
++++ b/plugins/generic/pflPlugin/templates/pfl.tpl
+@@ -10,7 +10,7 @@
+ 
+ <section class="item pflPlugin">
+ 
+-<publication-facts-label></publication-facts-label>
++<publication-facts-label lang="{$pflData.locale|replace:'_':'-'}"></publication-facts-label>
+ <script>
+ 
+ window.addEventListener("DOMContentLoaded", () => {
+```
+
+The panel's language can now differ from the page's, so the template states it in `lang` for screen readers.
+
+The full diff adds `tests/PflPluginTest.php`: the label language for six page languages, `fr_CA`, `es_MX` and `de` among them, and that a percentage is never a raw key.
+
+Adding the missing key to the Finnish, Italian and Portuguese files was turned down: those belong to Weblate, and the next language without the key would show it raw again. Reading the percentage in the label's language was turned down too: an install without that language would parse its translation files on every article view.
+
+Look at a page in German or Arabic: it now shows the English panel, where it showed none. On `main` the panel also needs [pkp-e2e#211](https://github.com/pkp/e2e/issues/211). 3.5 takes the same diff.
+
+Effort: small, one class of the plugin (a pull request to pkp/pflPlugin), with no stored data involved.
+
 ## Evidence
 
 - Kept script, which takes the Steps through the screens on an install

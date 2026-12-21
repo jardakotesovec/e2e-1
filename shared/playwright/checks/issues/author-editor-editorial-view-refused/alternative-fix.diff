@@ -1,0 +1,245 @@
+--- a/lib/pkp/classes/submission/maps/Schema.php
++++ b/lib/pkp/classes/submission/maps/Schema.php
+@@ -1212,12 +1212,14 @@
+     */
+     protected function checkDecisionPermissions(int $stageId, Submission $submission, User $user, int $contextId): array
+     {
+-        /** @var StageAssignment[] $editorsStageAssignments*/
+-        $editorsStageAssignments = StageAssignment::withSubmissionIds([$submission->getId()])
++        $stageAssignments = StageAssignment::with(['userGroup'])
++            ->withSubmissionIds([$submission->getId()])
+             ->withStageIds([$stageId])
+-            ->withRoleIds([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
+             ->withUserId($user->getId())
+             ->get();
++        $editorsStageAssignments = $stageAssignments->filter(
++            fn (StageAssignment $stageAssignment) => in_array($stageAssignment->userGroup->roleId, [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
++        );
+ 
+         $makeRecommendation = $makeDecision = false;
+         // if the user is assigned several times in an editorial role, check his/her assignments permissions i.e.
+@@ -1230,10 +1232,10 @@
+             }
+         }
+ 
+-        // If user is not assigned to the submission,
++        // If user is not assigned to this stage in any role,
+         // see if the user is manager, and
+-        // if the group is recommendOnly
+-        if (!$makeRecommendation && !$makeDecision) {
++        // if the group is recommendOnly. DecisionAllowedPolicy applies the same rule.
++        if ($stageAssignments->isEmpty()) {
+             $userGroups = Repo::userGroup()->userUserGroups($user->getId(), $contextId);
+             foreach ($userGroups as $userGroup) {
+                 if (in_array($userGroup->roleId, [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN])) {
+--- a/lib/pkp/classes/user/Repository.php
++++ b/lib/pkp/classes/user/Repository.php
+@@ -216,6 +216,21 @@
+     }
+ 
+     /**
++     * Whether the user opens a submission as its author and nothing else
++     *
++     * Someone also assigned in an editorial role works on it as an editor.
++     */
++    public function canOnlyAccessAsAuthor(int $userId, Submission $submission): bool
++    {
++        $roleIds = array_merge(
++            ...array_values($this->getAccessibleWorkflowStages($userId, $submission->getData('contextId'), $submission))
++        );
++        $editorialRoleIds = Application::get()->getWorkflowTypeRoles()[PKPApplication::WORKFLOW_TYPE_EDITORIAL];
++
++        return in_array(Role::ROLE_ID_AUTHOR, $roleIds) && !array_intersect($editorialRoleIds, $roleIds);
++    }
++
++    /**
+      * Retrieve user roles which give access to (certain) submission workflow stages
+      * returns [
+      *   stage ID => [role IDs]
+--- a/lib/pkp/pages/dashboard/PKPDashboardHandler.php
++++ b/lib/pkp/pages/dashboard/PKPDashboardHandler.php
+@@ -119,8 +119,36 @@
+             $pkpPageRouter->redirectHome($request);
+         }
+ 
++        // Before the role check, which refuses authors without an editorial role
++        if ($this->dashboardPage === DashboardPage::EditorialDashboard) {
++            $this->redirectAuthorToMySubmissions($request);
++        }
++
+         $this->addPolicy(new PKPSiteAccessPolicy($request, null, $roleAssignments));
+         return parent::authorize($request, $args, $roleAssignments);
++    }
++
++    /**
++     * Send a submission's author from its editorial address to their own view
++     *
++     * Emails give every recipient the editorial address.
++     */
++    protected function redirectAuthorToMySubmissions(PKPRequest $request): void
++    {
++        $user = $request->getUser();
++        $context = $request->getContext();
++        $submissionId = (int) $request->getUserVar('workflowSubmissionId');
++        if (!$user || !$context || !$submissionId) {
++            return;
++        }
++
++        $submission = Repo::submission()->get($submissionId, $context->getId());
++        if ($submission && Repo::user()->canOnlyAccessAsAuthor($user->getId(), $submission)) {
++            $request->redirectUrl($request->url(null, 'dashboard', 'mySubmissions', null, array_filter([
++                'workflowSubmissionId' => $submissionId,
++                'workflowMenuKey' => $request->getUserVar('workflowMenuKey'),
++            ])));
++        }
+     }
+ 
+     /**
+--- /dev/null
++++ b/lib/pkp/tests/classes/user/AuthorWithEditorialRoleTest.php
+@@ -0,0 +1,145 @@
++<?php
++
++/**
++ * @file tests/classes/user/AuthorWithEditorialRoleTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class AuthorWithEditorialRoleTest
++ *
++ * @ingroup tests_classes_user
++ *
++ * @brief Tests how an author who also holds a manager role in the context is treated on their own submission.
++ */
++
++namespace PKP\tests\classes\user;
++
++use APP\facades\Repo;
++use APP\submission\Submission;
++use Illuminate\Support\Facades\DB;
++use PHPUnit\Framework\Attributes\CoversMethod;
++use PKP\security\Role;
++use PKP\submission\maps\Schema;
++use PKP\tests\PKPTestCase;
++use PKP\user\Repository;
++use PKP\user\User;
++
++class DecisionPermissionsSchemaMap extends Schema
++{
++    public function __construct()
++    {
++    }
++
++    public function checkDecisionPermissions(int $stageId, Submission $submission, User $user, int $contextId): array
++    {
++        return parent::checkDecisionPermissions($stageId, $submission, $user, $contextId);
++    }
++}
++
++#[CoversMethod(Repository::class, 'canOnlyAccessAsAuthor')]
++#[CoversMethod(Schema::class, 'checkDecisionPermissions')]
++class AuthorWithEditorialRoleTest extends PKPTestCase
++{
++    private Submission $submission;
++    private User $author;
++    private int $managerGroupId;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        DB::beginTransaction();
++
++        $assignment = DB::table('stage_assignments AS sa')
++            ->join('user_groups AS ug', 'ug.user_group_id', '=', 'sa.user_group_id')
++            ->join('user_group_stage AS ugs', 'ugs.user_group_id', '=', 'sa.user_group_id')
++            ->join('submissions AS s', fn ($join) => $join->on('s.submission_id', '=', 'sa.submission_id')->on('s.stage_id', '=', 'ugs.stage_id'))
++            ->join('users AS u', 'u.user_id', '=', 'sa.user_id')
++            ->where('ug.role_id', Role::ROLE_ID_AUTHOR)
++            ->where('u.disabled', 0)
++            ->first(['sa.submission_id', 'sa.user_id', 'sa.user_group_id', 'ug.context_id', 's.stage_id']);
++        // Only a role with workflow stages can be assigned to a submission
++        $managerGroupId = $assignment
++            ? DB::table('user_groups AS ug')
++                ->join('user_group_stage AS ugs', 'ugs.user_group_id', '=', 'ug.user_group_id')
++                ->where('ug.context_id', $assignment->context_id)
++                ->where('ug.role_id', Role::ROLE_ID_MANAGER)
++                ->where('ugs.stage_id', $assignment->stage_id)
++                ->min('ug.user_group_id')
++            : null;
++        if (!$managerGroupId) {
++            $this->markTestSkipped('Needs a submission assigned to its author and a manager role.');
++        }
++
++        // Leave the user the author of the submission, with the author and the manager role
++        $this->managerGroupId = (int) $managerGroupId;
++        DB::table('stage_assignments')
++            ->where('submission_id', $assignment->submission_id)
++            ->where('user_id', $assignment->user_id)
++            ->where('user_group_id', '!=', $assignment->user_group_id)
++            ->delete();
++        DB::table('user_user_groups')->where('user_id', $assignment->user_id)->delete();
++        foreach ([$assignment->user_group_id, $this->managerGroupId] as $userGroupId) {
++            DB::table('user_user_groups')->insert(['user_id' => $assignment->user_id, 'user_group_id' => $userGroupId]);
++        }
++
++        $this->submission = Repo::submission()->get((int) $assignment->submission_id);
++        $this->author = Repo::user()->get((int) $assignment->user_id);
++    }
++
++    protected function tearDown(): void
++    {
++        DB::rollBack();
++        parent::tearDown();
++    }
++
++    public function testManagerAssignedAsAuthor(): void
++    {
++        $this->assertTrue($this->canOnlyAccessAsAuthor());
++        $this->assertFalse($this->canMakeDecision());
++    }
++
++    public function testManagerAssignedAsAuthorAndAsEditor(): void
++    {
++        DB::table('stage_assignments')->insert([
++            'submission_id' => $this->submission->getId(),
++            'user_id' => $this->author->getId(),
++            'user_group_id' => $this->managerGroupId,
++            'date_assigned' => now(),
++            'recommend_only' => 0,
++            'can_change_metadata' => 1,
++        ]);
++
++        $this->assertFalse($this->canOnlyAccessAsAuthor());
++        $this->assertTrue($this->canMakeDecision());
++    }
++
++    public function testUnassignedManager(): void
++    {
++        DB::table('stage_assignments')
++            ->where('submission_id', $this->submission->getId())
++            ->where('user_id', $this->author->getId())
++            ->delete();
++
++        $this->assertFalse($this->canOnlyAccessAsAuthor());
++        $this->assertTrue($this->canMakeDecision());
++    }
++
++    private function canOnlyAccessAsAuthor(): bool
++    {
++        return Repo::user()->canOnlyAccessAsAuthor($this->author->getId(), $this->submission);
++    }
++
++    private function canMakeDecision(): bool
++    {
++        $permissions = (new DecisionPermissionsSchemaMap())->checkDecisionPermissions(
++            (int) $this->submission->getData('stageId'),
++            $this->submission,
++            $this->author,
++            (int) $this->submission->getData('contextId')
++        );
++
++        return $permissions['canMakeDecision'];
++    }
++}

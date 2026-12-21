@@ -260,6 +260,51 @@ closed.
 
 Small: one option on one call in pkp-lib, tried, and an end-to-end check.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/later-date-window-calendar-hidden-screen-reader/alternative-fix.diff).
+
+**What differs:** nothing; both designs arrived at the same change.
+
+**Tried** on `main` (OJS): in "Edit Review" and "Add Reviewer", opened from the workflow and from the dashboard, the calendar sat inside the window and its months, days and arrows were there for a screen reader. It opened under its box, also after the window was cancelled and opened again. A date picked by mouse was saved, and one could be picked by keyboard. No screen reader was used. There is no unit test.
+
+Open the calendar inside the window its date box is in. All legacy date boxes share jQuery UI's one calendar, which sits at the end of the page's body, and an open window hides everything outside itself from screen readers. `FormHandler.js` creates these date boxes, so it is the place to say where their calendar goes.
+
+```diff
+--- a/lib/pkp/js/controllers/form/FormHandler.js
++++ b/lib/pkp/js/controllers/form/FormHandler.js
+@@ -69,7 +69,15 @@
+ 				altField: '#' + $this.prop('id') + '-altField',
+ 				altFormat: 'yy-mm-dd',
+ 				dateFormat: $('#' + $this.prop('id') + '-altField')
+-						.attr('data-date-format')
++						.attr('data-date-format'),
++				// All date boxes share one calendar, in the page's body. A dialog hides
++				// the body from screen readers, so bring the calendar into the dialog.
++				beforeShow: function(input, inst) {
++					var $dialog = $(input).closest('[role="dialog"]');
++					inst.dpDiv
++							.appendTo($dialog.length ? $dialog : 'body')
++							.removeAttr('aria-hidden');
++				}
+ 			});
+ 
+ 			$this.prop('name', $this.prop('name') + '-removed');
+```
+
+On a date box outside any window the calendar stays in the body, as today. `removeAttr` clears the mark the window put on the calendar when it opened.
+
+Lifting the mark in `SideModalBody.vue` while the calendar stays in the body was turned down: the window's library (reka-ui) keeps its own count of what it has hidden and offers no exception, so each window would have to work against it.
+
+There is no unit test: this needs a browser, and the legacy scripts have no unit tests. `js/pkp.min.js` has to be rebuilt.
+
+This reaches every legacy date box in a window: the reviewer forms, an issue's dates, subscriptions, OMP's chapter date and plugin settings. Look at the calendar's position in a scrolled window, at the month arrows and lists, and at opening the calendar again after the window was closed and reopened.
+
+3.5 takes the same diff.
+
+Effort: small, one option in one place, with most of the time in trying it with a screen reader.
+
 ## Evidence
 
 - Kept script:
