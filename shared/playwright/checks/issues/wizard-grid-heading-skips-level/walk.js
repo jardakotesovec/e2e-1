@@ -5,7 +5,7 @@
 // "Dataset fleets"), context `publicknowledge`; the kit builds nothing. The heading list is read
 // from Chromium's accessibility tree, what a screen reader's heading list offers.
 //
-//   OPS  1. sign in as ccorino  2. "Make a Submission"  3. title "u21ir1209a heading levels",
+//   OPS  1. sign in as ccorino  2. "Make a Submission"  3. title "u21hk1221a heading levels",
 //        the boxes, "Begin Submission"  4. "Upload Files": the heading list
 //        (3.5: the wizard opens on "Details"; "Continue" reaches "Upload Files")
 //   OMP  1. sign in as aclark  2.-3. the same, "Monograph"  4. "Continue"  5. "Details": the heading list
@@ -17,11 +17,11 @@
 //   OMP  the editor's workflow of book 4, "Chapters": the same chapters list outside the wizard
 //   OMP, OPS  Settings › Workflow › Submission › "Components": another legacy list
 //
-// Reset first:  npm run fleet-prep -- --feature issues-ir1209a --dataset 1 --reset
-// Run (main):   PROBE_FEATURE=issues-ir1209a PROBE_AGENT=ir1209a node bin/probe.js all shared/playwright/checks/issues/wizard-grid-heading-skips-level/walk.js
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-ir1209a-3_5 --dataset 1 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-ir1209a-3_5 PROBE_AGENT=ir1209a node bin/probe.js all shared/playwright/checks/issues/wizard-grid-heading-skips-level/walk.js
-// Facts: .reports/<feature>/ir1209a/a31-facts[-<run>]-<app>.json
+// Reset first:  npm run fleet-prep -- --feature issues-hk1221a --dataset 3 --reset
+// Run (main):   PROBE_FEATURE=issues-hk1221a PROBE_AGENT=hk1221a node bin/probe.js all shared/playwright/checks/issues/wizard-grid-heading-skips-level/walk.js
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-hk1221a-3_5 --dataset 3 --reset
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-hk1221a-3_5 PROBE_AGENT=hk1221a node bin/probe.js all shared/playwright/checks/issues/wizard-grid-heading-skips-level/walk.js
+// Facts: .reports/<feature>/hk1221a/a31-facts[-<run>]-<app>.json
 const {forEachApp, launch, screen, shot, record} = require('../../../probe');
 const L = require('./lib');
 
@@ -46,7 +46,7 @@ forEachApp(async (app) => {
     };
 
     if (MODE === 'walk') {
-        const started = await step('start', () => L.startSubmission(page, app, AUTHOR[app.name], 'u21ir1209a heading levels'));   // 1-3
+        const started = await step('start', () => L.startSubmission(page, app, AUTHOR[app.name], 'u21hk1221a heading levels'));   // 1-3
         fact('submission', started);
         if (!started) return;
         // the wizard's own order: main opens on "Upload Files", 3.5 on "Details"

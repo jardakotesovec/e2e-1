@@ -1342,7 +1342,7 @@ are the source; badges, Impact and Basis:
 | [A25](#a25) | A journal or press manager is turned away from "Make a Submission" once no author role allows self-registration | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A29](#a29) | On the open submission wizard, the side menu's "Start A New Submission" does nothing | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
-| [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-09 — re-verified |
+| [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1841,13 +1841,13 @@ is followed by the chapters list's own level-4 "Chapters". They expect
 level 3, one below the section. Nothing is lost and the submission goes
 through. The heading list reads as if a section were missing between
 the two, so a screen-reader user may look for content that is not
-there. The level comes from one shared template that every older-style
-list uses, so one shared change plus one setting per app fixes both.
-The same template is behind the Tasks window's skipped level
-(pkp/pkp-lib#9342), so the two can be fixed together. Journals are not
-hit: their wizard holds no list of the older kind.
-Basis: probe, 2026-12-09. <sup>[fn-a30](#fn-a30)</sup>
-Report: refresh owed — pkp/pkp-lib#9358 merged 2026-12-16 (pkp-lib `10aceffeb4`, ui-library `fcbbc4f834`; 3.5 `6e1d2ebaa0`, `59b506c784`): `wizard.tpl` no longer writes the `<h2>` of a section with no name, so the Observed OMP "Details" line's empty h2 and its pkp/pkp-lib#9356 note are gone, and the Proposed fix's "not merged yet" is out of date; `wizard.tpl` and the `headingLevel` prop of the wizard's list panels are touched, `gridHeader.tpl`, `GridHandler`, `galleys.tpl` and `chapters.tpl` are not (2026-12-16)
+there. Both lists are legacy grids, the kind of list that came before
+the wizard's own, and every legacy grid writes its heading at level 4
+from one shared template. A change to pkp-lib's shared grid code, plus
+one argument in each app's wizard template, fixes both screens. The
+same template is behind the skipped level in the Tasks list window
+(pkp/pkp-lib#9342), so the two can be fixed together.
+Basis: probe, 2026-12-09; issue report walk, 2026-12-21. <sup>[fn-a30](#fn-a30)</sup>
 
 ### OMP
 

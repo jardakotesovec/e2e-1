@@ -9,10 +9,16 @@
   - 3.4: OMP, OPS (code)
   - 3.3: OMP, OPS (code; the older wizard, from level 1 to level 4)
 - **Introduced** not traced; present since at least [6f68fc9819](https://github.com/pkp/pkp-lib/commit/6f68fc9819c6294f8d69ef3df3d50a8c224dd3a3) (2015-08-05)
-- **Upstream** pkp/pkp-lib#9342 (open), covering the Tasks window only
+- **Upstream** pkp/pkp-lib#9342 (open), covering the Tasks list window only
 - **Tracked in** spec U21 [A31](https://github.com/pkp/e2e/blob/main/docs/specs/U21-submission-wizard.md#a31)
-- **Checked** 2026-12-09, each branch's tip (the commits in Evidence)
+- **Checked** 2026-12-21, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-12-21: `pkp/pkp-lib#9358`, merged on 2026-12-16 into
+`main` and 3.5, moved the wizard's Vue lists (files, contributors,
+reviewer suggestions) to level-3 headings. It leaves alone the two
+legacy grids (`GridHandler` grids) this report covers: walked again on
+`main` and 3.5, their headings still sit at level 4.
 
 ## Summary
 
@@ -28,11 +34,12 @@ Nothing is lost and the submission goes through. The heading list
 reads as if a section were missing between the two, so a screen-reader
 user may look for content that is not there.
 
-The level comes from one shared template that every older-style list
-uses, so one shared change plus one setting per app fixes both. The
-same template is behind the Tasks window's skipped level
-(`pkp/pkp-lib#9342`), so the two can be fixed together. Journals are
-not hit: their wizard holds no list of the older kind.
+Both lists are legacy grids, the kind of list that came before the
+wizard's own, and every legacy grid writes its heading at level 4 from
+one shared template. A change to pkp-lib's shared grid code, plus one
+argument in each app's wizard template, fixes both screens. The same
+template is behind the skipped level in the Tasks list window
+(`pkp/pkp-lib#9342`), so the two can be fixed together.
 
 ## Impact
 
@@ -58,7 +65,7 @@ A preprint server's "Upload Files" (OPS):
 
 1. Sign in as `ccorino`.
 2. Open "Make a Submission" (`/index.php/publicknowledge/en/submission`).
-3. Type the title "u21ir1209a heading levels", keep "English", tick the
+3. Type the title "u21hk1221a heading levels", keep "English", tick the
    submission requirements box and the privacy box, and press "Begin
    Submission".
 4. On "Upload Files", read the heading list. [3.5: the wizard opens on
@@ -77,7 +84,7 @@ A press's "Details" (OMP):
 **Expected**: each list's heading one level below its section's:
 
 ```
-OPS  h1 Make a Submission: Upload Files · h2 Upload Files · h3 Files
+OPS  h1 Make a Submission: Upload Files Save for Later · h2 Upload Files · h3 Files
 OMP  … h2 Chapters · h3 Chapters
 ```
 
@@ -85,13 +92,14 @@ OMP  … h2 Chapters · h3 Chapters
 
 ```
 OPS  h1 Make a Submission: Upload Files Save for Later · h2 Upload Files · h4 Files
-OMP  h1 Make a Submission: Details Save for Later · h2 Submission Details · h2 · h2 Funding · h3 Funders · h2 Chapters · h4 Chapters
+OMP  h1 Make a Submission: Details Save for Later · h2 Submission Details · h2 Funding · h3 Funders · h2 Chapters · h4 Chapters
 ```
 
-(The empty h2 on "Details" is a separate fault, `pkp/pkp-lib#9356`.)
+The h1 ends in "Save for Later" because the wizard puts that button
+inside its page heading; it is no part of this fault.
 
-A journal's wizard holds no older-style list (its files list is a Vue
-panel): its "Upload Files" reads h2 "Upload Files", h2 "Files", and its
+A journal's wizard holds no legacy grid (its files list is a Vue
+panel): its "Upload Files" reads h2 "Upload Files", h3 "Files", and its
 "Details" has no level 4.
 
 ## Cause
@@ -102,15 +110,21 @@ is loaded into (line 13). A heading's level has to follow the heading
 of the section it sits in, and the grid has no way to learn it: the
 page that loads a grid passes only the grid's data arguments.
 
-The wizard's step sections each open with `<h2>{{ section.name }}</h2>`
-(`lib/pkp/templates/submission/wizard.tpl`). Two apps load a legacy
-grid straight into such a section: OPS's `templates/submission/galleys.tpl`
-(`PreprintGalleyGridHandler`, title "Files", in the "Upload Files"
-section added by `APP\pages\submission\SubmissionHandler::getFilesStep()`)
-and OMP's `templates/submission/chapters.tpl`
-(`ChapterGridHandler`, title "Chapters", in the "Chapters" section of
-"Details", added by `APP\pages\submission\SubmissionHandler::getDetailsStep()`).
-So a level 4 follows a level 2.
+The wizard's step sections each open with a level-2 heading, the
+section's name (`<h2 v-if="section.name">` in
+`lib/pkp/templates/submission/wizard.tpl`), and since the update above
+the wizard's own Vue lists in those sections ask for level 3
+(`heading-level="h3"`). Two apps load a legacy grid straight into such
+a section, so a level 4 follows a level 2:
+
+- OPS: `templates/submission/galleys.tpl` loads
+  `PreprintGalleyGridHandler`, title "Files", into the "Upload Files"
+  section that `APP\pages\submission\SubmissionHandler::getFilesStep()`
+  adds.
+- OMP: `templates/submission/chapters.tpl` loads `ChapterGridHandler`,
+  title "Chapters", into the "Chapters" section that
+  `APP\pages\submission\SubmissionHandler::getDetailsStep()` adds to
+  "Details".
 
 Other screens where a grid's fixed level 4 skips a level:
 
@@ -118,7 +132,7 @@ Other screens where a grid's fixed level 4 skips a level:
   workflow's level-2 "Publication: Chapters" heading (on screen); the
   "Publication Formats" and the representatives lists load their grids
   the same way, through ui-library's `GridWrapper` (code).
-- The Tasks window's grid (`pkp/pkp-lib#9342`; code).
+- The Tasks list window's grid (`pkp/pkp-lib#9342`; code).
 - Settings pages that load grids into tabs under the page's level-1
   heading, such as Settings › Workflow › "Components" (on screen).
 
@@ -126,16 +140,15 @@ Where a grid sits under a level-3 heading, level 4 is right today: the
 editor's "Edit Review" window puts the files grid under its level-3
 "Files To Be Reviewed" heading
 (`lib/pkp/templates/controllers/grid/users/reviewer/form/editReviewForm.tpl`;
-code).
+code), though the grid repeats that text as its own title.
 
 ## Proposed fix
 
 Let the page that loads a grid say the level of its title's heading.
-The fix for `pkp/pkp-lib#9358`, not merged yet, does the same for the
-wizard's Vue lists: `pkp/ui-library#1039` adds a `headingLevel` prop to
-the Contributors, Submission Files and Reviewer Suggestions list panels
-(`ListPanel` already has one), and `pkp/pkp-lib#13673` sets it to `h3`
-in `wizard.tpl`.
+`pkp/pkp-lib#9358` (the update above) did the same for the wizard's
+Vue lists: `pkp/ui-library#1039` added a `headingLevel` prop to the
+Contributors, Submission Files and Reviewer Suggestions list panels (`ListPanel` already had one), and
+`pkp/pkp-lib#13673` sets it to `h3` in `wizard.tpl`.
 
 In `PKP\controllers\grid\GridHandler`, the grid gets a heading level,
 default 4, with a getter and a setter. `initialize()` sets it from an
@@ -146,7 +159,7 @@ calls the parent, so the chapters grid gets it too. `gridHeader.tpl`
 writes `<h{$grid->getHeadingLevel()}>`. Every other grid, and every
 listbuilder (`templates/controllers/listbuilder/listbuilder.tpl` also
 includes `gridHeader.tpl`), keeps level 4. The two wizard templates then
-ask for level 3:
+ask for level 3, here OPS's `templates/submission/galleys.tpl`:
 
 ```diff
 -{capture assign=galleysGridUrl}{url … op="fetchGrid" submissionId=$submission->getId() publicationId=$submission->getCurrentPublication()->getId() escape=false}{/capture}
@@ -155,18 +168,19 @@ ask for level 3:
 
 The full diffs: [fix-omp.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-grid-heading-skips-level/fix-omp.diff)
 and [fix-ops.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-grid-heading-skips-level/fix-ops.diff)
-(the same pkp-lib part, then each app's template). Tried on `main`: with
-it, OPS's "Upload Files" reads h2 "Upload Files", h3 "Files" and OMP's
-"Details" h2 "Chapters", h3 "Chapters"; the same chapters grid in OMP's
+(the same pkp-lib part, then each app's template), which apply to
+today's `main` as written. Tried on `main`: with the fix in, OPS's
+"Upload Files" reads h2 "Upload Files", h3 "Files" and OMP's "Details"
+h2 "Chapters", h3 "Chapters"; the same chapters grid in OMP's
 workflow and the "Components" grid in Settings › Workflow keep their
 `<h4>`, with the fix in and out.
 
 **Alternatives**:
 
 - `<h3>` for every grid in `gridHeader.tpl`: one line, and right under
-  the wizard's and the workflow's level-2 headings, but a grid under a
-  level-3 heading ("Edit Review") would then sit beside it rather than
-  under it, and grids under a level-1 heading would still skip.
+  the wizard's and the workflow's level-2 headings, but grids under a
+  level-1 heading (Settings › Workflow) would still skip, and one under
+  a level-3 heading ("Edit Review") would sit beside it.
 - Leave out the grid's own title in the wizard, since the section
   heading names it: OMP's double "Chapters" goes, but OPS's list loses
   its "Files" label, and the grid still needs a switch from the page.
@@ -176,9 +190,11 @@ workflow and the "Components" grid in Settings › Workflow keep their
 
 **What goes with it**:
 
-- The same argument from OMP's workflow `ChapterManager`,
-  `PublicationFormatManager` and `RepresentativeManager` (ui-library,
-  `GridWrapper` params) would fix the workflow's lists; left out here.
+- OMP's workflow lists can follow in the same PR or later: with the
+  pkp-lib part in, `headingLevel: 3` in the `GridWrapper` params of
+  ui-library's `ChapterManager`, `PublicationFormatManager` and
+  `RepresentativeManager` sets them to level 3 (code; not tried). They
+  are left out of the diffs only to keep this fix to the wizard.
 - Backport: the pkp-lib part applies to 3.5 and 3.4 as written; their
   two app templates still name the router `$smarty.const.ROUTE_COMPONENT`,
   so `headingLevel=3` is added there by hand. On 3.3 the change goes
@@ -188,9 +204,9 @@ workflow and the "Components" grid in Settings › Workflow keep their
 - Guard: a heading-order check of the wizard's steps in the e2e suite
   (a **Planned** item in U21).
 
-Medium: a few lines in pkp-lib's `GridHandler` and grid header plus one
-argument in each of two apps, so three repositories; nothing stored
-changes.
+Medium, because it spans three repositories (pkp-lib, OMP and OPS),
+though each change is a few lines (`GridHandler`, the grid header, one
+argument per app template) and nothing stored changes.
 
 ## Evidence
 
@@ -198,20 +214,30 @@ changes.
   (helpers in `lib.js` beside it). It takes the Steps on OJS, OMP and
   OPS and reads the heading list from Chromium's accessibility tree,
   with the markup behind each heading. Run on `main`:
-  `npm run fleet-prep -- --feature issues-ir1209a --dataset 1 --reset`, then
-  `PROBE_FEATURE=issues-ir1209a PROBE_AGENT=ir1209a node bin/probe.js all shared/playwright/checks/issues/wizard-grid-heading-skips-level/walk.js`;
+  `npm run fleet-prep -- --feature issues-hk1221a --dataset 3 --reset`, then
+  `PROBE_FEATURE=issues-hk1221a PROBE_AGENT=hk1221a node bin/probe.js all shared/playwright/checks/issues/wizard-grid-heading-skips-level/walk.js`;
   on 3.5 the same with `PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35` and
-  the feature `issues-ir1209a-3_5`. `MODE=nb` runs the neighbour check
+  the feature `issues-hk1221a-3_5`. `MODE=nb` runs the neighbour check
   alone.
-- Walked 2026-12-09 on PKP's default test dataset (pkp/datasets
-  `4442b7e2`, 2026-12-08), PostgreSQL, PHP 8.3. Tips: `main` OJS
-  `a57f39a5c9`, OMP `7f411086e`, OPS `309f8eef78`, lib/pkp `ec9b4fe8c2`,
-  ui-library `33d2f897`; `stable-3_5_0` OJS `de74352074`, OMP
-  `f9910f58e`, OPS `d32fe2c0b1`, lib/pkp `ce61febf00`, ui-library
-  `da8eeb50`. Both versions showed the Observed lists; the walks
-  recorded no server error and no page error.
-- Code reads. 3.5: `gridHeader.tpl` `<h4>`, `wizard.tpl`'s section
-  `<h2>`, `galleys.tpl` and `chapters.tpl` as on `main`. 3.4
+- Walked 2026-12-21 on PKP's default test dataset (pkp/datasets
+  `80d7524e`, 2026-12-20), PostgreSQL, PHP 8.3. Tips: `main` OJS
+  `66a863333d` (lib/pkp `9ad78fb9db`, ui-library `ca5a92e5`), OMP
+  `085e01ca7` and OPS `58e50592eb` (lib/pkp `9c2fa5dd11`, ui-library
+  `f8f56a67`); `stable-3_5_0` OJS `e674e90135`, OMP `1cd9cfbb7`, OPS
+  `174984c98e`, lib/pkp `9d0bd86381`, ui-library `71c96fb7`. Both
+  versions carry `pkp/pkp-lib#9358` (pkp-lib `10aceffeb4` and
+  ui-library `fcbbc4f834` on `main`; `6e1d2ebaa0` and `59b506c784` on
+  3.5). Both showed the Observed lists (3.5's OMP "Details" has no
+  "Funding" section, so it reads h2 "Submission Details", h2
+  "Chapters", h4 "Chapters"), and the journal control h3 "Files". The
+  neighbour, read on `main` the same day: OMP book 4's workflow
+  "Chapters" h2 "Publication: Chapters", h4 "Chapters"; Settings ›
+  Workflow › "Components" h1, h4 (OMP, OPS). The walks recorded no
+  server error and no page error.
+- Code reads. 3.5 (2026-12-21): `gridHeader.tpl` `<h4>`, `wizard.tpl`'s
+  section `<h2 v-if="section.name">` and its lists' `heading-level="h3"`,
+  `galleys.tpl` and `chapters.tpl` as on `main`; the fix diffs' pkp-lib
+  hunks apply there, the app template hunks do not (the router name). 3.4
   (`upstream/stable-3_4_0` OMP `a8de4e90f`, OPS `145015da42`; lib/pkp
   `origin/stable-3_4_0` `c0bff44f51`): the same four templates, and the
   chapters section and galleys section in each app's
@@ -237,7 +263,7 @@ changes.
   sequential levels are advised in technique G141 (for 1.3.1 Info and
   Relationships and 2.4.10 Section Headings, AAA) and checked by axe's
   best-practice rule `heading-order`. The campaign's pkp-lib triage
-  read `pkp/pkp-lib#9342`, the same fixed level on the Tasks window, as
+  read `pkp/pkp-lib#9342`, the same fixed level on the Tasks list window, as
   an enhancement on that ground; pkp labels it `a11y:bug`. The severity
   here is low either way.
 - Fix trial, `main`, OMP and OPS: `node bin/try-fix.js apply shared/playwright/checks/issues/wizard-grid-heading-skips-level/fix-<app>.diff <app>`
@@ -250,9 +276,15 @@ changes.
   and "Preprint Components" (OPS). No server or page error in any run.
 - Upstream search 2026-12-09 (pkp/pkp-lib, pkp/omp, pkp/ops,
   pkp/ui-library; by the symptom's words, then `gridHeader`): only
-  `pkp/pkp-lib#9342` (the Tasks window), `pkp/pkp-lib#12826` (remove grid
+  `pkp/pkp-lib#9342` (the Tasks list window), `pkp/pkp-lib#12826` (remove grid
   code, no mention of headings) and the `pkp/pkp-lib#9358` PRs, which
-  leave these two grids alone at the developer's request.
-- Unverified: that a grid refreshed after "Add File" (OPS) or "Add
-  Chapter" (OMP) keeps level 3 with the fix (the diff carries the level
-  in the grid's `fetchGridUrl` for that; no such refresh was walked).
+  leave these two grids alone at the developer's request. Searched
+  again 2026-12-21 in the same repositories: nothing new.
+- A grid refreshed after "Add File" (OPS) or "Add Chapter" (OMP) keeps
+  level 3 with the fix (code; no such refresh was walked):
+  `lib/pkp/js/controllers/grid/GridHandler.js` `refreshGridHandler()`
+  fetches one row (`fetchRowUrl`, line 617) or the rows
+  (`fetchRowsUrl`) when the change names an element, and neither
+  renders the header; only a refresh without one redraws the whole grid,
+  through `fetchGridUrl_` (line 622), which carries the level the diff
+  adds.
