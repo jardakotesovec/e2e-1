@@ -121,3 +121,16 @@ for.
 `docs/process/MAINTENANCE.md` is for the resident QA agent: keeping the
 suite in step with the moving apps, helping a developer whose PR fails the
 suite, answering coverage requests, and talking to the team on Mattermost.
+
+## If you are changing these documents
+
+- Write a rule the way you would explain it to someone new to the team:
+  plain English, short sentences, one idea each. Say what to do and, when
+  it isn't obvious, why. When and by whom it was decided is in git.
+- Give each rule one home and point to it from elsewhere.
+- Fewer rules are better. Add one only when it makes the results more
+  accurate or easier to read, or takes a step away. A rule that only saves
+  tokens, or that needs a person to step in mid-session, isn't worth it:
+  build it into a tool or a file's shape instead.
+- When a rule changes, change the old text. Don't add a second version
+  beside it.

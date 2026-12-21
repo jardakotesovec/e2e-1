@@ -184,7 +184,9 @@ without a code span ("As a GitHub issue").
 **Affects.** Which apps on which versions show the fault, so the team
 can see what a fix must reach and what a backport would cover: a header
 bullet with a sub-item per version (`main`, 3.5, 3.4, 3.3) naming the
-apps that show the fault there. An app a sub-item leaves out was checked
+apps that show the fault there. Each sub-item stays on one line, however
+long: the issue's labels are read from it, and an app named on a second
+line is lost. An app a sub-item leaves out was checked
 and does not show it, or has no such surface; "none" says no app does.
 "(code)" marks a version read in the code rather than walked, and "not
 checked" a version not looked at, with the reason in Evidence. A short

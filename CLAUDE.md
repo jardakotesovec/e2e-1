@@ -11,6 +11,13 @@ addresses, and copies filed on pkp's trackers before then still carry the
 old ones, which GitHub redirects). "pkp-e2e" stays the name these docs,
 the clone folders and the `pkp-e2e#N` issue labels use.
 
+- **Rules live in this repo, not in a session's own memory.** Claude
+  Code's memory stays on one machine, so the bot, the other clones and
+  the rest of the team never see it. When a maintainer corrects how the
+  work is done, write the rule into the document that owns it (the map
+  is `docs/README.md`; for security work, `../pkp-e2e-sec`) and push it
+  in the same session. Memory is only for what concerns one person or
+  one machine.
 - **Start every feature session with `docs/process/RUNBOOK.md`** (the loop,
   what goes where, model discipline) **and `docs/tracking/PROGRESS.md`**
   (live state and the mode banner). Never re-derive the process from memory.

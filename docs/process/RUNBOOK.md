@@ -185,7 +185,11 @@ Test files cite these by number, so the numbers are stable.
    read each app's subclass chain: an empty subclass is positive evidence of
    shared behavior, an override is intended divergence, a missing override
    is the classic silent one. `isOJS()`-style branches, registry and seed
-   files and config-merge survivors are the secondary seams.
+   files and config-merge survivors are the secondary seams. Before a piece
+   one app lacks is called a fault, look for the rest of its family in that
+   app (its registries, its locale files): when the whole family is absent,
+   the app was built without it. OPS has no peer review, so a missing
+   review email there is no finding.
 
 ## Model discipline
 
@@ -221,7 +225,9 @@ Test files cite these by number, so the numbers are stable.
 - The orchestrator never probes, verifies or edits a spec inline (the
   `status:` flip excepted); agents that drive screens are always fresh, one
   or two at a time, cut for about 40 browser calls each (an agent still
-  finishes its chunk past that).
+  finishes its chunk past that). A subagent has finished only when its
+  completion notice arrives: a transcript that stops growing is no sign
+  that it hangs, so never stop one for that.
 - Returns are pointers and counts, never findings; the orchestrator judges
   by files (`ls`, `wc -l`, `grep -c`), reads only what must be judged, and
   runs no explore or plan agents during a feature. Between gates the files
