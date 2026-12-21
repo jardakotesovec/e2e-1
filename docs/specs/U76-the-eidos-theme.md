@@ -1952,7 +1952,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A32](#a32) | Sorted by reviewer, anonymous reviews fall under one empty heading | 🐞 | minor | — |
 | [A33](#a33) | "Author Response" is dated with the round's last review | 🐞 | minor | — |
 | [A34](#a34) | Comment dates always read as time passed, never as a date | 🐞 | minor | — |
-| [A37](#a37) | Under Eidos, "Editorial Masthead" is an empty error page once a reviewer it lists has a verified ORCID iD | 🐞 | medium · crash: server | issues (claude), 2026-12-14 — re-verified |
+| [A37](#a37) | Under Eidos, "Editorial Masthead" is an empty error page once a reviewer it lists has a verified ORCID iD | 🐞 | medium · crash: server | issues (claude), 2026-12-21 — re-verified |
 | [A38](#a38) | Masthead and history ORCID icons all link to one made-up iD; reviewers get an empty link | 🐞 | user-visible | — |
 | [A39](#a39) | "Editorial History" shows no years | 🐞 | user-visible | — |
 | [A40](#a40) | "Contact" shows template code in place of the contact's affiliation | 🐞 | user-visible | — |
@@ -2351,17 +2351,13 @@ Reviewers in Previous Year" has a verified ORCID iD. Reviewers are
 listed there when they completed a review in the previous calendar
 year.
 
-The page stays down for every visitor until the list changes, and
-nobody at the journal is told. The only way to get the page back is to
-give up the reviewer list or the theme.
+Nobody at the journal is told that the page is down.
 
 Eidos is new on `main` and is in no release yet, so no live journal
-loses its masthead today. On a journal it needs the Eidos theme and
-"Enable listing of reviewers on the masthead", which are both off on a
-new journal. Under the Default Theme the same page shows the reviewer
-with the ORCID icon.
-Since: 2026-12-01 (new) · Basis: probe, 2026-12-14. <sup>f-a37</sup>
-Report: refresh owed — the fold of 2026-12-18 counted the masthead's `Undefined array key "dateEnd"` warnings (`frontend/pages/editorialMasthead.blade`): two for each role holder listed, the error page with its one editor logging its two before the fatal error; the report's last Evidence bullet says "for each role holder" and reads "twice for each role holder" (2026-12-18)
+loses its masthead today. The fault needs a journal that has turned on
+both the Eidos theme and "Enable listing of reviewers on the
+masthead", and both are off on a new journal.
+Since: 2026-12-01 (new) · Basis: probe, 2026-12-14; issue report walk, 2026-12-21. <sup>f-a37</sup>
 
 <a id="a38"></a>
 **A38 — Masthead and history ORCID icons all link to one made-up iD; reviewers get an empty link** · 🐞 · user-visible.
