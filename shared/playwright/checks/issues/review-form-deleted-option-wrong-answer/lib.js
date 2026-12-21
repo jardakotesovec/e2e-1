@@ -9,6 +9,9 @@
 // "Edit", the option row's delete control, "Save"), answerAll (step 6: every choice question of the
 // form), answersShown (what Review Details shows under each question), the PDF's first page kept as a picture
 // beside the download (which options a PDF marks is drawn, not text), and the file prefix `lv9d-`.
+// Added 2026-12-21 (the refresh): a second request per app (CASES.*.second), and the editor's "Modify
+// Review" window, its "Save Changes", the Activity Log's "View changes", the reviewer's own completed step
+// 3 and the "Decline Submission" letter, copied from ../../U29/I1218/i1218.js (never required from there).
 const fs = require('fs');
 const path = require('path');
 const {idle, outFile, launch} = require('../../../probe');
@@ -24,8 +27,8 @@ const ACTIVATE_FORM = /activate this review form/i;
  * unanswered request (given the form) and a completed free-form review (the control).
  */
 const CASES = {
-    ojs: {id: 7, reviewer: {name: 'Aisla McCrae', username: 'amccrae'}, control: {name: 'Paul Hudson'}},
-    omp: {id: 16, reviewer: {name: 'Al Zacharia', username: 'alzacharia'}, control: {name: 'Adela Gallego'}},
+    ojs: {id: 7, reviewer: {name: 'Aisla McCrae', username: 'amccrae'}, second: {name: 'Adela Gallego', username: 'agallego'}, control: {name: 'Paul Hudson'}},
+    omp: {id: 16, reviewer: {name: 'Al Zacharia', username: 'alzacharia'}, second: {name: 'Gonzalo Favio', username: 'gfavio'}, control: {name: 'Adela Gallego'}},
 };
 
 const ENTRIES = {
@@ -303,10 +306,11 @@ async function openReviewDetails(page, name) {
     return out;
 }
 
-/** The window's own "Close", then the modal store's close slot (patterns pitfall 4f). */
+/** The window's own "Close" (main's foot: "Cancel"), then the modal store's close slot (patterns pitfall 4f). */
 async function closeReviewDetails(page) {
     const c = reviewDetails(page).getByRole('button', {name: 'Close', exact: true}).first();
     if (await c.count()) await c.click().catch(() => {});
+    if (await reviewDetails(page).isVisible().catch(() => false)) await reviewDetails(page).getByRole('button', {name: 'Cancel', exact: true}).last().click().catch(() => {});
     await reviewDetails(page).waitFor({state: 'hidden', timeout: 10_000}).catch(() => {});
     await sleep(600);
 }
@@ -431,7 +435,224 @@ function pdfTextReader(app) {
     return {read, close: async () => { if (b) await b.close().catch(() => {}); }};
 }
 
+// ---------------------------------------------------------------- "Modify Review", the Activity Log, the readers (2026-12-21)
+
+/** The visible notices (page and window), watched for `ms`. */
+async function watchNotices(page, ms = 5000) {
+    const seen = new Set();
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+        const r = await page.evaluate(() => [...document.querySelectorAll('.pkpNotification, .app__notifications [role=status], .app__notifications [role=alert]')]
+            .filter((e) => e.getClientRects().length).map((e) => `${e.closest('[role="dialog"]') ? '[in window] ' : ''}${e.innerText.trim()}`)).catch(() => []);
+        r.forEach((x) => x && seen.add(flat(x, 300)));
+        await sleep(300);
+    }
+    return [...seen];
+}
+
+/** The side window "Modify Review". */
+const modifyReview = (page) => page.getByRole('dialog', {name: 'Modify Review'}).last();
+
+/**
+ * Per question, the inputs a window marks under it (the largest block holding the question and no other):
+ * `value=label [x]` per radio button and checkbox, the select's choice, and the block's text.
+ */
+async function marksIn(scope, questions) {
+    return scope.evaluate((el, qs) => {
+        const res = {};
+        for (const q of qs) {
+            const others = qs.filter((x) => x !== q);
+            const heads = [...el.querySelectorAll('h1,h2,h3,h4,legend,label,p,span,div')].filter((h) => h.innerText && h.innerText.trim() === q);
+            let block = heads.length ? heads[heads.length - 1] : null;
+            while (block && block.parentElement && block.parentElement !== el && !others.some((o) => block.parentElement.innerText.includes(o))) block = block.parentElement;
+            const lab = (i) => ((i.closest('label') || i.parentElement || {}).innerText || '').trim();
+            res[q] = block ? {
+                inputs: [...block.querySelectorAll('input[type=radio], input[type=checkbox]')].map((x) => `${x.value}=${lab(x)}${x.checked ? ' [x]' : ''}`),
+                checked: [...block.querySelectorAll('input[type=radio]:checked, input[type=checkbox]:checked')].map(lab),
+                selected: [...block.querySelectorAll('select')].map((x) => (x.selectedOptions[0] ? x.selectedOptions[0].textContent.trim() : null)),
+                text: block.innerText.replace(/\s+/g, ' ').trim().slice(0, 300),
+            } : null;
+        }
+        return res;
+    }, questions).catch((e) => ({error: flat(e.message, 200)}));
+}
+
+/**
+ * Review Details' "Modify Review", then "Modify Review" in "Modify this review?". Returns whether the
+ * window offers it (3.5 has no such button) and the confirmation's text.
+ */
+async function openModifyReview(page) {
+    const btn = reviewDetails(page).getByRole('button', {name: 'Modify Review', exact: true});
+    await btn.first().waitFor({timeout: 8000}).catch(() => {});
+    if (!(await btn.count())) return {offered: false};
+    await btn.and(page.locator(':enabled')).first().waitFor({timeout: T}).catch(() => {});
+    await btn.first().click();
+    const o = {offered: true};
+    const conf = page.locator('[data-cy="dialog"]').filter({hasText: 'Modify this review?'}).last();
+    if (await conf.waitFor({timeout: 8000}).then(() => true).catch(() => false)) {
+        o.confirm = flat(await conf.innerText(), 300);
+        await conf.getByRole('button', {name: 'Modify Review', exact: true}).click();
+    }
+    await modifyReview(page).waitFor({timeout: T});
+    await modifyReview(page).getByRole('button', {name: 'Save Changes', exact: true}).waitFor({timeout: T}).catch(() => {});
+    await idle(page);
+    await sleep(800);
+    return o;
+}
+
+/** In "Modify Review", the option `label` chosen under the radio question. */
+async function pickRadio(page, question, label) {
+    const field = modifyReview(page).locator('fieldset, .pkpFormField, [role=group]').filter({hasText: question}).last();
+    await field.getByRole('radio', {name: label, exact: true}).check({force: true});
+    return {picked: label, checked: await field.getByRole('radio', {name: label, exact: true}).isChecked().catch(() => null)};
+}
+
+/**
+ * "Save Changes" in "Modify Review": the save request's status, its body and the answer, the notices, the
+ * window's error lines and whether it stays open. Never throws on the state a fix brings.
+ */
+async function saveModifyReview(page) {
+    const net = [];
+    const onResp = async (r) => {
+        if (!/reviewAssignments\/\d+\/review/.test(r.url()) || r.request().method() === 'GET') return;
+        let resp = null;
+        try { resp = flat(await r.text(), 1200); } catch (e) { resp = '(unread)'; }
+        net.push({m: r.request().method(), u: r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 200), s: r.status(), body: flat(r.request().postData(), 1200), resp});
+    };
+    page.on('response', onResp);
+    const btn = modifyReview(page).getByRole('button', {name: 'Save Changes', exact: true});
+    const o = {disabled: await btn.isDisabled().catch(() => null)};
+    try {
+        const notices = watchNotices(page, 5000);
+        await btn.click({timeout: 10_000}).catch((e) => { o.clickError = flat(e.message, 160); });
+        o.notices = await notices;
+        await idle(page);
+        await sleep(800);
+        o.windowOpen = await modifyReview(page).isVisible().catch(() => false);
+        if (o.windowOpen) {
+            o.windowErrors = (await modifyReview(page).locator('.pkpFormField__error, .pkpFormErrors, .pkpForm__errors, [class*="error"]').allInnerTexts().catch(() => []))
+                .map((x) => flat(x, 200)).filter(Boolean);
+            o.disabledAfter = await btn.isDisabled().catch(() => null);
+        }
+    } finally {
+        page.off('response', onResp);
+        o.net = net;
+    }
+    return o;
+}
+
+/** "Cancel" in "Modify Review" (and "The data on this form has changed" answered to leave). */
+async function closeModifyReview(page) {
+    if (!(await modifyReview(page).isVisible().catch(() => false))) return {open: false};
+    await modifyReview(page).getByRole('button', {name: 'Cancel', exact: true}).last().click().catch(() => {});
+    await sleep(1000);
+    const warn = page.getByRole('dialog').filter({hasText: 'The data on this form has changed'}).last();
+    const o = {warning: (await warn.isVisible().catch(() => false)) ? flat(await warn.innerText(), 300) : null};
+    if (o.warning) { await warn.getByRole('button').filter({hasText: /Yes|OK|Discard|Continue|Leave/}).first().click().catch(() => {}); await sleep(800); }
+    o.closed = !(await modifyReview(page).isVisible().catch(() => false));
+    return o;
+}
+
+/**
+ * The workflow's "Activity Log": its lines, then each "The following was modified in this review: Review Form"
+ * line's arrow › "View changes": what the window marks under "Updated Form Responses" and "Previous Form
+ * Responses" per question. Closes both windows.
+ */
+async function activityLogFormChanges(page, questions) {
+    await page.getByRole('button', {name: 'Activity Log', exact: true}).click();
+    const lg = page.getByRole('dialog').filter({hasText: 'Activity Log & Notes'}).last();
+    await lg.locator('tr.gridRow').first().waitFor({timeout: T}).catch(() => {});
+    await idle(page);
+    await sleep(600);
+    const out = {lines: (await lg.locator('tr.gridRow').allInnerTexts().catch(() => [])).map((x) => flat(x, 300)).slice(0, 12), changes: []};
+    const rows = lg.locator('tr.gridRow').filter({hasText: 'Review Form. Select "View changes"'});
+    const count = await rows.count();
+    for (let i = 0; i < count; i++) {
+        const r = rows.nth(i);
+        const o = {line: flat(await r.innerText(), 300)};
+        await r.locator('a.show_extras').click().catch(() => {});
+        await sleep(600);
+        const vc = r.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'View changes'}).first();
+        if (await vc.count()) {
+            await vc.click();
+            const w = page.getByRole('dialog').filter({hasText: /Updated Form Responses|Previous Form Responses/}).last();
+            await w.waitFor({timeout: T}).catch(() => {});
+            await idle(page);
+            await sleep(800);
+            o.window = await w.evaluate((el, qs) => {
+                const parts = {};
+                for (const h of el.querySelectorAll('h1')) {
+                    const res = {};
+                    for (const div of h.parentElement.querySelectorAll('form > div')) {
+                        const q = ((div.querySelector('label p, label') || {}).innerText || '').trim();
+                        if (!qs.includes(q)) continue;
+                        const lab = (i) => (i.closest('label') || i.parentElement).innerText.trim();
+                        res[q] = {
+                            checked: [...div.querySelectorAll('input[type=radio]:checked, input[type=checkbox]:checked')].map(lab),
+                            offered: [...div.querySelectorAll('input[type=radio], input[type=checkbox]')].map(lab),
+                        };
+                    }
+                    parts[h.innerText.trim()] = res;
+                }
+                return {parts, text: el.innerText.replace(/\s+/g, ' ').trim().slice(0, 1500)};
+            }, questions).catch((e) => ({error: flat(e.message, 200)}));
+            await w.getByRole('button', {name: 'Close', exact: true}).first().click().catch(() => {});
+            await sleep(800);
+        } else o.noViewChanges = true;
+        out.changes.push(o);
+    }
+    out.formLines = count;
+    await lg.getByRole('button', {name: 'Close', exact: true}).first().click().catch(() => {});
+    await lg.waitFor({state: 'hidden', timeout: 15_000}).catch(() => {});
+    await sleep(800);
+    return out;
+}
+
+/** The signed-in reviewer's completed review: its step 3 read-only, what it marks per question. */
+async function ownStep3(page, app, id, questions) {
+    await page.goto('about:blank');
+    await page.goto(app.url(`/index.php/${app.contextPath}/en/reviewer/submission/${id}`));
+    await idle(page);
+    const tab3 = page.getByRole('tab', {name: /^3\./}).first();
+    if (await tab3.count()) { await tab3.click().catch(() => {}); await idle(page); await sleep(1000); }
+    const form = page.locator('#reviewStep3Form');
+    await form.waitFor({timeout: T}).catch(() => {});
+    const marks = await form.evaluate((f, qs) => {
+        const res = {};
+        for (const q of qs) {
+            const secs = [...f.querySelectorAll('.section')].filter((s) => s.innerText.includes(q));
+            const s = secs[secs.length - 1];
+            const lab = (i) => ((i.closest('label') || i.parentElement || {}).innerText || '').trim();
+            res[q] = s ? {checked: [...s.querySelectorAll('input[type=radio]:checked, input[type=checkbox]:checked')].map(lab),
+                inputs: [...s.querySelectorAll('input[type=radio], input[type=checkbox]')].map((i) => `${i.value}=${lab(i)}${i.checked ? ' [x]' : ''}${i.disabled ? ' (disabled)' : ''}`)} : null;
+        }
+        return res;
+    }, questions).catch((e) => ({error: flat(e.message, 200)}));
+    return {url: page.url().replace(/^https?:\/\/[^/]+/, ''), marks};
+}
+
+/** The workflow's "Decline Submission": the letter's text as the composer shows it, then "Cancel" › "Cancel Decision". */
+async function declineLetter(page) {
+    const btn = page.getByRole('button', {name: 'Decline Submission', exact: true}).first();
+    if (!(await btn.count())) return {offered: false};
+    await btn.click();
+    await page.waitForURL((u) => /\/decision\/record\//.test(u.pathname), {timeout: T});
+    await idle(page);
+    await page.locator('.composer__loadingTemplateMask').waitFor({state: 'detached', timeout: T}).catch(() => {});
+    await page.waitForFunction(() => { const t = window.tinymce; return !!(t && (t.get() || []).some((e) => e.initialized && e.getContainer() && e.getContainer().getClientRects().length && e.getContent().length > 20)); }, null, {timeout: T}).catch(() => {});
+    await sleep(1500);
+    const text = await page.evaluate(() => { const e = (window.tinymce.get() || []).find((x) => x.getContainer() && x.getContainer().getClientRects().length); return e ? e.getContent({format: 'text'}) : null; }).catch(() => null);
+    const o = {offered: true, url: page.url().replace(/^https?:\/\/[^/]+/, ''), text: flat(text, 5000)};
+    await page.locator('.decision__footer').getByRole('button', {name: 'Cancel', exact: true}).click().catch(() => {});
+    const cdlg = page.getByRole('dialog').filter({hasText: /cancel/i}).last();
+    if (await cdlg.waitFor({timeout: T}).then(() => true).catch(() => false)) await cdlg.getByRole('button', {name: 'Cancel Decision', exact: true}).click().catch(() => {});
+    await page.waitForURL((u) => /\/dashboard\/editorial/.test(u.pathname), {timeout: T}).catch(() => {});
+    await idle(page);
+    return o;
+}
+
 module.exports = {
     T, sleep, flat, CASES, ENTRIES, createReviewForm, deleteOption, activateReviewForm, openWorkflow, giveReviewForm, openStep3, answerAll,
     reviewDetails, answerUnder, answersShown, pdfTextReader, openReviewDetails, closeReviewDetails, download, pressErrorOk, closeOpenMenu,
+    watchNotices, modifyReview, marksIn, openModifyReview, pickRadio, saveModifyReview, closeModifyReview, activityLogFormChanges, ownStep3, declineLetter,
 };

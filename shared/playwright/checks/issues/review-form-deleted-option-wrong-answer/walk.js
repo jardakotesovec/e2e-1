@@ -12,19 +12,27 @@
 //        Red, Yellow, Green, Blue)
 //   3    each item's "Edit": the option "lv9d Beta" / "lv9d Yellow" deleted, "Save"
 //   4    the form's "Active" box, "OK"
-//   5    the workflow: Aisla McCrae's [Al Zacharia's] row "Edit" › the form
-//   6    the reviewer: accept, step 3, "lv9d Delta", "lv9d Green" and "lv9d Blue", (OJS) "Accept
+//   5    the workflow: Aisla McCrae's [Al Zacharia's] and Adela Gallego's [Gonzalo Favio's] rows "Edit" › the form
+//   6    McCrae [Zacharia]: accept, step 3, "lv9d Delta", "lv9d Green" and "lv9d Blue", (OJS) "Accept
 //        Submission", submit
-//   7    `dbarnes`: "Read Review" on Paul Hudson's [Adela Gallego's] free-form review, "Download Review
+//   7    Gallego [Favio]: the same with "lv9d Gamma" and "lv9d Blue" only
+//   8    `dbarnes`: "Read Review" on Paul Hudson's [Adela Gallego's] free-form review, "Download Review
 //        Form" › "Editor Form Shows All Review Sections (PDF)" (the XML entries need the install's
 //        temporary files folder, which the first review PDF makes: U27 A49)
-//   8    "Read Review" on the form review: what Review Details shows under each question
-//   9    "Download Review Form" › "Editor Form Shows All Review Sections (XML)"
-//   10   the same menu's "Editor Form Shows All Review Sections (PDF)" (a step on 3.5 only; on main
+//   9    "Read Review" on McCrae's [Zacharia's] review: what Review Details shows under each question
+//   10   "Download Review Form" › "Editor Form Shows All Review Sections (XML)"
+//   11   the same menu's "Editor Form Shows All Review Sections (PDF)" (a step on 3.5 only; on main
 //        the entry is pressed too and its answer recorded: it fails there for another reason, U27 A55)
-// MODE=nb, the neighbour alone (fix in and out): the same steps with no option deleted from the two
+//   12   (main) "Modify Review" › "Modify Review": what the window marks
+//   13   "Save Changes", nothing changed: the request, its answer and the notices
+//   14   "Read Review" on Gallego's [Favio's] review: Review Details, "Modify Review", "lv9d Gamma"
+//        picked under "lv9d radio", "Save Changes"
+//   15   "Activity Log": the lines, each form line's "View changes"
+//   16   Gallego [Favio]: the completed review's step 3
+//   17   `dbarnes`: "Decline Submission": the letter (read, then "Cancel" › "Cancel Decision")
+// MODE=nb, the neighbour alone (fix in and out): steps 1-6 and 8-13 with no option deleted from the two
 //   questions, and a third, "lv9d drop-down" (Drop-down box: lv9d One … Four) with "lv9d Two" deleted;
-//   the reviewer also chooses "lv9d Four".
+//   the reviewer also chooses "lv9d Four"; on main "Modify Review" › "Save Changes" must save.
 // Every step records the state it finds and never throws on the state a fix brings. After the
 // downloads the stored options and responses are read from the database (evidence, not a step).
 //
@@ -51,6 +59,10 @@ const ANSWERS = [
     {question: RADIO.question, kind: 'radio', choose: 'lv9d Delta'},
     {question: BOXES.question, kind: 'checkboxes', choose: ['lv9d Green', 'lv9d Blue']},
     ...(NB ? [{question: DROP.question, kind: 'drop', choose: 'lv9d Four'}] : []),
+];
+const ANSWERS2 = [
+    {question: RADIO.question, kind: 'radio', choose: 'lv9d Gamma'},
+    {question: BOXES.question, kind: 'checkboxes', choose: ['lv9d Blue']},
 ];
 const QUESTIONS = ITEMS.map((i) => i.question);
 
@@ -96,6 +108,7 @@ forEachApp(async (app) => {
         }
         await step('active', async () => L.activateReviewForm(page, app, FORM));                                                   // 4
         await step('given', async () => L.giveReviewForm(page, app, c.id, c.reviewer.name, FORM));                                 // 5
+        if (!NB) await step('given2', async () => L.giveReviewForm(page, app, c.id, c.second.name, FORM));
         await step('review', async () => {                                                                                         // 6
             await signIn(page, c.reviewer.username);
             const r = await L.openStep3(page, app, c.id);
@@ -104,7 +117,14 @@ forEachApp(async (app) => {
             await snap(`lv9d-${MODE}-submitted`);
             return r;
         });
-        await step('tempFolder', async () => {                                                                                    // 7
+        if (!NB) await step('review2', async () => {                                                                               // 7
+            await signIn(page, c.second.username);
+            const r = await L.openStep3(page, app, c.id);
+            Object.assign(r, await L.answerAll(page, app, {answers: ANSWERS2, recommendation: 'Accept Submission'}));
+            await snap(`lv9d-${MODE}-submitted2`);
+            return r;
+        });
+        await step('tempFolder', async () => {                                                                                    // 8
             await signIn(page, 'dbarnes');
             await L.openWorkflow(page, app, c.id);
             const r = await L.openReviewDetails(page, c.control.name);
@@ -114,14 +134,14 @@ forEachApp(async (app) => {
             await L.closeReviewDetails(page);
             return r;
         });
-        await step('details', async () => {                                                                                       // 8
+        await step('details', async () => {                                                                                       // 9
             await L.openWorkflow(page, app, c.id);
             const r = await L.openReviewDetails(page, c.reviewer.name);
             await snap(`lv9d-${MODE}-review-details`);
             r.shown = await L.answersShown(page, QUESTIONS);
             return r;
         });
-        await step('editorXml', async () => {                                                                                     // 9
+        await step('editorXml', async () => {                                                                                     // 10
             const r = await L.download(page, app, 'editorXml', `${MODE}-editorXml`, {log});
             await snap(`lv9d-${MODE}-editorXml`);
             r.answers = xmlAnswers(r.xml);
@@ -129,14 +149,60 @@ forEachApp(async (app) => {
             await L.closeOpenMenu(page);
             return r;
         });
-        await step('editorPdf', async () => {                                                                                     // 10
+        await step('editorPdf', async () => {                                                                                     // 11
             const r = await L.download(page, app, 'editorPdf', `${MODE}-editorPdf`, {log, pdfReader: pdfs.read});
             await snap(`lv9d-${MODE}-editorPdf`);
             r.ok = await L.pressErrorOk(page);
             await L.closeOpenMenu(page);
             return r;
         });
+        await step('modify', async () => {                                                                                        // 12-13
+            const r = await L.openModifyReview(page);
+            if (!r.offered) return r;
+            r.shown = await L.marksIn(L.modifyReview(page), QUESTIONS);
+            await snap(`lv9d-${MODE}-modify-open`);
+            r.save = await L.saveModifyReview(page);
+            await snap(`lv9d-${MODE}-modify-saved`);
+            r.close = await L.closeModifyReview(page);
+            return r;
+        });
         await L.closeReviewDetails(page);
+        if (!NB) {
+            await step('modify2', async () => {                                                                                   // 14
+                await L.openWorkflow(page, app, c.id);
+                const r = await L.openReviewDetails(page, c.second.name);
+                r.shown = await L.answersShown(page, QUESTIONS);
+                await snap(`lv9d-${MODE}-review-details2`);
+                Object.assign(r, await L.openModifyReview(page));
+                if (r.offered) {
+                    r.modifyShown = await L.marksIn(L.modifyReview(page), QUESTIONS);
+                    await snap(`lv9d-${MODE}-modify2-open`);
+                    r.pick = await L.pickRadio(page, RADIO.question, 'lv9d Gamma');
+                    r.save = await L.saveModifyReview(page);
+                    await snap(`lv9d-${MODE}-modify2-saved`);
+                    r.close = await L.closeModifyReview(page);
+                }
+                await L.closeReviewDetails(page);
+                return r;
+            });
+            if (o.modify2 && o.modify2.offered) await step('log', async () => {                                                  // 15
+                await L.openWorkflow(page, app, c.id);
+                const r = await L.activityLogFormChanges(page, QUESTIONS);
+                await snap(`lv9d-${MODE}-log`);
+                return r;
+            });
+            await step('own2', async () => {                                                                                      // 16
+                await signIn(page, c.second.username);
+                const r = await L.ownStep3(page, app, c.id, QUESTIONS);
+                await snap(`lv9d-${MODE}-own2-step3`);
+                return r;
+            });
+            await step('letter', async () => {                                                                                    // 17
+                await signIn(page, 'dbarnes');
+                await L.openWorkflow(page, app, c.id);
+                return L.declineLetter(page);
+            });
+        }
         await step('stored', async () => {
             const rows = sql(app, `SELECT e.element_type,
                     COALESCE((SELECT string_agg(x.locale || '=' || x.setting_value, ' ; ' ORDER BY x.locale) FROM review_form_element_settings x

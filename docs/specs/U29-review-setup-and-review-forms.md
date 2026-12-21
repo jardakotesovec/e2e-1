@@ -1162,7 +1162,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | A review form question's answer options are lost after a "Save" refused for an empty question | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A21](#a21) | Saving, copying or (de)activating a review form after another manager added one breaks the "Review Forms" list | 🐞 | low · crash: script | issues (claude), 2026-12-07 — re-verified |
-| [A22](#a22) | Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted | 🐞 | high | — |
+| [A22](#a22) | Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted | 🐞 | high | issues (claude), 2026-12-21 — re-verified |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1450,29 +1450,27 @@ Basis: probe, 2026-12-07. <sup>f-a21</sup>
 **A22 — Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted** · 🐞 · high.
 An editor who opens a review made on a review form is shown other
 answers than the reviewer gave, on a "Radio buttons" or "Checkboxes"
-question that had one of its "Response Options" deleted. On a question
-of four options whose second was deleted, a reviewer who chose the
-fourth is shown as having chosen the third, one who chose the third as
-having chosen nothing, and one who ticked the third and the fourth as
-having ticked only the third. "Review Details", its "Modify Review",
-the Activity Log's "View changes" and the XML entries of "Download
-Review Form" all read the answers so, and nothing tells the editor.
-The reviewer's own pages, the author's "Read Review" and the reviews
-quoted in a decision email read them right.
-In "Modify Review" an answer on the third option shows blank, or that
-box unticked, and "Save Changes" is refused with "The form was not
-saved because 1 error(s) were encountered. Please correct these errors
-and try again." and nothing marked beside any question. Opened again,
-a radio question picked again saves; a checkbox question ticked afresh
-is refused again. An editor who picks the third option there and saves
-sends it to the reviewer's own review and to the decision email as the
-fourth.
-The deletion is the form editor's red "×", offered with no question
-until the form is first given to a reviewer, and again on every copy
-of the form, which carries the question over as it is. A "Drop-down
-box" question that lost an option reads right.
-Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-09 (issue report walk); probe, 2026-12-18. <sup>f-a22</sup>
-Report: refresh owed — the fold of 2026-12-18 walked "Modify Review" and the Activity Log, which the report read only in the code (Reach; Evidence's "'Modify Review' was not pressed"): `ReviewResource` fills "Modify Review" with the misread answers (an answer on the option right after the deleted one shows blank or unticked), and `EditReview`'s `array_key_exists()` check refuses the save (422, "The response submitted for the review question with element ID {n} is not valid."), also on a fresh window where a checkbox question still posts its unseen old position; a radio answer re-picked there saves as the option's key, which `reviewFormResponse.tpl` (the reviewer's own step 3) and `ReviewerComments::getReviewFormComments()` (the decision email) read as a position, one option down, so Impact's "Authors read the answers right" no longer holds for such a save; the log's "View changes" (`Repository::formatReviewFormElementResponseForLogEntry()`, `SubmissionReviewEventLogGridHandler::formatReviewFormOptions()`) shows the misread answers under both "UPDATED FORM RESPONSES" and "PREVIOUS FORM RESPONSES", and a reviewer's own submit writes no form-answer line, only an editor's save; the author's "Read Review" and the decision email, which Evidence lists as unverified, were walked and read right; `ReviewFormGridHandler::copyReviewForm()`'s copy keeps the gap, seen in the database (2026-12-18)
+question that lost one of its response options. On a question with the
+options A, B, C and D whose B was deleted, a reviewer who chose D is
+shown as having chosen C, one who chose C as having chosen nothing, and
+one who ticked C and D as having ticked only C; only an answer on A
+reads right. Every review made on such a form is exposed, because an
+option can be deleted only before the form's first review request, or
+on a copy of the form before any review.
+
+The answers the reviewers gave are stored intact; they are misread
+when shown. On `main`, "Review Details", its "Modify Review", the
+Activity Log's "View changes" and the review's XML download misread
+them, and nothing tells the editor. In "Modify Review" the save is
+refused while a ticked box sits on C, and an editor who picks C and
+saves stores an answer that the reviewer's own review and the decision
+email to the author read as D. On 3.5 the editor's review window is
+right, and the XML and PDF downloads are wrong.
+
+The deletion is the red "×" on an option in the review form's item
+window, offered with no warning. A "Drop-down box" question that lost
+an option reads right.
+Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-18; issue report walk, 2026-12-21. <sup>f-a22</sup>
 
 ### OMP
 
