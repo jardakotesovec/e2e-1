@@ -300,6 +300,110 @@ page, with and without the fix.
 Small: one method in one handler, now a single call to the check the
 same grid's uploads already use, and an e2e scenario.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/moderator-galleys-offered-then-refused/alternative-fix.diff).
+
+**What differs:** nothing in the approach; both designs arrived at the same method. This one also opens "Create New Galley" read-only for someone whose save would be refused, and brings a unit test.
+
+**Tried** on `main` (OPS): a Moderator without "Permissions" could edit, add, reorder and delete galleys before posting. An Author without "Permissions" still got only the read-only "View", before and after posting, and a Moderator without the box kept the whole page on a posted preprint. The unit test passes.
+
+Who may change a preprint's galleys is already decided in one place: pkp-lib's `Repo::submission()->canEditRepresentations()`, which guards the galleys' files. OPS's `PreprintGalleyGridHandler::canEdit()` keeps an older copy of that rule, so it now asks the shared method. The galleys page already agrees with it: it offers every action to an assigned editorial role, and ties the Author's to the "Permissions" box.
+
+"Edit", "Order", "Delete" and the "Identifiers" tab follow, because they all call `canEdit()`. `addGalley()` never asked it, so "Create New Galley" opened editable for someone whose save would be refused; it now passes the answer to the form, as `editGalleyTab()` does.
+
+```diff
+--- a/controllers/grid/preprintGalleys/PreprintGalleyGridHandler.php
++++ b/controllers/grid/preprintGalleys/PreprintGalleyGridHandler.php
+@@ -41,7 +41,6 @@
+ use PKP\security\authorization\WorkflowStageAccessPolicy;
+ use PKP\security\Role;
+ use PKP\submission\GenreDAO;
+-use PKP\submission\PKPSubmission;
+ 
+ class PreprintGalleyGridHandler extends GridHandler
+ {
+@@ -320,7 +319,9 @@
+         $galleyForm = new PreprintGalleyForm(
+             $request,
+             $this->getSubmission(),
+-            $this->getPublication()
++            $this->getPublication(),
++            null,
++            $this->canEdit()
+         );
+         $galleyForm->initData();
+         return new JSONMessage(true, $galleyForm->fetch($request));
+@@ -482,48 +483,16 @@
+     /**
+      * Can the current user edit the galleys in this grid?
+      *
+-     * The user must have an allowed role in one of the assigned stages.
+-     * If the user is not assigned, they can edit if they are an editor
+-     * or admin.
++     * The same rule decides who may change the galleys' files.
+      *
+      * @return bool
+      */
+     public function canEdit()
+     {
+-        $request = Application::get()->getRequest();
+-        $user = $request->getUser();
+-        $publication = $this->getPublication();
+-        $submission = $this->getSubmission();
+-        $userRoles = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_USER_ROLES);
+-
+-
+-        if (in_array(Role::ROLE_ID_SITE_ADMIN, $userRoles)) {
+-            return true;
+-        }
+-
+-        // if it is published, allow managers or sub-editors
+-        if ($publication->getData('status') === PKPSubmission::STATUS_PUBLISHED) {
+-            // allow these roles to edit galleys even if published
+-            if (
+-                in_array(Role::ROLE_ID_MANAGER, $userRoles) ||
+-                in_array(Role::ROLE_ID_SUB_EDITOR, $userRoles)
+-            ) {
+-                return true;
+-            }
+-            // otherwise block
+-            return false;
+-        }
+-
+-        if ($submission->getData('dateSubmitted') == null) {
+-            return true;
+-        }
+-
+-        if (Repo::submission()->canEditPublication($publication, $user)) {
+-            return true;
+-        }
+-
+-        // Default: Read-only.
+-        return false;
++        return Repo::submission()->canEditRepresentations(
++            $this->getPublication(),
++            Application::get()->getRequest()->getUser()
++        );
+     }
+ 
+     /**
+```
+
+The full diff adds `PreprintGalleyGridHandlerTest`, which checks that the grid gives the shared method's answer, both ways.
+
+Turned down: hiding the actions on the page. "Change File" is allowed for the same Moderator, and the page's rule for editorial roles was a deliberate decision.
+
+3.5 has the same method and can take the same change.
+
+To look at:
+
+- After posting, `canEdit()` let in anyone with the Moderator role on the server. It now needs an editorial assignment on the preprint, so a Moderator who takes part only as its Author gets the Author's read-only view, as the page already shows.
+- An assigned assistant (OPS installs no such group) may now edit after posting, as the page offers.
+
+Effort: small, because one method now calls an existing rule and the page does not change.
+
 ## Evidence
 
 - The script

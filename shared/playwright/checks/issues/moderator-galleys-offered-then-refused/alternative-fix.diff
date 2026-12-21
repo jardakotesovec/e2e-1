@@ -1,0 +1,143 @@
+--- a/controllers/grid/preprintGalleys/PreprintGalleyGridHandler.php
++++ b/controllers/grid/preprintGalleys/PreprintGalleyGridHandler.php
+@@ -41,7 +41,6 @@
+ use PKP\security\authorization\WorkflowStageAccessPolicy;
+ use PKP\security\Role;
+ use PKP\submission\GenreDAO;
+-use PKP\submission\PKPSubmission;
+ 
+ class PreprintGalleyGridHandler extends GridHandler
+ {
+@@ -320,7 +319,9 @@
+         $galleyForm = new PreprintGalleyForm(
+             $request,
+             $this->getSubmission(),
+-            $this->getPublication()
++            $this->getPublication(),
++            null,
++            $this->canEdit()
+         );
+         $galleyForm->initData();
+         return new JSONMessage(true, $galleyForm->fetch($request));
+@@ -482,48 +483,16 @@
+     /**
+      * Can the current user edit the galleys in this grid?
+      *
+-     * The user must have an allowed role in one of the assigned stages.
+-     * If the user is not assigned, they can edit if they are an editor
+-     * or admin.
++     * The same rule decides who may change the galleys' files.
+      *
+      * @return bool
+      */
+     public function canEdit()
+     {
+-        $request = Application::get()->getRequest();
+-        $user = $request->getUser();
+-        $publication = $this->getPublication();
+-        $submission = $this->getSubmission();
+-        $userRoles = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_USER_ROLES);
+-
+-
+-        if (in_array(Role::ROLE_ID_SITE_ADMIN, $userRoles)) {
+-            return true;
+-        }
+-
+-        // if it is published, allow managers or sub-editors
+-        if ($publication->getData('status') === PKPSubmission::STATUS_PUBLISHED) {
+-            // allow these roles to edit galleys even if published
+-            if (
+-                in_array(Role::ROLE_ID_MANAGER, $userRoles) ||
+-                in_array(Role::ROLE_ID_SUB_EDITOR, $userRoles)
+-            ) {
+-                return true;
+-            }
+-            // otherwise block
+-            return false;
+-        }
+-
+-        if ($submission->getData('dateSubmitted') == null) {
+-            return true;
+-        }
+-
+-        if (Repo::submission()->canEditPublication($publication, $user)) {
+-            return true;
+-        }
+-
+-        // Default: Read-only.
+-        return false;
++        return Repo::submission()->canEditRepresentations(
++            $this->getPublication(),
++            Application::get()->getRequest()->getUser()
++        );
+     }
+ 
+     /**
+--- /dev/null
++++ b/tests/classes/controllers/grid/preprintGalleys/PreprintGalleyGridHandlerTest.php
+@@ -0,0 +1,65 @@
++<?php
++
++/**
++ * @file tests/classes/controllers/grid/preprintGalleys/PreprintGalleyGridHandlerTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class PreprintGalleyGridHandlerTest
++ *
++ * @brief Tests who may edit the galleys in the grid.
++ */
++
++namespace APP\tests\classes\controllers\grid\preprintGalleys;
++
++use APP\controllers\grid\preprintGalleys\PreprintGalleyGridHandler;
++use APP\core\Request;
++use APP\publication\Publication;
++use APP\submission\Repository;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\TestWith;
++use PKP\core\Registry;
++use PKP\tests\PKPTestCase;
++use PKP\user\User;
++
++#[CoversClass(PreprintGalleyGridHandler::class)]
++class PreprintGalleyGridHandlerTest extends PKPTestCase
++{
++    protected function getMockedContainerKeys(): array
++    {
++        return [Repository::class];
++    }
++
++    protected function getMockedRegistryKeys(): array
++    {
++        return [...parent::getMockedRegistryKeys(), 'request'];
++    }
++
++    #[TestWith([true])]
++    #[TestWith([false])]
++    public function testGridFollowsTheRuleForRepresentations(bool $canEdit): void
++    {
++        $publication = new Publication();
++        $user = new User();
++
++        $request = $this->createStub(Request::class);
++        $request->method('getUser')->willReturn($user);
++        Registry::set('request', $request);
++
++        $repository = $this->createMock(Repository::class);
++        $repository->expects($this->once())
++            ->method('canEditRepresentations')
++            ->with($publication, $user)
++            ->willReturn($canEdit);
++        app()->instance(Repository::class, $repository);
++
++        $handler = $this->getMockBuilder(PreprintGalleyGridHandler::class)
++            ->onlyMethods(['getPublication'])
++            ->getMock();
++        $handler->method('getPublication')->willReturn($publication);
++
++        $this->assertSame($canEdit, $handler->canEdit());
++    }
++}

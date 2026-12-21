@@ -301,6 +301,110 @@ Medium: two repos, and the rule of who may record the relation changes
 back to 3.4's for Moderators and Authors without "Permissions", which
 the team should confirm.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/relations-save-refused/alternative-fix.diff).
+
+**What differs:** both send the save to `/relate` again. The proposal above then hides "Relations" from a "recommend only" Moderator, who can save it today when they have "Permissions". This one keeps the panel for them and changes the endpoint's access rule instead.
+
+**Tried** on `main` (OPS): the Author of a posted preprint and a Moderator without "Permissions" saved the relation, it was there after a reload, and the preprint's page showed it. A "recommend only" Moderator with "Permissions" and a Preprint Server Manager could still save. The Author's "Title & Abstract" stayed read-only on the posted version. Not tried: a "recommend only" Moderator without "Permissions". The unit test passes.
+
+The relation has its own endpoint, `PUT …/publications/{id}/relate`, meant to be open to Authors after posting. The "Relations" panel goes back to it. Two things in OPS's `SubmissionController` need repair first:
+
+- **The response.** `relatePublication()` calls `getSchemaMap()` with an argument that no longer exists.
+- **The access rule.** The endpoint shared its rule with posting and versioning, which refuses a "recommend only" assignment. Such a Moderator can save the relation today if they have "Permissions", and would have lost it. The endpoint now asks for access to the Production stage, which everyone who is shown the panel has.
+
+```diff
+--- a/api/v1/submissions/SubmissionController.php
++++ b/api/v1/submissions/SubmissionController.php
+@@ -29,11 +29,12 @@
+ use Illuminate\Support\Facades\Route;
+ use PKP\components\forms\publication\TitleAbstractForm;
+ use PKP\context\Context;
++use PKP\core\PKPRequest;
+ use PKP\db\DAORegistry;
++use PKP\security\authorization\WorkflowStageAccessPolicy;
+ use PKP\security\Role;
+ use PKP\services\PKPSchemaService;
+ use PKP\submission\GenreDAO;
+-use PKP\userGroup\UserGroup;
+ 
+ class SubmissionController extends \PKP\API\v1\submissions\PKPSubmissionController
+ {
+@@ -43,12 +44,24 @@
+     public function __construct()
+     {
+         $this->requiresSubmissionAccess[] = 'relatePublication';
+-        $this->requiresProductionStageAccess[] = 'relatePublication';
+         $this->productionStageAccessRoles[] = Role::ROLE_ID_AUTHOR;
+         $this->requiresSubmissionAccess[] = 'getPublicationIssueForm';
+     }
+ 
+     /**
++     * @copydoc \PKP\core\PKPBaseController::authorize()
++     */
++    public function authorize(PKPRequest $request, array &$args, array $roleAssignments): bool
++    {
++        // Everyone who takes part in the Production stage may set the relation, also after posting
++        if (static::getRouteActionName($args[0]) === 'relatePublication') {
++            $this->addPolicy(new WorkflowStageAccessPolicy($request, $args, $roleAssignments, 'submissionId', WORKFLOW_STAGE_ID_PRODUCTION));
++        }
++
++        return parent::authorize($request, $args, $roleAssignments);
++    }
++
++    /**
+      * @copydoc \PKP\core\PKPBaseController::getGroupRoutes()
+      */
+     public function getGroupRoutes(): void
+@@ -198,15 +211,12 @@
+ 
+         $publication = Repo::publication()->get($publication->getId());
+ 
+-        $userGroups = UserGroup::withContextIds([[$submission->getData('contextId')]])
+-            ->get();
+-
+         /** @var GenreDAO $genreDao */
+         $genreDao = DAORegistry::getDAO('GenreDAO');
+         $genres = $genreDao->getByContextId($request->getContext()->getId())->toAssociativeArray();
+ 
+         return response()->json(
+-            Repo::publication()->getSchemaMap($submission, $userGroups, $genres)->map($publication),
++            Repo::publication()->getSchemaMap($submission, $genres)->map($publication),
+             Response::HTTP_OK
+         );
+     }
+--- a/lib/ui-library/src/pages/workflow/components/publication/WorkflowPublicationRelationDropdownOPS.vue
++++ b/lib/ui-library/src/pages/workflow/components/publication/WorkflowPublicationRelationDropdownOPS.vue
+@@ -34,8 +34,9 @@
+ 		setValue('relationStatus', newPublication.relationStatus);
+ 		setValue('vorDoi', newPublication.vorDoi);
+ 
++		// The relation has its own endpoint: it can be set after posting too
+ 		const {apiUrl} = useUrl(
+-			`submissions/${newPublication.submissionId}/publications/${newPublication.id}`,
++			`submissions/${newPublication.submissionId}/publications/${newPublication.id}/relate`,
+ 		);
+ 		setAction(apiUrl.value);
+ 	},
+```
+
+The full diff adds `RelatePublicationTest`, which checks that the endpoint stores the relation and returns the publication. The panel's address has no unit test.
+
+Turned down: letting the relation through `canEditPublication()`. That method guards every field of the publication, so it would need to know which one is being saved.
+
+3.5 gets the same change without the `getSchemaMap()` hunk: there the method still takes the user groups.
+
+To look at:
+
+- A "recommend only" Moderator can now set the relation without the "Permissions" box.
+- Changing the answer to "not published elsewhere" now clears the DOI, because `relate()` does so.
+
+Separate: `Form.vue` shows the server's reason for a 403 or 404 but not for a 401, so other refused saves still read "An unexpected error has occurred."
+
+Effort: small, because the endpoint exists and only its access rule, its response and the panel's address change.
+
 ## Evidence
 
 - The script

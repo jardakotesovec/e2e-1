@@ -1,0 +1,178 @@
+--- a/api/v1/submissions/SubmissionController.php
++++ b/api/v1/submissions/SubmissionController.php
+@@ -29,11 +29,12 @@
+ use Illuminate\Support\Facades\Route;
+ use PKP\components\forms\publication\TitleAbstractForm;
+ use PKP\context\Context;
++use PKP\core\PKPRequest;
+ use PKP\db\DAORegistry;
++use PKP\security\authorization\WorkflowStageAccessPolicy;
+ use PKP\security\Role;
+ use PKP\services\PKPSchemaService;
+ use PKP\submission\GenreDAO;
+-use PKP\userGroup\UserGroup;
+ 
+ class SubmissionController extends \PKP\API\v1\submissions\PKPSubmissionController
+ {
+@@ -43,12 +44,24 @@
+     public function __construct()
+     {
+         $this->requiresSubmissionAccess[] = 'relatePublication';
+-        $this->requiresProductionStageAccess[] = 'relatePublication';
+         $this->productionStageAccessRoles[] = Role::ROLE_ID_AUTHOR;
+         $this->requiresSubmissionAccess[] = 'getPublicationIssueForm';
+     }
+ 
+     /**
++     * @copydoc \PKP\core\PKPBaseController::authorize()
++     */
++    public function authorize(PKPRequest $request, array &$args, array $roleAssignments): bool
++    {
++        // Everyone who takes part in the Production stage may set the relation, also after posting
++        if (static::getRouteActionName($args[0]) === 'relatePublication') {
++            $this->addPolicy(new WorkflowStageAccessPolicy($request, $args, $roleAssignments, 'submissionId', WORKFLOW_STAGE_ID_PRODUCTION));
++        }
++
++        return parent::authorize($request, $args, $roleAssignments);
++    }
++
++    /**
+      * @copydoc \PKP\core\PKPBaseController::getGroupRoutes()
+      */
+     public function getGroupRoutes(): void
+@@ -198,15 +211,12 @@
+ 
+         $publication = Repo::publication()->get($publication->getId());
+ 
+-        $userGroups = UserGroup::withContextIds([[$submission->getData('contextId')]])
+-            ->get();
+-
+         /** @var GenreDAO $genreDao */
+         $genreDao = DAORegistry::getDAO('GenreDAO');
+         $genres = $genreDao->getByContextId($request->getContext()->getId())->toAssociativeArray();
+ 
+         return response()->json(
+-            Repo::publication()->getSchemaMap($submission, $userGroups, $genres)->map($publication),
++            Repo::publication()->getSchemaMap($submission, $genres)->map($publication),
+             Response::HTTP_OK
+         );
+     }
+--- a/lib/ui-library/src/pages/workflow/components/publication/WorkflowPublicationRelationDropdownOPS.vue
++++ b/lib/ui-library/src/pages/workflow/components/publication/WorkflowPublicationRelationDropdownOPS.vue
+@@ -34,8 +34,9 @@
+ 		setValue('relationStatus', newPublication.relationStatus);
+ 		setValue('vorDoi', newPublication.vorDoi);
+ 
++		// The relation has its own endpoint: it can be set after posting too
+ 		const {apiUrl} = useUrl(
+-			`submissions/${newPublication.submissionId}/publications/${newPublication.id}`,
++			`submissions/${newPublication.submissionId}/publications/${newPublication.id}/relate`,
+ 		);
+ 		setAction(apiUrl.value);
+ 	},
+--- /dev/null
++++ b/tests/classes/submission/RelatePublicationTest.php
+@@ -0,0 +1,103 @@
++<?php
++
++/**
++ * @file tests/classes/submission/RelatePublicationTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class RelatePublicationTest
++ *
++ * @brief Tests the API endpoint that sets a publication's relation.
++ */
++
++namespace APP\tests\classes\submission;
++
++use APP\API\v1\submissions\SubmissionController;
++use APP\core\Request;
++use APP\publication\maps\Schema;
++use APP\publication\Publication;
++use APP\publication\Repository as PublicationRepository;
++use APP\server\Server;
++use APP\submission\Repository as SubmissionRepository;
++use APP\submission\Submission;
++use Illuminate\Http\Request as IlluminateRequest;
++use Illuminate\Http\Response;
++use PHPUnit\Framework\Attributes\CoversMethod;
++use PKP\core\Registry;
++use PKP\db\DAORegistry;
++use PKP\db\DAOResultFactory;
++use PKP\submission\GenreDAO;
++use PKP\tests\PKPTestCase;
++
++#[CoversMethod(SubmissionController::class, 'relatePublication')]
++class RelatePublicationTest extends PKPTestCase
++{
++    protected function getMockedContainerKeys(): array
++    {
++        return [PublicationRepository::class, SubmissionRepository::class];
++    }
++
++    protected function getMockedDAOs(): array
++    {
++        return ['GenreDAO'];
++    }
++
++    protected function getMockedRegistryKeys(): array
++    {
++        return [...parent::getMockedRegistryKeys(), 'request'];
++    }
++
++    public function testStoresTheRelationAndReturnsThePublication(): void
++    {
++        $server = new Server();
++        $server->setId(1);
++        $request = $this->createStub(Request::class);
++        $request->method('getContext')->willReturn($server);
++        Registry::set('request', $request);
++
++        $submission = new Submission();
++        $submission->setId(2);
++        $submission->setData('contextId', 1);
++        $submissions = $this->createStub(SubmissionRepository::class);
++        $submissions->method('get')->willReturn($submission);
++        app()->instance(SubmissionRepository::class, $submissions);
++
++        $genres = $this->createStub(DAOResultFactory::class);
++        $genres->method('toAssociativeArray')->willReturn([]);
++        $genreDao = $this->createStub(GenreDAO::class);
++        $genreDao->method('getByContextId')->willReturn($genres);
++        DAORegistry::registerDAO('GenreDAO', $genreDao);
++
++        $publication = new Publication();
++        $publication->setId(3);
++        $publication->setData('submissionId', 2);
++        $map = $this->createStub(Schema::class);
++        $map->method('map')->willReturn(['id' => 3]);
++        $publications = $this->createMock(PublicationRepository::class);
++        $publications->method('get')->willReturn($publication);
++        $publications->method('validate')->willReturn([]);
++        $publications->method('getSchemaMap')->willReturn($map);
++        $publications->expects($this->once())
++            ->method('relate')
++            ->with($publication, Publication::PUBLICATION_RELATION_PUBLISHED, 'https://doi.org/10.1234/vor');
++        app()->instance(PublicationRepository::class, $publications);
++
++        $illuminateRequest = IlluminateRequest::create('/', 'PUT', [
++            'relationStatus' => (string) Publication::PUBLICATION_RELATION_PUBLISHED,
++            'vorDoi' => 'https://doi.org/10.1234/vor',
++        ]);
++        $illuminateRequest->setRouteResolver(fn () => new class () {
++            public function parameter(string $name): string
++            {
++                return ['submissionId' => '2', 'publicationId' => '3'][$name];
++            }
++        });
++
++        $response = (new SubmissionController())->relatePublication($illuminateRequest);
++
++        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
++        $this->assertSame(['id' => 3], $response->getData(true));
++    }
++}

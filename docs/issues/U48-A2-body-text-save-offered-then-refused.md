@@ -355,6 +355,363 @@ Small: one component's template and setup, a prop on its page and one
 config line, all in ui-library, following the sibling pages' `canEdit`
 and the editor's own read-only feature.
 
+## Alternative proposed fix
+
+A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
+Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/body-text-save-offered-then-refused/alternative-fix.diff).
+
+**What differs:** both make the page read-only without "Permissions", with SciFlow's own read-only feature. The proposal above leaves one gap: a Site Administrator assigned without "Permissions" would lose an editor they can save in today. This one closes it by moving the Site Administrator exception into `canEditPublication()`, a pkp-lib change that also reaches the other publication pages. It also keeps the citation texts correct in a read-only export.
+
+**Tried** on `main` (OJS): the Layout Editor without "Permissions" saw no toolbar and no "Save", could not type, and could not export while nothing was saved. After an editor saved a line, the Layout Editor saw it read-only and exported it to an "HTML" galley. A Section editor with "Permissions" could still type, save and export. Not tried: figures, tables, equations and citations in a read-only text, and the Site Administrator. The new tests pass.
+
+"Body Text" gets the same `canEdit` as the other publication pages, and `BodyTextEditor` becomes read-only without it: no toolbar, "Save", "Unsaved Changes", "Selected Element" or "Cite". The text itself is locked by SciFlow's own `createReadOnlyFeature`, which refuses every change by the user (typing, paste, drop, commands), also in figures, tables and equations. Documents we load still get in. So does our own correction of citation texts, now marked as not the user's, so that an export carries the right citations. "Export" stays, enabled once the version has a saved text.
+
+`canEdit` comes from `canEditPublication()`, which left out Site Administrators; only the policy in front of the save let them in. A Site Administrator assigned as, say, Layout Editor without "Permissions" would lose an editor that works today. So the exception moves from the policy into the method, and page and server give one answer.
+
+<details>
+<summary>The change, 329 lines without the tests</summary>
+
+```diff
+--- a/lib/pkp/classes/security/authorization/internal/PublicationCanBeEditedPolicy.php
++++ b/lib/pkp/classes/security/authorization/internal/PublicationCanBeEditedPolicy.php
+@@ -22,7 +22,6 @@
+ use APP\facades\Repo;
+ use APP\publication\Publication;
+ use PKP\security\authorization\AuthorizationPolicy;
+-use PKP\security\Role;
+ 
+ class PublicationCanBeEditedPolicy extends AuthorizationPolicy
+ {
+@@ -44,9 +43,7 @@
+     {
+         $publication = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_PUBLICATION); /** @var Publication $publication */
+ 
+-        // Prevent users from editing publications if they do not have permission. Except for admins.
+-        $userRoles = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_USER_ROLES);
+-        if (in_array(Role::ROLE_ID_SITE_ADMIN, $userRoles) || Repo::submission()->canEditPublication($publication, $this->_currentUser)) {
++        if (Repo::submission()->canEditPublication($publication, $this->_currentUser)) {
+             return AuthorizationPolicy::AUTHORIZATION_PERMIT;
+         }
+ 
+--- a/lib/pkp/classes/submission/Repository.php
++++ b/lib/pkp/classes/submission/Repository.php
+@@ -547,6 +547,10 @@
+      */
+     public function canEditPublication(Publication $publication, User $user): bool
+     {
++        if ($user->hasRole([Role::ROLE_ID_SITE_ADMIN], Application::SITE_CONTEXT_ID)) {
++            return true;
++        }
++
+         $userId = $user->getId();
+         $submissionId = $publication->getData('submissionId');
+         $assignments = StageAssignment::withSubmissionIds([$submissionId])
+--- a/lib/ui-library/src/components/BodyTextEditor/BodyTextEditor.vue
++++ b/lib/ui-library/src/components/BodyTextEditor/BodyTextEditor.vue
+@@ -23,7 +23,7 @@
+ 			>
+ 				<div class="sciflow-body-text__editor-area">
+ 					<slot name="content-language" />
+-					<div class="sciflow-body-text__editor-toolbar">
++					<div v-if="canEdit" class="sciflow-body-text__editor-toolbar">
+ 						<sciflow-formatbar
+ 							class="sciflow-body-text__formatbar"
+ 							for="sciflow-editor"
+@@ -49,7 +49,7 @@
+ 					<h3 class="sciflow-body-text__panel-title">
+ 						{{ t('publication.bodyText.documentPanel') }}
+ 					</h3>
+-					<div class="sciflow-body-text__save-row">
++					<div v-if="canEdit" class="sciflow-body-text__save-row">
+ 						<PkpButton is-primary :is-disabled="isSaving" @click="saveDocument">
+ 							{{ saveButtonLabel }}
+ 						</PkpButton>
+@@ -70,10 +70,7 @@
+ 							isFullscreen ? t('common.exitFullscreen') : t('common.fullscreen')
+ 						}}
+ 					</PkpButton>
+-					<slot
+-						name="document-actions"
+-						:can-convert="!!currentDocument && !importStage"
+-					/>
++					<slot name="document-actions" :can-convert="canConvert" />
+ 				</div>
+ 
+ 				<details
+@@ -108,7 +105,9 @@
+ 								:model-value="citationStyleId"
+ 								:options="citationStyleOptions"
+ 								:disabled="
+-									isLoadingCitationStyle || !availableCitationStyles.length
++									!canEdit ||
++									isLoadingCitationStyle ||
++									!availableCitationStyles.length
+ 								"
+ 								@update:model-value="changeCitationStyle"
+ 							/>
+@@ -123,13 +122,14 @@
+ 										: t('publication.bodyText.citationStyle.error')
+ 								}}
+ 							</p>
+-							<p class="sciflow-body-text__sidebar-description">
++							<p v-if="canEdit" class="sciflow-body-text__sidebar-description">
+ 								{{ t('publication.bodyText.references.dragHint') }}
+ 							</p>
+ 							<BodyTextReferenceList
+ 								:references="references"
+ 								:entries="bibliography"
+ 								:highlighted-ids="highlightedReferenceIds"
++								:can-edit="canEdit"
+ 								:can-insert="canInsertCitation"
+ 								@insert-citation="citeReference($event.id)"
+ 							/>
+@@ -207,6 +207,7 @@
+ 	headingFeature,
+ 	tableFeature,
+ 	createFigureFeature,
++	createReadOnlyFeature,
+ 	markFormattingFeature,
+ 	ghostCursorFeature,
+ 	setSciFlowThemeStyles,
+@@ -245,6 +246,11 @@
+ 	 */
+ 	locale: {type: String, default: 'en'},
+ 	/**
++	 * Whether the user may save the body text. Without it the document and its
++	 * references are shown, and nothing can be changed.
++	 */
++	canEdit: {type: Boolean, required: true},
++	/**
+ 	 * `{url, fileName}` of a document to import into the editor once its own
+ 	 * document is loaded. `fileName` must keep the original extension so the
+ 	 * converter can pick the reader. `import-finished` is emitted afterwards,
+@@ -331,27 +337,31 @@
+ /** Accordion: which section is open (only one at a time) */
+ const openAccordionSection = ref('references');
+ 
+-/** Sidebar sections */
+-const sidebarSections = [
++/** Sidebar sections. The selected element's section only holds settings to change. */
++const sidebarSections = computed(() => [
+ 	{
+ 		key: 'references',
+ 		title: t('submission.citations'),
+ 		headingId: 'sciflow-references-heading',
+ 		icon: 'EditorMenuBook',
+ 	},
++	...(props.canEdit
++		? [
++				{
++					key: 'selected-element',
++					title: t('publication.bodyText.selectedElement'),
++					headingId: 'sciflow-selected-heading',
++					icon: 'EditorTune',
++				},
++			]
++		: []),
+ 	{
+-		key: 'selected-element',
+-		title: t('publication.bodyText.selectedElement'),
+-		headingId: 'sciflow-selected-heading',
+-		icon: 'EditorTune',
+-	},
+-	{
+ 		key: 'outline',
+ 		title: t('publication.bodyText.outline'),
+ 		headingId: 'sciflow-outline-heading',
+ 		icon: 'EditorToc',
+ 	},
+-];
++]);
+ 
+ const isFullscreen = ref(false);
+ 
+@@ -378,11 +388,21 @@
+ /** --------------------------------
+  * Editor Configuration
+  * --------------------------------- */
++/** Refuses every change of the user's; `syncReadOnly` turns it on or off. */
++const readOnly = createReadOnlyFeature('ojs-read-only', true);
++
++function syncReadOnly() {
++	editorRef.value?.plugins?.dispatchMeta(readOnly.key, !props.canEdit);
++}
++
++watch(() => props.canEdit, syncReadOnly);
++
+ const ALWAYS_ON_FEATURES = [
+ 	createFigureFeature({imageUpload: {uploadFile: handleFigureUpload}}),
+ 	// Keeps the cursor or the selected text visible while the focus is in
+ 	// the sidebar, e.g. on the References header or a "Cite" button.
+ 	ghostCursorFeature,
++	readOnly.feature,
+ ];
+ 
+ const getSelectedFeatures = () => [
+@@ -445,6 +465,7 @@
+ 	// have left citation texts behind (an import, an older version);
+ 	// correcting them is an edit, so the document then shows as changed.
+ 	editor.addEventListener('editor-ready', () => {
++		syncReadOnly();
+ 		canInsertCitation.value = false;
+ 		relabelDocument();
+ 		updateBibliography();
+@@ -577,7 +598,9 @@
+ }
+ 
+ function updateDirtyState() {
++	// The editor also changes the document by itself, which a read-only user cannot save.
+ 	isDirty.value =
++		props.canEdit &&
+ 		serializeBodyText(currentDocument.value) !== savedDocumentSerialized.value;
+ }
+ 
+@@ -612,7 +635,7 @@
+ 	// panel. Selecting text does not: the reference list has to stay open
+ 	// for a reference to be dragged onto the selected text. The event only
+ 	// tells where the selection is, so the editor is asked what it is.
+-	if (editorRef.value?.editorView?.state.selection.node) {
++	if (props.canEdit && editorRef.value?.editorView?.state.selection.node) {
+ 		openAccordionSection.value = 'selected-element';
+ 	}
+ 	canInsertCitation.value = true;
+@@ -761,6 +784,14 @@
+ const {stage: importStage, importDocument} = useDocumentImport({uploadFile});
+ const importError = ref('');
+ const importWarnings = ref([]);
++
++/** Whether there is a text to export; a read-only user can only export a saved one. */
++const canConvert = computed(
++	() =>
++		!!currentDocument.value &&
++		!importStage.value &&
++		(props.canEdit || !!bodyTextFile.value?.id),
++);
+ 
+ function dismissImportStatus() {
+ 	importError.value = '';
+--- a/lib/ui-library/src/components/BodyTextEditor/BodyTextReferenceList.vue
++++ b/lib/ui-library/src/components/BodyTextEditor/BodyTextReferenceList.vue
+@@ -22,13 +22,14 @@
+ 				<li
+ 					v-for="{reference, entry} in group.items"
+ 					:key="reference.id"
+-					class="group flex cursor-grab flex-col gap-1 rounded border border-dashed p-2 active:cursor-grabbing"
+-					:class="
++					class="group flex flex-col gap-1 rounded border border-dashed p-2"
++					:class="[
+ 						highlightedIdSet.has(reference.id)
+ 							? 'border-primary'
+-							: 'border-light hover:border-dark'
+-					"
+-					draggable="true"
++							: 'border-light hover:border-dark',
++						canEdit ? 'cursor-grab active:cursor-grabbing' : '',
++					]"
++					:draggable="canEdit"
+ 					@dragstart="handleDragStart($event, reference)"
+ 				>
+ 					<!-- The entry as the citation style formats it; a reference the
+@@ -48,7 +49,7 @@
+ 					>
+ 						{{ t('publication.bodyText.references.unstructured') }}
+ 					</span>
+-					<span class="flex flex-wrap items-center gap-1">
++					<span v-if="canEdit" class="flex flex-wrap items-center gap-1">
+ 						<!-- mousedown is cancelled so the click does not take the focus,
+ 							and with it the cursor, away from the editor. -->
+ 						<PkpButton
+@@ -103,6 +104,8 @@
+ 	entries: {type: Array, default: () => []},
+ 	/** Ids of the references to highlight. */
+ 	highlightedIds: {type: Array, default: () => []},
++	/** Whether the user may change the text, and so cite references in it. */
++	canEdit: {type: Boolean, required: true},
+ 	/** Whether the editor has a cursor that a citation can be inserted at. */
+ 	canInsert: {type: Boolean, default: false},
+ });
+--- a/lib/ui-library/src/components/BodyTextEditor/useCitationStyle.js
++++ b/lib/ui-library/src/components/BodyTextEditor/useCitationStyle.js
+@@ -172,7 +172,8 @@
+ const citationLabelsKey = new PluginKey('ojsCitationStyle');
+ 
+ /**
+- * SciFlow's mark of the transaction that applies a document the host set
++ * SciFlow's mark of a change that is not the user's, such as a document the
++ * host set; a read-only editor accepts only those
+  * (`EXTERNAL_SYNC_TRANSACTION_META`; the bundle does not export it).
+  */
+ const EXTERNAL_SYNC_META = 'sciflow/external-sync';
+@@ -212,12 +213,16 @@
+  * Bring the citations of the open document in line with a formatter, as its
+  * own edit. Used when the style or the references change, or a document was
+  * put into the editor, none of which the feature above reacts to. It is not
+- * part of the undo history, like the style itself.
++ * part of the undo history, like the style itself, and also reaches a
++ * read-only document, whose export has to carry the right citations.
+  */
+-function relabelCitations(view, formatter) {
++export function relabelCitations(view, formatter) {
+ 	if (!view) return;
+ 	const tr = buildLabelTransaction(view.state, formatter);
+-	if (tr) view.dispatch(tr.setMeta('addToHistory', false));
++	if (!tr) return;
++	view.dispatch(
++		tr.setMeta('addToHistory', false).setMeta(EXTERNAL_SYNC_META, true),
++	);
+ }
+ 
+ /**
+--- a/lib/ui-library/src/pages/workflow/components/publication/WorkflowPublicationBodyText.vue
++++ b/lib/ui-library/src/pages/workflow/components/publication/WorkflowPublicationBodyText.vue
+@@ -7,6 +7,7 @@
+ 			:publication-id="props.publication.id"
+ 			:citations="props.publication.citations"
+ 			:locale="activeLocale"
++			:can-edit="props.canEdit"
+ 			:import-file="importFile"
+ 			@locales-loaded="contentLocales = $event"
+ 			@import-finished="clearImportParams"
+@@ -75,6 +76,8 @@
+ const props = defineProps({
+ 	submission: {type: Object, required: true},
+ 	publication: {type: Object, required: true},
++	/** Whether the user may save the body text; without it the page is read-only. */
++	canEdit: {type: Boolean, required: true},
+ });
+ 
+ const {t} = useLocalize();
+@@ -159,7 +162,7 @@
+  */
+ const queryParams = useQueryParams();
+ const importFile = computed(() =>
+-	queryParams.importFileUrl && queryParams.importFileName
++	props.canEdit && queryParams.importFileUrl && queryParams.importFileName
+ 		? {url: queryParams.importFileUrl, fileName: queryParams.importFileName}
+ 		: null,
+ );
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js
+@@ -1067,6 +1067,7 @@
+ 					props: {
+ 						submission,
+ 						publication: selectedPublication,
++						canEdit: permissions.canEditPublication,
+ 					},
+ 				},
+ 			];
+```
+
+</details>
+
+The full diff also adds a "ReadOnly" story and two tests: citations are corrected in a read-only document, and a Site Administrator may edit without an assignment.
+
+Turned down: letting everyone with Production access save. "Permissions" decides who changes the publication, and the Body Text belongs to it.
+
+To look at: in all three apps, such a Site Administrator now gets active forms on the other publication pages, whose saves the server already accepted. In OJS and OPS they also get the change-language link. The server refuses it to assistants, as it already does to any assistant with "Permissions" ticked; that is a separate fault.
+
+Effort: medium, because the editor has several ways to change the text and each needs a look on screen.
+
 ## Evidence
 
 - Kept script: [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/body-text-save-offered-then-refused/walk.js)
