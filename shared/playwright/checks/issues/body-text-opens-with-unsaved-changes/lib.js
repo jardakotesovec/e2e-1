@@ -1,6 +1,8 @@
-// Helpers for the four "Body Text" issue walks (U48 A14, A15, A18):
-//   body-text-opens-with-unsaved-changes, body-text-import-reads-saved-while-unsaved,
-//   body-text-leaving-loses-text-unasked, body-text-unconvertible-file-no-message.
+// Helpers for the "Body Text" issue walks (U48 A14, A15, A18) and the sync checks that borrow them:
+//   body-text-import-reads-saved-while-unsaved, body-text-leaving-loses-text-unasked,
+//   body-text-unconvertible-file-no-message, sync/pkp-lib-12897. The folder keeps the name of the
+//   first walk that used it, body-text-opens-with-unsaved-changes (A14's first symptom, pkp-e2e#571,
+//   closed 2026-12-21 on pkp/ui-library#1079), so the reports' links to this file stay valid.
 // Requiring this file runs nothing.
 const path = require('path');
 const {idle} = require('../../../probe');

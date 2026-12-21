@@ -1286,6 +1286,7 @@ the file brought is not saved. "Saved" should show only when the text
 is saved. (Its first symptom, the badge already on when such a version
 opens, is gone with pkp/ui-library#1079, d37.)
 Basis: probe, 2026-10-02. <sup>f-a14</sup>
+Report: refresh owed — pkp/ui-library#1079 (pkp/pkp-lib#13924, merged 2026-12-20) took away the first symptom, the badge on arrival, whose report pkp-e2e#571 closed on 2026-12-21: the import report's precondition and Observed ("Unsaved Changes" already shows when the page opens), its Tracked-in and Observed pointers to the deleted first report, and `WorkflowPublicationBodyText.vue`, `handleFigureUpload()`, `saveDocument()` and `storeDocument()` it names, against #1079's `BodyTextEditor.vue`, `useBodyTextEditor.js`, `WorkflowPublicationBodyText.vue` and `useBodyTextConversion.js`; its walk requires the kept `body-text-opens-with-unsaved-changes/lib.js` (2026-12-21)
 
 <a id="a15"></a>
 **A15 — Text typed in an article's Body Text is lost without a question on leaving the page** · 🐞 · medium.
@@ -1298,6 +1299,7 @@ coming back to the page. Pressing "Save" before leaving is the only way
 round. It affects anyone who writes an article's Body Text in the built-
 in editor or brings it in with "Send to Text Editor".
 Basis: probe, 2026-10-02. <sup>f-a15</sup>
+Report: refresh owed — pkp/ui-library#1079 (pkp/pkp-lib#13924, merged 2026-12-20) changed `WorkflowPublicationBodyText.vue` and `workflowConfigEditorialOJS.js`, which the report names, and took away A14's first symptom (a never-saved page no longer opens with `isDirty` true), on which the report's "What goes with it" and its pointer to the deleted A14 report rest (2026-12-21)
 
 <a id="a19"></a>
 **A19 — Signed in for the download, the visitor stays on the Login page** · ❓ · minor.
@@ -1644,7 +1646,6 @@ Issue report: [pkp-e2e#562](https://github.com/pkp/e2e/issues/562) ([docs/issues
 
 <a id="fn-f-a14"></a>
 **f-a14** — Note g: the badge is `v-show="isDirty"`; before pkp/ui-library#1079 it was true on arrival at a never-saved version (the console then warned "TextSelection endpoint not pointing into a node with inline content (doc)"), the editor's normalized empty document differing from the loaded one; `getInitialDocument()` in `useBodyTextEditor.js` now hands `loadDocument()` the normalized blank document, for an unwritten language's `null` too, as the saved one (d37, d38). The "Saved" during an import: `handleFigureUpload()` saves the document first when no Body Text record exists (note q), and the import uploads its images before it places the text (note p). Probe: d16, d20.
-Issue report: [pkp-e2e#571](https://github.com/pkp/e2e/issues/571) ([docs/issues/U48-A14-body-text-opens-with-unsaved-changes.md](../issues/U48-A14-body-text-opens-with-unsaved-changes.md)).
 Issue report: [pkp-e2e#572](https://github.com/pkp/e2e/issues/572) ([docs/issues/U48-A14-body-text-import-reads-saved-while-unsaved.md](../issues/U48-A14-body-text-import-reads-saved-while-unsaved.md)).
 
 <a id="fn-f-a15"></a>
