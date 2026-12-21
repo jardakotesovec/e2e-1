@@ -16,8 +16,10 @@ const J = '/index.php/publicknowledge';
 function want(n) { return !ONLY || ONLY.includes(n); }
 
 probe.forEachApp(async (app) => {
+    // The context's settings table: OJS journal_settings, OMP press_settings, OPS server_settings.
+    const [CS, CID] = {omp: ['press_settings', 'press_id'], ops: ['server_settings', 'server_id']}[app.name] || ['journal_settings', 'journal_id'];
     // Preconditions, the same for both states: announcements on, the custom block manager on.
-    probe.sql(app, `INSERT INTO journal_settings (journal_id, locale, setting_name, setting_value) VALUES (1,'','enableAnnouncements','1') ON CONFLICT DO NOTHING`);
+    probe.sql(app, `INSERT INTO ${CS} (${CID}, locale, setting_name, setting_value) VALUES (1,'','enableAnnouncements','1') ON CONFLICT DO NOTHING`);
     probe.sql(app, `INSERT INTO plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type) VALUES ('customblockmanagerplugin',1,'enabled','1','bool') ON CONFLICT DO NOTHING`);
     execSync(`rm -rf ${path.join(app.root, 'cache', 'opcache-ds1')}/* ${path.join(app.root, 'cache')}/fc-*.php`, {shell: '/bin/bash'});
 
@@ -68,7 +70,7 @@ probe.forEachApp(async (app) => {
             await page.locator('#masthead').getByRole('button', {name: 'Save', exact: true}).click();
             r.saveStatus = (await saved).status();
             await probe.idle(page);
-            r.stored = probe.sql(app, `SELECT setting_name, setting_value FROM journal_settings WHERE journal_id=1 AND locale='en' AND setting_name IN ('about','editorialTeam','description') ORDER BY 1`);
+            r.stored = probe.sql(app, `SELECT setting_name, setting_value FROM ${CS} WHERE ${CID}=1 AND locale='en' AND setting_name IN ('about','editorialTeam','description') ORDER BY 1`);
             // reload: the stored HTML back in the editor
             await page.reload(); await probe.idle(page);
             const about2 = await L.waitEditor(page, '^masthead-about-control-en$');

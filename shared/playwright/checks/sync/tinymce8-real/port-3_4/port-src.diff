@@ -1,3 +1,35 @@
+diff --git a/package.json b/package.json
+index 6f9e737eaf..972851aa0c 100644
+--- a/package.json
++++ b/package.json
+@@ -18,7 +18,7 @@
+     "dompurify": "^3.5.1",
+     "element-resize-event": "^3.0.3",
+     "moment": "^2.31.0",
+-    "tinymce": "^5.10.9",
++    "tinymce": "^8.12.0",
+     "v-tooltip": "^2.0.3",
+     "vue": "^2.6.12",
+     "vue-autosuggest": "^2.2.0",
+diff --git a/vue.config.js b/vue.config.js
+index 01446d6b66..4296596757 100644
+--- a/vue.config.js
++++ b/vue.config.js
+@@ -37,8 +37,10 @@ module.exports = {
+ 			new CopyPlugin({
+ 				patterns: [
+ 					{
+-						from: 'lib/ui-library/public/styles/tinymce',
+-						to: '../lib/pkp/styles/tinymce'
++						// TinyMCE 8's own "tinymce-5" skin, as TinyMCE 5's PKP skin
++						// does not fit TinyMCE 6+'s markup
++						from: 'node_modules/tinymce/skins/ui/tinymce-5/*.css',
++						to: '../lib/pkp/styles/tinymce/[name][ext]'
+ 					}
+ 				]
+ 			})
+diff --git a/lib/pkp/composer.json b/lib/pkp/composer.json
+index c6717455f5..de5148804b 100644
 --- a/lib/pkp/composer.json
 +++ b/lib/pkp/composer.json
 @@ -31,7 +31,7 @@
@@ -9,9 +41,11 @@
  		"voku/stringy": "^6.5",
  		"wikimedia/less.php": "3.*"
  	},
+diff --git a/lib/pkp/cypress/support/commands.js b/lib/pkp/cypress/support/commands.js
+index 47861d821b..73513e37ef 100644
 --- a/lib/pkp/cypress/support/commands.js
 +++ b/lib/pkp/cypress/support/commands.js
-@@ -13,10 +13,14 @@
+@@ -13,10 +13,14 @@ import 'cypress-wait-until';
  
  Cypress.Commands.add('setTinyMceContent', (tinyMceId, content) => {
  	cy.window().then((win) => {
@@ -28,7 +62,7 @@
  
  			// The .type() command does not accept an empty string,
  			// so we simulate interaction with the field that leaves
-@@ -37,9 +41,12 @@
+@@ -37,9 +41,12 @@ Cypress.Commands.add('setTinyMceContent', (tinyMceId, content) => {
  
  Cypress.Commands.add('getTinyMceContent', (tinyMceId, content) => {
  	return cy.window().then((win) => {
@@ -44,6 +78,8 @@
  		});
  	});
  });
+diff --git a/lib/pkp/js/classes/Handler.js b/lib/pkp/js/classes/Handler.js
+index efadc062fa..66979979f6 100644
 --- a/lib/pkp/js/classes/Handler.js
 +++ b/lib/pkp/js/classes/Handler.js
 @@ -686,25 +686,29 @@
@@ -83,30 +119,8 @@
  				}
  
  				editor = tinyMCE.EditorManager.createEditor(id, settings).render();
---- a/lib/pkp/js/controllers/form/MultilingualInputHandler.js
-+++ b/lib/pkp/js/controllers/form/MultilingualInputHandler.js
-@@ -167,13 +167,15 @@
- 		// Track current values in the tinyMCE control
- 		if (this.getHtmlElement().find('.richContent').length) {
- 			$popover.find('textarea').each(function() {
--				var id = $(this).attr('id'),
--						tinymce;
-+				// pkp/pkp-lib#13180 - A rendering editor has no serializer yet; read the textarea.
-+				var $textarea = $(this),
-+						editor = tinyMCE.EditorManager.get(/** @type {string} */(
-+								$textarea.attr('id'))),
-+						content = editor && editor.initialized ?
-+								editor.getContent() : $textarea.val();
- 
--				$inputs.push($(this));
--				tinymce = tinyMCE.EditorManager.get(/** @type {string} */(
--						$(this).attr('id')));
--				if (tinymce.getContent()) {
-+				$inputs.push($textarea);
-+				if (content) {
- 					valuesCount++;
- 				}
- 			});
+diff --git a/lib/pkp/js/controllers/SiteHandler.js b/lib/pkp/js/controllers/SiteHandler.js
+index aeb2c7a177..8f74dd54a8 100644
 --- a/lib/pkp/js/controllers/SiteHandler.js
 +++ b/lib/pkp/js/controllers/SiteHandler.js
 @@ -117,6 +117,15 @@
@@ -147,7 +161,7 @@
  				convert_urls: false,
  				forced_root_block: 'p',
  				paste_auto_cleanup_on_paste: true,
-@@ -155,7 +168,11 @@
+@@ -155,7 +168,13 @@
  				statusbar: false,
  				content_css: contentCSS,
  				browser_spellcheck: true,
@@ -156,11 +170,13 @@
 +				skin: 'tinymce-5',
 +				license_key: 'gpl',
 +				menubar: false,
-+				sandbox_iframes: false
++				sandbox_iframes: false,
++				// Keep column widths on the cells, as TinyMCE 5 did
++				table_use_colgroups: false
  			};
  
  			// Support image uploads
-@@ -166,26 +183,27 @@
+@@ -166,26 +185,27 @@
  				tinymceParamDefaults.remove_script_host = false;
  				// https://www.tiny.cloud/docs/general-configuration-guide/upload-images/
  				tinymceParamDefaults.images_upload_handler = function(
@@ -208,7 +224,7 @@
  					});
  				};
  			}
-@@ -205,6 +223,10 @@
+@@ -205,6 +225,10 @@
  			tinymceParams.setup =
  					$.pkp.controllers.SiteHandler.prototype.triggerTinyMCESetup;
  
@@ -219,7 +235,7 @@
  			tinyMCE.init(tinymceParams);
  		}
  	};
-@@ -226,35 +248,60 @@
+@@ -226,35 +250,60 @@
  
  
  	/**
@@ -297,7 +313,7 @@
  
  		// Add a fake HTML5 placeholder when the editor is intitialized
  		tinyMCEObject.on('init', function(tinyMCEObject) {
-@@ -292,8 +339,10 @@
+@@ -292,8 +341,10 @@
  		});
  
  		tinyMCEObject.on('deactivate', function(tinyMCEObject) {
@@ -310,9 +326,60 @@
  				$('#mcePlaceholder-' + tinyMCEObject.id).show();
  			}
  		});
+@@ -313,21 +364,6 @@
+ 					});
+ 		});
+ 
+-		// Normalize content before it is set in the editor
+-		tinyMCEObject.on('BeforeSetContent', function(e) {
+-			if (typeof e.content !== 'string' || e.format === 'raw' ||
+-					(e.selection && !e.paste)) {
+-				return;
+-			}
+-			e.content = e.content
+-					.replace(/\uFEFF/g, '')
+-					.replace(/(data)-(mce-)/gi, '$1&#45;$2')
+-					.replace(/mce:protected /g, 'mce&#58;protected ')
+-					.replace(/s(?=rcdoc)/gi, function(s) {
+-						return '&#' + s.charCodeAt(0) + ';';
+-					});
+-		});
+-
+ 		// When the field is being saved, replace any tag placeholders
+ 		tinyMCEObject.on('GetContent', function(e) {
+ 			/*global DOMParser: false */
+diff --git a/lib/pkp/js/controllers/form/MultilingualInputHandler.js b/lib/pkp/js/controllers/form/MultilingualInputHandler.js
+index 5eabdbe460..06b01635f7 100644
+--- a/lib/pkp/js/controllers/form/MultilingualInputHandler.js
++++ b/lib/pkp/js/controllers/form/MultilingualInputHandler.js
+@@ -167,13 +167,15 @@
+ 		// Track current values in the tinyMCE control
+ 		if (this.getHtmlElement().find('.richContent').length) {
+ 			$popover.find('textarea').each(function() {
+-				var id = $(this).attr('id'),
+-						tinymce;
+-
+-				$inputs.push($(this));
+-				tinymce = tinyMCE.EditorManager.get(/** @type {string} */(
+-						$(this).attr('id')));
+-				if (tinymce.getContent()) {
++				// pkp/pkp-lib#13180 - A rendering editor has no serializer yet; read the textarea.
++				var $textarea = $(this),
++						editor = tinyMCE.EditorManager.get(/** @type {string} */(
++								$textarea.attr('id'))),
++						content = editor && editor.initialized ?
++								editor.getContent() : $textarea.val();
++
++				$inputs.push($textarea);
++				if (content) {
+ 					valuesCount++;
+ 				}
+ 			});
+diff --git a/lib/pkp/tools/buildjs.sh b/lib/pkp/tools/buildjs.sh
+index e57a565036..c35ccbc08c 100755
 --- a/lib/pkp/tools/buildjs.sh
 +++ b/lib/pkp/tools/buildjs.sh
-@@ -146,7 +146,7 @@
+@@ -146,7 +146,7 @@ for JS_FILE in $LINT_FILES; do
  		# - We allow code without the 'use strict' pragma as we need the callee property
  		#   for our class framework implementation.
  		java -jar "$TOOL_PATH/jslint4java.jar" --white --forin --nomen --plusplus --continue \
@@ -321,6 +388,8 @@
  			--regexp "$JS_FILE" | sed "s/^/${TAB}/"
  		echo "...processed!" >&2
  
+diff --git a/lib/ui-library/package.json b/lib/ui-library/package.json
+index c2497def..8950d8ae 100644
 --- a/lib/ui-library/package.json
 +++ b/lib/ui-library/package.json
 @@ -21,7 +21,7 @@
@@ -332,6 +401,8 @@
      "uuid": "^9.0.0",
      "v-tooltip": "^2.0.3",
      "vue": "^2.6.12",
+diff --git a/lib/ui-library/src/components/Composer/Composer.vue b/lib/ui-library/src/components/Composer/Composer.vue
+index 39328d6c..ac3eeafe 100644
 --- a/lib/ui-library/src/components/Composer/Composer.vue
 +++ b/lib/ui-library/src/components/Composer/Composer.vue
 @@ -213,7 +213,7 @@
@@ -343,10 +414,11 @@
  					:value="body"
  					:preparedContent="compiledVariables"
  					:insertLabel="insertLabel"
-@@ -527,6 +527,21 @@
+@@ -526,6 +526,21 @@ export default {
+ 			},
  		},
  
- 		/**
++		/**
 +		 * toolbar prop to pass to the rich text field component for the
 +		 * message body
 +		 *
@@ -361,11 +433,10 @@
 +			return toolbar;
 +		},
 +
-+		/**
+ 		/**
  		 * init prop to pass to the the rich text field
  		 * component for the message body
- 		 */
-@@ -544,7 +559,6 @@
+@@ -544,7 +559,6 @@ export default {
  							self.$modal.show(self.fileAttacherModalId);
  						},
  					});
@@ -373,9 +444,11 @@
  				},
  			};
  		},
+diff --git a/lib/ui-library/src/components/Form/fields/FieldPreparedContent.vue b/lib/ui-library/src/components/Form/fields/FieldPreparedContent.vue
+index 7f961023..f0625915 100644
 --- a/lib/ui-library/src/components/Form/fields/FieldPreparedContent.vue
 +++ b/lib/ui-library/src/components/Form/fields/FieldPreparedContent.vue
-@@ -103,6 +103,13 @@
+@@ -103,6 +103,13 @@ export default {
  				});
  				parent = parent.extends ? parent.extends : null;
  			}
@@ -389,7 +462,7 @@
  			return props;
  		},
  
-@@ -137,7 +144,6 @@
+@@ -137,7 +144,6 @@ export default {
  							self.$modal.show(self.preparedContentId);
  						},
  					});
@@ -397,186 +470,20 @@
  				}
  			};
  			return {
---- a/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
-+++ b/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
-@@ -45,10 +45,11 @@
- 			<editor
- 				class="pkpFormField__input pkpFormField--richTextarea__input"
- 				v-model="currentValue"
-+				model-events="change keyup undo redo"
- 				ref="editor"
- 				:id="controlId"
- 				:toolbar="toolbar"
--				:plugins="plugins"
-+				:plugins="compiledPlugins"
- 				:init="compiledInit"
- 				@onFocus="focus"
- 				@onBlur="blur"
-@@ -89,15 +90,14 @@
- 
- <script>
- // Tinymce must be loaded before Vue
--import 'tinymce';
-+import 'tinymce/tinymce';
- import 'tinymce/icons/default';
- import 'tinymce/themes/silver';
- import 'tinymce/plugins/code';
- import 'tinymce/plugins/image';
- import 'tinymce/plugins/link';
- import 'tinymce/plugins/lists';
--import 'tinymce/plugins/noneditable';
--import 'tinymce/plugins/paste';
-+import 'tinymce/models/dom';
- import Editor from '@tinymce/tinymce-vue';
- import FieldBase from './FieldBase.vue';
- import debounce from 'debounce';
-@@ -116,6 +116,27 @@
- 		.replace(/s(?=rcdoc)/gi, (s) => '&#' + s.charCodeAt(0) + ';');
- }
- 
-+/**
-+ * TinyMCE 6+ has no paste or noneditable plugin (both are in its core), and
-+ * does not split the items of a plugins array. The PHP forms and plugins pass
-+ * the plugins as a string such as 'paste,link,lists'.
-+ */
-+function normalizePlugins(plugins) {
-+	if (typeof plugins === 'string') {
-+		plugins = plugins.split(/[ ,]+/);
-+	}
-+	if (!Array.isArray(plugins)) {
-+		return [];
-+	}
-+	return plugins.filter(
-+		(plugin) =>
-+			typeof plugin === 'string' &&
-+			plugin !== '' &&
-+			plugin !== 'paste' &&
-+			plugin !== 'noneditable'
-+	);
-+}
-+
- function normalizeIncomingContent(editor) {
- 	editor.on('BeforeSetContent', (e) => {
- 		if (
-@@ -145,7 +166,7 @@
+@@ -169,10 +175,7 @@ export default {
+ 			this.$emit('change', name, prop, newVal, localeKey);
  		},
- 		// @see https://www.tiny.cloud/docs/configure/integration-and-setup/#plugins
- 		plugins: {
--			type: String,
-+			type: [String, Array],
- 			required: true,
+ 		insert(text) {
+-			const textarea = this.$refs.textarea;
+-			textarea.$refs.editor.editor.insertContent(
+-				textarea.normalizeContent(text)
+-			);
++			this.$refs.textarea.$refs.editor.editor.insertContent(text);
+ 			this.$modal.hide(this.preparedContentId);
  		},
- 		size: {
-@@ -208,6 +229,15 @@
- 		},
- 
- 		/**
-+		 * The plugins prop, as a list TinyMCE 6+ can load
-+		 *
-+		 * @return {Array}
-+		 */
-+		compiledPlugins() {
-+			return normalizePlugins(this.plugins);
-+		},
-+
-+		/**
- 		 * TinyMce init properties
- 		 *
- 		 * @see https://www.tinymce.com/docs/configure/
-@@ -215,19 +245,34 @@
- 		 */
- 		compiledInit() {
- 			var self = this;
--			var urlConverterCallback = function (url) {
-+			var urlConverterCallback = function (url, node, onSave, name) {
- 				// removes script_host from smarty variables
- 				const smartyVariable = /\{\$(\w*)\}/.exec(url);
- 				if (smartyVariable) {
- 					url = smartyVariable[0];
- 				} else {
--					this.settings.urlconverter_callback = false; // eslint-disable-line
--					url = this.convertURL(url);
--					this.settings.urlconverter_callback = urlConverterCallback; // eslint-disable-line
-+					// Any other URL gets TinyMCE's own conversion, with this callback
-+					// unset while it runs (TinyMCE 6+ has no editor.settings)
-+					this.options.unset('urlconverter_callback');
-+					try {
-+						url = this.convertURL(url, name, node);
-+					} finally {
-+						this.options.set('urlconverter_callback', urlConverterCallback);
-+					}
- 				}
- 				return url;
- 			};
-+			// TinyMCE 6+ no longer cleans pasted Word and Google Docs markup
-+			let externalPlugins = {};
-+			if ($.pkp?.plugins?.generic?.tinymceplugin) {
-+				externalPlugins.pkpPasteFromWord =
-+					$.pkp.app.baseUrl +
-+					'/plugins/generic/tinymce/plugins/pkpPasteFromWord/plugin.js';
-+			}
- 			return {
-+				license_key: 'gpl',
-+				sandbox_iframes: false,
-+				external_plugins: externalPlugins,
- 				skin_url: this.$root.tinyMCE.skinUrl,
- 				content_css: $.pkp.app.tinyMceContentCSS,
- 				paste_data_images: true,
-@@ -242,32 +287,34 @@
- 				browser_spellcheck: true,
- 				contextmenu: false,
- 				// See: https://www.tiny.cloud/docs/general-configuration-guide/upload-images/#rollingyourimagehandler
--				images_upload_handler(blobInfo, success, failure) {
--					const data = new FormData();
--					data.append('file', blobInfo.blob(), blobInfo.filename());
--					$.ajax({
--						method: 'POST',
--						url: self.uploadUrl,
--						data: data,
--						processData: false,
--						contentType: false,
--						headers: {
--							'X-Csrf-Token': pkp.currentUser.csrfToken,
--						},
--						success(r) {
--							success(r.url);
--						},
--						error(r) {
--							failure(r.responseJSON.errorMessage);
--						},
-+				images_upload_handler(blobInfo, progress) {
-+					return new Promise((resolve, reject) => {
-+						const data = new FormData();
-+						data.append('file', blobInfo.blob(), blobInfo.filename());
-+						$.ajax({
-+							method: 'POST',
-+							url: self.uploadUrl,
-+							data: data,
-+							processData: false,
-+							contentType: false,
-+							headers: {
-+								'X-Csrf-Token': pkp.currentUser.csrfToken,
-+							},
-+							success(r) {
-+								resolve(r.url);
-+							},
-+							error(r) {
-+								reject(r.responseJSON.errorMessage);
-+							},
-+						});
- 					});
- 				},
- 				init_instance_callback: (editor) => {
- 					// The inline toolbar only appears after the field has been focused.
- 					// This mimics the focus event, without actually changing the user's
- 					// focus.
--					editor.fire('focus');
--					editor.fire('blur');
-+					editor.dispatch('focus');
-+					editor.dispatch('blur');
- 				},
- 				...this.init,
- 				// Run the setup of the init prop as well
+ 		resetFocus() {
+diff --git a/lib/ui-library/src/components/Form/fields/FieldRichText.vue b/lib/ui-library/src/components/Form/fields/FieldRichText.vue
+index 1f795083..a7f50c9a 100644
 --- a/lib/ui-library/src/components/Form/fields/FieldRichText.vue
 +++ b/lib/ui-library/src/components/Form/fields/FieldRichText.vue
 @@ -1,6 +1,63 @@
@@ -643,7 +550,7 @@
  export default {
  	name: 'FieldRichText',
  	extends: FieldRichTextarea,
-@@ -52,9 +109,10 @@
+@@ -52,9 +109,10 @@ export default {
  			return {
  				...init,
  				...{
@@ -656,7 +563,16 @@
  
  					toolbar_groups: {
  						formatgroup: {
-@@ -91,6 +149,13 @@
+@@ -81,8 +139,6 @@ export default {
+ 					valid_elements: this.validElements,
+ 
+ 					setup: (editor) => {
+-						init.setup(editor);
+-
+ 						// Disable new line by preventing enter key
+ 						editor.on('keyDown', (event) => {
+ 							if (parseInt(event.keyCode) === 13) {
+@@ -91,6 +147,13 @@ export default {
  								return;
  							}
  						});
@@ -670,18 +586,238 @@
  					},
  				},
  			};
---- a/package.json
-+++ b/package.json
-@@ -18,7 +18,7 @@
-     "dompurify": "^3.5.1",
-     "element-resize-event": "^3.0.3",
-     "moment": "^2.31.0",
--    "tinymce": "^5.10.9",
-+    "tinymce": "^8.12.0",
-     "v-tooltip": "^2.0.3",
-     "vue": "^2.6.12",
-     "vue-autosuggest": "^2.2.0",
---- a/plugins/generic/tinymce/plugins/pkpPasteFromWord/LICENSE.txt
+diff --git a/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue b/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
+index 70c2ea29..5f5a25a6 100644
+--- a/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
++++ b/lib/ui-library/src/components/Form/fields/FieldRichTextarea.vue
+@@ -45,10 +45,11 @@
+ 			<editor
+ 				class="pkpFormField__input pkpFormField--richTextarea__input"
+ 				v-model="currentValue"
++				model-events="change keyup undo redo"
+ 				ref="editor"
+ 				:id="controlId"
+ 				:toolbar="toolbar"
+-				:plugins="plugins"
++				:plugins="compiledPlugins"
+ 				:init="compiledInit"
+ 				@onFocus="focus"
+ 				@onBlur="blur"
+@@ -89,44 +90,37 @@
+ 
+ <script>
+ // Tinymce must be loaded before Vue
+-import 'tinymce';
++import 'tinymce/tinymce';
+ import 'tinymce/icons/default';
+ import 'tinymce/themes/silver';
+ import 'tinymce/plugins/code';
+ import 'tinymce/plugins/image';
+ import 'tinymce/plugins/link';
+ import 'tinymce/plugins/lists';
+-import 'tinymce/plugins/noneditable';
+-import 'tinymce/plugins/paste';
++import 'tinymce/models/dom';
+ import Editor from '@tinymce/tinymce-vue';
+ import FieldBase from './FieldBase.vue';
+ import debounce from 'debounce';
+ 
+ /**
+- * Normalize content before it is set in the editor
++ * TinyMCE 6+ has no paste or noneditable plugin (both are in its core), and
++ * does not split the items of a plugins array. The PHP forms and plugins pass
++ * the plugins as a string such as 'paste,link,lists'.
+  */
+-function normalizeContent(text) {
+-	if (typeof text !== 'string') {
+-		return text;
++function normalizePlugins(plugins) {
++	if (typeof plugins === 'string') {
++		plugins = plugins.split(/[ ,]+/);
+ 	}
+-	return text
+-		.replace(/\uFEFF/g, '')
+-		.replace(/(data)-(mce-)/gi, '$1&#45;$2')
+-		.replace(/mce:protected /g, 'mce&#58;protected ')
+-		.replace(/s(?=rcdoc)/gi, (s) => '&#' + s.charCodeAt(0) + ';');
+-}
+-
+-function normalizeIncomingContent(editor) {
+-	editor.on('BeforeSetContent', (e) => {
+-		if (
+-			typeof e.content !== 'string' ||
+-			e.format === 'raw' ||
+-			(e.selection && !e.paste)
+-		) {
+-			return;
+-		}
+-		e.content = normalizeContent(e.content);
+-	});
++	if (!Array.isArray(plugins)) {
++		return [];
++	}
++	return plugins.filter(
++		(plugin) =>
++			typeof plugin === 'string' &&
++			plugin !== '' &&
++			plugin !== 'paste' &&
++			plugin !== 'noneditable'
++	);
+ }
+ 
+ export default {
+@@ -145,7 +139,7 @@ export default {
+ 		},
+ 		// @see https://www.tiny.cloud/docs/configure/integration-and-setup/#plugins
+ 		plugins: {
+-			type: String,
++			type: [String, Array],
+ 			required: true,
+ 		},
+ 		size: {
+@@ -207,6 +201,15 @@ export default {
+ 			return this.compileId('toolbar');
+ 		},
+ 
++		/**
++		 * The plugins prop, as a list TinyMCE 6+ can load
++		 *
++		 * @return {Array}
++		 */
++		compiledPlugins() {
++			return normalizePlugins(this.plugins);
++		},
++
+ 		/**
+ 		 * TinyMce init properties
+ 		 *
+@@ -215,19 +218,34 @@ export default {
+ 		 */
+ 		compiledInit() {
+ 			var self = this;
+-			var urlConverterCallback = function (url) {
++			var urlConverterCallback = function (url, node, onSave, name) {
+ 				// removes script_host from smarty variables
+ 				const smartyVariable = /\{\$(\w*)\}/.exec(url);
+ 				if (smartyVariable) {
+ 					url = smartyVariable[0];
+ 				} else {
+-					this.settings.urlconverter_callback = false; // eslint-disable-line
+-					url = this.convertURL(url);
+-					this.settings.urlconverter_callback = urlConverterCallback; // eslint-disable-line
++					// Any other URL gets TinyMCE's own conversion, with this callback
++					// unset while it runs (TinyMCE 6+ has no editor.settings)
++					this.options.unset('urlconverter_callback');
++					try {
++						url = this.convertURL(url, name, node);
++					} finally {
++						this.options.set('urlconverter_callback', urlConverterCallback);
++					}
+ 				}
+ 				return url;
+ 			};
++			// TinyMCE 6+ no longer cleans pasted Word and Google Docs markup
++			let externalPlugins = {};
++			if ($.pkp?.plugins?.generic?.tinymceplugin) {
++				externalPlugins.pkpPasteFromWord =
++					$.pkp.app.baseUrl +
++					'/plugins/generic/tinymce/plugins/pkpPasteFromWord/plugin.js';
++			}
+ 			return {
++				license_key: 'gpl',
++				sandbox_iframes: false,
++				external_plugins: externalPlugins,
+ 				skin_url: this.$root.tinyMCE.skinUrl,
+ 				content_css: $.pkp.app.tinyMceContentCSS,
+ 				paste_data_images: true,
+@@ -241,42 +259,39 @@ export default {
+ 				entity_encoding: 'raw',
+ 				browser_spellcheck: true,
+ 				contextmenu: false,
++				// Keep column widths on the cells, as TinyMCE 5 did (6+ defaults to <colgroup>)
++				table_use_colgroups: false,
+ 				// See: https://www.tiny.cloud/docs/general-configuration-guide/upload-images/#rollingyourimagehandler
+-				images_upload_handler(blobInfo, success, failure) {
+-					const data = new FormData();
+-					data.append('file', blobInfo.blob(), blobInfo.filename());
+-					$.ajax({
+-						method: 'POST',
+-						url: self.uploadUrl,
+-						data: data,
+-						processData: false,
+-						contentType: false,
+-						headers: {
+-							'X-Csrf-Token': pkp.currentUser.csrfToken,
+-						},
+-						success(r) {
+-							success(r.url);
+-						},
+-						error(r) {
+-							failure(r.responseJSON.errorMessage);
+-						},
++				images_upload_handler(blobInfo, progress) {
++					return new Promise((resolve, reject) => {
++						const data = new FormData();
++						data.append('file', blobInfo.blob(), blobInfo.filename());
++						$.ajax({
++							method: 'POST',
++							url: self.uploadUrl,
++							data: data,
++							processData: false,
++							contentType: false,
++							headers: {
++								'X-Csrf-Token': pkp.currentUser.csrfToken,
++							},
++							success(r) {
++								resolve(r.url);
++							},
++							error(r) {
++								reject(r.responseJSON.errorMessage);
++							},
++						});
+ 					});
+ 				},
+ 				init_instance_callback: (editor) => {
+ 					// The inline toolbar only appears after the field has been focused.
+ 					// This mimics the focus event, without actually changing the user's
+ 					// focus.
+-					editor.fire('focus');
+-					editor.fire('blur');
++					editor.dispatch('focus');
++					editor.dispatch('blur');
+ 				},
+ 				...this.init,
+-				// Run the setup of the init prop as well
+-				setup: (editor) => {
+-					normalizeIncomingContent(editor);
+-					if (this.init.setup) {
+-						this.init.setup(editor);
+-					}
+-				},
+ 			};
+ 		},
+ 		/**
+@@ -287,16 +302,6 @@ export default {
+ 		},
+ 	},
+ 	methods: {
+-		/**
+-		 * Normalize content before it is inserted into the editor
+-		 *
+-		 * @param {String} text
+-		 * @return {String}
+-		 */
+-		normalizeContent(text) {
+-			return normalizeContent(text);
+-		},
+-
+ 		/**
+ 		 * When the input control loses focus
+ 		 */
+diff --git a/plugins/generic/tinymce/plugins/pkpPasteFromWord/LICENSE.txt b/plugins/generic/tinymce/plugins/pkpPasteFromWord/LICENSE.txt
+new file mode 100644
+index 0000000..b17fc90
+--- /dev/null
 +++ b/plugins/generic/tinymce/plugins/pkpPasteFromWord/LICENSE.txt
 @@ -0,0 +1,504 @@
 +      GNU LESSER GENERAL PUBLIC LICENSE
@@ -1188,7 +1324,10 @@
 +That's all there is to it!
 +
 +
---- a/plugins/generic/tinymce/plugins/pkpPasteFromWord/plugin.js
+diff --git a/plugins/generic/tinymce/plugins/pkpPasteFromWord/plugin.js b/plugins/generic/tinymce/plugins/pkpPasteFromWord/plugin.js
+new file mode 100644
+index 0000000..426f1ed
+--- /dev/null
 +++ b/plugins/generic/tinymce/plugins/pkpPasteFromWord/plugin.js
 @@ -0,0 +1,395 @@
 +/**
@@ -1586,18 +1725,3 @@
 +      };
 +    });
 +})();
---- a/vue.config.js
-+++ b/vue.config.js
-@@ -37,8 +37,10 @@
- 			new CopyPlugin({
- 				patterns: [
- 					{
--						from: 'lib/ui-library/public/styles/tinymce',
--						to: '../lib/pkp/styles/tinymce'
-+						// TinyMCE 8's own "tinymce-5" skin, as TinyMCE 5's PKP skin
-+						// does not fit TinyMCE 6+'s markup
-+						from: 'node_modules/tinymce/skins/ui/tinymce-5/*.css',
-+						to: '../lib/pkp/styles/tinymce/[name][ext]'
- 					}
- 				]
- 			})

@@ -2,9 +2,10 @@
 //   node compare.js <dir> [engine]
 const fs = require('fs'), path = require('path');
 const [dir, engine = 'chromium'] = process.argv.slice(2);
+const APP = process.env.APP || 'ojs';
 const sfx = process.argv[4] ? `-${process.argv[4]}` : "";
-const B = JSON.parse(fs.readFileSync(path.join(dir, `walk-before-${engine}${sfx}-ojs.json`)));
-const A = JSON.parse(fs.readFileSync(path.join(dir, `walk-after-${engine}${sfx}-ojs.json`)));
+const B = JSON.parse(fs.readFileSync(path.join(dir, `walk-before-${engine}${sfx}-${APP}.json`)));
+const A = JSON.parse(fs.readFileSync(path.join(dir, `walk-after-${engine}${sfx}-${APP}.json`)));
 const keys = ['stored', 'edited', 'loaded', 'aboutTyped', 'teamPasted', 'descPasted', 'aboutReloaded', 'titleEdited', 'absEdited', 'readerLinks'];
 for (const step of Object.keys(B.steps)) {
     const b = B.steps[step], a = A.steps[step] || {};

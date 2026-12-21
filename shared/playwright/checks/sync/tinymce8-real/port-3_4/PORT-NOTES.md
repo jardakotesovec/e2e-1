@@ -1,7 +1,7 @@
 # TinyMCE 8.12.0 on stable-3_4_0 (OJS): prototype port, notes
 
 
-> **Changed after the live walk (2026-12-21), on top of these notes; `port-src.diff` carries both:**
+> **Changed after the live walk (2026-12-21), on top of these notes; `port-src.diff` carries them all:**
 > - `FieldRichTextarea.vue`: `model-events="change keyup undo redo"` on `<editor>`. With tinymce-vue 3.2.8's
 >   default (`change input undo redo`) the value is emitted on `input` while TinyMCE 7/8 still holds a
 >   transient no-break space; TinyMCE swaps it for a space a moment later, the wrapper's value watcher sees
@@ -11,8 +11,19 @@
 >   paragraphs into a title leaves the pasted text there) is kept and joined without a separator, as the
 >   5.10 field stored it. Before, the function returned the HTML unchanged, the title kept its `<div>` and
 >   the publication save answered 400.
+> - `table_use_colgroups: false` in `FieldRichTextarea.vue`'s init and `SiteHandler.js`'s defaults (the
+>   maintainer's ruling, 2026-12-21): column widths stay on the cells, as 5.10 and 4.9 wrote them. 6+
+>   defaults to a `<colgroup>`.
+> - pkp-lib#13933's `BeforeSetContent` normalisation removed, as 3.5 and main carry none (the maintainer's
+>   ruling, 2026-12-21): `SiteHandler.js`'s handler, and in the Vue field `normalizeContent`,
+>   `normalizeIncomingContent`, the `setup` wrapper that ran it, FieldRichText's `init.setup(editor)` call and
+>   FieldPreparedContent's `insert()` call to it. #13933's `GetContent` part (DOMParser, tags back as text
+>   nodes) stays, as on 3.5 and main. The rows below that say the normalisation is kept are superseded.
+> - The port is now based on pkp's `stable-3_4_0` tips with pkp-lib#14066 merged (ojs `e39c06da51`, omp
+>   `a94dd5103`, ops `b7d6efdfce`, pkp-lib `c0bff44f51`, ui-library `a82664be`, tinymce `5072395`); OMP and OPS
+>   carry the same package and `vue.config.js` change and their own rebuilt `js/pkp.min.js`.
 > - The lockfiles and `js/pkp.min.js` are not in `port-src.diff`: `npm install` and `tools/minify.sh`
->   regenerate them (the walk used the full diff kept in the slot's `.reports/tmce8/3_4/after3-ojs.diff`).
+>   regenerate them (the walk used the full diff kept in the slot's `.reports/tmce8/3_4/after4-ojs.diff`, after3 before the table option).
 
 Prototype for live testing, 2026-12-21. Nothing was committed or pushed.
 Scratch tree: `/tmp/tmce8-s2/port34/ojs`. It holds local clones of `checkouts/stable-3_4_0/ojs` (`56a16de500`), lib/pkp `c0bff44f51`, lib/ui-library `ab1cff85` and plugins/generic/tinymce `5072395`, with `before-ojs.diff` applied and the port on top.

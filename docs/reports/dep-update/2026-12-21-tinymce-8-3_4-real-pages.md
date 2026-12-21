@@ -95,10 +95,30 @@ and `PORT-NOTES.md` beside it, which walks the inventory rows. In short:
   deactivate and multilingual guards, toolbar buttons added before init,
   `tinymce.get(id)` in the Cypress commands.
 - Kept from 3.4: the Vue field's link conversion, per-editor legacy options
-  (not 3.5's shared object), pkp-lib#13933's normalisation, the PHP plugin
+  (not 3.5's shared object), the PHP plugin
   strings (normalised in the Vue field, so textEditorExtras' `.=` works), and
   Word/Google Docs paste cleanup through 5.10.9's Word filter as a PKP
   editor plugin (`pkpPasteFromWord`, LGPL-2.1 header kept).
+- Table column widths stay on the cells: `table_use_colgroups: false` in the
+  Vue field and the legacy defaults (the maintainer's ruling, 2026-12-21).
+  No PKP code or plugin ever set a table option; TinyMCE 6 changed the
+  default from `false` (5.10.9 `plugins/table/plugin.js:5178`) to `true`
+  (7.9.3 and 8.12.0 `models/dom/model.js`), and 3.5 and main took it unasked.
+  4.9 on 3.3 writes per-cell widths too.
+- The legacy toolbar carry-over is not kept (the maintainer's ruling,
+  2026-12-21). On 3.3 and 3.4 an AJAX form loaded after a form whose last
+  editor is `rich="extended"` stores the extended toolbar as its default
+  (`Handler.js` `settings.defaultToolbar = settings.toolbar`), so its plain
+  editors show lists and superscript/subscript. Main removed this on purpose
+  (pkp-lib#12937, `7ed17a6074`); the port's per-editor options do the same.
+  Seen on 3.4 only in quickSubmit's contributor modal (no 3.4 core template
+  is extended); on 3.3 the submission abstract is extended, so the
+  contributor modal's Bio, Competing Interests and Mailing Address there
+  lose those buttons too (inferred, not walked).
+- pkp-lib#13933's `BeforeSetContent` normalisation removed in both editor
+  kinds, as 3.5 and main carry none (the maintainer's ruling, 2026-12-21; a
+  security check of the port follows). Its `GetContent` part stays, as on
+  3.5 and main.
 - The two fixes above. OMP and OPS need the same diff plus their own
   `js/pkp.min.js`; not walked.
 
@@ -116,12 +136,47 @@ strings: textEditorExtras (appends `code`, `image`, `table`), dataverse
 The port's string normalisation covers the first two; partnerLogos depends
 on 3.3's Insert Content rebuild.
 
+The gallery releases that use an editor were then walked before and after
+on the 3.4 OJS dataset fleet (harness.md "The plugin sandbox": a listed
+release runs outside the sandbox; the walk refuses every non-local host):
+pkp's textEditorExtras v1_0_1-1, quickSubmit v1_0_7-3, browseBySection,
+sword, authorRequirements, openid and the bundled Static Pages, and the
+third-party dataverse v3.4.8.12, customQuestions v1.1.0.1, plumAnalytics
+v1.5.0-0, material v3_0_5-1 and ammoniteTheme 3.4.3.0 (on healthSciences).
+**None breaks**: every editor loads with the plugin's options and saves,
+and the stored HTML differs only as in the core walk, plus 8's empty
+paragraph after an inserted table. Two visible differences: quickSubmit's
+contributor modal shows the plain toolbar where 3.4 leaked the extended
+one (ruled above), and 8's table picker and dialogs are larger. Found on
+the way, not TinyMCE: customQuestions' migration fails on PostgreSQL (an
+index named like the table's primary key), and authorRequirements' and
+openid's 3.4 templates name the working-languages field `userLocales[]`
+where 3.4 reads `locales`. Script `walk34-plugins.js`.
+
+## The final port, on pkp's tips (2026-12-21)
+
+The pull requests' state: pkp's `stable-3_4_0` tips with pkp-lib#14066
+merged, `table_use_colgroups: false`, #13933's normalisation removed,
+applied to OJS, OMP and OPS (each with its own rebuilt `js/pkp.min.js`).
+
+- OJS, the 12 features in Chromium: all pass; the stored HTML as above.
+- textEditorExtras (P1): the table's widths are on the cells again,
+  byte-identical to 3.4; 8's empty paragraph after the table stays.
+- OMP and OPS, Chromium, before and after: masthead (Vue, links, Word and
+  Google Docs paste), email template with Insert Content, announcement,
+  profile bio (legacy). All pass; stored HTML differs only by the `&nbsp;`
+  and Google Docs points and, in an OPS email template, `<br>` for `<br />`.
+- Lint (ui-library's ESLint/Prettier on the four components), JSLint and
+  the Closure check: clean. Each app's minify step reproduces its committed
+  `js/pkp.min.js` from the unchanged sources byte for byte.
+
 ## Not done yet
 
 - The security read (which workarounds 8 makes unnecessary; `sandbox_iframes`,
   `convert_unsafe_embeds`, the paste hook's place) waits for the `sec-report`
-  agent's model (usage limit until 2026-12-25 12:00 UTC); the port keeps
-  pkp-lib#13933's normalisation until then.
+  agent's model (usage limit until 2026-12-25 12:00 UTC). The PRs drop
+  pkp-lib#13933's normalisation before it (the maintainer's ruling), and
+  the check reads the port as it is in them.
 - 3.3 (the `modern` theme, the Vue field's prepared-content button, the
   word counter rewrite).
 - The `menubar` change above, OMP and OPS, image upload itself, right to
