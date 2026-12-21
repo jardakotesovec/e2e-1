@@ -105,7 +105,7 @@ page, outside the window, and nothing under the box: <sup>f</sup>
 | Same window: box "Reviewers required to complete item" | no | Off by default. On, the reviewer cannot submit the review with the item unanswered (Rule 15) |
 | Same window: box "Included in message to author" | no | On by default. Off, the item and its answer are left out of what the author gets to read (Rule 15) |
 | Same window: "Item type" | yes | A list: "Choose item type" (preselected, the empty choice), "Single word text box", "Single line text box", "Extended text box", "Checkboxes (you can choose one or more)", "Radio buttons (you can only choose one)", "Drop-down box". Saved with "Choose item type" still selected, the window is refused |
-| Same window: "Response Options" list with an "Add Item" link (no column heading) | no | Each row is one answer the reviewer can pick, per form language. "Add Item" is offered whatever the type, even before one is chosen: it adds an editable row at the bottom, one text box at a time, and fixes the previous row. Changing "Item type" shows no warning and the rows stay listed. Saved with a choice type, the item keeps its rows, except rows added before a save refused for an empty "Item": the next save stores none of them ⚠ [A17](#a17). Saved with a text type, the rows are dropped ⚠ [A5](#a5). A choice type saved with no row at all is accepted [A16](#a16) (Rule 14). Each row carries a red "×" at its right: pressing it removes the row at once, with no question, and "Save" stores the rows left (what editors then read of the reviewers' answers: Rule 14b) |
+| Same window: "Response Options" list with an "Add Item" link (no column heading) | no | Each row is one answer the reviewer can pick, per form language. "Add Item" is offered whatever the type, even before one is chosen: it adds an editable row at the bottom, one text box at a time, and fixes the previous row. Changing "Item type" shows no warning and the rows stay listed. Saved with a choice type, the item keeps its rows, except rows added before a save refused for an empty "Item": the next save stores none of them ⚠ [A17](#a17). Saved with a text type, the rows are dropped ⚠ [A5](#a5). A choice type saved with no row at all is accepted [A16](#a16) (Rule 14). Each row carries a red "×" at its right: pressing it fades the row out, with no question, and the row is gone from the list about half a second later; "Save" then stores the rows left (what editors then read of the reviewers' answers: Rule 14b). "Save" pressed before the row has gone still stores a row added or retyped in the same window ⚠ [A23](#a23) |
 
 **"Reviewer Recommendations" tab {OJS}.** A table titled "Reviewer
 Recommendations" with the button "Add Recommendation", the columns
@@ -383,13 +383,17 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
     box", and "Extended text box" a box of four lines. Changing a choice
     item to a text type raises no warning, and "Save" then deletes its
     "Response Options" ⚠ [A5](#a5). <sup>f</sup>
-    - 14a. **Leaving a new item unsaved.** An item window left by its
-      "Close" after "Item type" was changed raises the same browser
-      question as the form's window (Rule 13a); going on closes it.
-      "Cancel" closes it with no question, whatever was typed or chosen.
+    - 14a. **Leaving an item window unsaved.** A new item's window left
+      by its "Close" after "Item type" was changed raises the same
+      browser question as the form's window (Rule 13a); going on closes
+      it. An item's "Edit" window left by "Close" after one of its saved
+      "Response Options" rows was removed with the red "×" asks the
+      same. "Cancel" closes either window with no question, whatever was
+      typed, chosen or removed.
       Text typed into "Item" alone does not count as a change: "Close"
       then asks nothing either ⚠ [A20](#a20). In every case nothing is
-      saved, and "Form Items" lists no new item.
+      saved: "Form Items" lists no new item, and the edited item reopens
+      with the removed row.
     - 14b. **A deleted row and the answers.** The reviewer picks from the
       rows an item has left. On a "Radio buttons" or "Checkboxes" item
       that lost one row, not its last, the editor reads other answers than
@@ -716,7 +720,9 @@ recipe are in the footnote. <sup>s0</sup>
      (the item window, headed "Edit"), press "Add Item", type "Maybe" into
      the new row and fix it with Enter: "Response Options" lists "Yes",
      "No" and "Maybe". Press the red "×" at the right of "Maybe": the row
-     is gone at once, with no question. Press "Save": the window closes
+     fades out and is gone, with no question. Once the row has gone,
+     press "Save" (pressed while the row still shows, it keeps "Maybe"
+     [A23](#a23)): the window closes
      with "Your changes have been saved.". Open the row's "Edit" again:
      "Response Options" lists "Yes" and "No" only; press "Cancel": the
      window closes (Fields "Review Forms"; Rule 14).
@@ -1022,6 +1028,10 @@ Left out of the scenarios above, by reason:
     answered on the rows after it, read in the editor's "Review Details"
     as the reviewer picked them, and "Modify Review" saving the review;
     waits for the fix [incidental 2026-12-18]
+  - an item's "Edit" window after a saved "Response Options" row's red
+    "×": its "Close" asking "The data on this form has changed. Do you
+    wish to continue without saving?", its "Cancel" asking nothing, and
+    the item reopening with the row either way (Rule 14a) [incidental 2026-12-21]
 - **Rarely met**:
   - ordering the forms and a form's items with "Order", "Done" and "Cancel
     ordering", and the editors' "Review Form" lists following the order
@@ -1107,6 +1117,9 @@ Left out of the scenarios above, by reason:
   - A22 (a radio or checkbox item that lost a row read wrongly to the
     editor in "Review Details", "Modify Review" and "View changes", and
     "Modify Review" refusing the review or saving another row; Rule 14b)
+  - A23 (a removed "Response Options" row added or retyped in the same
+    window kept by a "Save" pressed while the row fades out; Fields
+    "Review Forms")
   - OMP3 (the "Internal Review Guidelines" toolbar without quote and list
     buttons; Fields)
 - **No seed**:
@@ -1163,6 +1176,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A21](#a21) | Saving, copying or (de)activating a review form after another manager added one breaks the "Review Forms" list | 🐞 | low · crash: script | issues (claude), 2026-12-07 — re-verified |
 | [A22](#a22) | Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted | 🐞 | high | issues (claude), 2026-12-21 — re-verified |
+| [A23](#a23) | A removed answer option is kept when "Save" is pressed before its row has faded out | 🐞 | minor | — |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
 | [A4](#a4) | A reload on a "Review" side tab lands on "Submission" › "Disable Submissions", although the address names the side tab and a pressed "Submission" side tab survives a reload | ❓ | minor | — |
@@ -1471,6 +1485,19 @@ The deletion is the red "×" on an option in the review form's item
 window, offered with no warning. A "Drop-down box" question that lost
 an option reads right.
 Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-18; issue report walk, 2026-12-21. <sup>f-a22</sup>
+
+<a id="a23"></a>
+**A23 — A removed answer option is kept when "Save" is pressed before its row has faded out** · 🐞 · minor.
+A journal or press manager removes a "Response Options" row in an
+item's window with its red "×" and presses "Save" while the row is
+still fading out, within about half a second. When the option was added
+in the same window, it is saved; when it was saved before and retyped
+in the same window, it is saved with the new text. The window closes
+with "Your changes have been saved.", and the item reopens with the
+option listed. An option saved before and left as it was is removed
+whatever the timing, and a "Save" pressed after the row has gone
+stores the rows left.
+Since: 2012-11-26 (fourteen years) · Basis: probe, 2026-12-21. <sup>f-a23</sup>
 
 ### OMP
 
@@ -1942,6 +1969,22 @@ with no `confirm()`, "Save" stored the rest under their old keys
 row leaves `{"0":"Alpha","2":"Gamma","3":"Delta"}`), and the item
 reopened with the rows left; "Copy" stored the copy's options with the
 same keys. No response of 500 or more and no page error.
+Live-probed 2026-12-21 (Fields "Response Options", Rule 14a, A23;
+OJS `main` two runs, OMP `main` four, scratch contexts with an inactive
+form of "Radio buttons" items each holding "Yes" and "No";
+`shared/playwright/checks/U29/I1221/i1221.js`): the red "×" runs
+the grid's `deleteElement()` (`GridHandler.js`), a jQuery
+`fadeOut(500)`, the row staying in the page as `tr.gridRowDeleted`
+until the fade ends; it left the page
+504–748 ms after the click, with no dialog. In an item's "Edit"
+window, "No" removed by its "×" then the window's "Close" raised one
+`confirm()` "The data on this form has changed. Do you wish to continue
+without saving?" (OMP r3, r4; OJS r1, r2; accepted, the window
+closed), and "Cancel" none (all six runs); the item reopened with
+"Yes" and "No" both times. `deleteItemHandler_` triggers `formChange`
+only for a row with a `rowId`, a saved one; the "×" on a row added in
+the same window was not driven with "Close". No response of 400 or
+more and no page error.
 
 <a id="fn-g"></a>
 **g** — OJS only. `ojs pages/management/SettingsHandler::
@@ -2220,7 +2263,9 @@ dialog, accepted to go on. The "A removed option" step: footnote f,
 2026-12-18 (the listbuilder's red "×" removed the row with no
 `confirm()`, and the item reopened with the rows left); the row removed
 is the last one, on an item no review has answered, so nothing there
-touches A22.
+touches A22. "Save" is pressed once the row has gone (no
+`tr.gridRowDeleted` left): pressed while the row fades, it keeps an
+added row (footnote f-a23, 2026-12-21).
 
 <a id="fn-s7"></a>
 **s7** — Scenario 7: `reviewForms: [{title: 'Method check', elements: […]}]`
@@ -2779,7 +2824,40 @@ showed Delta and the "Decline Submission" email quoted "I1218 Q1 radio
 Delta". The reviewer's own step 3, the author's "Read Review" and the
 decline email read every reviewer's own answers right. No response of
 500 or more and no page error.
+Live-probed 2026-12-21 (footnote f-a23): a saved option's "×" reached
+the save as a deletion whatever the timing of "Save", and a retyped
+option the race kept stayed in its place ("Nope" second, as "No"
+was), so the race leaves no gap of its own; the reach above is
+unchanged.
 Issue report: [pkp-e2e#1212](https://github.com/pkp/e2e/issues/1212) ([docs/issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md](../issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md)).
+
+<a id="fn-f-a23"></a>
+**f-a23** — Footnote f: the listbuilder's `save()`
+(`ListbuilderHandler.js`) posts `deletions` (the row IDs the "×"
+collected) and `changes` (every `.gridRow` whose `isModified` is 1),
+and a row the "×" removed stays a `.gridRow` until the grid's
+`fadeOut(500)` ends. `ListbuilderHandler::unpack()` applies the
+deletions first and the changes after, so a fading row added in the
+window is inserted and a fading saved row retyped in it is deleted and
+written back with its new text. The fade came with lib/pkp 8f42c17a3c
+(2012-11-26); the save collecting every modified row with the
+listbuilder's rewrite a81a82cbdd (2011-04-13); the same JavaScript is on
+`stable-3_5_0` (read in the code, not driven). Live-probed 2026-12-21
+(OJS `main` two runs, OMP `main` four, scratch contexts, a throwaway
+manager and an inactive form of eleven "Radio buttons" items with
+"Yes" and "No"; `shared/playwright/checks/U29/I1221/i1221.js`):
+"Save" pressed alone 34–66 ms after the "×" (row opacity 0.99–1.0),
+291–319 ms after (opacity 0.39–0.45) and 1.1 s after (the row gone).
+"Maybe" added and removed: "Yes", "No", "Maybe" stored at the two
+early presses (posted under `changes` as
+`newRowId[possibleResponse][en]`), "Yes", "No" at the late one;
+"No" retyped "Nope" and removed: "Yes", "Nope" at the early presses
+(`deletions: " 2"` with a `changes` entry for row 2), "Yes" at the
+late one; "No" untouched and removed: "Yes" at every timing. Every
+save answered `status: true` with "Your changes have been saved." and
+closed the window; the reopened item, the item after a page reload and
+`review_form_element_settings.possibleResponses` agreed in every case.
+No dialog, no response of 400 or more and no page error.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Footnote b (`hasCustomizableReviewerRecommendation()`); the
