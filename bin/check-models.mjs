@@ -2,8 +2,8 @@
 // check-models.mjs — the RUNBOOK step 10 model gate: did every agent of this
 // Claude Code session run on the session's own model, with no safety-classifier
 // stop? Three exceptions are allowed (RUNBOOK "Model discipline"): an agent whose
-// definition pins a model (.claude/agents/sec-report.md and lib-judge.md, both on
-// Mythos 5.2) runs on that model, in a session on any model; the security
+// definition pins a model (.claude/agents/: sec-report.md on Opus 5.6, sec-challenge.md
+// and lib-judge.md on Mythos 5.2) runs on that model, in a session on any model; the security
 // verification probe may be stopped, or finished on another model, without
 // holding up the feature; and an agent described "(narrow rerun)", "(Sonnet
 // fallback)" or "(Fable fallback)", the narrow rerun of a piece a false-positive
@@ -41,9 +41,9 @@ const FALLBACK = /\((?:narrow rerun|sonnet fallback|fable fallback)\)\s*$/i;
 const DOWNGRADED = /\(downgraded finish\)\s*$/i;
 // The agent types whose definition (.claude/agents/<type>.md) pins a model: every security
 // judgment and live check (pkp-e2e-sec security_policy.md "Who judges"; the verification probe
-// is one, still known by its description when it is stopped), and the third read of the pkp-lib
+// is one, still known by its description when it is stopped), its second check, and the third read of the pkp-lib
 // session (LIB-TRIAGE.md "The two reads").
-const PINNED = { 'sec-report': 'claude-mythos-5-2', 'lib-judge': 'claude-mythos-5-2' };
+const PINNED = { 'sec-report': 'claude-opus-5-6', 'sec-challenge': 'claude-mythos-5-2', 'lib-judge': 'claude-mythos-5-2' };
 
 function scan(jsonl) {
     const models = new Map();

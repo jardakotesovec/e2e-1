@@ -174,8 +174,8 @@ applied to OJS, OMP and OPS (each with its own rebuilt `js/pkp.min.js`).
 ## Not done yet
 
 - The security read (which workarounds 8 makes unnecessary; `sandbox_iframes`,
-  `convert_unsafe_embeds`, the paste hook's place) waits for the `sec-report`
-  agent's model (usage limit until 2026-12-25 12:00 UTC). The PRs drop
+  `convert_unsafe_embeds`, the paste hook's place) is owed by the
+  `sec-report` agent and can run now. The PRs drop
   pkp-lib#13933's normalisation before it (the maintainer's ruling), and
   the check reads the port as it is in them.
 - 3.3 (the `modern` theme, the Vue field's prepared-content button, the

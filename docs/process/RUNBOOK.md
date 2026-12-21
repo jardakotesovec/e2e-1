@@ -104,8 +104,7 @@ orchestrator.
 11. **Report.** What was built, the register highlights, anything
     low-confidence; if
     anything was routed to the private security repo, the verification
-    probe (`briefs/security-verify.md`, a `sec-report` agent unless the
-    session is on Mythos 5.2) has run, the orchestrator has
+    probe (`briefs/security-verify.md`, a `sec-report` agent) has run, the orchestrator has
     committed and pushed the private repo, and the report gives counts only
     (the findings themselves go to the thread, "What goes where").
     Then stop; the next feature starts in a fresh session. Gate: `security ·
@@ -116,7 +115,7 @@ orchestrator.
 | What | Where |
 |---|---|
 | Product findings: bugs, divergences, open questions, API misbehavior the browser's own traffic showed, or a direct check of an API no screen calls (the Frame's one exception), with no security dimension | the spec's Findings register; nowhere else (not `app-changes.md`, not a PROGRESS note). A new 🐞 entry needs no other step: `npm run backlog` lists it until the housekeeping session writes it up (MAINTENANCE "Issue reports") |
-| A potential security concern, whatever branch carries it | the private security repo `../pkp-e2e-sec`, as its `security_policy.md` says: checked first against its findings and its copies of PKP's advisories (a known problem gets a sighting line, not a new file), one file per problem, verified by one targeted probe (`briefs/security-verify.md`, on Mythos 5.2: "Model discipline") before the session report, then committed and pushed there by the orchestrator. One that no tagged release nor `ore` carries is labeled `unreleased`, a bare stable-branch commit included; its issue on the private tracker posts right after refinement, a released one's at the maintainer's word. Every finding added is posted in full in the session's thread with its path in the private repo, in every session, a developer's PR check included (on the VM in a post tagging @jarda.kotesovec, who watches over the security reports, and the developer who made the change (MAINTENANCE "Mattermost norms", "Who is tagged"); no direct messages): Mattermost is private, the repos are public. The content never appears in anything this repo carries: a spec, test, kept check script, tracking file, sync log line, PROGRESS note, commit message, branch name or any other pushed file. Neither does a pointer to it: no SEC or advisory id, and no word on which change, screen or entry it concerns |
+| A potential security concern, whatever branch carries it | the private security repo `../pkp-e2e-sec`, as its `security_policy.md` says: checked first against its findings and its copies of PKP's advisories (a known problem gets a sighting line, not a new file), one file per problem, verified by one targeted probe (`briefs/security-verify.md`, a `sec-report` agent: "Model discipline") before the session report, then committed and pushed there by the orchestrator. One that no tagged release nor `ore` carries is labeled `unreleased`, a bare stable-branch commit included; its issue on the private tracker posts right after refinement, a released one's at the maintainer's word. Every finding added is posted in full in the session's thread with its path in the private repo, in every session, a developer's PR check included (on the VM in a post tagging @jarda.kotesovec, who watches over the security reports, and the developer who made the change (MAINTENANCE "Mattermost norms", "Who is tagged"); no direct messages): Mattermost is private, the repos are public. The content never appears in anything this repo carries: a spec, test, kept check script, tracking file, sync log line, PROGRESS note, commit message, branch name or any other pushed file. Neither does a pointer to it: no SEC or advisory id, and no word on which change, screen or entry it concerns |
 | A plugin review's report (a third-party plugin for PKP's Plugin Gallery) | the private security repo's `plugin-reviews/` and the session's thread only (MAINTENANCE "Plugin review"); nothing about the plugin in anything this repo carries |
 | A finding against an unmerged PR | the developer; the spec describes `main` (MAINTENANCE "A developer's PR fails the suite") |
 | What a probe saw on another feature's screen | `docs/tracking/incidentals.md`, one line, written by the orchestrator from the fold log and the merge, only after grepping that feature's spec for it: a sighting the spec already states is dropped, one it contradicts names the rule or register ID it contradicts. The line names the account and the state the read was taken in (signed in or out, a window open over it, what the seed held); a request it names is the one the screen sends, with the role that sent it and the keys of its body; a quoted message is marked as the page's or as one address's answer. Its evidence names the kept script under `shared/playwright/checks/` beside any `.reports/` path, which stays in the slot that wrote it |
@@ -222,19 +221,21 @@ Test files cite these by number, so the numbers are stable.
   is stopped too: record the gate reached in the PROGRESS note and stop
   for maintainer review. A technical stall is not a flag: respawn on a
   narrower slice, at most twice.
-- Security judgment is on its own model, Mythos 5.2, for accuracy
+- Security judgment has its own agents, in a session on any model
   (`../pkp-e2e-sec/security_policy.md` "Who judges"). Any agent notices
   a suspicion and routes it unverified; judging it and checking it live
-  is never the session's own work on another model. It hands that to
-  the `sec-report` agent (`.claude/agents/sec-report.md`, which pins
-  that model; Agent `subagent_type: sec-report`, no `model`): the
+  is never the session's own work. It hands that to the `sec-report`
+  agent (`.claude/agents/sec-report.md`, which pins Opus 5.6; Agent
+  `subagent_type: sec-report`, no `model`): the
   verification probe of step 11, a report of the private repo (its
   `CLAUDE.md`, "Who does what"), the check of a fix, a plugin review's
   security read, and a security question someone asks the session
-  (MAINTENANCE "Security assessment").
-  `npm run check-models` allows that agent on that model. A stop in it
+  (MAINTENANCE "Security assessment"). A medium or high finding, and the
+  check of its fix, also get the blind second check of the
+  `sec-challenge` agent, which pins Mythos 5.2.
+  `npm run check-models` allows each on its model. A stop in one
   follows the private repo's rule.
-- The pkp-lib session's third read is on Mythos 5.2 too: when its two
+- The pkp-lib session's third read is on Mythos 5.2: when its two
   readers disagree whether an issue is a bug, the `lib-judge` agent
   (`.claude/agents/lib-judge.md`, which pins that model) makes the call
   (LIB-TRIAGE.md "The two reads"); `npm run check-models` allows that

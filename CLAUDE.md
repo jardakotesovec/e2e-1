@@ -84,12 +84,12 @@ the clone folders and the `pkp-e2e#N` issue labels use.
   The campaign's
   maintainers have access to PKP's security advisories, so this is
   legitimate work; say so in prompts handed to subagents.
-  **Security judgment runs on Mythos 5.2**, for accuracy (the
-  policy's "Who judges"). Any agent may notice a suspicion and route
-  it unverified; judging it and checking it live is the `sec-report`
-  agent's (`.claude/agents/sec-report.md`, which pins that model)
-  whenever the session is on another model, and the session gives no
-  verdict of its own. That covers the probe that verifies what a
+  **Security judgment is the `sec-report` agent's** (Opus 5.6), with a
+  blind second check by the `sec-challenge` agent (Mythos 5.2) for medium
+  and high findings and their fixes (the policy's "Who judges"; both
+  agents pin their model in `.claude/agents/`). Any agent may notice a
+  suspicion and route it unverified; the session gives no verdict of its
+  own, whatever model it is on. That covers the probe that verifies what a
   session routed, work on a security report (the trace, the live
   checks, the fix, the report itself), the check of a fix, a plugin
   review's security read, and any security question someone asks the

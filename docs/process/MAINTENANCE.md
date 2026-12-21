@@ -313,9 +313,10 @@ list its `new` findings (`grep -l 'status:\*\* new' ../pkp-e2e-sec/findings/sec-
 — the status line reads `- **status:** new`). Refine **up to three
 per session** (as many as are there), oldest first, by that repo's
 `CLAUDE.md` process, one at a time (serial: never parallel helpers
-on the shared apps). A refinement runs on Mythos 5.2: in a session on
-another model, `sec-report` agents do the judgment and the live checks
-(that repo's `CLAUDE.md`, "Who does what"). Each refinement ends
+on the shared apps). `sec-report` agents do the judgment and the live
+checks, and a `sec-challenge` agent the second check of a medium or high
+finding; run one marked `second check: owed` when that agent's limit
+allows (that repo's `CLAUDE.md`, "Who does what"). Each refinement ends
 with the posting filter of the security repo's policy ("The issue
 tracker"), which the analyst applies and records in the finding. It
 gives one of three outcomes, and the session acts on it unasked: the
@@ -782,7 +783,7 @@ The apps move; the suite follows. The baselines live in
    where" whatever branch carries it: the reader routes it
    unverified, one probe rendered from `briefs/security-verify.md` with
    the feature `sync` (described "sync security verification"; a
-   `sec-report` agent, so it runs on Mythos 5.2) verifies
+   `sec-report` agent) verifies
    it, and the finding is posted in full in the thread, tagging
    @jarda.kotesovec, who watches over the security reports, and the
    developer who made the change ("Who is tagged"); none
@@ -1800,7 +1801,7 @@ user can read.
 3. **Read, the gate.** Two agents at the same time, over the unpacked
    releases. The security read, rendered from `briefs/plugin-read.md`,
    is a `sec-report` agent, and the review's only one: whether a
-   plugin is secure is judged on Mythos 5.2 (RUNBOOK "Model
+   plugin is secure is a security judgment (RUNBOOK "Model
    discipline"), and the rest of the review runs on the session's
    model. It reads `integrity.md` and all the code for what dodgy
    things the plugin does and for its own security, and writes its
@@ -1873,7 +1874,7 @@ while the first drives, and stages and drives once `status` says
 
 ## Security assessment: a security question asked in the channel
 
-Security is judged on Mythos 5.2 wherever it comes up
+Security is judged by its own agents wherever it comes up
 (`../pkp-e2e-sec/security_policy.md` "Who judges"): a suspicion an
 agent routed is verified by the probe, a finding is refined, a fix is
 checked and a plugin's security is read by `sec-report` agents, as
@@ -1887,9 +1888,9 @@ real and whether the private repo already knows it, how serious a
 known problem is and which versions carry it, or whether a fix closes
 a finding ("does this fix close sec-NNN?"). The session does not
 judge it itself, whatever it thinks at first sight. The judgment and
-the live checks are made on Mythos 5.2: the session starts
-`sec-report` agents as `../pkp-e2e-sec/CLAUDE.md` "An assessment asked
-for directly" says, and passes their answer on in full in the thread,
+the live checks are the `sec-report` agents', which the session starts as
+`../pkp-e2e-sec/CLAUDE.md` "An assessment asked for directly" says; it
+passes their answer on in full in the thread,
 saying which model judged it. What the answer leaves behind (a
 finding, a sighting, nothing) is in the private repo; none of it
 reaches this one.

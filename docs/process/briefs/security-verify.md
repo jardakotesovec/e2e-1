@@ -9,7 +9,7 @@
 {{date}}           today's date, YYYY-MM-DD
 {{vm_or_local}}    "on the VM" or "on the maintainer's machine"; either way the probe sends no Mattermost message (the orchestrator tags the maintainers in the thread)
 {{frame}}          docs/process/briefs/frame.md, pasted verbatim
-Dispatch with the description "U<nn> security verification": bin/check-models.mjs knows the probe by it. In a session on another model than Mythos 5.2, dispatch it as a `sec-report` agent (Agent `subagent_type: sec-report`, no `model`): the probe judges and verifies, and that is done on Mythos 5.2 (the policy's "Who judges").
+Dispatch with the description "U<nn> security verification": bin/check-models.mjs knows the probe by it. Dispatch it as a `sec-report` agent (Agent `subagent_type: sec-report`, no `model`): the probe judges and verifies, which is that agent's (the policy's "Who judges").
 -->
 {{frame}}
 
