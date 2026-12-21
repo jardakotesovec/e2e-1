@@ -110,9 +110,13 @@ function menuRow(page, id) {
         const ed = window.tinymce.get(id);
         const c = ed && ed.editorContainer;
         const bar = c && c.querySelector('.tox-menubar, .mce-menubar');
-        if (!bar) return {present: false};
+        if (!bar) return {present: false, promotion: !!(c && c.querySelector('.tox-promotion'))};
         const items = [...bar.querySelectorAll('.tox-mbtn, .mce-menubtn')].map((e) => e.textContent.trim()).filter(Boolean);
-        return {present: true, visible: !!(bar.offsetWidth || bar.offsetHeight), items};
+        const promo = c.querySelector('.tox-promotion');
+        // The rows above the edit area (8: .tox-editor-header's children) and their heights
+        const header = c.querySelector('.tox-editor-header');
+        const rows = header ? [...header.children].map((e) => `${e.className.split(' ')[0]}:${e.offsetHeight}`) : null;
+        return {present: true, visible: !!(bar.offsetWidth || bar.offsetHeight), items, promotion: !!(promo && (promo.offsetWidth || promo.offsetHeight)), rows};
     }, id);
 }
 
