@@ -1,0 +1,23 @@
+--- a/lib/pkp/classes/orcid/PKPOrcidWork.php
++++ b/lib/pkp/classes/orcid/PKPOrcidWork.php
+@@ -265,12 +265,15 @@
+                 ]
+             ];
+ 
+-            collect($author->getContributorRoleIdentifiers())
++            // ORCID's work schema holds one contributor-role per contributor:
++            // prefer Author, as the Crossref export does, else the first mapped role.
++            $roles = collect($author->getContributorRoleIdentifiers())
+                 ->map(fn (string $identifier) => self::getContributorRolesOrcid($identifier))
+-                ->filter()
+-                ->each(function (string $role) use (&$contributor) {
+-                    $contributor['contributor-attributes'][] = ['contributor-role' => $role];
+-                });
++                ->filter();
++            $role = $roles->contains('AUTHOR') ? 'AUTHOR' : $roles->first();
++            if ($role) {
++                $contributor['contributor-attributes']['contributor-role'] = $role;
++            }
+ 
+             if ($author->getOrcid()) {
+                 $orcid = basename(parse_url($author->getOrcid(), PHP_URL_PATH));
