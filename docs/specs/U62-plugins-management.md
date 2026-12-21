@@ -321,6 +321,29 @@ description and, when given, the installation instructions.
     version, then stops with a PHP fatal error, before the installation
     step ⚠ [A17](#a17). <sup>y</sup>
 
+18c. **An upgrade step that uses the installation step.** A step of
+    the new version's upgrade file may use code of the plugin's
+    installation step. When it uses something the new release added
+    there, the upgrade fails with a PHP error (Rule 20): the
+    installation step is still the version being replaced (Rule 18,
+    [A14](#a14)), which lacks it.
+    - From a row's "Upgrade" this happens whether the plugin is ticked
+      or not.
+    - From the Plugin Gallery's "Upgrade" (Rule 26) it happens only
+      when the plugin is ticked in the journal whose settings the
+      gallery is opened from (on Site Settings, on the site's list,
+      read from the code). Unticked there, the gallery's upgrade goes
+      through, "Successfully upgraded to version {version}", and runs
+      the new release's installation step, so the database change it
+      adds is made. The notice and the version shown are those of A14's
+      case too, so a tester tells the two apart by the table the new
+      release's step adds, read as the footnote says. <sup>x</sup>
+
+    After such a failure the gallery still offers "Upgrade", since the
+    replaced version is still recorded (Rule 20). Pressing it again
+    succeeds with "Successfully upgraded to version {version}" and runs
+    the new release's steps. <sup>f-a14</sup>
+
 19. **Upgrade refused.** Each of these shows its notice and leaves the
     plugin as it was: another category's plugin "The uploaded plugin
     does not fit the category of the upgraded plugin."; another plugin
@@ -329,11 +352,24 @@ description and, when given, the installation instructions.
     plugin."; the same or an older version "Plugin already installed,
     and is newer than the version available in the gallery."
     ⚠ [A3](#a3). <sup>m</sup> <sup>td15</sup>
-20. **A failed upgrade.** When a newer version is accepted but its own
-    installation step fails, the notice reads "Upgrade failed.
-    {error}", and the plugin's old files are gone as well as the new
-    ones: its row leaves every journal's list and the site's at once
-    ⚠ [A5](#a5). <sup>m</sup>
+20. **A failed upgrade.** When a newer version is accepted but a step
+    of its upgrade fails and reports the failure, the notice reads
+    "Upgrade failed. {error}", and the plugin's old files are gone as
+    well as the new ones: its row leaves every journal's list and the
+    site's at once ⚠ [A5](#a5). <sup>m</sup>
+
+    When the step fails with a PHP error instead (a call to something
+    the plugin's code does not have, as in Rule 18c), the application
+    fails on the server and no notice shows ⚠ [A23](#a23):
+    - in "Upgrade Plugin" the spinner stays beside "Cancel" and "Save"
+      stays greyed out;
+    - in the Plugin Gallery the window "Are you sure you wish to
+      upgrade this plugin?" stays open with its spinner.
+
+    The plugin's files are gone all the same, and the installation
+    still records the replaced version. Its row stays listed until the
+    page is reloaded, then leaves every list. <sup>m</sup>
+    <sup>f-a23</sup>
 21. <a id="delete-plugin"></a> **"Delete".** A row's "Delete" opens a
     window headed "Delete", reading "Are you sure you wish to delete
     this plugin from the system?", with "OK" and "Cancel". "OK" removes
@@ -425,14 +461,16 @@ description and, when given, the installation instructions.
     checksum, installs it for the whole installation, and reloads the
     page on the "Plugins" tab with the notice "Successfully installed
     version {version}" or "Successfully upgraded to version {version}",
-    or with the reason it failed. From a journal's list or the Settings
+    or with the reason it failed (a step that fails with a PHP error
+    leaves the window open instead, Rule 20). From a journal's list or the Settings
     Wizard the page that reloads is that journal's Settings › Website;
     from the site's list, Site Settings. <sup>p</sup>
 
 ## Side effects
 
 - Every step of this spec answers with a notice to the person who took
-  it, at the top right (Rules 8, 9, 16–21, 26); none sends an email,
+  it, at the top right (Rules 8, 9, 16–21, 26), save an upgrade whose
+  step fails with a PHP error (Rule 20); none sends an email,
   adds a Tasks entry or writes a submission's activity log. <sup>r</sup>
 - Uploading, upgrading, installing from the gallery and deleting change
   the whole installation: every journal's list and the site's show the
@@ -825,14 +863,16 @@ Left out of the scenarios above, by reason:
     `docs/issues/U62-A1-plugin-gallery-offline-stays-loading.md`): "Plugin Gallery" on an installation that cannot reach PKP's site shows an empty list, with no server error [report 2026-10-02]
   - the guard for A5 (issue report
     `docs/issues/U62-A5-failed-upgrade-removes-plugin.md`): a row's "Upgrade" whose upgrade step fails leaves that row ticked, with the old version's description after a reload [report 2026-10-02]
-  - the guard for A14: an upgrade through a row's "Upgrade" whose new release makes its own installation step create one more table (Rule 18) leaves that table in the database [incidental 2026-11-23]
+  - the guard for A14: an upgrade through a row's "Upgrade" whose new release makes its own installation step create one more table (Rule 18) leaves that table in the database, read by hand <sup>x</sup> [incidental 2026-11-23]
   - the guard for A16: after a row's "Upgrade" of a journal's theme with a ".less" style (Rule 18a), the journal's public pages show the new styles at their next load, with no "Delete Template Cache" or "Save"; waits for the fix [incidental 2026-11-30]
   - the guard for A17: the command-line tool on "Dublin Core 1.1 metadata" ends without an error (Rule 18b); waits for the fix [incidental 2026-11-30]
-  - the guard for A18: on an installation upgraded from 3.4, opening a public page writes no "Acron" error to the server's log (Rule 21); waits for the fix [incidental 2026-12-07]
+  - the guard for A18: on an installation upgraded from 3.4, opening a public page writes no "Acron" error to the server's log, read where the footnote says (Rule 21) <sup>x</sup>; waits for the fix [incidental 2026-12-07]
   - the guard for A19: a gallery list in which one plugin's release has no release notes still lists every plugin (Rule 23); waits for the fix [incidental 2026-12-07]
   - the guard for A20: a gallery plugin whose maintainer has no email address opens its details, the maintainer's name as plain text (Rule 25a); waits for the fix [other 2026-12-08]
   - the guard for A21: a gallery plugin named with "&" opens a details window headed with its name as the list shows it (Fields); waits for the fix [incidental 2026-12-14]
   - the guard for A22: with the built-in task runner on, deleting a theme that ships its own translations writes no error to the server's log (Rule 21; Settings bullet 5); waits for the fix [incidental 2026-12-14]
+  - the guard for A23: a row's "Upgrade" whose upgrade step fails with a PHP error closes "Upgrade Plugin" with the notice "Upgrade failed. {error}" (Rule 20); waits for the fix [incidental 2026-12-21]
+  - the Plugin Gallery's "Upgrade" of a plugin unticked in the journal the gallery is opened from: "Successfully upgraded to version {version}", and the table the new release's installation step adds is in the database, read by hand (Rule 18c) <sup>x</sup>; waits for a gallery the test installs can download from (No seed) [incidental 2026-12-21]
 - **Rarely met**:
   - the Plugin Gallery's statuses for an installed plugin: "Up to
     date", "Can be upgraded" and "Newer than available version" in
@@ -861,7 +901,9 @@ Left out of the scenarios above, by reason:
   - A4 ("Delete" on the rows whose box cannot be pressed and on the
     theme in use, which leaves the journal with no theme chosen;
     Rule 21)
-  - A5 (a failed upgrade removing the plugin; Rule 20)
+  - A5 (a failed upgrade removing the plugin; the newer release
+    uploaded afterwards skipping its installation step; the log
+    errors meanwhile; Rule 20)
   - A6 and A9 (a Site Administrator with no manager-level role in the
     journal, whose ticks are refused with an alert, a raw code except
     on a press; Actors row 3)
@@ -878,7 +920,7 @@ Left out of the scenarios above, by reason:
   - A13 (a theme's failed installation: the notice's raw markup and
     database details, and the same package refused again; Rule 16)
   - A14 (an upgrade that runs the replaced version's installation step,
-    so the new release's database change is not made; Rule 18)
+    so the new release's database change is not made; Rules 18, 18c)
   - A15 (the replaced version's description on the row right after an
     upgrade; Rule 18; Side effects bullet 2)
   - A16 (an upgraded theme's public pages keeping the replaced
@@ -887,7 +929,9 @@ Left out of the scenarios above, by reason:
   - A17 (the command-line tool stopping with a PHP fatal error on
     plugins that ship with the applications; Rule 18b)
   - A18 (an installation upgraded from 3.4 logging an error on every
-    page for a plugin this version no longer ships; Rule 21)
+    page for a plugin this version no longer ships, and on a journal
+    two more at the routine tasks, one of them after an upgrade from
+    3.5 as well; Rule 21)
   - A19 (one gallery entry with no release notes leaving the whole
     gallery on "Loading"; Rule 23)
   - A20 (a gallery plugin whose maintainer has no email address
@@ -897,6 +941,9 @@ Left out of the scenarios above, by reason:
   - A22 (a theme with its own translations deleted while the routine
     tasks run, failing a task with errors in the server's log; Rule 21;
     Settings bullet 5)
+  - A23 (an upgrade step failing with a PHP error: no notice, the
+    window left spinning, the plugin removed; the gallery's second
+    "Upgrade" then succeeding; Rules 18c, 20)
 - **No seed**:
   - installing or upgrading from the Plugin Gallery, since the test
     installs cannot download a package from PKP's site (Actors row 10;
@@ -954,6 +1001,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A20](#a20) | A gallery plugin whose maintainer has no email address opens an "Error" window instead of its details | 🐞 | low · crash: server | — |
 | [A21](#a21) | A gallery plugin named with "&" heads its details window with `&amp;` | 🐞 | low | — |
 | [A22](#a22) | Deleting a theme with its own translations, as the routine tasks run, fails a task with errors in the server's log | 🐞 | low | — |
+| [A23](#a23) | An upgrade whose step fails with a PHP error leaves its window spinning with no notice, though the plugin is already gone | 🐞 | user-visible · crash: server | — |
 | [A4](#a4) | "Delete" is offered on plugins nobody can switch off, and on the theme in use | ❓ | minor | — |
 | [A6](#a6) | A Site Administrator with no manager role in a journal cannot switch its plugins | ❓ | minor | — |
 | [A8](#a8) | The theme a journal uses can be switched off | ❓ | user-visible · crash: server | — |
@@ -1028,13 +1076,28 @@ upgrade step fails (a database change that does not fit the install),
 the notice says "Upgrade failed." but does not say that the plugin is
 gone. The old version's files are deleted along with the new ones, and
 the plugin leaves every journal's plugin list at once and stops working
-everywhere.
+everywhere. A step that fails with a PHP error removes the plugin the
+same way, with no notice at all ([A23](#a23)).
 The installation still records the old version as installed and
 enabled. Uploading that same old version through "Upload A New Plugin"
-brings the plugin back, but only if the administrator still has its
-package. Until then, each request to the site writes an error to the
-server's log.
+brings the plugin back, for an administrator who still has its
+package. Uploading the newer release instead also reports
+"Successfully installed version {version}" and records it. But when
+the plugin was ticked in the journal where the upload is made and the
+package holds no "index.php" file (many current plugins ship without
+one),
+the release's installation step does not run, so what it adds to the
+database is missing; unticked there, or with an "index.php", the step
+runs. The row then shows the new version in both cases; only the table
+the release's step adds tells them apart, a by-hand read the footnote
+gives. <sup>x</sup>
+Until the plugin is back, each page of a journal where it was ticked
+writes a PHP warning and an error naming the plugin's folder to the
+server's log (where it is read: the footnote). Pages of other journals
+and the site's own pages do not, and nothing is logged when it was
+unticked everywhere. <sup>x</sup>
 Basis: probe, 2026-10-02. <sup>f-a5</sup>
+Report: refresh owed — the fold of 2026-12-21 (OJS, OMP, OPS `main`, two runs each) narrowed "each request to the site writes an error" to the pages of a journal where the plugin is switched on; added that uploading the newer release after the failure reports success but skips its installation step when the plugin was switched on in that journal and the package has no `index.php` (a way round the report's Impact does not name; `PluginRegistry::instantiatePlugin()`'s fallback to `index.php`), and that a step failing with a PHP error removes the plugin with no notice (A23; `PluginHelper::upgradePlugin()`'s catch rethrows it, `PluginGalleryGridHandler::installPlugin()` catches only `Exception`) (2026-12-21)
 
 <a id="a6"></a>
 **A6 — Without a manager role, the Site Administrator cannot switch a journal's plugins** · ❓ · minor.
@@ -1199,11 +1262,15 @@ Basis: probe, 2026-11-05. <sup>f-a13</sup>
 **A14 — Plugins: "Upgrade" runs the replaced version's installation step, so the database change a new release adds is not made** · 🐞 · medium.
 A plugin can carry an installation step of its own that sets up its
 tables in the database. A Site Administrator upgrades such a plugin
-with its row's "Upgrade" (or the Plugin Gallery's "Upgrade"), and the
+with its row's "Upgrade" (or the Plugin Gallery's "Upgrade", when the
+plugin is ticked in the journal the gallery is opened from), and the
 new release adds a database change to that step, such as one more
 table. The upgrade runs the step as the version being replaced wrote
 it, so the change is not made, and the notice still reads
-"Successfully upgraded to version 1.0.1.0".
+"Successfully upgraded to version 1.0.1.0". An upgrade step of the new
+release that uses what the release added to that step fails instead,
+with a PHP error: no notice shows and the plugin is removed
+([A23](#a23), [A5](#a5)).
 
 Nothing on screen shows it, and the new release then runs on a
 database without its change until another plugin is installed.
@@ -1214,6 +1281,7 @@ run its database steps. PKP's own PN plugin works this way, with its
 data repairs inside its installation step. The next PN release that
 adds a repair would be the first PN upgrade to skip one.
 Since: 2020-05-12 (pkp/pkp-lib#2493) · Basis: probe + walk, 2026-11-23. <sup>f-a14</sup>
+Report: refresh owed — the fold of 2026-12-21 (OJS, OMP, OPS `main`, two runs each) walked the Plugin Gallery's "Upgrade" the report's Reach reads in the code: with the plugin switched on in that journal it runs the replaced class (loaded by `Dispatcher`), switched off the new one (first loaded by `Installer::__construct()`), and a second gallery "Upgrade" after a failure runs the new release; and added that an upgrade step calling what the new release adds to the installation step fails with a PHP error, no notice and the plugin removed (A23, A5), from a row's "Upgrade" whether ticked or not (`PluginRequiredPolicy` › `PluginRegistry::loadCategory()`, `Plugin::register()`; `PluginGalleryGridHandler::installPlugin()`) (2026-12-21)
 
 <a id="a15"></a>
 **A15 — Plugins: right after "Successfully upgraded", the row still shows the replaced version's description** · ❓ · minor.
@@ -1273,14 +1341,24 @@ as installed and switched on, though this version no longer ships its
 files. Every request then writes a PHP warning and an error with its
 trace to the server's log, saying the plugin's files could not be
 opened: a public page opened signed out as much as a back-office page.
-Expected: the upgrade stops loading a plugin whose files it took away,
-and the log stays clean. Every page still opens as usual, and nothing
-on screen names "Acron" (no "Plugins" list, no "View System
-Information" row), so only a server administrator reading the log
-meets it, where the repeated lines can bury real errors. On a journal
-two more 3.4 plugins this version no longer ships are logged the same
-way. Seen on a journal, a press and a preprint server.
-Since: 2026-01-06 (pkp/pkp-lib#11583) · Basis: probe, 2026-12-14. <sup>f-a18</sup>
+Expected: the upgrade stops loading a plugin whose files it took away
+or whose name it changed, and the log stays clean. Every page still
+opens as usual, and nothing on screen names "Acron" (no "Plugins"
+list, no "View System Information" row), so only a server
+administrator reading the log meets it, where the repeated lines can
+bury real errors. Seen on a journal, a press and a preprint server.
+On a journal two more plugins are logged the same way in the
+server's log (where it is read: the footnote <sup>x</sup>), but only
+when the routine tasks run (with the built-in task runner, at most
+once a minute, at the end of a page load; Settings bullet 5): 3.4's
+"resolver" gateway, which this version no longer ships, and the
+"COUNTER Reports" plugin under its old name, "counterReport", which
+this version ships as "counter" while the old record stays counted
+beside the new one. A journal upgraded from 3.5 keeps no
+"Acron" and no "resolver": its one leftover is that old
+"counterReport" record, again beside "counter", and it is logged only
+when the routine tasks run, not on every page.
+Since: 2026-01-06 (pkp/pkp-lib#11583) · Basis: probe, 2026-12-21. <sup>f-a18</sup>
 
 <a id="a19"></a>
 **A19 — One gallery entry with no release notes leaves the whole "Plugin Gallery" on "Loading"** · 🐞 · low · crash: server.
@@ -1344,6 +1422,23 @@ page load logs nothing; a deletion that does not run the tasks, and
 one of a theme without its own translations, log nothing. Only a
 server administrator reading the log meets it.
 Basis: probe, 2026-12-14. <sup>f-a22</sup>
+
+<a id="a23"></a>
+**A23 — An upgrade whose step fails with a PHP error leaves its window spinning with no notice, though the plugin is already gone** · 🐞 · user-visible · crash: server.
+A Site Administrator upgrades a plugin with its row's "Upgrade", or
+with the Plugin Gallery's "Upgrade", and a step of the upgrade fails
+with a PHP error rather than reporting a failure, such as a step that
+calls something the new release added to its installation step (Rule
+18c). The application fails on the server and no notice shows: in
+"Upgrade Plugin" the spinner stays beside "Cancel" with "Save" greyed
+out, and the gallery's window "Are you sure you wish to upgrade this
+plugin?" stays open with its spinner. Expected: the window closes
+with "Upgrade failed. {error}", as for a failure the step reports
+(Rule 20). Meanwhile the plugin's files are already gone, as in
+[A5](#a5), and its row stays listed until the page is reloaded, so
+nothing tells the administrator, left waiting on the spinner, that
+the plugin has stopped working.
+Basis: probe, 2026-12-21. <sup>f-a23</sup>
 
 ### OMP
 
@@ -1673,8 +1768,11 @@ archive whose entries are `version.xml`, the plugin's class file and
 available in the gallery."). Then `rmtree()` of
 `plugins/<category>/<plugin>`, `copyDir()` of the new folder, and the
 new `upgrade.xml` through `Upgrade::execute()`; on any `Throwable` the
-catch `rmtree()`s the destination again and rethrows
-(`manager.plugins.upgradeFailed` "Upgrade failed. {$errorString}").
+catch `rmtree()`s the destination again and rethrows. The notice
+`manager.plugins.upgradeFailed` "Upgrade failed. {$errorString}" comes
+only from `$installer->execute() || throw …`, a failure the installer
+reports; a PHP `Error` (A23) reaches no handler that turns it into a
+notice: f-a23.
 Success: `manager.plugins.upgradeSuccessful` "Successfully upgraded to
 version {$versionString}". The `enabled` setting is untouched.
 Live-probed 2026-09-27 (Rules 18–20; three apps): td15, td16, f-a5.
@@ -1689,7 +1787,8 @@ application's version (A11). Live-probed 2026-10-27 (Rule 18; OJS, OMP,
 OPS `main` and OJS stable-3_5_0): f-a11. The plugin's own install
 migration runs on the upgrade request as the replaced version's class,
 from the `upgrade.xml` `<migration>` node and from the
-`Installer::postInstall` hook's `Plugin::updateSchema()` (A14): f-a14.
+`Installer::postInstall` hook's `Plugin::updateSchema()` (A14): f-a14,
+which also covers Rule 18c.
 The row's text right after the upgrade: f-a15.
 
 <a id="fn-n"></a>
@@ -1905,10 +2004,23 @@ server log. The theme without one: the amber "Installation failed. DB:
 left. The PostgreSQL server's own log was not readable, so the markers
 stand for a database log. Kept script
 `shared/playwright/checks/U62/I05B/i05b.js` (with `pkg.js`, the
-package builder).
+package builder). Since every registered plugin's `updateSchema()` is
+on `Installer::postInstall`, each install or upgrade runs Static
+Pages' `StaticPagesSchemaMigration` again (no `hasTable()`), which
+fails `SQLSTATE[42P07]: Duplicate table … relation "static_pages" already exists`
+and sets the installer's error, which a later callback's `true` hides
+(f-a12); no screen shows it. Seen 2026-12-21 on OJS and OMP `main`
+(OPS ships no Static Pages), on "Upload A New Plugin" and on the
+Plugin Gallery's "Upgrade" requests, through a test plugin's own
+`postInstall` callback, which sees the error only when Static Pages'
+callback runs before it (the plugins' folder order on disk: 8 of 64
+install requests read); the database server's log was not readable on
+the test machine. Kept script `shared/playwright/checks/U62/I1221/i1221.js`
+(parts `upgrade`, `gallery`).
 
 <a id="fn-x"></a>
-**x** — Test packages and by-hand reads (Rules 16, 21; A12, A13). The
+**x** — Test packages and by-hand reads (Rules 16, 18c, 21; A5, A12,
+A13, A14, A18). The
 packages come from the kept builder
 `shared/playwright/checks/U62/I05B/pkg.js`:
 `build(outDir, {product, kind, fail, filter, displayName, markerFile})`
@@ -1939,11 +2051,29 @@ The reads, on the installation's database (PostgreSQL; on MySQL use
   `plugins/themes/<product>` in the application's directory on the
   server, there after an install, gone after a theme's failed install
   or a "Delete";
-- the steps that ran: the lines the upload added to `markerFile`.
+- the steps that ran: the lines the upload added to `markerFile`;
+- what a new release's installation step adds (Rule 18c; A5, A14):
+  the table or column the release's step creates, listed by a
+  database client. With the two-release package of f-a14 (kept
+  builder `shared/playwright/checks/U62/I1221/pkg.js`), 1.0.1.0's
+  step adds the table `<product>_n`:
+  `SELECT to_regclass('<product>_n');` gives its name when the new
+  release's step ran and nothing when it did not. The notice and the
+  version recorded (the row's version on "Installed Plugins", the
+  `versions` read above) are the same either way, so this read is
+  what tells the two apart;
+- the server's log (A5, A18, A22): on the test installs the PHP
+  server's output, `apps/<app>/playwright/.server-logs/server-<port>.log`
+  (a probe server's `server-<port>-probe.log`, a dataset fleet's
+  `server-<port>-ds<n>.log`; harness.md "Server output"); on a
+  production install, PHP's error log (the `error_log` setting, or the
+  web server's error log when it is unset). A plugin whose files are
+  gone is logged as `PHP Warning:  require(…/plugins/<category>/<name>/index.php): Failed to open stream`
+  followed by `Instantiation of the plugin <category>/<name> has failed`.
 
 Static Pages' tables are `static_pages` and `static_page_settings`; its
-step writes no marker, so its runs are read from the code alone
-(f-a12).
+step writes no marker, so its runs are read through another plugin's
+callback (fn-w) and from the code (f-a12).
 
 <a id="fn-y"></a>
 **y** — The command-line tool (Rule 18b).
@@ -2099,6 +2229,32 @@ folder `plugins/generic/<plugin>` gone while the versions table kept
 1.0.1.0 current. 1.0.0.0 through "Upload A New Plugin" then gave the
 downgrade notice; 1.0.1.0 gave "Successfully installed version
 1.0.1.0", ticked again where it had been ticked.
+Live-probed 2026-12-21 (A5, A23; OJS, OMP, OPS `main`, OJS
+`66a863333d`, lib/pkp `9ad78fb9db`, two runs each), as `admin` on a
+scratch journal, press or server, with f-a23's failing upgrade of
+scratch plugins A and D (ticked there), B (unticked) and E (ticked,
+its package with an `index.php`): after the failure `versions` kept
+1.0.0.0 `current=1` and the `enabled` setting. Signed out, the scratch
+context's home wrote 9 log lines naming the plugin, again 3–9, for A,
+D and E; publicknowledge's home and the site's index wrote none; for
+B every page wrote none. "Upload A New Plugin" with the replaced
+1.0.0.0 (D): "Successfully installed version 1.0.0.0", the row back
+and ticked, also after a reload. With 1.0.1.0: "Successfully
+installed version 1.0.1.0" and `versions` 1.0.1.0 `current=1` every
+time; for A no step of the plugin ran (no `up()`, no `postInstall`
+marker), its new table was not made and the save logged
+`require(…/index.php): Failed to open stream`; for B and E `up()`
+and `postInstall` ran and the table was made. The request's start
+tries the switched-on plugin's class while its files are gone,
+Composer's `ClassLoader` remembers the class as missing, so after the
+copy `PluginRegistry::instantiatePlugin()` falls back to the absent
+`index.php` and the plugin is not registered on
+`Installer::postInstall`. Control C: 1.0.0.0 uploaded, "Delete" ›
+"OK", 1.0.1.0 uploaded 3.5 s later: its steps ran and the table was
+made. A and B stayed or became ticked without trouble afterwards
+("The plugin "…" has been enabled."); what enabling does after a
+skipped step depends on the plugin's own code. Kept script
+`shared/playwright/checks/U62/I1221/i1221.js` (part `upgrade`).
 Issue report: [pkp-e2e#509](https://github.com/pkp/e2e/issues/509) ([docs/issues/U62-A5-failed-upgrade-removes-plugin.md](../issues/U62-A5-failed-upgrade-removes-plugin.md)).
 
 <a id="fn-f-a6"></a>
@@ -2242,14 +2398,14 @@ was not run on OMP). Static Pages:
 and `Schema::create('static_page_settings')` with no `hasTable()`
 check, and PKP's default dataset holds those tables with `staticPages
 1.2.0.0` current (OJS, OMP; OPS ships no Static Pages), so its step
-throws during every plugin installation; read from the code with the
-test plugins as the replica, not observed (no database log). The
+throws during every plugin installation; seen 2026-12-21 through a
+test plugin's callback (fn-w). The
 gallery's "Install": `PluginGalleryGridHandler::installPlugin()` calls
 the same `PluginHelper::installPlugin()` (read from the code; the
 gallery never loads on the test installs, A1). Upgrades fire
 `Installer::postInstall` too (`Upgrade` extends `Installer`), so the
-other plugins' re-runs during an upgrade are masked the same way; read
-from the code, not driven. A fix needs both halves: `installFilters()`
+other plugins' re-runs during an upgrade are masked the same way; seen
+2026-12-21 for Static Pages on the Plugin Gallery's "Upgrade" (fn-w). A fix needs both halves: `installFilters()`
 must keep a false `$result` (`$result = $result && …`, or set it only
 on a failure), and the callbacks must run only for the plugin being
 installed (or the bundled migrations must check for their tables
@@ -2288,8 +2444,8 @@ replaced version's class. The same `register()` on stable-3_5_0 and
 stable-3_4_0 (`Plugin.php`) and stable-3_3_0 (`Plugin.inc.php`), read
 from the code; the gallery's "Upgrade"
 (`PluginGalleryGridHandler::upgradePlugin()`) calls the same
-`PluginHelper::upgradePlugin()`, read from the code (the gallery never
-loads on the test installs, A1). It dates from the migrations-based
+`PluginHelper::upgradePlugin()` (through `installPlugin()`), walked
+2026-12-21 (below). It dates from the migrations-based
 plugin schema (lib/pkp `c7e640593a`, 2020-05-12, pkp/pkp-lib#2493,
 3.3.0); before it the install schema was an XML file read from disk at
 the time of the upgrade. Live-probed 2026-11-23 (Rule 18; OJS, OMP,
@@ -2314,6 +2470,37 @@ pkp/pkp-lib issue found by search (2026-11-23). Live-probed 2026-11-30
 upgrade, notice, two `up()` calls at 1.0.0.0, missing table and
 next-upload repair, and the same control (fn-y); the control's tool
 stops on a plugin whose `version.xml` names no class (A17).
+Rule 18c: which copy of the install migration an upgrade request
+loads. A row action loads its category from disk at the start
+(`PluginRequiredPolicy` › `PluginRegistry::loadCategory($category)`),
+so the replaced class is loaded whether the plugin is enabled or not;
+every request loads the context's enabled generic plugins
+(`Dispatcher::dispatch()` › `loadCategory('generic', true)`), so the
+gallery's request loads the replaced class only for a plugin enabled
+in the context it is sent from; `Installer::__construct()`'s
+`loadAllPlugins()`, after the copy, loads the new class only when
+nothing loaded the old one. Live-probed 2026-12-21 (Rules 18c, 20; OJS,
+OMP, OPS `main`, OJS `66a863333d`, lib/pkp `9ad78fb9db`, two runs
+each), as `admin` on a scratch journal, press or server, with a
+two-release package (kept builder
+`shared/playwright/checks/U62/I1221/pkg.js`): 1.0.1.0's `upgrade.xml`
+names one migration calling `(new <C>Migration())->extra()`, a method
+only 1.0.1.0's install migration has. Each class writes a marker line
+when it loads and when it runs. A row's "Upgrade" › "Save" of 1.0.1.0,
+for plugins ticked (A, D, E) and unticked (B) in the scratch context:
+the request loaded the install migration as 1.0.0.0, the upgrade
+migration threw `Error: Call to undefined method …::extra()`, and the
+save failed as A23 says. The gallery, staged on PKP's `main` dataset
+(a gallery list naming the 1.0.1.0 packages, served from the
+application's own server, put in the gallery's cache; the campaign's
+installs cannot download): G, ticked, was loaded by
+`Dispatcher::dispatch` as 1.0.0.0 and its "Upgrade" › "OK" failed the
+same way; H, unticked, was first loaded by `Installer::__construct`
+after the copy as 1.0.1.0, the notice read "Successfully upgraded to
+version 1.0.1.0" and its table `<product>_n` was made; G's second
+"Upgrade" › "OK" found no copy loaded, succeeded with the same notice
+and made the table. Kept script `shared/playwright/checks/U62/I1221/i1221.js`
+(parts `upgrade`, `gallery`).
 Issue report: [pkp-e2e#1108](https://github.com/pkp/e2e/issues/1108) ([docs/issues/U62-A14-plugin-upgrade-runs-replaced-install-step.md](../issues/U62-A14-plugin-upgrade-runs-replaced-install-step.md)).
 
 <a id="fn-f-a15"></a>
@@ -2426,8 +2613,29 @@ row `current=1` and the site's `enabled=1` kept, every page answering
 200 with 4–10 `require(…/plugins/generic/acron/index.php)` failures
 per page in the server log, no "Acron" row on Settings › Website ›
 "Plugins" and none in "View System Information"; the same fleet on
-PKP's `main` dataset, before the reload, logged none of it. The
-incidental sighting's 3.5 upgrade logged nothing like it.
+PKP's `main` dataset, before the reload, logged none of it.
+Live-probed 2026-12-21 (Rule 21; OJS, OMP, OPS `main`, OJS
+`66a863333d`, lib/pkp `9ad78fb9db`, two runs each; PKP's
+`stable-3_4_0` dataset, and on OJS also its `stable-3_5_0` dataset,
+each upgraded to `main` by the reset): acron as before, `current=1`
+and site `enabled 1`, every page 200 with 2–13 acron failures (43–110
+log lines per run), no row on Settings › Website › "Plugins", none
+named in "View System Information". On OJS the 3.4 upgrade also left
+`gateways|resolver` (enabled in journal 1), `reports|counterReport`
+beside `reports|counter` (on `main` `plugins/reports/counter/version.xml`
+names `<application>counter</application>`, on stable-3_5_0 and 3.4
+`counterReport`) and `generic|orcidProfile` with no `enabled` setting
+(also on OPS; never logged, since only enabled plugins are
+instantiated). `gateways/resolver` and `reports/counterReport` were
+logged once each, only on the first page after 62 s idle
+(`task_runner_interval` 60), the routine tasks' pass. The 3.5 upgrade
+left `counterReport` as the only stale row, `counter` and
+`counterReport` both `current=1`, logged once on the first page after
+the idle; the longer runs of the kept script
+`shared/playwright/checks/U64/I1/i1.js` logged 2 and 1 counterReport
+failures in 697 and 603 requests, each on the first request after an
+idle or the run's first. OMP and OPS kept acron only. Kept script
+`shared/playwright/checks/U62/I1221/i1221.js` (part `a18`).
 
 <a id="fn-f-a19"></a>
 **f-a19** — `PluginGalleryDAO::_handleRelease()` stores a release's
@@ -2530,6 +2738,33 @@ catcher was not read, so whether the task's error report
 was sent is not known. Kept scripts
 `shared/playwright/checks/U62/I1/i1.js` (part `delete`) and `theme.js`
 beside it.
+
+<a id="fn-f-a23"></a>
+**f-a23** — fn-m. `Installer::executeAction()` catches only
+`Exception` around a `<migration>`'s `up()`, so a PHP `Error` passes
+it, passes `PluginHelper::upgradePlugin()`'s `catch (Throwable)` (which
+removes the copied folder and rethrows), and is caught neither by
+`UploadPluginForm::execute()`'s `catch (Exception)` nor by
+`PluginGalleryGridHandler::installPlugin()`'s; the request answers 500
+with an empty body. The same `catch (Exception)` in `executeAction()`
+on stable-3_5_0 and stable-3_4_0, read from the code. Live-probed
+2026-12-21 (Rules 18c, 20; OJS, OMP, OPS `main`, OJS `66a863333d`,
+lib/pkp `9ad78fb9db`, two runs each; f-a14's package), as `admin` on a
+scratch journal, press or server: the row's "Upgrade" › "Save" of
+1.0.1.0 (POST `grid/settings/plugins/settings-plugin-grid/save-upload-plugin?function=upgrade`)
+answered 500 with an empty body, and the server log read
+`PHP Fatal error: Uncaught Error: Call to undefined method …Migration::extra()`;
+no notice and no dialog, the "Upgrade Plugin" window still open with
+one spinner and "Save" disabled, the folder gone, `versions` 1.0.0.0
+`current=1`, the row present at once and gone after a reload of the
+scratch list, the site's and publicknowledge's. The gallery's
+"Upgrade" › "OK" of a plugin ticked there (POST
+`grid/plugins/plugin-gallery-grid/upgrade-plugin`) answered 500, no
+notice, the confirmation window still open, the folder gone. A step
+that fails by throwing an `Exception` (f-a5's `abort`) gave "Upgrade
+failed. ##…##" the same day, the row gone at once. Kept scripts
+`shared/playwright/checks/U62/I1221/i1221.js` (parts `upgrade`,
+`gallery`) and `shared/playwright/checks/U62/I62/i62.js` (part `web`).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with
