@@ -5,7 +5,8 @@
 //
 //   PROBE_FEATURE=U16 PROBE_AGENT=ccK2 node bin/probe.js all shared/playwright/checks/U16/K2/k2.js
 //   PHASES=seed,tab,french,add,edit,edit2,visitor,slash,order,editorlevel,admin,del2,leave,delete
-//   (default: all; later phases read k2-state-<app>.json, so a phase can be re-run alone). A full run can
+//   (default: all; later phases read k2-state-<app>.json, so a phase can be re-run alone; RESEED=1 starts over,
+//   as on freshly reset databases, whose state file still names the last run's scratch contexts). A full run can
 //   outlast the Bash cap: run one app at a time, or a few phases at a time.
 //
 // Scratch contexts per app (tag prefix u16k2):
@@ -44,7 +45,7 @@ forEachApp(async (app) => {
     const isOJS = app.name === 'ojs';
     const isOMP = app.name === 'omp';
     const isOPS = app.name === 'ops';
-    const S = fs.existsSync(statePath(app)) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
+    const S = (!process.env.RESEED && fs.existsSync(statePath(app))) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
     const save = () => fs.writeFileSync(statePath(app), JSON.stringify(S, null, 1));
     const fact = (k, v) => { record('k2-facts', {[k]: v}, {merge: true}); log(`[${app.name} ${k}]`, JSON.stringify(v).slice(0, 4000)); };
 

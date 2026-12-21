@@ -5,7 +5,8 @@
 //
 //   PROBE_FEATURE=U16 PROBE_AGENT=ccK1 node bin/probe.js all shared/playwright/checks/U16/K1/k1.js
 //   PHASES=seed,access,tab,window,refusals,assign,delete,cover,place,wizard,autoassign,visitor,settings,leave,leave2,depth
-//   (default: all; later phases read k1-state-<app>.json, so a phase can be re-run alone). A full run can
+//   (default: all; later phases read k1-state-<app>.json, so a phase can be re-run alone; RESEED=1 starts over,
+//   as on freshly reset databases, whose state file still names the last run's scratch contexts). A full run can
 //   outlast the Bash cap: run one app at a time.
 //
 // Scratch contexts per app:
@@ -49,7 +50,7 @@ forEachApp(async (app) => {
     const isOJS = app.name === 'ojs';
     const isOMP = app.name === 'omp';
     const isOPS = app.name === 'ops';
-    const S = fs.existsSync(statePath(app)) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
+    const S = (!process.env.RESEED && fs.existsSync(statePath(app))) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
     const save = () => fs.writeFileSync(statePath(app), JSON.stringify(S, null, 1));
     const fact = (k, v) => { record('k1-facts', {[k]: v}, {merge: true}); log(`[${app.name} ${k}]`, JSON.stringify(v).slice(0, 3000)); };
     const fixture = (f) => path.join(REPO, 'apps', app.name, 'playwright/fixtures/files', f);

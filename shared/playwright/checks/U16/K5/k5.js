@@ -5,7 +5,8 @@
 //
 //   PROBE_FEATURE=U16 PROBE_AGENT=ccK5 node bin/probe.js <app|all> shared/playwright/checks/U16/K5/k5.js
 //   PHASES=seed,fresh,tree,many,omp,series,theme,controls (default: all; later phases read
-//   k5-state-<app>.json, so a phase can be re-run alone).
+//   k5-state-<app>.json, so a phase can be re-run alone; RESEED=1 starts over, as on freshly reset
+//   databases, whose state file still names the last run's scratch contexts).
 //
 // Scratch contexts per app (tag prefix u16k5):
 //   E  no category, a manager: the Plugins row and "Sidebar" box as a new context has them, enabled and
@@ -73,7 +74,7 @@ forEachApp(async (app) => {
     const isOJS = app.name === 'ojs';
     const isOMP = app.name === 'omp';
     const isOPS = app.name === 'ops';
-    const S = fs.existsSync(statePath(app)) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
+    const S = (!process.env.RESEED && fs.existsSync(statePath(app))) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
     const save = () => fs.writeFileSync(statePath(app), JSON.stringify(S, null, 1));
     const fact = (k, v) => { record('k5-facts', {[k]: v}, {merge: true}); log(`[${app.name} ${k}]`, JSON.stringify(v).slice(0, 2500)); };
     const catOp = isOPS ? 'preprints' : 'catalog';
