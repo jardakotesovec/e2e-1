@@ -663,10 +663,11 @@ test.describe('sections', () => {
         // section's page (Rule 16c).
         await sectionPage.expect404('critiques');
 
-        // "Archives" from the main menu (Rules 14, 14a).
+        // "Archives" from the main menu, with its trail (Rules 14, 14a, 14b).
         await archive.gotoHome();
         await archive.menuLink().click();
         await expect(archive.heading()).toHaveText(whole('Archives'), {timeout: T});
+        await expect(archive.trail()).toHaveText(/^\s*Home\s*\/\s*Archives\s*$/);
         await expectArchiveHeader();
         await expect(archive.itemTitles()).toHaveText(newestFirst);
 
@@ -715,5 +716,38 @@ test.describe('sections', () => {
         expect(response?.status()).toBe(200);
         await expect(sectionPage.heading()).toHaveText(whole('Reviews'));
         await sectionPage.expect404('reviews');
+
+        // A section's page over two pages, "Items per page" 2 (Rule 16a;
+        // Settings bullet 17).
+        const second = `${tag}x`;
+        await seedServer(opsApi, second, {
+            sections: [section('PRE', 'Preprints', 'preprints')],
+            itemsPerPage: 2,
+            users: [author(second)],
+        });
+        for (const [title, day] of [['Delta Study', '2024-03-01'], ['Epsilon Study', '2024-03-02'], ['Zeta Study', '2024-03-03']]) {
+            await opsApi.createSubmission({
+                tag: `${second}${title[0].toLowerCase()}`,
+                context: second,
+                submitter: `${second}au`,
+                title,
+                section: 'PRE',
+                submitted: true,
+                published: true,
+                datePublished: day,
+            });
+        }
+        const paged = new SectionPage(visitor, second);
+        response = await paged.goto('preprints');
+        expect(response?.status()).toBe(200);
+        await expect(paged.itemTitles()).toHaveText([/Zeta Study/, /Epsilon Study/]);
+        await expect(paged.pagination()).toHaveText(/^\s*1-2 of 3\s+Next\s*$/);
+        await paged.pageLink('Next').click();
+        await expect(visitor).toHaveURL(/\/preprints\/section\/preprints\/2$/);
+        await expect(paged.itemTitles()).toHaveText([/Delta Study/]);
+        await expect(paged.pagination()).toHaveText(/^\s*Previous\s+3-3 of 3\s*$/);
+
+        // A page past the last one (Rule 16a).
+        await paged.expect404('preprints/3');
     });
 });

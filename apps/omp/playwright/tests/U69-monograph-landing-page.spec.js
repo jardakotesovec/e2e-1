@@ -287,7 +287,7 @@ test.describe('Monograph landing page (U69)', () => {
     test("S1: A published book's page", async ({page, ompApi}, testInfo) => {
         const tag = makeTag('s1', testInfo);
         const press = await seedPress(ompApi, tag, {
-            series: [{path: 'monographs', title: 'Monographs'}],
+            series: [{path: 'monographs', title: 'Monographs', onlineIssn: '0378-5955', printIssn: '2049-3630'}],
             categories: [{path: 'history', title: 'History'}],
         });
         const shorelines = await seedBook(ompApi, press, 1, {
@@ -351,6 +351,8 @@ test.describe('Monograph landing page (U69)', () => {
         await expect(book.seriesLabel()).toHaveText(TEXT.series);
         await expect(book.seriesLink()).toHaveText('Monographs');
         await expect(book.seriesLink()).toHaveAttribute('href', endsWith(`/index.php/${tag}/catalog/series/monographs`));
+        await expect(book.seriesLabels()).toHaveText([TEXT.series, 'Online ISSN', 'Print ISSN']);
+        await expect(book.seriesValues()).toHaveText([/^\s*Monographs\s*$/, '0378-5955', '2049-3630']);
         await expect(book.categoriesLabel()).toHaveText(TEXT.categories);
         await expect(book.categoryLinks()).toHaveText(['History']);
         await expect(book.categoryLinks()).toHaveAttribute('href', endsWith(`/index.php/${tag}/catalog/category/history`));

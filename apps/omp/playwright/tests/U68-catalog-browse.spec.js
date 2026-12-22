@@ -19,8 +19,8 @@
  * - A3 🐞: a series' page is never read by its heading, trail or tab title,
  *   and no series' description, ISSN or "Order of monographs" is seeded.
  * - A5 ❓: every seeded series is active; the "Series:" line and the block
- *   are read as sets of names, never in an order (every seeded series is
- *   stored at order 0).
+ *   are read as sets of names (every seeded series is stored at order 0)
+ *   until S5's Press Manager keeps an order.
  * - A4, A6, A7, A9, A10, A11 🐞/❓ and A12 ❓: no test reaches those
  *   states (no series picture, no "Series position" order, no category
  *   page, no "catalog/results", no page past the last, no inactive
@@ -49,11 +49,13 @@
  *
  * Page objects: apps/omp/playwright/pages/CatalogPages.js (PublicCatalog),
  * shared/playwright/pages/NavigationChromePages.js (NavigationTab, the item
- * window), shared/playwright/pages/LoginPage.js.
+ * window), shared/playwright/pages/SectionsPages.js (the "Series" tab's
+ * "Order"), shared/playwright/pages/LoginPage.js.
  */
 const {test: base, expect} = require('../support/fixtures.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {NavigationTab} = require('../../../../shared/playwright/pages/NavigationChromePages.js');
+const {SectionsTab} = require('../../../../shared/playwright/pages/SectionsPages.js');
 const {PublicCatalog, trailText} = require('../pages/CatalogPages.js');
 
 const T = 30_000;
@@ -363,13 +365,14 @@ test.describe('Catalog browse', () => {
         await expect(titles).toHaveText(['Maple']);
     });
 
-    test('S5: Series links on the catalog page and in the "Browse" block', async ({ompApi, visitor}, testInfo) => {
+    test('S5: Series links on the catalog page and in the "Browse" block', async ({asUser, ompApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s5', testInfo);
         const second = `${tag}x`;
         const shown = {themeOptions: {showCatalogSeriesListing: true}, sidebar: ['browseblockplugin']};
         await seedPress(ompApi, tag, {
             ...shown,
+            users: [user(`${tag}au`, 'Ada', 'Author', ['author']), user(`${tag}mg`, 'Mona', 'Manager', ['manager'])],
             series: [
                 {path: 'history', title: 'History'},
                 {path: 'poetry', title: 'Poetry'},
@@ -440,6 +443,34 @@ test.describe('Catalog browse', () => {
         await reader.browseNewReleasesLink().click();
         await expect(visitor).toHaveURL(endsWith(`/${tag}/catalog/newReleases`));
         await expect(reader.pageHeading()).toHaveText('New Releases');
+
+        // An order kept with "Order" and "Done": both lists follow it. The
+        // seeded series carry no order of their own, so the rows are read
+        // before each drag (Rules 6, 12).
+        const manager = await (await asUser(`${tag}mg`)).newPage();
+        const tab = new SectionsTab(manager, tag, {tab: 'Series', addLabel: 'Add Series'});
+        const order = async (names) => {
+            await tab.startOrdering();
+            for (const [i, name] of names.entries()) {
+                // Top down, so every drag goes up: onto the row standing there.
+                const rows = (await tab.titleCells().allInnerTexts()).map((t) => t.trim());
+                if (rows[i] !== name) await tab.drag(name, rows[i]);
+            }
+            await expect(tab.titleCells()).toHaveText(names);
+            expect((await tab.done()).status()).toBe(200);
+        };
+        await tab.goto();
+        await expect(tab.titleCells()).toHaveCount(3);
+        await order(['Poetry', 'Drama', 'History']);
+        await reader.pressHeaderCatalog();
+        await expect(reader.seriesNavLinks()).toHaveText(['Poetry', 'History']);
+        await expect(reader.browseSeriesLinks()).toHaveText(['Poetry', 'Drama', 'History']);
+
+        // The order changed: both lists again (Rules 6, 12).
+        await order(['History', 'Poetry', 'Drama']);
+        await visitor.reload();
+        await expect(reader.seriesNavLinks()).toHaveText(['History', 'Poetry']);
+        await expect(reader.browseSeriesLinks()).toHaveText(['History', 'Poetry', 'Drama']);
 
         // One series with a book: no "Series:" line on the second press (Rule 6).
         const other = new PublicCatalog(visitor, second);

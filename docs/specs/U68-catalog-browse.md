@@ -526,13 +526,13 @@ catalog holds what earlier runs published. <sup>s</sup>
 
 5. **Series links on the catalog page and in the "Browse" block**
 
-   Given: a visitor signed out, on a scratch press with "Show Series"
-   ticked and the "Browse" block placed in the sidebar, whose series
-   "History" and "Poetry" each hold one published book and whose series
-   "Drama" holds none; and a second scratch press with "Show Series"
-   ticked and the "Browse" block placed with "New releases" and "Series"
-   unticked in its "Settings", whose one series "Essays" holds a
-   published book.
+   Given: a Press Manager, and a visitor signed out in a second browser,
+   on a scratch press with "Show Series" ticked and the "Browse" block
+   placed in the sidebar, whose series "History" and "Poetry" each hold
+   one published book and whose series "Drama" holds none; and a second
+   scratch press with "Show Series" ticked and the "Browse" block placed
+   with "New releases" and "Series" unticked in its "Settings", whose one
+   series "Essays" holds a published book.
 
    - **The "Series:" links**: the visitor presses "Catalog" in the
      header: the page shows "Series:" with the links "History" and
@@ -553,6 +553,17 @@ catalog holds what earlier runs published. <sup>s</sup>
      published yet.", with no "New Releases" list (Rule 7).
    - **The block's "New Releases"**: press the block's "New Releases":
      the page headed "New Releases" opens (Rules 1, 12).
+   - **An order kept**: Press Manager: open Settings › Press › "Series",
+     press "Order", drag the rows until they read "Poetry", "Drama",
+     "History" and press "Done". The visitor presses "Catalog": the
+     "Series:" links read "Poetry", then "History", and the links under
+     the block's "Series" read "Poetry", "Drama", "History" (Rules 6,
+     12).
+   - **The order changed**: Press Manager: press "Order", drag "History"
+     above "Poetry" and press "Done". The visitor reloads the page: the
+     "Series:" links read "History", then "Poetry", and the links under
+     the block's "Series" read "History", "Poetry", "Drama" (Rules 6,
+     12).
    - **One series with a book**: on the second press, the visitor
      presses "Catalog": no "Series:" line shows, only one series holding
      a published book (Rule 6).
@@ -1201,7 +1212,8 @@ Manager), its control on OMP `publicknowledge` signed out and as
 scratch press (two in scenario 5) through `POST scenarios/context` with
 throwaway `users[]` (password: the username twice): an `author` (the
 books' submitter) in scenarios 1 to 5, scenario 1's with `givenName`
-Nova and `familyName` Reed, and a `reader` in scenario 6. Press keys:
+Nova and `familyName` Reed, a `manager` (the Press Manager) in scenario
+5, and a `reader` in scenario 6. Press keys:
 scenario 1 `name: 'Harbour Press'`, `displayFeaturedBooks: true`,
 `displayNewReleases: true`; scenario 2 `name: 'Lantern Press'`;
 scenarios 2, 3 and 4 `itemsPerPage: 2`; scenario 4 `catalogSortOption:
@@ -1228,7 +1240,9 @@ Towns", then "River Histories", `featured: [{in: 'series', path:
 "Coastal Towns", "Old Mills" and "Harbour Walls" `newRelease: [{in:
 'series', path: 'history'}]`. Scenario 4: "Oak", then "Elm",
 `featured: [{in: 'catalog', position: n}]` with n = 1, 2, seeded in
-that order. Scenario 5: each book `series` its series' path. The
+that order. Scenario 5: each book `series` its series' path; the series
+are seeded with no order of their own (Sections, its Rule 2a), so the
+"Series:" and "Browse" bullets before "An order kept" name no order. The
 window is the browser's viewport: 1280 pixels wide where a scenario
 reads 1200 or wider, 800 where it names 800. The visitor is a browser
 with no session. The pages: the catalog `{press}/catalog` and

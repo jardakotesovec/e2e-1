@@ -421,6 +421,16 @@ class MonographLandingPage extends ArticleLandingPage {
         return this.sideColumn().locator('.item.series .sub_item .label').first();
     }
 
+    /** The headings under "Series", the series' own first ("Series", "Online ISSN", "Print ISSN"). */
+    seriesLabels() {
+        return this.sideColumn().locator('.item.series .sub_item .label');
+    }
+
+    /** What stands under each of them: the series' name, then the numbers. */
+    seriesValues() {
+        return this.sideColumn().locator('.item.series .sub_item .value');
+    }
+
     categoryLinks() {
         return this.sideColumn().locator('.item.categories a');
     }

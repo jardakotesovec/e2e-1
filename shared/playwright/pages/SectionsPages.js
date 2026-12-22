@@ -856,6 +856,11 @@ class ArchivePage extends BasePage {
         return this.page.locator('h1').first();
     }
 
+    /** The trail above the heading ("Home / Archives"). */
+    trail() {
+        return this.page.locator('nav.cmp_breadcrumbs');
+    }
+
     /** The archive header above the list. */
     archiveHeader() {
         return this.page.locator('.archiveHeader');
@@ -928,6 +933,16 @@ class SectionPage extends BasePage {
 
     itemTitles() {
         return this.items().locator('.title');
+    }
+
+    /** The page links under a list of more than one page ("Previous", "{from}-{to} of {total}", "Next"). */
+    pagination() {
+        return this.page.locator('.cmp_pagination');
+    }
+
+    /** "Previous" or "Next", by its text: the theme's icon glyph is part of the link's accessible name. */
+    pageLink(name) {
+        return this.pagination().locator('a', {hasText: name});
     }
 
     /** A bare "404 Not Found" answer for an address. */

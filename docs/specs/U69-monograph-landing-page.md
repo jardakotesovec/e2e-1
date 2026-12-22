@@ -827,7 +827,8 @@ tooling recipe are in the footnote. <sup>s</sup>
    Given: a visitor, on a scratch press, and its published Monograph
    "Shorelines", subtitle "Essays on the Coast", URL Path "shorelines",
    by Ada Quill and Lee Marsh, with an abstract, the keywords alpha and
-   beta gamma, a plain language summary, the series "Monographs", the
+   beta gamma, a plain language summary, the series "Monographs"
+   ("Online ISSN" 0378-5955, "Print ISSN" 2049-3630), the
    category "History", the date 2024-03-05, no chapter, no references,
    and three approved, available formats: "PDF" holding article.pdf on "Open
    Access", "Online" at the remote address https://example.org/shorelines,
@@ -854,8 +855,9 @@ tooling recipe are in the footnote. <sup>s</sup>
      and none for "Paperback", which holds no file; "Published" with
      "March 5, 2024"; "Versions" with "2024-03-05 (Version of Record
      1.0)" as plain text; "Series" with "Monographs", a link to the
-     series' page; "Categories" with "History", a link to the category's
-     page; a copyright line; and "Paperback"'s details. There is no "How
+     series' page, and under it "Online ISSN" with 0378-5955 and "Print
+     ISSN" with 2049-3630; "Categories" with "History", a link to the
+     category's page; a copyright line; and "Paperback"'s details. There is no "How
      to Cite", the "Citation Style Language" plugin being off on a new
      press (Fields, the book's page; Rules 8, 9, 11; Settings bullet 3).
    - **"Paperback"'s details**: the block is headed "Paperback", the
@@ -2039,8 +2041,9 @@ address in `chapters[].authors`. Formats seed through
 `publicationFormats[]` (approved and available, a file on "Open Access"
 unless `price` is given), chapters through `chapters[]`.
 Scenario 1: the press with `series: [{path: 'monographs', title:
-'Monographs'}]` and `categories: [{path: 'history', title: 'History'}]`;
-the book with `subtitle`, `abstract`, `keywords: ['alpha', 'beta gamma']`,
+'Monographs', onlineIssn: '0378-5955', printIssn: '2049-3630'}]` and
+`categories: [{path: 'history', title: 'History'}]`; the book with
+`subtitle`, `abstract`, `keywords: ['alpha', 'beta gamma']`,
 `plainLanguageSummary`, `series: 'monographs'`, `categories: ['history']`,
 `urlPath: 'shorelines'` and `publicationFormats: [{name: 'PDF', file:
 'article.pdf'}, {name: 'Online', urlRemote:

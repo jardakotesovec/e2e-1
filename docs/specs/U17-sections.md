@@ -873,13 +873,17 @@ are in the footnote. <sup>s</sup>
    (path "preprints") and "Reviews" (path "reviews"), the categories
    "Applied Science", which holds "Computer Science", and "Social
    Sciences", and the preprints "Alpha Study", "Beta Study" and "Gamma
-   Study", posted in "Preprints" on 1, 2 and 3 March 2024.
+   Study", posted in "Preprints" on 1, 2 and 3 March 2024; and a second
+   scratch preprint server whose "Items per page" is 2, with the
+   preprints "Delta Study", "Epsilon Study" and "Zeta Study", posted in
+   its section "Preprints" (path "preprints") on 1, 2 and 3 March 2024.
 
    - **"Archives"**: the visitor presses "Archives" in the main menu: the
-     page is headed "Archives"; above the list stand a search box and the
-     links "Applied Science" and "Social Sciences", with no link
-     "Computer Science"; the list shows "Gamma Study", "Beta Study" and
-     "Alpha Study", in that order (Rules 14, 14a).
+     page is headed "Archives", with the trail "Home / Archives"; above
+     the list stand a search box and the links "Applied Science" and
+     "Social Sciences", with no link "Computer Science"; the list shows
+     "Gamma Study", "Beta Study" and "Alpha Study", in that order (Rules
+     14, 14a, 14b).
    - **The home page**: the visitor opens the server's home page: the same
      search box and the links "Applied Science" and "Social Sciences"
      stand above "Latest preprints" (Rule 15).
@@ -905,6 +909,15 @@ are in the footnote. <sup>s</sup>
      headed "Reviews" opens; the address ending in
      "preprints/section/reviews" now answers "404 Not Found" (Rules 3,
      16c; Settings bullet 14).
+   - **A section's page over two pages**: the visitor opens the second
+     server's address followed by "preprints/section/preprints": the page
+     lists "Zeta Study", then "Epsilon Study", and the page links read
+     "1-2 of 3" and "Next". Press "Next": the page lists "Delta Study"
+     alone, and the page links read "Previous" and "3-3 of 3" (Rule 16a;
+     Settings bullet 17).
+   - **A page past the last one**: in the browser's address bar, change
+     the page number at the end of the address from 2 to 3 and open it:
+     it answers "404 Not Found" (Rule 16a).
    - **Control**: before the path was changed, the address ending in
      "preprints/section/critiques" answered "404 Not Found" (Rule 16c).
      A journal and a press have neither page. <sup>s</sup>
@@ -1038,17 +1051,6 @@ Left out of the scenarios above, by reason:
     of 25, as walked), paged with "Next" to the end: each preprint on
     exactly one page (Rule 14d, [OPS7](#ops7)): the guard the issue
     report proposes [incidental 2026-10-05]
-  - {OMP} the order kept with "Order" and "Done" read by a visitor in the
-    catalog page's "Series:" links and in the "Browse" block's "Series"
-    links (Rule 4c) [sweep 2026-12-22]
-  - {OMP} a series' "Online ISSN" and "Print ISSN" under "Series" on the
-    page of one of its books (Settings bullet 15) [sweep 2026-12-22]
-  - {OPS} the trail of "Archives", "Home / Archives" (Rule 14b)
-    [sweep 2026-12-22]
-  - {OPS} a section's page with more preprints than "Items per page": its
-    page links, its second page, and a page typed past the last one
-    answering "404 Not Found" (Rule 16a; Settings bullet 17)
-    [sweep 2026-12-22]
 - **Rarely met**:
   - {OJS} "Omit author names for section items from issues' table of
     contents." ticked, the issue's table of contents without the section's
@@ -1184,6 +1186,10 @@ Left out of the scenarios above, by reason:
     on the page, and the "Series:" and "Browse" links that lead there
     (Rules 10a, 10b; *[Catalog browse](U68-catalog-browse.md)*,
     scenarios 3 and 5)
+  - {OMP} the order kept with "Order" and "Done", read by a visitor in
+    the catalog page's "Series:" links and in the "Browse" block's
+    "Series" links (Rule 4c; *[Catalog browse](U68-catalog-browse.md)*,
+    scenario 5)
   - {OMP} an address no series has, as the old one is once the path is
     changed, opening the Catalog (Rule 10a; *[Catalog
     browse](U68-catalog-browse.md)*, scenario 3)
@@ -1193,6 +1199,9 @@ Left out of the scenarios above, by reason:
   - {OMP} a series' name as a link to its page on its books' pages (Rule
     10a; *[Monograph landing page](U69-monograph-landing-page.md)*,
     scenario 1)
+  - {OMP} a series' "Online ISSN" and "Print ISSN" under "Series" on the
+    page of one of its books (Settings bullet 15; *[Monograph landing
+    page](U69-monograph-landing-page.md)*, scenario 1)
   - {OMP} a series' "Path" holding "/", its address and its books'
     "Series" link opening another series' page or the Catalog (Rule 10c;
     *[Categories](U16-categories.md)*, its A8)
@@ -1758,7 +1767,7 @@ Live-probed 2026-12-22 (Rule 17c; A9 retired), OJS `main` (ojs `dee1cf2291`, lib
 
 <a id="fn-s"></a>
 **s** — Seeding for the scenarios. Every scenario runs on its own scratch
-context from `POST scenarios/context` (`docs/process/scenarios.md`), with
+context (two in scenario 6) from `POST scenarios/context` (`docs/process/scenarios.md`), with
 throwaway `users[]` (password: the username twice, `docs/process/users.md`):
 `manager` (the Journal Manager, Press Manager or Preprint Server Manager)
 everywhere, an `author` where a scenario names an Author or an article,
@@ -1798,7 +1807,11 @@ and `NOTE` "Notes" with none. Scenario 6 {OPS}: `PRE` "Preprints" (path
 'computer-science', title: 'Computer Science'}]}, {path:
 'social-sciences', title: 'Social Sciences'}]`; the three preprints in
 `PRE` with `published: true` and `datePublished` `2024-03-01`,
-`2024-03-02` and `2024-03-03`. Scenario 7 {OMP}: no series and no
+`2024-03-02` and `2024-03-03`; the second server with `itemsPerPage: 2`
+and `PRE` "Preprints" (path `preprints`), its three preprints ("Delta
+Study", "Epsilon Study", "Zeta Study") seeded the same way on the same
+three dates; page n of a section's page is `preprints/section/{path}/{n}`
+(note q). Scenario 7 {OMP}: no series and no
 `categories[]`; the visitor and the `author` read About › "Submissions"
 while "The Monographs" is the press's only series. The mail catcher is
 not read: nothing is emailed (Side effects). Live-probed 2026-09-25:
