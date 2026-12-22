@@ -108,9 +108,10 @@ Nothing on either page is required, and neither page has a form-level
    stage ("Version of Record" and "1.0"; see
    [Publish, schedule & versions](U49-publish-schedule-and-versions.md)),
    the abstract, keywords, license and funding, the issue once the version
-   is scheduled or published, and, when the version has references or data
-   citations, a reference list at the end with each reference and each
-   data citation (see [References](U42-citations-and-references.md)). An
+   is scheduled or published, the page numbers or the article number (Rule
+   2b), and, when the version has references or data citations, a
+   reference list at the end with each reference and each data citation
+   (see [References](U42-citations-and-references.md)). An
    abstract that contains a bulleted or numbered list carries it as a
    list. Formatting given with the editor's buttons (bold, italic, a
    link) is carried as markup; a tag typed as text, as in "write
@@ -130,6 +131,18 @@ Nothing on either page is required, and neither page has a form-level
      galley the XML has no body on a test install, since a PDF galley
      yields text only where the install has a PDF text extractor.
      <sup>j</sup> <sup>d8</sup> <sup>d9</sup>
+   - 2b. **Page numbers.** The XML gives the first page, the last page and
+     the page count (`<fpage>`, `<lpage>` and `<page-count>`) when "Pages"
+     on the version's "Publication Settings" holds one page or one range
+     typed with a hyphen: "99", "99-120", "99 - 120" or "pp. 99-120". A
+     range typed with an en dash, "99–120", gives none ⚠ [A29](#a29);
+     several ranges ("1-5, 8-10") or a number such as "e12" give none
+     either. With "Pages" empty, the version's "Article Number", on a
+     journal that uses one
+     ([Publication metadata](U40-publication-metadata.md)), stands in
+     their place (`<elocation-id>`). With anything in "Pages", the article
+     number is left out, even when "Pages" gives no page numbers.
+     <sup>d40</sup>
 3. **"Upload".** Choosing a file uploads it at once; a toast reads "Your
    file has been uploaded.", the file's content replaces the XML, the
    line under it becomes "Last Modification at {date} by {username}", and
@@ -463,6 +476,15 @@ Nothing on either page is required, and neither page has a form-level
    (see
    [Stage participants](U35-stage-participants.md), its Settings).
    <sup>c</sup> <sup>d31</sup>
+4. **"Submission Languages"** — Settings › Website › "Setup" ›
+   "Languages", the boxes under "Submissions"
+   ([→ Languages & locales](U57-languages-and-locales.md#submission-languages)).
+   Default: the journal's primary language alone.
+   - One language ticked: "Body text language:" offers that language
+     alone, and the version has one Body Text (Rule 14).
+   - Two or more: a button for each, a text of its own in each (Rules 14,
+     14a), and a galley of its own for each language exported (Rules 24,
+     24b). <sup>d37</sup> <sup>d41</sup>
 
 ## Cross-feature interactions
 
@@ -471,7 +493,8 @@ Nothing on either page is required, and neither page has a form-level
   list, and that the author view lists neither.
 - *[Publication metadata](U40-publication-metadata.md#edit-gate)*: the
   edit gate that decides who may change anything here, and the metadata
-  the generated XML is made from (Rules 1, 2).
+  the generated XML is made from, "Article Number" included (Rules 1, 2,
+  2b).
 - *[References](U42-citations-and-references.md)*: the references and
   data citations in the generated XML's reference list (Rule 2) and the
   "References" section of the Body Text editor (Rule 17).
@@ -485,8 +508,10 @@ Nothing on either page is required, and neither page has a form-level
   Information" opens (Rules 6, 20).
 - *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*:
   the "Send File to Text Editor" window (its Rule 16), "Create New
-  Version" (Rule 13 here), publishing (Rules 8, 10) and the header's
-  "Preview" (Rule 11).
+  Version" (Rule 13 here), publishing (Rules 8, 10), the header's
+  "Preview" (Rule 11) and "Pages" on "Publication Settings" (Rule 2b).
+- *[Languages & locales](U57-languages-and-locales.md#submission-languages)*:
+  the submission languages that "Body Text" offers (Rule 14).
 - *[Submission activity log & notes](U38-submission-activity-log-and-notes.md)*:
   the "History" lines of Side effects.
 - [Article landing page & reading](U13-article-landing-page-and-reading.md):
@@ -497,8 +522,8 @@ Nothing on either page is required, and neither page has a form-level
 
 ## Canonical scenarios
 
-Scenarios 2–6 and 10 run on the seeded journal with ready accounts,
-scenarios 1, 7, 8, 11 and 12 on a scratch journal with throwaway accounts,
+Scenarios 2, 3, 5, 6 and 10 run on the seeded journal with ready accounts,
+scenarios 1, 4, 7, 8, 11 and 12 on a scratch journal with throwaway accounts,
 and scenario 9 on the seeded press and preprint server. The accounts,
 passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v</sup>
 
@@ -701,7 +726,7 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
 
 4. **The published "JATS XML" link**
 
-   Given: Journal Manager and a signed-out visitor, on the seeded
+   Given: Journal Manager and a signed-out visitor, on a scratch
    journal, with a published scratch article, its version "Version of
    Record 1.0", that has a PDF galley "PDF", no uploaded JATS file and
    "Make available with publication" unticked.
@@ -827,7 +852,8 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
    Given: a Reader, signed out, on a scratch journal with "Users must be
    registered and log in to view open access content." ticked, with a
    published scratch article whose "Make available with publication" is
-   ticked.
+   ticked, and a second one like it on the seeded journal, where that
+   setting is unticked.
 
    - **Signed out**: open the article's page and press "JATS XML": the
      Login page opens (Settings bullet 2).
@@ -837,9 +863,9 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
    - **Signed in beforehand**: open the article's page again and press
      "JATS XML": the browser saves the file at once, with no Login page
      (Settings bullet 2).
-   - **Control**: on the seeded journal, where the box is unticked,
-     scenario 4's signed-out visitor downloaded at once (Settings bullet
-     2). <sup>v</sup>
+   - **Control**: signed out, open the article's page on the seeded
+     journal and press "JATS XML": the browser saves the file at once,
+     with no Login page (Settings bullet 2). <sup>v</sup>
 
 9. **No "JATS XML" and no "Body Text"** {OMP OPS}
 
@@ -1030,6 +1056,13 @@ Left out of the scenarios above, by reason:
   - the guard for A15 (issue report `docs/issues/U48-A15-body-text-leaving-loses-text-unasked.md`): with unsaved text on "Body Text", choosing another side-menu entry asks "The data on this form has changed. Do you wish to continue without saving?", and "Cancel" keeps the text. [report 2026-10-02]
   - the guard for A23 (Rule 24b): two exports of one version sent at the
     same moment leave one galley, the later one a revision [upstream 2026-11-09]
+  - the page numbers in the generated XML: "99-120" saved in "Pages" gives
+    the first page 99, the last page 120 and the page count 22, and with
+    "Pages" empty the "Article Number" stands in their place (Rule 2b;
+    rides in scenario 1) [incidental 2026-12-22]
+- **Rarely met**:
+  - a saved citation style the journal no longer enables, listed greyed
+    and still selected (Rule 17a)
 - **Nothing new to test**:
   - a second "Upload" on a version that already has a file, which
     becomes a revision of that one file, listed in its "History"
@@ -1042,6 +1075,9 @@ Left out of the scenarios above, by reason:
   - a Guest Editor and the other assistant roles without the
     metadata-edit permission, offered what the Layout Editor of
     scenario 3 is (Actors rows 2–5)
+  - a journal with one submission language, whose "Body Text" offers that
+    language alone (Settings bullet 4): scenarios 2 and 10 write, save and
+    export there
 - **Register carries it**:
   - A1 (the tick box offered to a role that may not change it, and
     "Confirm" refused; Actors row 4; Rule 9; scenario 3 passes the box)
@@ -1082,6 +1118,8 @@ Left out of the scenarios above, by reason:
     Rule 15)
   - A28 ("Cite" inserting nothing after End in a paragraph that ends in
     a citation; Rule 17; scenario 11 cites after plain text only)
+  - A29 (a "Pages" range typed with an en dash leaving the generated XML
+    without page numbers; Rule 2b)
 - **No seed**:
   - an author-date style's citations ("(Beta, 2021)") and a formatted
     "Cited" group (Rule 17a): no seed gives a reference structured data
@@ -1091,6 +1129,9 @@ Left out of the scenarios above, by reason:
     with no "Download" and no tick box (Rule 7)
   - a contributor's CRediT roles in the generated XML (Rule 2): no seed
     gives a contributor a CRediT role
+  - a Body Text saved before it had languages, opening as the version's
+    language's text (Rule 14): no seed makes a Body Text, and no screen
+    saves one in that earlier form any more
 - **Owned by another feature**:
   - a press's file rows offering no "Send to Text Editor", a Word
     file's included (Purpose; *[Submission
@@ -1141,6 +1182,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | The Body Text's HTML export stops with an error when run outside a web request; the PDF export works | 🐞 | low | — |
 | [A26](#a26) | A Body Text too large for the server fails on "Save" with "The POST data is too large.", and the text is not saved | 🐞 | medium · crash: server | issues (claude), 2026-11-13 — re-verified |
 | [A28](#a28) | On "Body Text", "Cite" pressed after End at the end of a paragraph that ends in a citation inserts nothing, and no message shows | 🐞 | minor | — |
+| [A29](#a29) | An article whose "Pages" range is typed with an en dash ("99–120") gets a JATS XML with no page numbers | 🐞 | user-visible | — |
 | [A3](#a3) | A published version's Body Text stays editable | ❓ | minor | — |
 | [A4](#a4) | A new version starts with an empty Body Text, though its JATS file and media are copied | ❓ | user-visible | — |
 | [A5](#a5) | The saved Body Text reaches readers and the JATS XML only through "Export" | ❓ | user-visible | — |
@@ -1449,6 +1491,19 @@ failed. "Cite" pressed right after the first citation, without moving
 the cursor, inserts the second one.
 Basis: probe, 2026-12-08. <sup>f-a28</sup>
 
+<a id="a29"></a>
+**A29 — An article whose "Pages" range is typed with an en dash ("99–120") gets a JATS XML with no page numbers** · 🐞 · user-visible.
+An editor types an article's page range in "Pages" on "Publication
+Settings" with an en dash, "99–120", the usual way to print a range. The
+generated JATS XML then holds no first page, no last page and no page
+count; with a hyphen, "99-120", it holds all three. Neither "Save" nor the
+"JATS XML" page says so. Where the version's "Make available with
+publication" is ticked, the "JATS XML" that readers download lacks the page
+numbers too, while the article's page gives search engines the pages 99
+and 120 from the same box. Two hyphens, "99--120", lose them as well; one
+hyphen is the way round.
+Basis: probe, 2026-12-22. <sup>f-a29</sup>
+
 ### Retired
 
 <a id="a27"></a>
@@ -1544,6 +1599,9 @@ d6, d20, d28).
 <a id="fn-d7"></a>
 **d7** — Live-probed 2026-09-25 (Rules 1, 2), OJS: a keyword saved on "Metadata", ISSNs saved on Settings › Journal › "Masthead", a license URL on "Permissions & Disclosure" and a funder on "Funding" each appeared in the XML on the next opening. The XML carried the journal title, both ISSNs, the section "Articles", the title, the author with the affiliation, the abstract's bulleted list as `<list list-type="bullet">`, the keywords, the license, the funder with its award number, the volume and number on a scheduled version, and a reference list with both references and the data citation. A published version without a license carried the copyright statement only.
 
+<a id="fn-d40"></a>
+**d40** — Live-probed 2026-12-22 (Rule 2b; A29), OJS `dee1cf2291` (lib/pkp `5e06408cbf`, jatsTemplate `dce309a`), `shared/playwright/checks/U48/I1222/i1222.js`, two runs from the seed, the Journal Manager of a scratch journal: each value typed in "Pages" on "Publication Settings", saved (200) and still there after a reload, then "JATS XML" opened. "99-120", "99 - 120" and "pp. 99-120" gave `<fpage>99</fpage>`, `<lpage>120</lpage>` and `<page-count count="22"/>`; "99" gave 99, 99 and 1; "99–120", "99 – 120", "pp. 99–120", "99--120", "1-5, 8-10", "e12" and an empty box gave none of the three. On a second journal with "Enable article number metadata" on, "Article Number" "e42" gave `<elocation-id>e42</elocation-id>` with "Pages" empty, and neither it nor page numbers once "Pages" held "99–120"; beside a value that does give page numbers the article number is left out by the code (not driven). Code: `ArticleFront::createArticleMeta()` matches `pages` against four patterns, all with "-" as the only separator and nothing after the last number, and reads `articleNumber` only when `pages` is empty. The rest of Rules 1, 2 and 2a was met again the same day, the scheduled version's issue excepted.
+
 <a id="fn-j"></a>
 **j** — `ArticleBody::create($submission)` reads `$submission->getCurrentPublication()->getData('galleys')`, not the publication passed to `convertSubmission()` (A6); galleys sorted HTML first, then PDF, then others; for `text/html` it runs HTMLPurifier with `HTML.Allowed = 'p'` over the file and then `createElement('p', htmlspecialchars($text, ENT_IGNORE))`, so the purified `<p>` tags become escaped text inside one `<p>` (A7); other types go through `SearchFileParser`, which needs an `index[mime]` helper in `config.inc.php` (none on the test installs; seed-facts: PDF full text is not indexed, and the PDF fixtures hold no text). No text → no `<body>`.
 
@@ -1601,6 +1659,9 @@ d6, d20, d28).
 <a id="fn-d39"></a>
 **d39** — At the PR heads pkp-lib `4369ea157f` (pkp/pkp-lib#13992), ui-library `e4ddbe6131` (pkp/ui-library#1079) and ojs `37e4bab1ce` (pkp/ojs#6204), before their merge, 2026-12-15 (Rule 17a; every leg of d38 met again), OJS, `checks/sync/pkp-lib-13924/drive.js`, leg `label`: on a journal with the CSL plugin off, a Body Text whose stored style is `nlm-citation-sequence`, `associacao-brasileira-de-normas-tecnicas` or `apa` opened with "Citation style" reading "IEEE", then "Vancouver", "ABNT" or "APA" greyed and selected; the GET carries `savedCitationStyleLabel` (`Repository::getSavedCitationStyleLabel()`, which loads the disabled plugin for its titles). An ID the editor cannot format (`not-a-style`) opened on "IEEE" alone. A save with the greyed style left selected kept it; an unwritten French showed the same greyed "Vancouver"; choosing "IEEE" and saving removed it. With the plugin on and only IEEE and APA enabled: "IEEE", "APA", "Vancouver" greyed. The titles are the plugin's translations: most of its languages keep "APA", "ABNT" and "Vancouver", and some translate "Vancouver" (Korean "벤쿠버"), so d38's "the same words in every language" does not hold. Met again at the round-5 heads pkp-lib `9ad78fb9db`, ui-library `ca5a92e518` and ojs `d8dab71dea`, 2026-12-19 (the model carries its submission; a rebase otherwise): every leg, plus leg `delete`, where the DELETE answered 200 with the file's metadata, the file was gone, the GET after read `{"doc":null}`, a second DELETE answered 404 and the page reopened empty on "IEEE".
 
+<a id="fn-d41"></a>
+**d41** — Settings bullet 4. Two languages: d37, and scenario 12's runs. One language: read in the code 2026-12-22, its bar not read on a screen: `BodyTextLocaleSwitcher.vue` draws a button per entry of the locales the Body Text's GET returns, whatever their number. The default is *Languages & locales* Rule 8.
+
 <a id="fn-d19"></a>
 **d19** — Live-probed 2026-09-25 (Rules 18, 19; Fields, "Selected Element", "Document Outline"; A17), OJS, two runs and two reruns: "Fullscreen" filled the window and read "Exit fullscreen"; Escape or that button restored the page, the workflow staying open. Pressing "Document Outline" or "Selected Element" with "References" open left all three closed, and a second press opened it. A double-click selection opened "Selected Element" with no section open and closed an open section otherwise; a keyboard selection changed nothing. With one "Heading 1" in the text, "Document Outline" listed a button named after it, with no "Insert ref", on hover either; figures in the outline were not driven. At the PR heads of pkp/ui-library#1068, before its merge: superseded by note d35.
 
@@ -1656,7 +1717,7 @@ d6, d20, d28).
 **d31** — Live-probed 2026-09-25 (Settings bullet 3; Actors), OJS, two runs: Roles › "Layout Editor" › "Edit" lists "Permit submission metadata edit." unticked under "Role Options"; the assignment's "Edit Assignment" window carries "Permissions" with "Allow this person to make changes to the publication, such as the title, abstract, metadata and other publication details. …". A Layout Editor whose assignment carried it got "Upload", "More Information", "Delete", "Download" and working saves; at the default, "More Information", "Download" and refusals. Ticking the role's box and pressing "OK" made a default Layout Editor's save succeed; unticking it again took the permission from the Layout Editor whose assignment had carried it.
 
 <a id="fn-v"></a>
-**v** — Scenario seeding. Every article is a scratch submission from `POST scenarios/submission`, brought to Production with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` unless said otherwise; the published ones add `published: true`. Scenarios 2 to 6 and 10 run on `publicknowledge` as `manager.maya` (the Journal Manager), with `author.alex` as submitter; passwords as `docs/process/users.md` gives them. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Scenarios 1, 7, 8, 11 and 12 run on their own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` and `author` (the submitter), and `reader` in scenario 8. Scenario 1: `title: 'JATS scenario article'`, an `abstract` holding a `<ul>` with "First point" and "Second point", `citationsRaw` the two reference lines, `galleys: [{label: 'HTML', file: 'article.html'}]`; the abstract's sentence is stored as the rich-text box stores a typed "<" (note h), `<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>`; the upload is the fixture `article.xml` (a small JATS article titled "A JATS fixture article"); the third reference is typed on screen, as the scenario says. Scenario 2: `citationsRaw` the same two lines, `files: [{file: 'article.docx'}, {file: 'notes.docx'}]` (the `article.docx` fixture is `shared/playwright/checks/U48/K3/k3-figure.docx` under a plain name: the heading, the two paragraphs and a PNG figure with its caption, as the given quotes them; `notes.docx` is a plain text file under a Word file's name, as note d20 drove it); "Insert" › "Figure" takes the fixture `figure.png`. Scenario 3: the Production article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]` (`canChangeMetadata` left to the role, unticked at the install default) and `jats: {file: 'article.xml'}`; the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and `jats: {file: 'article.xml'}`. Scenario 4: `galleys: [{label: 'PDF', file: 'article.pdf'}]` and no `jats` key, the seed's publish giving the version "Version of Record" 1.0; the visitor is a browser with no session. Scenario 5: `jats: {makePublic: true}`, unpublished; another Author `author.bea`, the Reader `reader.rosa`. Scenario 6: `jats: {file: 'article.xml', makePublic: true}`; the seed uploads as `admin`, so both lines read "by admin". No key makes a Body Text or an exported galley: before the scenario the test types "Text of the first version." on the published version's "Body Text" and presses "Export to HTML" there (Rule 24a; [A3](#a3)), as note d33 drove it. Scenario 7: the context with `plugins: {jatstemplateplugin: {enabled: false}}`, the article with `jats: {makePublic: true}`; the control runs on `publicknowledge` as `manager.maya`. Scenario 8: the context with `restrictArticleAccess: true`, the article with `jats: {makePublic: true}`. Scenario 9: OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager), the submission `published: true`, on OMP after `decisions: ['skipExternalReview', 'sendToProduction']`, on OPS with none. Scenario 10: two submissions brought to Production, neither with a `galleys` key; no key makes a Body Text, so the second article's figure is placed on screen before the scenario ("Insert" › "Figure", `figure.png`, then "Save"). Both pastes put HTML holding one `<img>` on the clipboard: the second article's figure's address, then `ftp://example.org/figure.png`. One export at a time, never two at once ([A23](#a23)). Scenario 11: the context with `plugins: {citationstylelanguageplugin: {enabled: true}}` and no other key of the plugin's, the article with `citationsRaw` the same two lines as scenario 1; note d35 drove the same controls with structured references, in APA. Scenario 12: the context with `context: {supportedSubmissionLocales: ['en', 'fr_CA']}` and the same `plugins` key, the article with no `locale`, `galleys` or `citationsRaw` key; notes d37 and d38 drove the languages, the question and the exports (French first there), the galleys read from the database and the files from disk (`<html lang="en">`, `<html lang="fr-CA">`). One export at a time here too.
+**v** — Scenario seeding. Every article is a scratch submission from `POST scenarios/submission`, brought to Production with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` unless said otherwise; the published ones add `published: true`. Scenarios 2, 3, 5, 6 and 10 run on `publicknowledge` as `manager.maya` (the Journal Manager), with `author.alex` as submitter; passwords as `docs/process/users.md` gives them. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Scenarios 1, 4, 7, 8, 11 and 12 run on their own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` and `author` (the submitter), and `reader` in scenario 8. Scenario 1: `title: 'JATS scenario article'`, an `abstract` holding a `<ul>` with "First point" and "Second point", `citationsRaw` the two reference lines, `galleys: [{label: 'HTML', file: 'article.html'}]`; the abstract's sentence is stored as the rich-text box stores a typed "<" (note h), `<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>`; the upload is the fixture `article.xml` (a small JATS article titled "A JATS fixture article"); the third reference is typed on screen, as the scenario says. Scenario 2: `citationsRaw` the same two lines, `files: [{file: 'article.docx'}, {file: 'notes.docx'}]` (the `article.docx` fixture is `shared/playwright/checks/U48/K3/k3-figure.docx` under a plain name: the heading, the two paragraphs and a PNG figure with its caption, as the given quotes them; `notes.docx` is a plain text file under a Word file's name, as note d20 drove it); "Insert" › "Figure" takes the fixture `figure.png`. Scenario 3: the Production article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]` (`canChangeMetadata` left to the role, unticked at the install default) and `jats: {file: 'article.xml'}`; the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and `jats: {file: 'article.xml'}`. Scenario 4: `galleys: [{label: 'PDF', file: 'article.pdf'}]` and no `jats` key, the seed's publish giving the version "Version of Record" 1.0; the visitor is a browser with no session; the journal is a scratch one because "no toast" is read on a page of the manager's account, and a notice left for a shared account shows on any page of it. Scenario 5: `jats: {makePublic: true}`, unpublished; another Author `author.bea`, the Reader `reader.rosa`. Scenario 6: `jats: {file: 'article.xml', makePublic: true}`; the seed uploads as `admin`, so both lines read "by admin". No key makes a Body Text or an exported galley: before the scenario the test types "Text of the first version." on the published version's "Body Text" and presses "Export to HTML" there (Rule 24a; [A3](#a3)), as note d33 drove it. Scenario 7: the context with `plugins: {jatstemplateplugin: {enabled: false}}`, the article with `jats: {makePublic: true}`; the control runs on `publicknowledge` as `manager.maya`. Scenario 8: the context with `restrictArticleAccess: true`, the article with `jats: {makePublic: true}`; the control's article, with the same `jats` key, on `publicknowledge`. Scenario 9: OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager), the submission `published: true`, on OMP after `decisions: ['skipExternalReview', 'sendToProduction']`, on OPS with none. Scenario 10: two submissions brought to Production, neither with a `galleys` key; no key makes a Body Text, so the second article's figure is placed on screen before the scenario ("Insert" › "Figure", `figure.png`, then "Save"). Both pastes put HTML holding one `<img>` on the clipboard: the second article's figure's address, then `ftp://example.org/figure.png`. One export at a time, never two at once ([A23](#a23)). Scenario 11: the context with `plugins: {citationstylelanguageplugin: {enabled: true}}` and no other key of the plugin's, the article with `citationsRaw` the same two lines as scenario 1; note d35 drove the same controls with structured references, in APA. Scenario 12: the context with `context: {supportedSubmissionLocales: ['en', 'fr_CA']}` and the same `plugins` key, the article with no `locale`, `galleys` or `citationsRaw` key; notes d37 and d38 drove the languages, the question and the exports (French first there), the galleys read from the database and the files from disk (`<html lang="en">`, `<html lang="fr-CA">`). One export at a time here too.
 
 <a id="fn-f-a1"></a>
 **f-a1** — Note c: the tick box's only guard is `loadingContentError == null`; `updateVisibility()` hits `PublicationWritePolicy`, which refuses a user whose assignment lacks `canChangeMetadata` (`api.submissions.403.userCantEdit`, answered 401); the box is not reset (note l). Probe: d2.
@@ -1740,6 +1801,9 @@ ci-triage "Open regressions". Issue report: [pkp-e2e#1165](https://github.com/pk
 
 <a id="fn-f-a28"></a>
 **f-a28** — Rule 17. Live-probed 2026-12-08, OJS `baf7bfcec1` (lib/pkp `33a47e07db`, ui-library `45fea10b`, `@sciflow/*` 0.1.1), `manager.maya` on scratch submissions in Production listing "Alpha, A. (2020). First reference." and "Beta, B. (2021). Second reference.", typed at 60 ms a key, two runs: "First sentence." and "Cite" on Beta gave "First sentence.[1]"; a click in the text and End (one run) or Ctrl+End (the other) left the DOM caret in the citation's `CITE` text node at offset 3; "Cite" on Alpha then left "First sentence.[1]", one citation "[1]", the groups "Cited (1)" and "Not cited yet (1)". Control: with the caret left where the first "Cite" put it (after the citation, in the paragraph) "Cite" on Alpha gave "First sentence.[1][2]" and "Cited (2)". No page error; the one console warning, "TextSelection endpoint not pointing into a node with inline content (doc)", shows on every opening (note f-a14). Mechanism: the SciFlow citation node is `content: 'inline*'` with an editable `contentDOM` (`@sciflow/schema-prosemirror`, the citation node view of `@sciflow/editor-core`), so ProseMirror maps the caret End leaves inside the citation; `runInsertCitation()` (`@sciflow/editor-core` `features/citation/command.js`) nests the new citation there with `replaceSelectionWith()`; ui-library `useCitationStyle.js`'s label correction, appended to the same transaction, stops descending at a citation and replaces the outer citation's whole content with its label, which deletes the nested one. Found diagnosing a flaky run of scenario 11, where the editor put a moved caret back and the first citation landed at the paragraph's end.
+
+<a id="fn-f-a29"></a>
+**f-a29** — Rule 2b. Live-probed 2026-12-22, OJS, two runs (note d40): "99–120" saved on "Publication Settings", "Make available with publication" ticked, the article published on screen into an issue: the "JATS XML" page and the signed-out download held no `<fpage>`, `<lpage>` or `<page-count>`, the article page's head read `citation_firstpage` 99 and `citation_lastpage` 120; a second article with "99-120" had all three in both, and the same two tags. The dataset's article read the same on `main` and 3.5, 2026-12-21. Mechanism: jatsTemplate's `ArticleFront::createArticleMeta()` takes "-" alone between the two numbers, while `PKPPublication::getPageArray()`, which the article page's tags and the Crossref and DataCite exports read (the exports by the code, not driven), first turns "–" and "--" into "-". By the code the OAI-PMH JATS record, built by the same class, lacks them too. No pkp issue found (searched 2026-12-22).
 
 <a id="fn-d36"></a>
 **d36** — Settings bullet 1. At the PR heads pkp-lib `5ea4ca411c` (pkp/pkp-lib#13996), jatsTemplate `b65b2b0091` (pkp/jatsTemplate#130) and ojs `1dd29b48f3` (pkp/ojs#6207), before their merge, read and live-probed 2026-12-07 on the OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh` (a production-ready file added to article 1 and to article 2, in Review; "JATS Metadata Format" on): `ArticleFront::createArticleMeta()` builds the link with `ROUTE_API` and `params: ['stageId' => WORKFLOW_STAGE_ID_PRODUCTION]`, `…/api/v1/submissions/1/files/47/download?stageId=5`; `rvaca` (Journal manager), `dbarnes` (Journal editor), `admin` and `rsharif` (given the Subscription Manager role) get the file (200, `application/pdf`) by `Authorization: Bearer`, `rvaca` by `?apiToken=` too; signed out 401. `rsharif` gets 401 for article 2's production-ready file (`SubmissionPublishedPolicy`). Before (ojs `baf7bfcec1`, jatsTemplate `d6ff313256`) the link was `…/jatsTemplate/download/publicknowledge?submissionFileId=47&fileId=1&submissionId=1&stageId=5`, served by `JatsTemplateDownloadHandler` (Journal Manager and Subscription Manager roles, `Authorization: Bearer` only), with the same four users getting the file.
