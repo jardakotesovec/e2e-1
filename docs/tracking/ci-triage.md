@@ -1229,8 +1229,12 @@ trips.
   announcements notice link (`site.mustEnableLink().click()`), the side
   tab `#announcement-settings-button` kept `aria-selected="false"` for
   10 s (`apps/ops/playwright/tests/serial/U12-announcements.spec.js:417`,
-  "S6: the site's announcements @solo"). Not diagnosed. **Watch
-  condition**: a second sighting.
+  "S6: the site's announcements @solo"). Second sighting 2026-12-22, the
+  same line and message on PostgreSQL (PHP 8.3), ops 3/3 of
+  [51053708855](https://github.com/pkp-e2e-bot/e2e/actions/runs/51053708855)
+  (the PR review of pkp/pkp-lib#14083, translation files only; green on
+  the retry, no server death). **The watch condition is met: diagnosis
+  owed** to the next housekeeping session.
 
 - **OPS U07 S8's "Author" row not shown on the Roles tab in 30 s** (OPS,
   PHP 8.3 MySQL, configurations run
