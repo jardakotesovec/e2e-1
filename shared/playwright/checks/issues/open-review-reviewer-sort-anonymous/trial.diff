@@ -1,0 +1,89 @@
+--- a/templates/frontend/objects/article_details.tpl
++++ b/templates/frontend/objects/article_details.tpl
+@@ -291,6 +291,16 @@
+ 				</section>
+ 			{/if}
+ 
++			{* Open peer review: shown once a review made public is confirmed by an editor *}
++			{if $openReviewConfig.submissionPeerReviews.reviewRounds}
++				<section id="open-review" class="item open_review" data-vue-root>
++					<h2 class="label">
++						{translate key="openReview.title"}
++					</h2>
++					<pkp-open-review v-bind='{$openReviewConfig|json_encode_html_attribute}'></pkp-open-review>
++				</section>
++			{/if}
++
+ 			{if $enablePublicComments}
+ 				<section id="public-comments" class="item comments" data-vue-root>
+ 					<h2 class="label">
+--- a/lib/ui-library/src/frontend/components/PkpOpenReview/PkpOpenReviewByReviewer.vue
++++ b/lib/ui-library/src/frontend/components/PkpOpenReview/PkpOpenReviewByReviewer.vue
+@@ -2,7 +2,7 @@
+ 	<div :class="cn('root')">
+ 		<section
+ 			v-for="reviewer in store.reviewerGroups"
+-			:key="reviewer.reviewerId"
++			:key="reviewer.groupKey"
+ 			:class="cn('reviewerItem')"
+ 		>
+ 			<div :class="cn('reviewerHeader')">
+--- a/lib/ui-library/src/frontend/components/PkpOpenReview/usePkpOpenReviewStore.js
++++ b/lib/ui-library/src/frontend/components/PkpOpenReview/usePkpOpenReviewStore.js
+@@ -1,6 +1,7 @@
+ import {defineStore} from 'pinia';
+ import {ref, computed, nextTick} from 'vue';
+ import {usePkpTab} from '@/frontend/composables/usePkpTab';
++import {usePkpLocalize} from '@/frontend/composables/usePkpLocalize';
+ 
+ export const ReviewState = Object.freeze({
+ 	COMPLETED: 'completed',
+@@ -9,6 +10,8 @@
+ });
+ 
+ export const usePkpOpenReviewStore = defineStore('pkpOpenReview', () => {
++	const {t} = usePkpLocalize();
++
+ 	// State
+ 	const reviewRounds = ref([]);
+ 	const submissionSummary = ref(null);
+@@ -161,6 +164,10 @@
+ 								: null;
+ 							return {
+ 								...review,
++								// An anonymous review comes without its reviewer's name
++								reviewerFullName:
++									review.reviewerFullName ||
++									t('submission.submit.contributorType.anonymous'),
+ 								reviewerRecommendationTypeKey: typeInfo?.key || null,
+ 								reviewerRecommendationTypeIcon: typeInfo?.iconName || null,
+ 								round: roundInfo,
+@@ -196,11 +203,14 @@
+ 		// Iterate newest round first so each reviewer's reviews are latest-first
+ 		for (const round of reviewRoundsDisplay.value) {
+ 			for (const review of round.reviews || []) {
+-				const reviewerId = review.reviewerId;
+-
+-				if (!reviewerMap.has(reviewerId)) {
+-					reviewerMap.set(reviewerId, {
+-						reviewerId: reviewerId,
++				// An anonymous review has no reviewerId. It gets a group of its own,
++				// so that two anonymous reviewers never read as one.
++				const groupKey = review.reviewerId ?? `anonymous-${review.id}`;
++
++				if (!reviewerMap.has(groupKey)) {
++					reviewerMap.set(groupKey, {
++						groupKey,
++						reviewerId: review.reviewerId,
+ 						reviewerFullName: review.reviewerFullName,
+ 						reviewerAffiliation: review.reviewerAffiliation,
+ 						reviews: [],
+@@ -208,7 +218,7 @@
+ 				}
+ 
+ 				// Add review (round reference is already attached in initialize)
+-				reviewerMap.get(reviewerId).reviews.push(review);
++				reviewerMap.get(groupKey).reviews.push(review);
+ 			}
+ 		}
+ 
