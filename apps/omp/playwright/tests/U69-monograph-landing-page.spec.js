@@ -29,6 +29,7 @@
  *   links another book.
  * - A28 🐞: S2 reads the chart's own "Downloads" heading, never the count
  *   of headings a screen reader meets.
+ * - A29 🐞: on the 1st of a month S2 skips "Tidepools"' months and bars.
  * - A1, A2, A4, A8, A11–A13, A15–A17, A19–A21, A24, A26: no scenario
  *   reaches those states.
  *
@@ -49,6 +50,9 @@
  * `chapters[]`. S3's second press switches "PDF.js PDF Viewer" off through
  * `plugins`; S3's site keeps the empty "Site Name" a fresh fleet has
  * (seed-facts.md), so no site setting is changed and no `@solo` needed.
+ * S2's downloads are counted through `usage[]`, on formats whose file is a
+ * "Book Manuscript" (`genre`): without it the file is an "Appendix", which
+ * neither the chart nor "File Views" counts.
  * S2's new chapter order is made on screen as the Press manager (the
  * published version's Chapters page, "Order", a drag, "Done"). S6 and S7 make their second version on
  * screen as the Press manager ("Create New Version", then "Title &
@@ -82,6 +86,7 @@ const {expectNotFoundPage, todayCandidates, longDate} = require('../../../../sha
 const {trailText} = require('../pages/CatalogPages.js');
 const {createNewVersion, retitleVersion, publishShownVersion} = require('../pages/PublicationPages.js');
 const {ChaptersPage} = require('../pages/ChapterPages.js');
+const {StatsPage, utcDay} = require('../../../../shared/playwright/pages/UsageStatsPages.js');
 const {
     TEXT,
     DEFAULT_COVER,
@@ -407,11 +412,13 @@ test.describe('Monograph landing page (U69)', () => {
             doiPrefix: '10.1234',
             themeOptions: {displayStats: 'bar'},
         });
+        // "Coastlines": three downloads of its "PDF" counted the day before
+        // yesterday (`fileViews` follows `publicationFormats[]`).
         const coastlines = await seedBook(ompApi, press, 1, {
             title: 'Coastlines',
             contributors: [LEE],
             publicationFormats: [
-                {name: 'PDF', file: 'article.pdf'},
+                {name: 'PDF', file: 'article.pdf', genre: 'Book Manuscript'},
                 {name: 'Chapter PDF', file: 'replacement.pdf'},
             ],
             chapters: [
@@ -426,6 +433,7 @@ test.describe('Monograph landing page (U69)', () => {
                 },
                 {title: 'Harbours'},
             ],
+            usage: [{daysAgo: 2, fileViews: [3]}],
         });
         const reefNotes = await seedBook(ompApi, press, 2, {
             title: 'Reef Notes',
@@ -436,8 +444,17 @@ test.describe('Monograph landing page (U69)', () => {
                 {title: 'Lagoon', page: true},
             ],
         });
-        // "Tidepools", published today: no `datePublished`, so the publish stamps it.
-        const tidepools = await seedBook(ompApi, press, 3, {title: 'Tidepools', datePublished: undefined});
+        // "Tidepools", published today: no `datePublished`, so the publish
+        // stamps it; its three downloads were counted before that day.
+        const tidepools = await seedBook(ompApi, press, 3, {
+            title: 'Tidepools',
+            datePublished: undefined,
+            publicationFormats: [{name: 'PDF', file: 'article.pdf', genre: 'Book Manuscript'}],
+            usage: [
+                {daysAgo: 2, fileViews: [2]},
+                {daysAgo: 35, fileViews: [1]},
+            ],
+        });
         const [tides, harbours] = coastlines.chapters;
         const book = new MonographLandingPage(page, tag);
         const coastlinesUrl = bookUrl(tag, coastlines.submissionId);
@@ -467,6 +484,13 @@ test.describe('Monograph landing page (U69)', () => {
         await expect(book.downloadsChart().locator('h2.label')).toHaveText(TEXT.downloads);
         await expect.poll(() => book.chartShape(), {timeout: 30_000}).not.toBeNull();
         expect(await book.chartShape()).toEqual({type: 'bar', months: 12});
+        // The month of the day before yesterday stands at 3, every other
+        // month at 0 (Rule 20c).
+        const counted = utcDay(2);
+        const countedMonth = `${MONTHS[Number(counted.slice(5, 7)) - 1]} ${counted.slice(0, 4)}`;
+        const months = await book.chartLabels();
+        expect(months).toContain(countedMonth);
+        expect(await book.chartValues()).toEqual(months.map((m) => (m === countedMonth ? 3 : 0)));
         // The span from January 2024 is longer than twelve months: "All
         // time" under the chart, the positive control of "Tidepools'"
         // absence below (Rule 20a).
@@ -514,14 +538,38 @@ test.describe('Monograph landing page (U69)', () => {
 
         // A book published this year: January of the current year to the
         // current month, each "{month} {year}", and no "All time" (Rule 20a).
-        // The months are the browser's clock, as the chart script's are.
+        // The months are the browser's clock, as the chart script's are. On
+        // the 1st of a month the chart is empty instead (A29 🐞): its months
+        // and bars are not read.
         const now = new Date();
         const thisYear = MONTHS.slice(0, now.getMonth() + 1).map((m) => `${m} ${now.getFullYear()}`);
         await book.goto(tidepools.submissionId);
         await expect(book.title()).toHaveText('Tidepools');
-        await expect.poll(() => book.chartLabels(), {timeout: 30_000}).toEqual(thisYear);
-        expect(thisYear[0]).toBe(`Jan ${now.getFullYear()}`);
+        await expect(book.downloadsChart().locator('h2.label')).toHaveText(TEXT.downloads);
+        await expect.poll(() => book.chartShape(), {timeout: 30_000}).not.toBeNull();
         await expect(book.chartToggle()).toHaveCount(0);
+        if (todayCandidates().some((day) => day.endsWith('-01'))) {
+            testInfo.annotations.push({type: 'A29', description: 'the 1st of a month: "Tidepools"\' months and bars not read'});
+        } else {
+            expect(await book.chartLabels()).toEqual(thisYear);
+            expect(thisYear[0]).toBe(`Jan ${now.getFullYear()}`);
+            // Downloads made before publication: every month at 0, the three
+            // left out; "Coastlines"' bar above is the control, and the
+            // Statistics page below counts them (Rule 20c).
+            expect(await book.chartValues()).toEqual(thisYear.map(() => 0));
+        }
+
+        // The Press manager's statistics: Statistics › "Monographs" opens on
+        // "Last 30 days", and "Tidepools" reads 2 under "File Views", the
+        // downloads of the day before yesterday (Rule 20c).
+        const mp = await pageAs(asUser, mg.username);
+        const stats = new StatsPage(mp, tag, 'articles');
+        await stats.goto();
+        await expect(stats.heading).toHaveText('Monographs');
+        await expect(stats.range).toHaveText(`${utcDay(31)} — ${utcDay(1)}`);
+        expect((await stats.columnNames())[2]).toBe('File Views');
+        await expect(stats.row('Tidepools')).toHaveCount(1, {timeout: 30_000});
+        await expect(stats.cells('Tidepools').nth(2)).toHaveText('2');
 
         // A new chapter order: the Press manager drags "Lagoon" above "Reef"
         // on the published version's Chapters page and presses "Done";
@@ -529,7 +577,6 @@ test.describe('Monograph landing page (U69)', () => {
         // follows (Rule 10).
         await book.goto(reefNotes.submissionId);
         await expect(book.tocTitles()).toHaveText([/^\s*Reef\s*$/, /^\s*Lagoon\s*$/]);
-        const mp = await pageAs(asUser, mg.username);
         const chapters = new ChaptersPage(mp, tag);
         await chapters.gotoEditorial(reefNotes.submissionId, reefNotes.publicationId);
         await chapters.list.startOrdering();

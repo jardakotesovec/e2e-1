@@ -244,6 +244,21 @@ class MonographLandingPage extends ArticleLandingPage {
     }
 
     /**
+     * The drawn chart's bars, one count per month in `chartLabels()`'s
+     * order; null until it is drawn. A one-shot read: poll it (parallel
+     * lesson 14b).
+     *
+     * @returns {Promise<number[]|null>}
+     */
+    async chartValues() {
+        return this.downloadsChart().locator('canvas.usageStatsGraph').evaluate((canvas) => {
+            const w = /** @type {any} */ (window);
+            const chart = w.Chart && w.Chart.getChart ? w.Chart.getChart(canvas) : null;
+            return chart ? [...chart.data.datasets[0].data].map(Number) : null;
+        });
+    }
+
+    /**
      * The button under the chart ("All time", "Last 12 months"), which the
      * chart script adds only past twelve months (`button.usageStatsToggle`,
      * `lib/pkp/js/usage-stats-chart.js`).

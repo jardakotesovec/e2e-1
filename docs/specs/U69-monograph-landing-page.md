@@ -885,14 +885,17 @@ tooling recipe are in the footnote. <sup>s</sup>
    books, published on 2024-03-05 and both by Ada Quill and Lee Marsh:
    "Coastlines", its "Publication Dates" left as a new book has it,
    with the formats "PDF" holding article.pdf and "Chapter PDF"
-   holding replacement.pdf, both on "Open Access", and the chapters
-   "Tides", subtitle "Low and high", by Lee Marsh, with its page, a DOI, the synopsis "How the sea
+   holding replacement.pdf, both on "Open Access", three downloads of its
+   "PDF" counted by the usage statistics the day before yesterday, and
+   the chapters "Tides", subtitle "Low and high", by Lee Marsh, with its page, a DOI, the synopsis "How the sea
    rises and falls.", the pages 1-20 and replacement.pdf, then
    "Harbours", with no author, no page and no DOI; and "Reef Notes", on
    "Each chapter may have its own publication date.", with the chapters
    "Reef", its "Date Published" 2024-06-01, and "Lagoon", with no date
    of its own, both with their pages; and a third book, "Tidepools",
-   published today.
+   published today, with the format "PDF" holding article.pdf on "Open
+   Access", whose downloads the usage statistics counted before that
+   day: two the day before yesterday and one 35 days ago.
 
    - **The table of contents**: open "Coastlines"' page: the main column
      lists the chapters in the order they were added: "Tides" with "Low
@@ -904,7 +907,8 @@ tooling recipe are in the footnote. <sup>s</sup>
      (Rule 11).
    - **"Downloads"**: the main column holds a section headed "Downloads"
      with a bar chart of the book's downloads by month, over the last
-     twelve months (Rules 20, 20a; [A28](#a28)).
+     twelve months. The month of the day before yesterday stands at 3
+     and every other month at 0 (Rules 20, 20a, 20c; [A28](#a28)).
    - **"Tides"' page**: press "Tides": the address is "Coastlines"'
      address followed by "/chapter/" and the chapter's number, and the
      browser tab reads "Tides: Low and high | {press name}". The main
@@ -928,6 +932,15 @@ tooling recipe are in the footnote. <sup>s</sup>
      current month, each month labelled with its name and the year, the
      first "Jan" and the current year, and no "All time" button shows
      under it (Rule 20a; on the first day of a month, [A29](#a29)).
+   - **Downloads made before publication**: on the same chart every
+     month stands at 0, "Tidepools"' three downloads left out, as they
+     were made before the day the book was first published (Rule 20c; on
+     the first day of a month the chart is empty instead, [A29](#a29)).
+   - **The Press manager's statistics**: the Press manager opens
+     Statistics › "Monographs", which opens on the last 30 days: the row
+     of "Tidepools" reads 2 under "File Views", the two downloads of the
+     day before yesterday (Rule 20c;
+     [Usage statistics](U64-usage-statistics.md), its Rule 7).
    - **A new chapter order**: Press manager: on "Reef Notes"' published
      version's Chapters page (the workflow's "Publication" › the version
      › "Chapters", [Chapters & work type](U72-chapters-work-type.md)),
@@ -1269,10 +1282,6 @@ Left out of the scenarios above, by reason:
     right and its two columns in their English places (Fields, the
     book's page); waits for a way to install a language on the test
     install's site for one test [incidental 2026-12-09]
-  - a book whose downloads were made before the day it was first
-    published, earlier in the same month included: its "Downloads"
-    chart at 0 for every month, while Statistics › "Monographs" counts
-    them (Rule 20c) [incidental 2026-12-22]
 - **Nothing new to test**:
   - an unassigned Series editor or assistant role opening the preview
     (Actors row 2)
@@ -2044,8 +2053,9 @@ window's preselected "YYYYMMDD (H)"); "Bare" with `title`, `abstract`
 and no other key. Scenario 2: the press with `enabledDoiTypes:
 ['publication', 'chapter']`, `doiPrefix: '10.1234'` and `themeOptions:
 {displayStats: 'bar'}`; "Coastlines" with the two formats (`{name: 'PDF',
-file: 'article.pdf'}`, `{name: 'Chapter PDF', file: 'replacement.pdf'}`)
-and `chapters: [{title: 'Tides', subtitle: 'Low and high', abstract: 'How
+file: 'article.pdf', genre: 'Book Manuscript'}`, `{name: 'Chapter PDF',
+file: 'replacement.pdf'}`), `usage: [{daysAgo: 2, fileViews: [3]}]` and
+`chapters: [{title: 'Tides', subtitle: 'Low and high', abstract: 'How
 the sea rises and falls.', pages: '1-20', page: true, authors: [Lee
 Marsh], files: ['publicationFormats.1']}, {title: 'Harbours'}]`, the
 publish making a DOI for the chapter with its page alone, and the
@@ -2055,8 +2065,12 @@ for "Harbours"; "Reef Notes"
 with `enableChapterPublicationDates: true` and `chapters: [{title: 'Reef',
 datePublished: '2024-06-01', page: true}, {title: 'Lagoon', page:
 true}]`; "Tidepools" without `datePublished`, so the publish stamps
-today; the reorder on "Reef Notes"' Chapters page is driven on screen
-as `manager`. Scenario 3: "Shorelines"' formats are
+today, with `publicationFormats: [{name: 'PDF', file: 'article.pdf',
+genre: 'Book Manuscript'}]` (without `genre` the file is an "Appendix",
+which neither the chart nor "File Views" counts) and
+`usage: [{daysAgo: 2, fileViews: [2]}, {daysAgo: 35, fileViews: [1]}]`,
+the statistics read as `manager`; the reorder on "Reef Notes"' Chapters
+page is driven on screen as `manager`. Scenario 3: "Shorelines"' formats are
 `{name: 'PDF', file: 'article.pdf'}`,
 `{name: 'HTML', file: 'article.html'}`,
 `{name: 'Press link', file: 'press.html'}`,
