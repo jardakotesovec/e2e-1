@@ -1056,11 +1056,25 @@ Common to every application:
       name (⚠ [A22](#a22)) (Rule 12).
     - **The French name saved**: type "Auteur-e" in "Role Name in
       French" and press Save: "Contributor role saved" appears (Rule 12).
+    - **A Preferred Public Name saved in English alone**: as the Journal
+      Manager, open the published submission's workflow, then the
+      Publication area, then "Contributors", and open the contributor's
+      "Edit": type "Dr. Ilse Moravec" as Preferred Public Name, pick
+      "Canada" as Country if that box is empty (⚠ [A16](#a16)) and press
+      Save: the row reads "Dr. Ilse Moravec" in place of the given and
+      family names; open the same page in French (its address with
+      "fr_CA" in place of "en" after the journal's path): the row reads
+      the given and family names (Fields "Preferred Public Name";
+      Rule 3).
     - **The French pages after**: browsing in French, reload the landing
-      page: the contributor is credited with "Auteur-e", and the listing
-      reads the contributor's name followed by "(Auteur-e)" (Rule 15a).
-    - **Control**: in English, reload the two pages: they still read
-      "Author" and "{name} (Author)" (Rule 15a). <sup>s13</sup>
+      page: the contributor is credited by the given and family names,
+      with the role name "Auteur-e", and the listing reads the given and
+      family names followed by "(Auteur-e)" (Fields "Preferred Public
+      Name"; Rules 14, 15, 15a).
+    - **Control**: in English, reload the two pages: the landing page
+      credits "Dr. Ilse Moravec", with the role name still "Author", and
+      the listing reads "Dr. Ilse Moravec (Author)" (Fields "Preferred
+      Public Name"; Rules 14, 15, 15a). <sup>s13</sup>
 
 ## Coverage
 
@@ -1109,11 +1123,6 @@ Left out of the scenarios above, by reason:
   - a contributor whose hand-entered institution is named in a language
     then unticked under "Metadata" saved with nothing changed, the save
     going through ([A28](#a28)): the guard the issue report proposes [report 2026-10-13]
-  - a contributor's Preferred Public Name saved in English alone, on a
-    journal read in English and in French: the English landing page,
-    listing and "Contributors" row reading that name, the French ones
-    the given and family names (Fields "Preferred Public Name";
-    Rules 3, 14, 15) [incidental 2026-12-22]
 - **Nothing new to test**:
   - a fresh hand-entered institution's status on a journal with English
     alone under "Metadata", "All translations available" (Fields
@@ -3018,11 +3027,18 @@ a "Forms" language outside "Metadata", the state A20 (retired) broke
 (fn c). The three contributors of the "Add Contributor" bullet are
 added through the panel, in the Journal Manager's English session,
 before the "Edit Role" window is opened; the Anonymous contributor's
-Email and Country are left empty. The French
-pages are the landing page and the listing at `/fr_CA/` (an issue's
-table of contents, the catalog, the archive), read signed out; the
-English pages at `/en/`. The "Edit Role" window is fn e's; the reload
-after "Close" is the page's own, before the window is reopened (A22).
+Email and Country are left empty. The Preferred Public Name is typed
+through "Edit" on the published submission's one contributor (the box
+`preferredPublicName-en`; no seed key exists for it), after the French
+role name is saved; the seeded contributor has no Country (A16), so one
+is picked. Its row is then read at `/fr_CA/`, the manager's last read,
+because that address switches the session's language (fn a, live-probed
+2026-12-22, kept script `shared/playwright/checks/U41/I1222/i1222.js`).
+The French pages are the landing page and the listing at `/fr_CA/` (an
+issue's table of contents, the catalog, the archive), read signed out;
+the English pages at `/en/`. The "Edit Role" window is fn e's; the
+reload after "Close" is the page's own, before the window is reopened
+(A22).
 All three apps.
 
 <a id="fn-f-a1"></a>

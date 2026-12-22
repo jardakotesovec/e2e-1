@@ -2416,30 +2416,30 @@ test.describe('Contributors & affiliations (U41)', () => {
 
         /**
          * Read the book page and the catalog line in one language, signed
-         * out (the `page` fixture carries no session): the credited role
-         * name and the "{name} ({role})" author line. The page's own
+         * out (the `page` fixture carries no session): the credited name
+         * and role name, and the "{name} ({role})" author line. The page's own
          * `lang` is the positive control that the address took.
          */
-        async function readPages(locale, role) {
+        async function readPages(locale, role, name) {
             await page.goto(`/index.php/${tag}/${locale}/catalog/book/${submissionId}`);
             await expect(page.locator('html')).toHaveAttribute('lang', locale === 'en' ? /^en/ : /^fr/);
             const credits = authorsBlock(page).locator('.sub_item');
             await expect(credits).toHaveCount(1, {timeout: 30_000});
-            await expect(credits.first()).toContainText('Ada Author');
+            await expect(credits.first().locator('.label')).toHaveText(name);
             await expect(credits.first().locator('.contributor_roles .value')).toHaveText(role);
             await page.goto(`/index.php/${tag}/${locale}/catalog`);
             await expect(page.locator('html')).toHaveAttribute('lang', locale === 'en' ? /^en/ : /^fr/);
             await expect(catalogAuthorLine(page, `Submission ${tag}`)).toHaveText(
-                `Ada Author (${role})`,
+                `${name} (${role})`,
                 {timeout: 30_000}
             );
         }
 
         // The French pages before: the role reads "Author" on the book
         // page and "Ada Author (Author)" in the catalog (Rule 15a; A21).
-        await readPages('fr_CA', 'Author');
+        await readPages('fr_CA', 'Author', 'Ada Author');
         // Control, before the save: the English pages read the same.
-        await readPages('en', 'Author');
+        await readPages('en', 'Author', 'Ada Author');
 
         // "Add Contributor" with French under "Forms" alone (the press
         // has French under "UI" and "Forms", English alone under
@@ -2549,10 +2549,36 @@ test.describe('Contributors & affiliations (U41)', () => {
             timeout: 30_000,
         });
 
-        // The French pages after: "Auteur-e" on the book page and
-        // "Ada Author (Auteur-e)" in the catalog (Rule 15a).
-        await readPages('fr_CA', french);
-        // Control, after the save: the English pages still read "Author".
-        await readPages('en', 'Author');
+        // A Preferred Public Name saved in English alone: as the Press
+        // Manager, on the published monograph's "Contributors", the contributor's
+        // "Edit": "Dr. Ilse Moravec" typed, "Canada" picked (the seeded
+        // contributor has no country; A16) and Save: the one row reads
+        // "Dr. Ilse Moravec" in place of "Ada Author"; the same page at its
+        // "fr_CA" address: the one row reads "Ada Author" (Fields
+        // "Preferred Public Name"; Rule 3). The French visit switches the
+        // session's language, so it is the manager's last read.
+        const published = await openContributors(managerPage, tag, submissionId);
+        await expect(published.row('Ada Author')).toBeVisible({timeout: 30_000});
+        dialog = await published.openRowEdit('Ada Author');
+        await published.fillPersonFields(dialog, {preferred: 'Dr. Ilse Moravec', country: 'Canada'});
+        await published.savePanel(dialog);
+        const listedRow = published.rowsBehindWindow();
+        await expect(listedRow).toHaveCount(1);
+        await expect(listedRow).toContainText('Dr. Ilse Moravec', {timeout: 30_000});
+        await expect(listedRow).not.toContainText('Ada Author');
+        await expect(managerPage).toHaveURL(/\/en\/dashboard\/.*workflowMenuKey=publication_\d+_contributors/);
+        await managerPage.goto(managerPage.url().replace(`/${tag}/en/`, `/${tag}/fr_CA/`));
+        await expect(managerPage.locator('html')).toHaveAttribute('lang', /^fr/);
+        await expect(listedRow).toHaveCount(1, {timeout: 30_000});
+        await expect(listedRow).toContainText('Ada Author');
+        await expect(listedRow).not.toContainText('Dr. Ilse Moravec');
+
+        // The French pages after: the contributor credited "Ada Author" with
+        // the role name "Auteur-e", the listing "Ada Author (Auteur-e)";
+        // Control: the English pages credit "Dr. Ilse Moravec", still
+        // "Author", the listing "Dr. Ilse Moravec (Author)" (Fields
+        // "Preferred Public Name"; Rules 14, 15, 15a).
+        await readPages('fr_CA', french, 'Ada Author');
+        await readPages('en', 'Author', 'Dr. Ilse Moravec');
     });
 });
