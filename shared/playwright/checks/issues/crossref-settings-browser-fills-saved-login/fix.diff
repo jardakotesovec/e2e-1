@@ -1,0 +1,46 @@
+--- a/lib/ui-library/src/components/Form/fields/FieldText.vue
++++ b/lib/ui-library/src/components/Form/fields/FieldText.vue
+@@ -43,7 +43,7 @@
+ 					:disabled="isDisabled"
+ 					:required="isRequiredNow"
+ 					:style="inputStyles"
+-					:autocomplete="autocomplete"
++					:autocomplete="inputAutocomplete"
+ 				/>
+ 				<span
+ 					v-if="prefix"
+@@ -118,7 +118,7 @@
+ 			type: Boolean,
+ 			default: false,
+ 		},
+-		/** The HTML `autocomplete` attribute for the input. When not set, defaults to `'off'` for password fields. See valid values at https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete. */
++		/** The HTML `autocomplete` attribute for the input. When not set, or `'off'`, a password field gets `'new-password'`. See valid values at https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete. */
+ 		autocomplete: {
+ 			type: String,
+ 			default: null,
+@@ -133,6 +133,25 @@
+ 	},
+ 	computed: {
+ 		/**
++		 * The hint for the browser's password manager
++		 *
++		 * Browsers ignore `off` on a password field and fill in the login saved
++		 * for the site, together with the text field before it. They leave a
++		 * `new-password` field, and that text field, alone.
++		 *
++		 * @return {String|null}
++		 */
++		inputAutocomplete() {
++			if (
++				this.inputType === 'password' &&
++				(!this.autocomplete || this.autocomplete === 'off')
++			) {
++				return 'new-password';
++			}
++			return this.autocomplete;
++		},
++
++		/**
+ 		 * Add classes to wrapper element based on configuration
+ 		 *
+ 		 * @return {Array}
