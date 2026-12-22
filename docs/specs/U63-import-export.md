@@ -663,6 +663,27 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     check. With nothing ticked, the file holds no article, and the check
     refuses it ("Element ArticleSet content does not follow the DTD,
     expecting (Article)+, got"). <sup>n</sup> <sup>td17</sup> <sup>x</sup>
+31a. **Copyright, competing interests and grants.** For each article,
+    the PubMed file made on either export tab or from the command line
+    (Rule 32a) also gives:
+    - its copyright line, "Copyright (c) {year} {holder}", in the
+      article's language ("CopyrightInformation" in the file), when it
+      has both a Copyright Holder and a Copyright Year
+      ([Publication metadata](U40-publication-metadata.md)); with either
+      missing, the file has no such line;
+    - its contributors' "Competing Interests" statements
+      ([Contributors & affiliations](U41-contributors-and-affiliations.md)),
+      in one entry ("CoiStatement"): "{name}: {statement}" for each
+      contributor who has one in the article's language, as plain text,
+      each contributor starting a new line. A contributor without one is
+      left out; when nobody has one, so is the entry;
+    - its funders' grants ([Funding](U43-funding.md)), after the
+      keywords: one grant (an "Object" of type "grant") for each grant
+      number, with the number ("id") and the funder's name ("grantor").
+      A funder with no grant number gives one grant with its name alone,
+      and an article with no funder gives none. A funder named only in
+      another language than the article's is given by that name.
+      <sup>n</sup>
 32. **Exporting issues.** The issue list is the one of Rule 18; "Export
     Issues" makes the PubMed file of every article assigned to the
     ticked issues, a scheduled article in an unpublished issue included,
@@ -683,11 +704,11 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
       prints nothing. When it fails, the tool prints "Validation
       errors:", the errors, "Invalid XML:", the file's text and "Could
       not convert selected objects.", and writes no file.
-    - `… issue {number}` stops with a PHP error and writes no file, for
-      a published and an unpublished issue alike ⚠ [OJS13](#ojs13). An
-      issue number the journal lacks prints "ERROR:" and "No issue
-      matched the specified issue ID "{number}"."
-    - With neither `articles` nor `issue`, the tool prints its usage.
+    - `… issue {number}` (the ID of any issue, published or not:
+      [Issues](U50-issues.md), Rule 21) stops with a PHP error, writing
+      no file ⚠ [OJS13](#ojs13). An ID the journal lacks prints "ERROR:"
+      and "No issue matched the specified issue ID "{number}"."
+    - With neither `articles` nor `issue`, it prints its usage.
 
     Like the screens, it needs no other website. <sup>n</sup>
     <sup>f-ojs13</sup>
@@ -869,7 +890,12 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
 - **[Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)**:
   the side menu's "Tools" entry and who sees it.
 - **[Publication metadata](U40-publication-metadata.md)**: the
-  "Permissions" tab of the Tools page (Rule 1).
+  "Permissions" tab of the Tools page (Rule 1), and the Copyright Holder
+  and Copyright Year the PubMed file gives (Rule 31a).
+- **[Contributors & affiliations](U41-contributors-and-affiliations.md)**
+  and **[Funding](U43-funding.md)**: the "Competing Interests"
+  statements, and the funders and their grant numbers, that the PubMed
+  file gives (Rule 31a).
 - **[Plugins management](U62-plugins-management.md)**: the Plugins list,
   the "Import/Export Plugins" rows that cannot be switched off, "DOAJ
   Plugin"'s box and the "Import/Export Data" links (Rules 3, 4, 33).
@@ -1272,7 +1298,13 @@ journal to another) with throwaway accounts. <sup>sc</sup>
    "Online ISSN" is 1234-5679 (PubMed's format requires an ISSN),
    holding "Axolotl limb memory", published in its published issue,
    beside an unpublished issue with nothing in it, and "Okapi field
-   notes", submitted.
+   notes", submitted. "Axolotl limb memory" has the Copyright Holder
+   "Example Society" and the Copyright Year 2025; three contributors,
+   Ada Lovelace, whose "Competing Interests" statement reads "Fees from
+   Acme Foods." with "Acme Foods" in bold, Ben Okafor, whose statement
+   reads "Adviser to Bay Seafoods.", and Chen Wu, who has none;
+   and two funders, "Test Foundation" with the grant numbers TF-1001 and
+   TF-1002, and "Second Foundation" with no grant.
 
    - **The page**: open Tools › "PubMed XML Export Plugin": its tabs are
      "Settings" (open), "Export Articles" and "Export Issues" (Rule 29).
@@ -1289,6 +1321,17 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      `pubmed-{date}-articles-{journal id}.xml` downloads, holding one
      article, "Axolotl limb memory", under the journal title "J Pub
      Knowl" and the ISSN 1234-5679 (Rules 15, 30, 31).
+   - **The copyright line**: open the file just downloaded in a text
+     editor: its "CopyrightInformation" reads "Copyright (c) 2025
+     Example Society" (Rule 31a).
+   - **The competing interests**: the same file has one "CoiStatement",
+     each statement on a line of its own, as plain text: "Ada Lovelace:
+     Fees from Acme Foods." and "Ben Okafor: Adviser to Bay Seafoods.".
+     Chen Wu is not named in it (Rule 31a).
+   - **The grants**: the same file has three "Object" entries of type
+     "grant": one with TF-1001 as its "id" and "Test Foundation" as its
+     "grantor", one with TF-1002 and "Test Foundation", and one with the
+     "grantor" "Second Foundation" alone, with no "id" (Rule 31a).
    - **"Export Issues"**: the tab lists both issues under the columns
      "Select", "Issue" and "Items", the published one with 1 item and
      the unpublished one with 0, with "Export Issues" under the list.
@@ -1571,8 +1614,9 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
     Given: Journal Manager of a scratch journal whose "Online ISSN" is
     1234-5679, holding "Axolotl limb memory", published in its published
-    issue, and "Caracal den survey", scheduled in an unpublished issue,
-    its "Publication Date" left empty.
+    issue, with no "Competing Interests" statement and no funder, and
+    "Caracal den survey", scheduled in an unpublished issue, its
+    "Publication Date" left empty.
 
     - **"Export Issues"**: open Tools › "PubMed XML Export Plugin" and
       press "Export Issues": the tab lists both issues (Rule 18). Tick
@@ -1595,7 +1639,8 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       "Axolotl limb memory", and the page stays on the tool's "Export
       Articles" tab, its tabs still "Settings", "Export Articles" and
       "Export Issues", with no "Validation errors:" page (Rules 29, 31).
-      <sup>sc</sup>
+      The file has no "CoiStatement" and no "Object" of type "grant"
+      (Rule 31a). <sup>sc</sup>
 
     A press and a preprint server have no PubMed tool (scenario 1).
 
@@ -1788,7 +1833,18 @@ Left out of the scenarios above, by reason:
     DOAJ "Articles" list's "Article Title" and "Authors" search
     finding an article typed in lower case; and its issue link opening
     the window headed with the issue's name {OJS} [report 2026-10-01]
+- **Rarely met**:
+  - the PubMed file of a published article whose Copyright Holder or
+    Copyright Year was emptied after publishing, which has no copyright
+    line {OJS} (Rule 31a)
+  - the PubMed file of an article whose contributor's "Competing
+    Interests" statement, or whose funder's name, is held only in
+    another language than the article's: the statement left out, the
+    funder given by that name {OJS} (Rule 31a)
 - **Nothing new to test**:
+  - the copyright line, competing interests and grants in the file of
+    the PubMed tool's "Export Issues": the parts scenario 7 reads in the
+    file of "Export Articles" (Rule 31a)
   - the PubMed file of a journal whose "NLM Title Abbreviation" was
     never saved: the journal's name, the same fallback as the box saved
     empty in scenario 7 (Settings bullet 6)
@@ -1918,7 +1974,7 @@ Left out of the scenarios above, by reason:
   - the PubMed tool run from the server's command line: `articles`
     with a published article writing its file and printing nothing,
     `articles` with nothing to export printing "Validation errors:" and
-    writing no file, and an unknown issue number printing "No issue
+    writing no file, and an unknown issue ID printing "No issue
     matched the specified issue ID …" {OJS} (Rule 32a), for the same
     reason
 - **Owned by another feature**:
@@ -3301,6 +3357,39 @@ refused") and libxml could not load it: `articles` with a published
 article still wrote a valid file, and `articles` with nothing got the
 DTD's own refusal, through the same `executeExportFilter()` the
 screens' two exports call.
+Rule 31a: pkp/ojs#6289 (`4b4e2f93e2`, for pkp/pkp-lib#4325).
+`ArticlePubMedXmlFilter::createCopyrightInformationNode()`
+(`submission.copyrightStatement`), `createCoiStatementNode()` (the name
+is `getFullName(false, …)`, the given and family name, never the public
+name; the statement goes through `PKPString::html2text()`) and
+`createGrantObjectNodes()` / `createObjectNode()`, the first two in the
+publication's language only, the funder's name through
+`getLocalizedData()`. Test run 2026-12-22, OJS `main` (`a148707ff7`),
+one published article on a scratch journal, its copyright, statements
+and funders set by a script, not on the screens, and the file made by
+the tool's own filter and format check, not by an export button (kept
+script `shared/playwright/checks/sync/ojs-6289/pubmed.js` with
+`pubmed-driver.php`). With everything set: "Copyright (c) 2025 Ada
+Lovelace & Co <Press>"; "Ada Lovelace: Fees from Acme & Sons.", an empty
+line (her statement's second paragraph), "Board member of the Society.",
+"Ben Okafor: None.", the third contributor, who had no statement,
+absent; three grants, "R01 GM123456" and "R01 GM654321" of "National
+Institutes of Health" and "Wellcome Trust" with no number. With no
+holder, no statement and no funder: none of the three. A funder named
+only in French gave "Fonds de recherche du Québec" with its number. No
+file drew an error from the format check. The command line's `articles`
+with the same article printed nothing and wrote the same three parts.
+Test run 2026-12-22 (scenarios 7 and 13), same OJS: the file scenario 7
+downloaded with the screen's "Export Articles" read "Copyright (c) 2025
+Example Society"; one `CoiStatement`, "Ada Lovelace: Fees from Acme
+Foods." (the bold gone) and "Ben Okafor: Adviser to Bay Seafoods." on a
+line each, Chen Wu absent; and three grants, TF-1001 and TF-1002 of
+"Test Foundation" and "Second Foundation" with no number. Scenario 13's
+Control file, from the same button, had neither statement nor grant.
+Read in the code and not driven: a missing year alone, a statement held
+only in another language (left out), the grants' place after the
+keywords (the script's article had none), and "Export Issues", which
+runs the same filter.
 
 <a id="fn-o"></a>
 **o** — `ojs/plugins/generic/doaj/settings.xml` installs `enabled`
@@ -3736,12 +3825,21 @@ issue (7 also an unpublished one, and `onlineIssn: '1234-5679'`, set
 before the publish, which stamps it on the publication) and `POST
 scenarios/submission` with
 `published` and `issue` for each article, 8's submitted by a throwaway
-`author` named Ada Lovelace; 10 adds `enableDois: true`, `doiPrefix:
-'10.1234'` and `doiVersioning: true`. The new versions of scenarios 8
-and 10 are made on screen ("Create New Version"), since no key makes
-one. Scenario 13 seeds as scenario 7, with `onlineIssn` and one
-`published` issue and one not, "Axolotl limb memory" `published` with `issue` the
-published one and "Caracal den survey" `published` with `issue` the
+`author` named Ada Lovelace; 7's "Axolotl limb memory" is submitted by
+a throwaway `author` named Ada Lovelace, with `copyrightHolder`,
+`copyrightYear`, `author.competingInterests` (hers, with `<strong>`
+around "Acme Foods"), `contributors[]` for Ben Okafor (with
+`competingInterests`) and Chen Wu (without), and `funders[]`, "Test
+Foundation" with its two `grants[]` and "Second Foundation" with none,
+on a journal without `requireAuthorCompetingInterests` (with it on, the
+seed refuses Chen Wu for having no statement, as the screen does); 10
+adds `enableDois: true`, `doiPrefix: '10.1234'` and
+`doiVersioning: true`. The new versions of scenarios 8 and 10 are made
+on screen ("Create New Version"), since no key makes one. Scenario 13
+seeds as scenario 7, without that copyright, those statements, the
+added contributors and the funders, with `onlineIssn` and one
+`published` issue and one not, "Axolotl limb memory" `published` with
+`issue` the published one and "Caracal den survey" `published` with `issue` the
 unpublished one and no `datePublished`, which makes it a scheduled
 article with an empty "Publication Date" (`scenarios.md`, "OJS:
 `section`, `issue`"), the state the kept check

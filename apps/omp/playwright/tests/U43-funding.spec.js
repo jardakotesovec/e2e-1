@@ -27,8 +27,9 @@
  * than enrolling a throwaway author in publicknowledge; S4 and S6 seed
  * their own scratch presses because they change press settings or read a
  * reviewer's assignment. publicknowledge and the 18 seeded users are never
- * changed (A1, A7). There is no funder seeding key — the add/edit panel IS
- * the surface under test, so funders are always recorded through it. The
+ * changed (A1, A7). The `funders[]` seeding key is not used: the add/edit
+ * panel IS the surface under test, so funders are always recorded through
+ * it. The
  * browser-side registry query is stubbed (FundingPages.stubRegistrySearch):
  * empty, except the registry funders' ROR v2 records answering their own
  * queries. NSERC (fixtures/ror-nserc-v2.json), the held funder of S1, S2
@@ -1183,8 +1184,8 @@ test.describe('Funding (U43)', () => {
         const [anon, open] = await Promise.all([seedReview(anonTag), seedReview(openTag)]);
 
         // The given's funder, "Test Foundation", recorded on each
-        // submission through the workflow panel by the press's manager (no
-        // funder seed key, footnote s1). The positive control for the
+        // submission through the workflow panel by the press's manager, as
+        // every funder of this suite is (footnote s1). The positive control for the
         // reviewer's read, taken the same way: the manager's own Funding
         // screen, reopened, fetches the submission with its funders list
         // carrying the name — that screen's own traffic (Rule 1).

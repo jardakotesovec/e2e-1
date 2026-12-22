@@ -741,9 +741,10 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
      * (U69) the "Title & Abstract" page's `subtitle` and
      * `plainLanguageSummary` and the "Metadata" page's `keywords`, the same
      * lib/pkp pages and PUT as on a journal; (U18) the same page's
-     * `subjects` and `disciplines`.
+     * `subjects` and `disciplines`; (U63) the "Permissions & Disclosure"
+     * page's `copyrightHolder` and `copyrightYear`.
      */
-    public const OMP_PUBLICATION_PAGE_KEYS = ['categories', 'datePublished', 'urlPath', 'subtitle', 'plainLanguageSummary', 'keywords', 'subjects', 'disciplines'];
+    public const OMP_PUBLICATION_PAGE_KEYS = ['categories', 'datePublished', 'urlPath', 'subtitle', 'plainLanguageSummary', 'keywords', 'subjects', 'disciplines', 'copyrightHolder', 'copyrightYear'];
 
     /**
      * A Thema subject category in `subjects` (pkp/pkp-lib#9906, U58/U40/

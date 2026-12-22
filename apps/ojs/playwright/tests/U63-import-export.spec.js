@@ -38,7 +38,11 @@
  * `masthead`, S7's and S13's `onlineIssn`) and `POST scenarios/submission` (`files[]`, `reviewRounds[]`,
  * `decisions[]`, `published`, `issue`, `author`; S13's "Caracal den survey"
  * `published` into the unpublished issue with no `datePublished`, a
- * scheduled article with an empty "Publication Date"; S14's `sections[]`,
+ * scheduled article with an empty "Publication Date"; S7's "Axolotl limb
+ * memory" with `copyrightHolder`, `copyrightYear`, `funders[]` and the
+ * `competingInterests` of `author` and `contributors[]`, on a journal
+ * without `requireAuthorCompetingInterests`, under which Chen Wu's missing
+ * statement would be refused; S14's `sections[]`,
  * its "Numbat notes" `section`). Four test-side workarounds the footnote
  * names: S4's three statements put through the publications API
  * (`putPublication`), S4's "Organization or group" and "Anonymous"
@@ -239,6 +243,16 @@ async function expectNoPubDatePage(page, pubmed, op, title) {
 /** The text of every `<field>` element of a PubMed file, in order. */
 function pubMedField(xml, field) {
     return [...xml.matchAll(new RegExp(`<${field}>([^<]*)</${field}>`, 'g'))].map((m) => m[1]);
+}
+
+/**
+ * The grants of a PubMed file: each `<Object Type="grant">` as its `Param`s
+ * by name (`id`, `grantor`), one it lacks left out (Rule 31a).
+ */
+function pubMedGrants(xml) {
+    return [...xml.matchAll(/<Object Type="grant">([\s\S]*?)<\/Object>/g)].map(([, body]) =>
+        Object.fromEntries([...body.matchAll(/<Param Name="([^"]*)">([^<]*)<\/Param>/g)].map((m) => [m[1], m[2]]))
+    );
 }
 
 /** A page as `username`, recording the notices at the top right. */
@@ -1249,7 +1263,25 @@ test.describe('Import & export', () => {
                 {volume: 1, number: 2, year: 2026},
             ],
         });
-        await ojsApi.createSubmission({tag: `${tag}ax`, context: tag, submitter: ada, title: AXOLOTL, published: true, issue: PUBLISHED_ISSUE});
+        await ojsApi.createSubmission({
+            tag: `${tag}ax`,
+            context: tag,
+            submitter: ada,
+            title: AXOLOTL,
+            published: true,
+            issue: PUBLISHED_ISSUE,
+            copyrightHolder: 'Example Society',
+            copyrightYear: 2025,
+            author: {competingInterests: 'Fees from <strong>Acme Foods</strong>.'},
+            contributors: [
+                {givenName: 'Ben', familyName: 'Okafor', email: mailOf(`${tag}bo`), competingInterests: 'Adviser to Bay Seafoods.'},
+                {givenName: 'Chen', familyName: 'Wu', email: mailOf(`${tag}cw`)},
+            ],
+            funders: [
+                {name: 'Test Foundation', grants: [{number: 'TF-1001'}, {number: 'TF-1002'}]},
+                {name: 'Second Foundation'},
+            ],
+        });
         await ojsApi.createSubmission({tag: `${tag}ok`, context: tag, submitter: ada, title: OKAPI});
         const page = await pageAs(asUser, manager);
         const pubmed = new PubMedPage(page, tag);
@@ -1285,6 +1317,28 @@ test.describe('Import & export', () => {
         expect(pubMedField(articles.text, 'ArticleTitle')).toEqual([AXOLOTL]);
         expect(pubMedField(articles.text, 'JournalTitle')).toEqual(['J Pub Knowl']);
         expect(pubMedField(articles.text, 'Issn')).toEqual([PUBMED_ISSN]);
+
+        // The same file's copyright line (Rule 31a).
+        expect(pubMedField(articles.text, 'CopyrightInformation')).toEqual(['Copyright (c) 2025 Example Society']);
+
+        // Its one "CoiStatement": Ada's and Ben's statements as plain text,
+        // a line each; Chen Wu, an author of the file, not named (Rule 31a).
+        expect(pubMedField(articles.text, 'LastName')).toEqual(['Lovelace', 'Okafor', 'Wu']);
+        const statements = pubMedField(articles.text, 'CoiStatement');
+        expect(statements).toHaveLength(1);
+        expect(statements[0].split('\n')).toEqual(['Ada Lovelace: Fees from Acme Foods.', 'Ben Okafor: Adviser to Bay Seafoods.']);
+
+        // Its three grants, the one of the funder with no grant number
+        // without an "id" (Rule 31a; the spec gives them no order).
+        const grants = pubMedGrants(articles.text);
+        expect(grants).toHaveLength(3);
+        expect(grants).toEqual(
+            expect.arrayContaining([
+                {id: 'TF-1001', grantor: 'Test Foundation'},
+                {id: 'TF-1002', grantor: 'Test Foundation'},
+                {grantor: 'Second Foundation'},
+            ])
+        );
 
         // "Export Issues": both issues, 1 item and 0; the published one
         // exported holds Axolotl (Rules 18, 32).
@@ -1864,7 +1918,9 @@ test.describe('Import & export', () => {
         // Control: "Axolotl limb memory" ticked alone and exported downloads
         // at once a file of that one article; the page stays on the tool's
         // "Export Articles" tab, its three tabs, no "Validation errors:"
-        // page (Rules 29, 31).
+        // page (Rules 29, 31). With no statement and no funder, the file has
+        // no "CoiStatement" and no grant (Rule 31a; S7 finds both with the
+        // same reads).
         await pubmed.goto();
         await pubmed.openExportTab();
         await pubmed.list.box(AXOLOTL).check();
@@ -1874,6 +1930,9 @@ test.describe('Import & export', () => {
         const control = await downloadText(downloads[0]);
         expect(control.name).toMatch(/^pubmed-\d{8}-\d{6}-articles-\d+\.xml$/);
         expect(pubMedField(control.text, 'ArticleTitle')).toEqual([AXOLOTL]);
+        expect(control.text).not.toContain('<CoiStatement');
+        expect(control.text).not.toMatch(/<Object\s[^>]*Type="grant"/);
+        expect(pubMedGrants(control.text)).toEqual([]);
         await expect(page).toHaveURL(new RegExp(`/${tag}/management/importexport/plugin/PubMedExportPlugin$`));
         await pubmed.expectTabs(['Settings', 'Export Articles', 'Export Issues']);
         await pubmed.expectSelected('Export Articles');

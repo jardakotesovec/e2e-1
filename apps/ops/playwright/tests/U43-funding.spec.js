@@ -40,9 +40,9 @@
  * are read-only at the server level — S1, S2, S3 and S5 mutate only their
  * own seeded submissions there (S1's Author is a throwaway account created
  * on a scratch server, for the mailbox read's scoping); S4's settings
- * mutation runs on a scratch preprint server with throwaway users. There is
- * no funder seeding key — the add/edit panel IS the surface under test, so
- * funders are always recorded through it. S1 also adds one record to the
+ * mutation runs on a scratch preprint server with throwaway users. The
+ * `funders[]` seeding key is not used: the add/edit panel IS the surface
+ * under test, so funders are always recorded through it. S1 also adds one record to the
  * install's site-wide registry copy (`POST site` `rors`, idempotent, never
  * removed; no other test reads that record's absence; S2 and S3 send the
  * same record). S1's French read

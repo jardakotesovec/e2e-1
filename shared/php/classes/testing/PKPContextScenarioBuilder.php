@@ -83,6 +83,13 @@
  *   boolean, which the form posts whether or not the "References" item is
  *   ticked). A fresh context has no row, which reads as off; on, a reference
  *   added afterwards queues the lookup job chain (Repo::citation()).
+ * - requireAuthorCompetingInterests (bool) — the same "Metadata" screen's
+ *   "Competing Interests" box, "Require submitting Authors to file a
+ *   Competing Interest (CI) statement with their submission." (U63;
+ *   PKPMetadataSettingsForm's FieldOptions over the schema's boolean). On,
+ *   the contributor window shows and requires "Competing Interests", which
+ *   contributors[].competingInterests on a submission fills. Not the
+ *   reviewers' policy, which is review.competingInterests.
  * - enablePublisherId (list of the form's values) — the same "Metadata"
  *   screen's "Publisher ID" boxes (U44; the app's MetadataSettingsForm
  *   FieldOptions, whose options are read from the form itself, so each app
@@ -2730,8 +2737,9 @@ abstract class PKPContextScenarioBuilder
      * The optional submission-intake passthroughs → the context-settings
      * rows their Settings › Workflow forms save (U21): `copyrightNotice`
      * (Submission › Author Guidelines), `metadata` and
-     * `citationsMetadataLookup` (U42), `enablePublisherId` (U44) and the
-     * journal's `enableArticleNumber` (U48) (Submission › Metadata)
+     * `citationsMetadataLookup` (U42), `requireAuthorCompetingInterests`
+     * (U63), `enablePublisherId` (U44) and the journal's
+     * `enableArticleNumber` (U48) (Submission › Metadata)
      * and the Emails tab's `submissionAcknowledgement`,
      * `copySubmissionAckPrimaryContact`, `copySubmissionAckAddress` and, on
      * the preprint server only, `postedAcknowledgement` (U49); and the
@@ -2836,6 +2844,20 @@ abstract class PKPContextScenarioBuilder
             }
             $settings['citationsMetadataLookup'] = $value;
             $specKeys['citationsMetadataLookup'] = 'citationsMetadataLookup';
+        }
+
+        if ($root->has('requireAuthorCompetingInterests')) {
+            // The Metadata screen's "Competing Interests" box (U63; a
+            // checkbox FieldOptions over the schema's boolean), posted
+            // "true" / "false" with the rest of the screen; the stored row
+            // is 1 / 0. Shared by the three apps.
+            $hasProperty('requireAuthorCompetingInterests') || throw new SpecException('requireAuthorCompetingInterests', 'requireAuthorCompetingInterests is not a setting of this app\'s context schema');
+            $value = $root->get('requireAuthorCompetingInterests');
+            if (!is_bool($value)) {
+                throw new SpecException('requireAuthorCompetingInterests', 'requireAuthorCompetingInterests must be a boolean (true: "Require submitting Authors to file a Competing Interest (CI) statement with their submission." ticked, false: unticked)');
+            }
+            $settings['requireAuthorCompetingInterests'] = $value;
+            $specKeys['requireAuthorCompetingInterests'] = 'requireAuthorCompetingInterests';
         }
 
         if ($root->has('enablePublisherId')) {

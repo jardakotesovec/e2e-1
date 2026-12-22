@@ -21,10 +21,16 @@ With a wrong header it answers 403. See `harness.md` for the variable and for
 Every mutating request but `scenarios/job` and `scenarios/task` (below) runs
 inside one database transaction and under a mail fake (a submission's
 `citationsLookup` is built just after that transaction commits, below). A
-failed build rolls back, so it never leaves half-created state, with one
-exception seen: a `scenarios/context` request refused on `sidebar` (a 400)
+failed build rolls back, so it leaves no half-created state, with two
+exceptions seen. A `scenarios/context` request refused on `sidebar` (a 400)
 left its context behind on all three apps, path taken (K3), so a retry takes
-a new path. Mail sent while seeding is dropped, but each mailable is still
+a new path. A `scenarios/submission` request refused by a screen's own
+validation (a contributor's country, a language the field lacks) leaves a
+draft with the submitter as its contributor on the three apps: each author
+write commits what was built before it (`SeedTransaction::outside()`). A
+request refused for an unknown key or a value of the wrong type is refused
+before anything is written. So a test that expects a refusal does it on a
+scratch context whose lists it does not count. Mail sent while seeding is dropped, but each mailable is still
 built the way the app's mailer builds it before sending, so the `email_log`
 rows the app writes next to a send carry the compiled subject and body, as
 they do after a real send. Only mail sent by the test's own actions reaches
@@ -218,7 +224,8 @@ a key built later is deleted from this list.
   through the workflow screen until a key exists.
 - Submission: `reviewRounds[].authorResponse` (the editor's request, the
   author's response, the editor's confirmation), a review's DOI,
-  `contributors[].affiliations` with a ROR id, `funders[]` with a grant,
+  `contributors[].affiliations` with a ROR id, `funders[].ror` (a funder
+  picked from the registry; one typed by name is built, `funders[]`),
   and a version's `summaryOfChanges` (U76's public peer-review record and
   "Article" tab; set by SQL on scratch rows in the U76 checks).
 - Context: `staticPages[]` (a "Static Pages" plugin page); site: `POST site`
@@ -832,6 +839,21 @@ unticks every box and saves. The list is stored in the order given (the screen
 stores the order the boxes were ticked; nothing reads the order). The screen's
 "Save" also writes every other item of the form; the key writes this row alone
 (three apps).
+
+### `requireAuthorCompetingInterests`
+
+`requireAuthorCompetingInterests` (boolean): the same screen's "Competing
+Interests" box, "Require submitting Authors to file a Competing Interest (CI)
+statement with their submission.", saved as that form saves (stored as `1` /
+`0`). A fresh context has no row, which reads as unticked. With it on, the
+contributor window shows a required "Competing Interests" box, so every
+`contributors[]` entry seeded there needs `competingInterests` (a 400 with
+the window's "A competing interest statement is required." without it); the
+submitter's own entry is made without one, as the wizard makes it, and the
+submit does not ask for it (read in the code). The reviewers' policy is another setting,
+`review.competingInterests`. The screen's "Save" also writes every other item
+of the form; the key writes this row alone. A non-boolean is a 400. The three
+apps alike.
 
 ### `enableArticleNumber`
 
@@ -2029,7 +2051,18 @@ stage.
 
 ### `author`
 
-`{orcid, orcidIsVerified}` on the submitter's contributor record.
+`{orcid, orcidIsVerified, competingInterests?}` on the submitter's
+contributor record; `competingInterests` may stand alone, `orcidIsVerified`
+needs `orcid`.
+
+`competingInterests` is the "Competing Interests" box of the submitter's own
+entry on the Contributors list ("Edit" › "Save"), with the values and
+languages of `contributors[].competingInterests` below. The seed saves the
+statement alone, before `contributors[]`: the window also wants a "Country",
+which an entry copied from a throwaway account lacks, so a seeded submitter
+with a statement still has no country, and a test that saves that window on
+screen picks one.
+
 `orcidIsVerified: true` stores what ORCID's own sign-in leaves when the
 emailed link completes, the verified mark plus a live permission: a fixture
 access token (`test-orcid-access-token-<tag>`, a fixture like the dummy client
@@ -2049,7 +2082,8 @@ has since dropped as expired, a state a deposit produces, has no key.
 ### `contributors[]`
 
 `contributors[]` (the three apps): people with no account on the version's
-Contributors list, each `{givenName, familyName?, email, country?}`, added
+Contributors list, each
+`{givenName, familyName?, email, country?, competingInterests?}`, added
 after the submitter's own entry in list order, the way the wizard's
 "Contributors" step adds them: "Add Contributor", a "Person" with "Given
 Name", "Family Name", "Email", "Country" (default `CA`, "Canada") and
@@ -2066,6 +2100,20 @@ settings, its role, its CRediT rows) equal the screen's, the Activity Log
 unchanged (three apps driven). The response lists `contributors` (`id`,
 `email`, in the order seeded). An address is what `chapters[].authors` (OMP)
 names a `contributors[]` entry by; the submitter is named by username.
+
+`competingInterests` is the window's "Competing Interests" box: a string,
+taken in the submission's language, or a locale map
+(`{en: '…', fr_CA: '…'}`). The box is a rich text editor, so plain text is
+stored as the paragraph it posts (`<p>…</p>`) and a value that starts with a
+tag is kept as given; `Fees from <strong>Acme</strong>.` becomes one
+paragraph with the bold kept. The window has the box only while the context's
+`requireAuthorCompetingInterests` is on, and requires it there. The key does
+not need the setting: a statement filed while it was on stays stored after it
+is unticked (U41 S8), so a list of contributors with and without a statement
+is seeded on a context with the setting off, where no contributor window
+shows the statements; the PubMed file (U63 Rule 31a) reads them all the same.
+A language the submission's metadata languages lack is the API's 400 ("This
+language is not accepted.").
 
 ### `reviewerSuggestions[]`
 
@@ -2370,6 +2418,28 @@ read the context's Data Citations setting (stored data citations outlive the
 setting being switched off). The response lists `dataCitations` (`id`,
 `title`, in the order seeded). The three apps alike.
 
+### `funders[]`
+
+Funders on the submission, each `{name, grants?}`, `grants[]` a list of
+`{number?, name?, doi?}`, added the way the Funders table's "Add Funder" ›
+"Save" adds a funder typed by name (the panel's body through the funders
+API's own add), in list order, before the submit and as the submitter (the
+wizard's "Details" step and the workflow's "Funding" page post the same
+body). `name` is the panel's name box: a string, taken in the submission's
+language, or a locale map, a box left out stored empty. Each grant is one row
+of "Funder Grants": `number` "Grant Number", `name` "Grant Name", `doi`
+"Grant DOI" (`10.1234/abc`); a funder without `grants` has none. Refused
+(400): no `name`; a language the panel has no box for; a grant with none of
+the three (the panel's "Save" drops an empty row without a word); a DOI not
+written `10.…/…` ("This is not formatted correctly."); `ror`, since a funder
+picked from the registry has no key (`POST site` `rors` seeds the copy a pick
+on screen reads). The key does not read the context's `metadata.funders`,
+which decides whether the screens show the table. A funder belongs to the
+submission, not to a version. The table lists the seeded funders by name, and
+a row's "Edit" reopens with the name boxes and the grant rows filled. The
+response lists `funders` (`id`, `name` as a locale map, in the order seeded).
+The three apps alike.
+
 ### `mediaFiles[]`
 
 Media files on the current publication's "Media" page, each
@@ -2662,8 +2732,15 @@ the publication), in the shape the page posts them:
   400 naming the key: a URL Path that is a number, has other characters, or is
   another submission's; a locale the submission's metadata languages lack; an
   unknown or repeated category path; a cover that is not an image; a date not
-  written `YYYY-MM-DD` or not in the calendar (`2024-3-5`, a number). The keys
-  need `submitted: true` (a draft has no publication pages) and do not read
+  written `YYYY-MM-DD` or not in the calendar (`2024-3-5`, a number).
+- "Permissions & Disclosure" (the three apps): `copyrightHolder`, "Copyright
+  Holder" (a string or a locale map; posted as typed), and `copyrightYear`,
+  "Copyright Year" (a whole number; a string is a 400). Either may be given
+  alone. A publish keeps what is given and stamps the context's own value
+  only on an empty one, so a `published: true` seed reads with the given
+  holder and year. "License URL" has no key.
+
+  The keys need `submitted: true` (a draft has no publication pages) and do not read
   the context's Metadata items or its "Article Number" setting, which only
   decide what the pages offer: the landing page shows what is stored, so a
   term list seeded on a context with the item off is the "switched off, terms
@@ -2671,8 +2748,9 @@ the publication), in the shape the page posts them:
   `published: true` the values are the published version's. A seeded version
   reads as a typed one on each page (the same chips, categories, cover preview
   and alt text, URL Path) and in the rows, which equal the screen's, the
-  Activity Log's one "metadata updated" line per page saved included. OMP
-  takes `categories`, `datePublished` and `urlPath` alone: a press keeps its
+  Activity Log's one "metadata updated" line per page saved included. Beside
+  `copyrightHolder` and `copyrightYear`, OMP
+  takes `categories`, `datePublished` and `urlPath`: a press keeps its
   categories on the workflow's "Catalog Entry" page, whose "Categories" field
   is the same picker, and the seed saves it as that page's "Save" does (the
   same PUT to the publication; the page posts its whole form, `seriesId`,
@@ -2750,8 +2828,8 @@ the date box reopens with the date, the status reads "Published" (OPS
 "Posted"), and the landing page shows it (OJS and OPS "2024-03-05", OMP "March
 5, 2024"; each with "2024-03-05 (Version of Record 1.0)", OPS "(Author's
 Original 1.0)"). Without `published` the date sits on the unpublished version,
-as a saved but unpublished box leaves it. The version's `copyrightYear` is the
-publish year, not the date's (a scratch context's copyright-year basis), on
+as a saved but unpublished box leaves it. Without the `copyrightYear` key the
+version's copyright year is the publish year, not the date's (a scratch context's copyright-year basis), on
 the seed and the screen alike. A date after today with `published: true` gives
 a scheduled version on OMP and OPS (`status` 5; the app's own publish
 schedules it, not driven on screen; the response's `stageId` stays the stage
@@ -2926,7 +3004,7 @@ OMP and OPS: `jats` is rejected with a 400, because only a journal has the
 The response returns `tag`, `submissionId`, `publicationId`, `stageId`,
 `status`, `submissionProgress`, `reviewRounds[]` (`id`, `round`, `stageId`),
 `reviewAssignments[]`, `reviewerSuggestions[]` (`id`, `email`),
-`dataCitations[]` (`id`, `title`), `userComments[]` (`id`, `user`, `approved`,
+`dataCitations[]` (`id`, `title`), `funders[]` (`id`, `name`), `userComments[]` (`id`, `user`, `approved`,
 `reports[]` of report ids, in the order seeded), `galleys[]` (`id`, `label`,
 `submissionFileId`, null for a remote galley), `files[]` (`submissionFileId`,
 `file`, `fileStage`, `reviewRoundId`, null on "Submission Files", and

@@ -43,8 +43,9 @@
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only for settings (S4 and S6 run on scratch journals with
- * throwaway users). There is no funder seeding key — the add/edit panel IS
- * the surface under test, so funders are always recorded through it. The
+ * throwaway users). The `funders[]` seeding key is not used: the add/edit
+ * panel IS the surface under test, so funders are always recorded through
+ * it. The
  * given of S1–S3, NSERC held in the install's registry copy, is `POST
  * site` `rors` (idempotent, parallel-safe; no test of this suite reads an
  * empty copy).
