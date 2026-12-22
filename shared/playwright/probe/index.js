@@ -529,7 +529,8 @@ function watchNotices() {
  * withApp's `fn` ends is closed there.
  *
  * @param {object} app the bag from withApp
- * @param {{storageState?: object|string, headless?: boolean, record?: boolean, args?: string[]}} [options]
+ * @param {{storageState?: object|string, headless?: boolean, record?: boolean, args?: string[], locale?: string}} [options]
+ *   `locale` is the language the browser prefers (`fr-CA`: its Accept-Language and `navigator.language`).
  *   `args` are extra Chromium switches (a `--host-resolver-rules` that maps made-up host names to this machine).
  *   `record: false` attaches no response or console listener, and `apiAs` on its pages records nothing, so the run
  *   record stays empty for a check that must leave no address behind.
@@ -537,7 +538,7 @@ function watchNotices() {
 /** Contexts opened with `launch(app, {record: false})`: `apiAs` records nothing for them either. */
 const unrecordedContexts = new WeakSet();
 
-async function launch(app, {storageState, headless = true, record: keepRecord = true, args = []} = {}) {
+async function launch(app, {storageState, headless = true, record: keepRecord = true, args = [], locale} = {}) {
     if (!app || !app.baseURL) {
         throw new Error('probe: launch(app) needs the bag from withApp');
     }
@@ -548,6 +549,7 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
         viewport: {width: 1280, height: 900},
         reducedMotion: 'reduce',
         storageState: storageState || {cookies: [], origins: []},
+        ...(locale ? {locale} : {}),
     });
     await disableMotion(context);
     context.setDefaultNavigationTimeout(NAV_TIMEOUT);
@@ -1226,10 +1228,17 @@ function sql(app, query) {
  * the same fleet: a line that carries a request address is kept only when
  * it matches `only` (a string such as the script's context path, or a
  * RegExp); a line with no address (a PHP error's text) is always kept.
+ * `requests(mark, {only})` is the same stretch by request, every request
+ * and every line: `{status, method, path, lines}`, `lines` what the server
+ * wrote while it answered (the error, its whole stack trace). The server
+ * answers one request at a time and logs a request's address after its
+ * output, so the lines before an address belong to it; what follows the
+ * last address belongs to a request still open and is left out.
  *
  * @param {object} app the bag from withApp
  * @param {{match?: RegExp}} [options]
- * @returns {{file: string, mark: () => number, since: (from?: number, opts?: {only?: string|RegExp}) => string[]}}
+ * @returns {{file: string, mark: () => number, since: (from?: number, opts?: {only?: string|RegExp}) => string[],
+ *   requests: (from?: number, opts?: {only?: string|RegExp}) => {status: number, method: string, path: string, lines: string[]}[]}}
  */
 function serverLog(app, {match = /error|exception|fatal|warning|failed to handle the hook|\[5\d\d\]/i} = {}) {
     const kind = app.dataset ? `ds${app.dataset}` : 'probe';
@@ -1243,7 +1252,21 @@ function serverLog(app, {match = /error|exception|fatal|warning|failed to handle
                 .filter((line) => only === null || !addressed.test(line)
                     || (typeof only === 'string' ? line.includes(only) : only.test(line)))
             : [];
-    return {file, mark, since};
+    const requests = (from = 0, {only = null} = {}) => {
+        const out = [];
+        let lines = [];
+        for (const line of fs.existsSync(file) ? fs.readFileSync(file).subarray(from).toString('utf8').split('\n') : []) {
+            const answered = line.match(/\s\S+:\d+ \[(\d{3})\]: (\w+) (\S+)/);
+            if (answered) {
+                out.push({status: Number(answered[1]), method: answered[2], path: answered[3], lines});
+                lines = [];
+            } else if (line.trim() && !/:\d+ (Accepted|Closing)$/.test(line)) {
+                lines.push(line);
+            }
+        }
+        return out.filter((r) => only === null || (typeof only === 'string' ? r.path.includes(only) : only.test(r.path)));
+    };
+    return {file, mark, since, requests};
 }
 
 /**

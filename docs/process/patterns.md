@@ -791,6 +791,9 @@ script.
   log is the fleet's: `log.since(from, {only: '/<your context path>/'})`
   drops the request lines of other agents' contexts (a line with no
   address, a PHP error's text, is kept), and its time pins the rest.
+  `log.requests(from, {only})` gives the same stretch request by request,
+  `{status, method, path, lines}`, `lines` all the server wrote while
+  answering it: for counting errors per request, or a whole stack trace.
 - `usageLog(app, {contextId})`: the fleet's usage event log, read the
   same way (`mark()`, then `since(from)` for that context's parsed visit
   lines).
@@ -809,7 +812,8 @@ script.
   bag's `api` calls wait 90 s, not 30 s, so a busy slot's slow pages need
   no timeout of a script's own. A browser `fn` leaves open is closed by
   `forEachApp`. `launch(app, {record: false})` keeps the record empty for
-  a check that must leave nothing behind.
+  a check that must leave nothing behind. `launch(app, {locale: 'fr-CA'})`
+  is a visitor whose browser prefers that language.
 - `screen(page)`: the screen as data, taken after the page's outstanding
   requests: the aria snapshot of the main region (the body when the page
   has no `main`, as on the frontend) and of every open dialog; the

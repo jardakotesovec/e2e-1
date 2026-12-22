@@ -73,6 +73,11 @@ what the team's installs hold (harness.md "Dataset fleets").
   is pressed (`.pkpFormLocales__locale`), so a step names that press and
   the button as the screen words it, "French", not "Français" (U10 issue
   walk).
+- On OJS `main` the "Publication Settings" of an article in no issue open
+  with "Assign To Current/Back Issue" chosen and no issue picked, so
+  "Save" is refused in the browser. A step that saves another field ("Pages")
+  first picks an issue, or "Don't Assign To An Issue" (U45 issue walk,
+  2026-12-22).
 - Mail: every dataset user's address is `<username>@mailinator.com`
   (`pkpadmin@mailinator.com` for `admin`), the same in all three apps, so
   a mailbox read on a slot's Mailpit is scoped by recipient and time, not
