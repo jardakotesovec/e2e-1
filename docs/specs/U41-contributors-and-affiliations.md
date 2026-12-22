@@ -3692,7 +3692,7 @@ contributor type takes the same `requireWhen()` path (a reading of
 the code: the plugin is on none of the test installs); pkp-lib#13993's example plugin
 (backendUiExample, CRediT roles required for some types), walked at
 that PR's heads on 2026-12-07, kept its error the same way.
-Issue report: [docs/issues/U41-A34-contributor-type-switch-keeps-required-messages.md](../issues/U41-A34-contributor-type-switch-keeps-required-messages.md).
+Issue report: [pkp-e2e#1277](https://github.com/pkp/e2e/issues/1277) ([docs/issues/U41-A34-contributor-type-switch-keeps-required-messages.md](../issues/U41-A34-contributor-type-switch-keeps-required-messages.md)).
 
 <a id="fn-f-a36"></a>
 **f-a36 — A36 evidence.** Live-probed 2026-12-20 (Rule 4; A36) on the
