@@ -138,8 +138,8 @@ screen, Rule 12): <sup>e</sup>
    after a reload the list shows the contributors as they were before
    the panel opened. The one exception is the contributor a refused "Add
    Contributor" has already added ([A24](#a24)). <sup>c</sup> {OJS OMP}
-   On an install whose database is MariaDB, "Save" in "Add Contributor"
-   pressed while a Native XML import runs in the same install waits from
+   On an install whose database is MySQL or MariaDB, "Save" in "Add
+   Contributor" pressed while a Native XML import runs in the same install waits from
    the press until the import ends; once that wait passes about 50
    seconds, the database's default limit on waiting, the save fails
    ⚠ [A36](#a36). <sup>f-a36</sup>
@@ -1198,7 +1198,7 @@ Left out of the scenarios above, by reason:
   - A34 (after a refused save, another contributor type keeping "This
     field is required." under Email and Country, Save disabled until
     each is typed into; Fields)
-  - A36 (on MariaDB, "Save" in "Add Contributor" during a Native XML
+  - A36 (on MySQL and MariaDB, "Save" in "Add Contributor" during a Native XML
     import longer than about 50 seconds failing and leaving the
     contributor without a role; Rule 4)
   - OPS2 (the Competing Interests label rendering raw on a preprint
@@ -1272,7 +1272,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A29](#a29) | A program saving a contributor with an unknown CRediT degree gets a server error, and part of the change is kept | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A32](#a32) | A program that sends a contributor back as it read it gets a server error on `main`, a refusal in 3.5, and nothing is saved | 🐞 | low · crash: server | issues (claude), 2026-10-21 — re-verified |
 | [A33](#a33) | A program that names a contributor type the install does not have gets a server error, and the contributor's affiliations are deleted | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
-| [A36](#a36) | On MariaDB, "Save" in "Add Contributor" during a long Native XML import fails with an error and leaves the new contributor without a role | 🐞 | user-visible · crash: server | — |
+| [A36](#a36) | On MySQL and MariaDB, "Add Contributor" fails while a long Native XML import runs | 🐞 | medium · crash: server | issues (claude), 2026-12-22 — re-verified |
 | [A34](#a34) | After a refused save, another contributor type keeps "This field is required." under Email and Country, and Save stays disabled until each is typed into | 🐞 | minor | — |
 | [A2](#a2) | Deleting the primary contact silently leaves the publication with none | ❓ | user-visible | — |
 | [A16](#a16) | The auto-created contributor can arrive without a Country — every later edit is then refused until one is supplied | ❓ | user-visible | — |
@@ -1759,30 +1759,22 @@ A field a plugin requires for some contributor types only keeps its message the 
 Basis: probe, 2026-12-08. <sup>f-a34</sup>
 
 <a id="a36"></a>
-**A36 — On MariaDB, "Save" in "Add Contributor" during a long Native XML import fails with an error and leaves the new contributor without a role** {OJS OMP} · 🐞 · user-visible · crash: server.
-On an install whose database is MariaDB, a Journal Manager can be
-importing other submissions with the Native XML import (Tools ›
-Import/Export › "Native XML Plugin"; *[Import & export](U63-import-export.md)*)
-while someone presses "Save" in "Add Contributor" on a submission's
-Contributors page. That save does not answer until the import ends.
-Once it has waited about 50 seconds from the press (the database's
-default limit on waiting) with the import still running, the save
-fails on the server: the page shows "An unexpected error has occurred. Please
-reload the page and try again.", the panel stays open with no message
-under any field, and the list behind it does not change. After a reload
-the new contributor is on the list without any contributor-role badge.
-When the import ends sooner, the save goes through as it ends, 17 to
-24 seconds after the press in the runs, and the contributor is listed
-with its role. "Save" in an existing contributor's "Edit" and
-"Save Order" were not held up by imports of up to a minute. Seen on a
-journal and a press; a preprint server was not tried, nor MySQL. On
-PostgreSQL the same saves answer at once (seen on a journal).
-As with
-[A24](#a24), the add stores the contributor before the rest of the
-save, so a failed add leaves it behind.
-Basis: probe, 2026-12-20. <sup>f-a36</sup>
+**A36 — On MySQL and MariaDB, "Add Contributor" fails while a long Native XML import runs** {OJS OMP OPS} · 🐞 · medium · crash: server.
+On a journal, press or preprint server whose database is MySQL or
+MariaDB, pressing "Save" in "Add Contributor" gets no answer while a
+Native XML import is running anywhere on the install. If the import goes
+on for another 50 seconds or so, the save ends in a server error: "An
+unexpected error has occurred. Please reload the page and try again."
+After a shorter import, the save goes through when the import ends.
 
-### OMP
+The failed save still stores the new contributor, without a role, and the
+list does not show it until the page is reloaded. Pressing "Save" again
+after the import adds the person a second time.
+
+An author's "Begin Submission" fails with the same error during such an
+import. It has a second, older cause as well.
+
+Since: 2025-11-11 (pkp/pkp-lib#11765) · Basis: issue report walk, 2026-12-22. <sup>f-a36</sup>
 
 <a id="omp1"></a>
 **OMP1 — Five or more contributors compact the book page's credits** · ✅ · user-visible.
@@ -3742,7 +3734,13 @@ Mechanism: the import runs in one database transaction, and the add
 stores the contributor's row before its contributor-role link, with no
 transaction around the two (the early insert f-a24 reads), so the
 contributor stays behind without its role when the request fails.
-Not run: a preprint server (OPS), MySQL, `stable-3_5_0`.
+Walked again 2026-12-22 for the issue report
+(`shared/playwright/checks/issues/add-contributor-fails-during-native-import/`),
+OPS on MariaDB and OJS on MySQL 8.0.46 too, with the same result; an
+"Edit" that gives a new CRediT role to the last contributor stored
+before the import fails the same way. 3.5 has no table of contributor
+roles.
+Issue report: [docs/issues/U41-A36-add-contributor-fails-during-native-import.md](../issues/U41-A36-add-contributor-fails-during-native-import.md).
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1 evidence.** OMP

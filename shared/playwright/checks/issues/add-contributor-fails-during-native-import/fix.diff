@@ -1,0 +1,69 @@
+--- a/lib/pkp/classes/author/creditContributorRole/Repository.php
++++ b/lib/pkp/classes/author/creditContributorRole/Repository.php
+@@ -14,6 +14,7 @@
+ 
+ namespace PKP\author\creditContributorRole;
+ 
++use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Support\Arr;
+ use Illuminate\Support\Collection;
+ use PKP\author\contributorRole\ContributorRole;
+@@ -33,11 +34,12 @@
+         }
+ 
+         // Delete old roles
+-        CreditContributorRole::query()
+-            ->withContributorId($contributorId)
+-            ->whereNotNull('contributor_role_id')
+-            ->whereNotIn('contributor_role_id', $roleIds)
+-            ->delete();
++        $this->deleteRoles(
++            CreditContributorRole::query()
++                ->withContributorId($contributorId)
++                ->whereNotNull('contributor_role_id')
++                ->whereNotIn('contributor_role_id', $roleIds)
++        );
+ 
+         $roleIds->each(fn (int $roleId) =>
+             CreditContributorRole::updateOrCreate(
+@@ -54,11 +56,12 @@
+             ->mapWithKeys(fn (CreditRole $role) => [$role->creditRoleIdentifier => $role->creditRoleId]);
+ 
+         // Delete old roles
+-        CreditContributorRole::query()
+-            ->withContributorId($contributorId)
+-            ->whereNotNull('credit_role_id')
+-            ->whereNotIn('credit_role_id', $identifiersWithIds)
+-            ->delete();
++        $this->deleteRoles(
++            CreditContributorRole::query()
++                ->withContributorId($contributorId)
++                ->whereNotNull('credit_role_id')
++                ->whereNotIn('credit_role_id', $identifiersWithIds)
++        );
+ 
+         foreach ($newRoles as $rd) {
+             if ($roleId = $identifiersWithIds->get($rd['role'])) {
+@@ -70,6 +73,22 @@
+         }
+     }
+ 
++    /**
++     * Delete the roles a query finds, by their ids, and run no DELETE when it finds none.
++     *
++     * On MySQL and MariaDB a DELETE that matches no row still locks the gap in the index where the
++     * row would be, until its transaction ends. In a long transaction (the native import) that
++     * keeps every other request from storing a contributor's roles.
++     */
++    protected function deleteRoles(Builder $query): void
++    {
++        $ids = $query->pluck('credit_contributor_role_id');
++
++        if ($ids->isNotEmpty()) {
++            CreditContributorRole::query()->whereKey($ids)->delete();
++        }
++    }
++
+     /**
+      * Get all contributor's contributor roles as objects.
+      */
