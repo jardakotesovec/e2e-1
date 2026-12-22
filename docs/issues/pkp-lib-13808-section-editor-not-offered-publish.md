@@ -431,7 +431,7 @@ It follows the decision on `pkp/pkp-lib#13808` of 2026-12-21: section editors ma
 - An assigned section editor, series editor and moderator get the buttons. On `main` they could publish or post and create a new version, and on OJS and OPS unpublish. On 3.5 the screens of OJS's issue form and of the new version window were not driven; the server accepted a new version there.
 - No publishing buttons for an editor without the permission to edit the publication, a recommend-only editor, an Author, a Layout Editor (OJS, OMP) and a Guest Editor (OJS). The manager keeps every button.
 - Asked directly, the server now refuses publish, unpublish and new version to the Layout Editor and to the editor without the edit permission; before, it let both through. It still accepts a manager and a site administrator, and an OPS author gets the same answers as before.
-- `ore` was not run; its changes are the same as on `main`.
+- The e2e suites ran on CI with both changes: 3.5 passes; on `main` 14 tests fail and on `ore` 6, all because they expect what this changes (no publishing buttons for an assigned editor, or the dead-end button for an assistant or a recommend-only editor). `ore` was not walked by hand; its changes are the same as on `main`.
 - The unit test covers the page's rule. The buttons and the server's policy have none.
 
 **The rule on the server** is a new policy, `PublicationPublishPolicy`. The three endpoints and `PublishHandler`, which opens the confirmation window, use it:
