@@ -26,8 +26,9 @@
  * The checkouts stay read-only in every other sense: a fix is applied only
  * for the length of a walk, a marker (.pkp-e2e-fix.json in the app root)
  * records it, `mount` and `fetch-apps` refuse to run while one is there,
- * and `revert` restores the files exactly (checked against the recorded
- * hashes). Every fleet of the slot serves the patched code while it is
+ * and `revert` restores the files exactly (from the marker's own copy of
+ * the diff, so the file may be rebuilt meanwhile; checked against the
+ * recorded hashes). Every fleet of the slot serves the patched code while it is
  * applied, so apply a fix only when no other run in this slot needs the
  * unpatched code, and one fix at a time. `apply` refuses before touching
  * anything when any named app already holds a fix; `revert` given the diff
@@ -147,7 +148,7 @@ function apply(diffPath, apps) {
         execFileSync('patch', ['-p1', '--dry-run', '--forward', '-s', '-d', app.root, '-i', diffAbs], {stdio: 'inherit'});
         execFileSync('patch', ['-p1', '--forward', '-s', '--no-backup-if-mismatch', '-d', app.root, '-i', diffAbs], {stdio: 'inherit'});
         const after = Object.fromEntries(files.map((f) => [f, sha(path.join(app.root, f))]));
-        fs.writeFileSync(marker, JSON.stringify({diff: diffAbs, files, before, after, line: app.line || 'main', appliedAt: new Date().toISOString()}, null, 2));
+        fs.writeFileSync(marker, JSON.stringify({diff: diffAbs, diffText, files, before, after, line: app.line || 'main', appliedAt: new Date().toISOString()}, null, 2));
         clearEventCache(app.root);
         clearCssCache(app.root, files);
         if (needsBuild(files) || needsInstall(files)) {
@@ -191,7 +192,7 @@ function revert(apps, diffPath = null) {
                 throw new Error(`${name}: ${f} changed since the fix was applied; restore it by hand (git checkout in its repo) and delete ${marker}`);
             }
         }
-        execFileSync('patch', ['-p1', '-R', '-s', '--no-backup-if-mismatch', '-d', app.root, '-i', rec.diff], {stdio: 'inherit'});
+        execFileSync('patch', ['-p1', '-R', '-s', '--no-backup-if-mismatch', '-d', app.root], {input: rec.diffText ?? fs.readFileSync(rec.diff, 'utf8'), stdio: ['pipe', 'inherit', 'inherit']});
         for (const f of rec.files) {
             if (rec.before[f] === null) {
                 removeCreated(app.root, f);
