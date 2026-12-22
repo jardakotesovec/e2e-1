@@ -3,7 +3,7 @@
  * @file playwright/tests/U48-jats-and-body-text.spec.js
  *
  * JATS & Body Text — OJS suite, one test per canonical scenario the spec
- * runs on OJS (S1–S8, S10 and S11; S9 is the press's and the preprint server's
+ * runs on OJS (S1–S8 and S10–S12; S9 is the press's and the preprint server's
  * absence, in the OMP and OPS trees).
  * Spec: docs/specs/U48-jats-and-body-text.md
  *
@@ -25,29 +25,30 @@
  * - A19 🐞: S8 reads the download after signing in, never where the tab
  *   stays.
  * - A20 🐞: S1 uploads without reading the server's log.
- * - A23 🐞: S6 and S10 export one at a time, each export awaited.
+ * - A23 🐞: S6, S10 and S12 export one at a time, each export awaited.
  * - A3, A4, A5 ❓: parked (S6's given exports on a published version and
  *   S10's "JATS XML" reads an exported body, as the scenarios say). A6,
- *   A8–A10, A13, A15, A24–A26: not on these scenarios' paths.
+ *   A8–A10, A13, A15, A24–A26, A28: not on these scenarios' paths.
  *   OMP1: the press's, in that tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. S2, S3, S5, S6 and S10 run on publicknowledge on their
  * own scratch submissions (`manager.maya`, submitter `author.alex`; S3's
  * `layouteditor.leo` and `assistant.rita` as participants, S5's
- * `author.bea` and `reader.rosa`); S1, S4, S7 and S8 run on scratch
- * journals with throwaway accounts (the username twice as password; S4's
- * "no toast" is read on a page of an account no other test signs in as,
- * patterns.md parallel lesson 2), as footnote v
+ * `author.bea` and `reader.rosa`); S1, S4, S7, S8, S11 and S12 run on
+ * scratch journals with throwaway accounts (the username twice as
+ * password; S4's "no toast" is read on a page of an account no other test
+ * signs in as, patterns.md parallel lesson 2), as footnote v
  * says: `abstract`, `citationsRaw`, `galleys[]`, `files[]` (S2's
  * `article.docx` and `notes.docx`, a text file under a Word name),
  * `decisions`, `participants[]`, `published`, `jats` (`file`,
- * `makePublic`) and the context's `plugins` (S7) and
- * `restrictArticleAccess` (S8). No key makes a second version: S6 uses
- * "Create New Version" (U49's opener). No key makes a Body Text or an
- * exported galley: S6's given and S10's second article are written on
- * screen before the scenario, as footnote v says; S10's pastes put HTML
- * with one `<img>` on the context's clipboard (permission granted).
+ * `makePublic`) and the context's `plugins` (S7, S11, S12),
+ * `restrictArticleAccess` (S8) and `supportedSubmissionLocales` (S12). No
+ * key makes a second version: S6 uses "Create New Version" (U49's opener).
+ * No key makes a Body Text or an exported galley: S6's given and S10's
+ * second article are written on screen before the scenario, as footnote v
+ * says; S10's pastes put HTML with one `<img>` on the context's clipboard
+ * (permission granted).
  *
  * Every absence is read settled and paired with a positive control taken
  * the same way (M4, M6): the JATS page's buttons are read as one exact
@@ -109,6 +110,10 @@ const UPLOADING_IMAGES = 'Uploading images…';
 const FTP_IMAGE = 'ftp://example.org/figure.png';
 const FIRST_VERSION_TEXT = 'Text of the first version.';
 const SECOND_VERSION_TEXT = 'Text of the second version.';
+const ENGLISH = 'English';
+const FRENCH = 'French (Canada)';
+const ENGLISH_TEXT = 'English text.';
+const FRENCH_TEXT = 'Texte français.';
 const FILES = path.join(__dirname, '..', 'fixtures', 'files');
 const fixture = (name) => path.join(FILES, name);
 
@@ -1171,8 +1176,8 @@ test.describe('JATS & Body Text', () => {
     test('S11: citation style and custom citation text', async ({asUser, ojsApi}, testInfo) => {
         test.setTimeout(180_000);
         const tag = makeTag('s11', testInfo);
-        // A journal of its own with the Citation Style Language plugin on,
-        // its settings as they come: the styles beyond "IEEE" (Rule 17a).
+        // A scratch journal with the Citation Style Language plugin on, its
+        // settings as they come: the styles beyond "IEEE" (Rule 17a).
         const {manager, author} = await seedJournal(ojsApi, tag, {plugins: {citationstylelanguageplugin: {enabled: true}}});
         const submission = await ojsApi.createSubmission({
             tag,
@@ -1191,6 +1196,7 @@ test.describe('JATS & Body Text', () => {
         // style a new Body Text starts on (Rules 17, 17a).
         await frame.gotoEditorial(submission.submissionId);
         await body.openFromMenu();
+        await expect.poll(() => body.editorText(), {timeout: 30_000}).toBe('');
         await body.typeAtEnd('First sentence.');
         await body.moveCaret('start');
         await citeOf(REF_BETA).click();
@@ -1232,11 +1238,159 @@ test.describe('JATS & Body Text', () => {
         await body.citationStyle().selectOption({label: TEXT.defaultStyle});
         await expect(body.citations()).toHaveText(['Beta and colleagues', '[2]']);
 
-        // The custom text emptied: "[1]" again (Rule 17b).
+        // Control: the custom text emptied: "[1]" again (Rule 17b).
         await body.citations().first().click();
         await expect(body.customCitationText()).toHaveValue('Beta and colleagues');
         await body.customCitationText().fill('');
         await body.citationSaveButton().click();
         await expect(body.citations()).toHaveText(['[1]', '[2]']);
+    });
+
+    test('S12: the Body Text in two languages', async ({asUser, ojsApi}, testInfo) => {
+        test.setTimeout(300_000);
+        const tag = makeTag('s12', testInfo);
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            context: {supportedSubmissionLocales: ['en', 'fr_CA']},
+            plugins: {citationstylelanguageplugin: {enabled: true}},
+        });
+        const submission = await ojsApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: author,
+            title: `Two languages ${tag}`,
+            decisions: PRODUCTION,
+        });
+        const {page, frame, body} = await pageAs(asUser, manager, tag);
+        const exporter = new BodyTextExport(page, frame);
+        const galleys = new ExportedGalleys(page, frame);
+        const styleOf = () => body.citationStyle().locator('option:checked');
+        const expectText = (text) => expect.poll(() => body.editorText(), {timeout: 30_000}).toBe(text);
+        const exportShown = async () => {
+            await expect(exporter.status()).toHaveCount(0);
+            expect((await exporter.exportToHtml()).status()).toBe(201);
+            await expect(exporter.status()).toHaveText(EXPORT_TEXT.htmlSaved);
+        };
+        const openGalleys = async () => {
+            await frame.selectPage('Galleys');
+            await galleys.expectLoaded();
+        };
+
+        // The given: the version has no galleys.
+        await frame.gotoEditorial(submission.submissionId);
+        await openGalleys();
+        await expect(galleys.noItems()).toBeVisible();
+        await expect(galleys.rows()).toHaveCount(0);
+
+        // The languages offered: "Body text language:" above the editor,
+        // "English" pressed, an empty editor, nothing unsaved (Fields; Rule
+        // 14).
+        await body.openFromMenu();
+        await body.expectLanguage(ENGLISH);
+        await expect(body.languageBar().getByText(TEXT.language, {exact: true})).toBeVisible();
+        await expect(body.languageButtons()).toHaveText([ENGLISH, FRENCH]);
+        await body.expectLanguageBarAboveEditor();
+        await expectText('');
+        await expect(body.unsavedBadge()).toBeHidden();
+
+        // Nothing changed, no question: French, then English, each pressed
+        // at once, with no window (the same window opens below over unsaved
+        // text) (Rules 14, 14a).
+        await body.chooseLanguage(FRENCH);
+        await expect(body.switchWindow()).toHaveCount(0);
+        await expectText('');
+        await expect(body.unsavedBadge()).toBeHidden();
+        await body.chooseLanguage(ENGLISH);
+        await expect(body.switchWindow()).toHaveCount(0);
+
+        // Unsaved text: the window's question and buttons; "Cancel" stays on
+        // the English text, still unsaved (Rule 14a).
+        await body.typeAtEnd(ENGLISH_TEXT);
+        await expect(body.unsavedBadge()).toBeVisible();
+        await body.pressLanguage(FRENCH);
+        await expect(body.switchWindow()).toBeVisible({timeout: 30_000});
+        await expect(body.switchWindow()).toContainText(TEXT.switchMessage(ENGLISH, FRENCH));
+        await expect(body.switchWindow().getByRole('button', {name: TEXT.saveAndSwitch, exact: true})).toBeVisible();
+        await expect(body.switchWindow().getByRole('button', {name: 'Cancel', exact: true})).toBeVisible();
+        await body.cancelSwitch();
+        await body.expectLanguage(ENGLISH);
+        await expectText(ENGLISH_TEXT);
+        await expect(body.unsavedBadge()).toBeVisible();
+
+        // "Save and switch": French pressed, an empty editor, nothing
+        // unsaved (Rules 14, 14a).
+        await body.pressLanguage(FRENCH);
+        expect((await body.saveAndSwitch(FRENCH)).ok()).toBe(true);
+        await expectText('');
+        await expect(body.unsavedBadge()).toBeHidden();
+
+        // A text in each language, each shown alone (Rules 14, 15).
+        await body.typeAtEnd(FRENCH_TEXT);
+        await expect(body.unsavedBadge()).toBeVisible();
+        expect((await body.save()).ok()).toBe(true);
+        await expect(body.unsavedBadge()).toBeHidden();
+        await body.chooseLanguage(ENGLISH);
+        await expectText(ENGLISH_TEXT);
+        await body.chooseLanguage(FRENCH);
+        await expectText(FRENCH_TEXT);
+
+        // One citation style for both: "IEEE", then "Vancouver" saved in
+        // French reads "Vancouver" in English (Rule 17a).
+        await expect(styleOf()).toHaveText(TEXT.defaultStyle);
+        await body.citationStyle().selectOption({label: TEXT.vancouver});
+        await expect(body.unsavedBadge()).toBeVisible();
+        expect((await body.save()).ok()).toBe(true);
+        await expect(body.unsavedBadge()).toBeHidden();
+        await body.chooseLanguage(ENGLISH);
+        await expect(styleOf()).toHaveText(TEXT.vancouver);
+
+        // A reload: English pressed, each language's text and the style kept
+        // (Rules 14, 17a).
+        await body.reload();
+        await body.expectLanguage(ENGLISH);
+        await expectText(ENGLISH_TEXT);
+        await expect(styleOf()).toHaveText(TEXT.vancouver);
+        await body.chooseLanguage(FRENCH);
+        await expectText(FRENCH_TEXT);
+        await expect(styleOf()).toHaveText(TEXT.vancouver);
+
+        // "Export to HTML" in English: one galley, "HTML", in "English"
+        // (Rules 24, 24b).
+        await body.chooseLanguage(ENGLISH);
+        await exportShown();
+        await openGalleys();
+        await galleys.expectNamesAndLanguages([[`HTML ${EXPORT_TEXT.generated}`, ENGLISH]]);
+
+        // In French: a second galley, in "French (Canada)"; neither has a
+        // "Revision" (the cells' whole text) (Rules 24, 24b).
+        await body.openFromMenu();
+        await body.chooseLanguage(FRENCH);
+        await exportShown();
+        await openGalleys();
+        await galleys.expectNamesAndLanguages([
+            [`HTML ${EXPORT_TEXT.generated}`, ENGLISH],
+            [`HTML ${EXPORT_TEXT.generated}`, FRENCH],
+        ]);
+
+        // Each file's text and language: its own text alone, its `<html>`
+        // marked with its language (Rule 24).
+        const english = await galleys.downloadInLanguage('HTML', ENGLISH);
+        expect(english.text).toContain(ENGLISH_TEXT);
+        expect(english.text).not.toContain(FRENCH_TEXT);
+        expect(english.text).toMatch(/<html[^>]*\slang="en"/);
+        const french = await galleys.downloadInLanguage('HTML', FRENCH);
+        expect(french.text).toContain(FRENCH_TEXT);
+        expect(french.text).not.toContain(ENGLISH_TEXT);
+        expect(french.text).toMatch(/<html[^>]*\slang="fr-CA"/);
+
+        // A second export in French: its row reads "Revision 2". Control:
+        // still two galleys, the English one with no "Revision" (Rule 24b).
+        await body.openFromMenu();
+        await body.chooseLanguage(FRENCH);
+        await exportShown();
+        await openGalleys();
+        await galleys.expectNamesAndLanguages([
+            [`HTML ${EXPORT_TEXT.generated}`, ENGLISH],
+            [`HTML ${EXPORT_TEXT.generated} Revision 2`, FRENCH],
+        ]);
     });
 });

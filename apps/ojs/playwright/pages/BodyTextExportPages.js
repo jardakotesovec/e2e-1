@@ -23,7 +23,8 @@
  *   also reads "Generated from text editor" and "Revision N" (GalleyManager
  *   `row()` matches the whole cell); the rows' names as one set; the
  *   label's download; the row's "Edit" window and its "Dependent Files"
- *   grid.
+ *   grid; with one galley per language, the rows as name and "Language"
+ *   pairs and a language's own row and download.
  *
  * DOM facts (probe tojsr 2026-11-12, `.reports/U48/screen-notes.md`): the
  * menu button is `.body-text-export` "Export" (a reka dropdown, items are
@@ -259,9 +260,41 @@ exports.ExportedGalleys = class ExportedGalleys extends GalleyManager {
         await expect.poll(() => this.names(), {timeout: 30_000}).toEqual([...names].sort());
     }
 
+    /** The rows as one sorted list of "{name cell} | {Language cell}". */
+    async namesAndLanguages() {
+        const cells = await this.rows().evaluateAll((rows) =>
+            rows.map((row) => [...row.querySelectorAll('td')].slice(0, 2).map((td) => /** @type {HTMLElement} */ (td).innerText))
+        );
+        return cells.map(([name, language]) => `${flat(name)} | ${flat(language)}`).sort();
+    }
+
+    /** Assert every row's name and language, as a set (the list's order is not fixed). */
+    async expectNamesAndLanguages(pairs) {
+        await expect
+            .poll(() => this.namesAndLanguages(), {timeout: 30_000})
+            .toEqual(pairs.map(([name, language]) => `${name} | ${language}`).sort());
+    }
+
+    /** The row of the galley labelled `label` in `language` (the "Language" cell's whole text). */
+    rowInLanguage(label, language) {
+        return this.rowByLink(label).filter({
+            has: this.page.locator('td:nth-of-type(2)').filter({hasText: new RegExp(`^\\s*${language.replace(/[()]/g, '\\$&')}\\s*$`)}),
+        });
+    }
+
     /** Press a row's label: the file the browser saves. */
     async downloadByLink(label) {
-        const link = this.rowByLink(label).locator('td:first-of-type a');
+        return this.downloadFrom(this.rowByLink(label));
+    }
+
+    /** Press the label of the galley in `language`: the file the browser saves. */
+    async downloadInLanguage(label, language) {
+        return this.downloadFrom(this.rowInLanguage(label, language));
+    }
+
+    /** Press the label link of `row`: the file the browser saves. */
+    async downloadFrom(row) {
+        const link = row.locator('td:first-of-type a');
         await expect(link).toBeVisible({timeout: 30_000});
         const {download} = await captureDownload(this.page, () => link.click());
         return readDownload(download);

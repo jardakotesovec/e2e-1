@@ -24,8 +24,10 @@
  *   "Fullscreen"), the three fold-out sections (`details[data-sidebar-
  *   section]`), the references list (`BodyTextReferenceList.vue`:
  *   `section > ol > li` under the "Citation style" select, "Cite" a
- *   button by name) and the import
- *   box (`[role=status]` above the editor).
+ *   button by name), the import box (`[role=status]` above the editor),
+ *   the "Body text language:" buttons above the toolbar
+ *   (`BodyTextLocaleSwitcher.vue`, the pressed one `aria-pressed`) and the
+ *   "Save your changes?" window a language pressed over unsaved text opens.
  * - SendToTextEditorWindow — the "Send File to Text Editor" window a file
  *   row's "Send to Text Editor" opens (`select[name=sendToVersion]`, the
  *   options' values are publication ids, "create" for "Create New
@@ -88,6 +90,10 @@ const TEXT = {
     customCitationText: 'Custom citation text',
     citedReferences: 'Cited references',
     notCited: (n) => `Not cited yet (${n})`,
+    language: 'Body text language:',
+    switchTitle: 'Save your changes?',
+    switchMessage: (from, to) => `You have unsaved changes to the ${from} text. Save them before switching to ${to}?`,
+    saveAndSwitch: 'Save and switch',
     importing: 'Importing document',
     importSteps: ['Downloading document…', 'Loading converter…', 'Converting…'],
     sendTitle: 'Send File to Text Editor',
@@ -545,6 +551,89 @@ exports.BodyTextPage = class BodyTextPage extends BasePage {
     /** A reference's "Cite". */
     citeButton(item) {
         return item.getByRole('button', {name: TEXT.cite, exact: true});
+    }
+
+    /** The "Body text language:" bar above the editor: its name and one button per language. */
+    languageBar() {
+        return this.root().getByRole('group', {name: TEXT.language, exact: true});
+    }
+
+    /** The bar's language buttons, in the order offered. */
+    languageButtons() {
+        return this.languageBar().getByRole('button');
+    }
+
+    /** The bar's pressed button (the language shown). */
+    pressedLanguage() {
+        return this.languageBar().getByRole('button', {pressed: true});
+    }
+
+    /** Assert the language bar stands above the editor. */
+    async expectLanguageBarAboveEditor() {
+        await this.stylesApplied();
+        await expect
+            .poll(async () => {
+                const bar = await this.languageBar().boundingBox();
+                const editor = await this.editor().boundingBox();
+                return !!bar && !!editor && bar.y + bar.height <= editor.y;
+            }, {message: 'the language bar above the editor', timeout: 30_000})
+            .toBe(true);
+    }
+
+    /** Press a language, and nothing more: with unsaved text "Save your changes?" opens (`switchWindow()`). */
+    async pressLanguage(name) {
+        await this.languageBar().getByRole('button', {name, exact: true}).click();
+    }
+
+    /**
+     * Press a language that switches at once (no unsaved text): returns
+     * once its text is shown.
+     */
+    async chooseLanguage(name) {
+        const fetched = this.loaded();
+        await this.pressLanguage(name);
+        await fetched;
+        await this.expectLanguage(name);
+    }
+
+    /**
+     * `name` is the pressed language and its text has arrived. A switch
+     * mounts a new editor, whose editable area is there only once the
+     * fetched text is in it; the style select is enabled by then too.
+     */
+    async expectLanguage(name) {
+        await expect(this.pressedLanguage()).toHaveText([name], {timeout: 30_000});
+        await this.expectLoaded();
+        await expect(this.citationStyle()).toBeEnabled({timeout: 30_000});
+    }
+
+    /** The "Save your changes?" window. */
+    switchWindow() {
+        return this.page.getByRole('dialog', {name: TEXT.switchTitle, exact: true});
+    }
+
+    /** "Save your changes?" › "Cancel": the window goes. */
+    async cancelSwitch() {
+        await this.switchWindow().getByRole('button', {name: 'Cancel', exact: true}).click();
+        await expect(this.switchWindow()).toHaveCount(0);
+    }
+
+    /**
+     * "Save your changes?" › "Save and switch": returns the save's answer
+     * once the window is gone and `name`'s text is shown.
+     */
+    async saveAndSwitch(name) {
+        const saved = this.page.waitForResponse(
+            (r) => /\/bodyText(\?|$)/.test(r.url()) && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        const fetched = this.loaded();
+        await this.switchWindow().getByRole('button', {name: TEXT.saveAndSwitch, exact: true}).click();
+        const response = await saved;
+        await fetched;
+        await expect(this.switchWindow()).toHaveCount(0);
+        await this.expectLanguage(name);
+        return response;
     }
 
     /** The import box above the editor. */

@@ -498,8 +498,8 @@ Nothing on either page is required, and neither page has a form-level
 ## Canonical scenarios
 
 Scenarios 2–6 and 10 run on the seeded journal with ready accounts,
-scenarios 1, 7 and 8 on a scratch journal with throwaway accounts, and
-scenario 9 on the seeded press and preprint server. The accounts,
+scenarios 1, 7, 8, 11 and 12 on a scratch journal with throwaway accounts,
+and scenario 9 on the seeded press and preprint server. The accounts,
 passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v</sup>
 
 1. **The generated JATS XML, an upload and a delete**
@@ -915,9 +915,9 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
 
 11. **Citation style and custom citation text**
 
-    Given: Journal Manager, on a journal of their own with the Citation
-    Style Language plugin on and its settings as they come, with a
-    scratch article in Production whose version lists the two references
+    Given: Journal Manager, on a scratch journal with the Citation Style
+    Language plugin on and its settings as they come, with a scratch
+    article in Production whose version lists the two references
     "Alpha, A. (2020). First reference." and "Beta, B. (2021). Second
     reference.", and whose Body Text was never saved.
 
@@ -937,15 +937,81 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
       section's "Save": the citation reads "Beta and colleagues" and the
       other still "(2)" (Rule 17b).
     - **Saved and reloaded**: press "Save" at the top of the panel on the
-      right (under "Document Edit", above "Fullscreen"), then reload the browser page: "Citation style" reads
-      "Vancouver", the citations read "Beta and colleagues" and "(2)", and no
-      "Unsaved Changes" shows (Rules 15, 17a, 17b).
+      right (under "Document Edit", above "Fullscreen"), then reload the
+      browser page: "Citation style" reads "Vancouver", the citations read
+      "Beta and colleagues" and "(2)", and no "Unsaved Changes" shows
+      (Rules 15, 17a, 17b).
     - **Back to "IEEE"**: open "References" and choose "IEEE" in
       "Citation style": the custom citation still reads "Beta and
       colleagues" and the other "[2]" (Rules 17a, 17b).
-    - **The custom text emptied**: click "Beta and colleagues", empty
-      "Custom citation text" and press that section's "Save": the
-      citation reads "[1]" (Rule 17b). <sup>d35</sup>
+    - **Control**: click "Beta and colleagues", empty "Custom citation
+      text" and press that section's "Save": the citation reads "[1]"
+      (Rule 17b). <sup>v</sup>
+
+12. **The Body Text in two languages**
+
+    Given: Journal Manager, on a scratch journal whose submission
+    languages are English and French (Canada), with the Citation Style
+    Language plugin on and its settings as they come, with a scratch
+    article in English, in Production, that has no galleys and whose Body
+    Text was never saved.
+
+    - **The languages offered**: open the article's workflow, then side
+      menu "Publication" › the version › "Body Text": "Body text
+      language:" above the editor offers "English" and "French
+      (Canada)", "English" pressed; the editor is empty and no "Unsaved
+      Changes" shows (Fields; Rule 14).
+    - **Nothing changed, no question**: press "French (Canada)": it is
+      pressed at once, with no window, over an empty editor with no
+      "Unsaved Changes". Press "English": it is pressed at once too, with
+      no window (Rules 14, 14a).
+    - **Unsaved text, "Cancel"**: click in the editor, type "English
+      text." and press "French (Canada)": a window "Save your changes?"
+      reads "You have unsaved changes to the English text. Save them
+      before switching to French (Canada)?", with "Save and switch" and
+      "Cancel". Press "Cancel": "English" is still pressed, the editor
+      holds "English text." and "Unsaved Changes" still shows (Rule 14a).
+    - **"Save and switch"**: press "French (Canada)" again, then "Save
+      and switch": "French (Canada)" is pressed, over an empty editor
+      with no "Unsaved Changes" (Rules 14, 14a).
+    - **A text in each language**: click in the editor, type "Texte
+      français." and press "Save": "Unsaved Changes" goes. Press
+      "English": the editor holds "English text." alone. Press "French
+      (Canada)": it holds "Texte français." alone (Rules 14, 15).
+    - **One citation style for both**: with "French (Canada)" pressed,
+      "Citation style" under "References" reads "IEEE". Choose
+      "Vancouver" and press "Save", then press "English": "Citation
+      style" reads "Vancouver" (Rule 17a).
+    - **A reload**: reload the browser page: "English" is pressed, the
+      editor holds "English text." and "Citation style" reads
+      "Vancouver". Press "French (Canada)": the editor holds "Texte
+      français." and "Citation style" still reads "Vancouver" (Rules 14,
+      17a).
+    - **"Export to HTML" in English**: press "English", then "Export" ›
+      "Export to HTML": the line "HTML galley saved." shows under
+      "Export". Choose "Galleys" under the version: it lists one galley,
+      "HTML", marked "Generated from text editor", its "Language"
+      "English" (Rules 24, 24b).
+    - **"Export to HTML" in French**: choose "Body Text" under the
+      version, press "French (Canada)", then "Export" › "Export to HTML":
+      "HTML galley saved." shows. Choose "Galleys": it lists two galleys
+      "HTML", one in "English" and one in "French (Canada)", neither with
+      a "Revision" (Rules 24, 24b).
+    - **Each file's text and language**: press the label "HTML" of the
+      "English" row, which downloads the galley's file (see
+      *[Galleys](U46-galleys.md#galleys-page)*): the file holds "English
+      text.", no "Texte français.", and is marked as written in English
+      (its `<html>` tag reads `lang="en"`). Press the label "HTML" of the
+      "French (Canada)" row: the file holds "Texte français.", no
+      "English text.", and is marked as written in French (Canada)
+      (`lang="fr-CA"`) (Rule 24).
+    - **A second export in French**: choose "Body Text", press "French
+      (Canada)", then "Export" › "Export to HTML": "HTML galley saved."
+      shows. Choose "Galleys": the "French (Canada)" row now reads
+      "Revision 2" after "Generated from text editor" (Rule 24b).
+    - **Control**: the list still holds two galleys, and the "English"
+      row still has no "Revision": the export in French revised the
+      French galley alone (Rule 24b). <sup>v</sup>
 
 ## Coverage
 
@@ -961,7 +1027,6 @@ Left out of the scenarios above, by reason:
   - the guard for A8 (issue report `docs/issues/U48-A8-published-jats-xml-stays-old-after-edit.md`): with "Make available with publication" ticked, a reader who downloaded "JATS XML" gets the corrected title right after the editor edits it, and the published XML right after publishing. [report 2026-10-02]
   - the guard for A9 (issue report `docs/issues/U48-A9-published-jats-xml-name-url-path.md`): with a URL path set, the downloaded "JATS XML" is named "<path>-publication-<id>-jats.xml", and a reader who downloaded it before the path changed gets the new name. [report 2026-10-02]
   - the guard for A14 (issue report `docs/issues/U48-A14-body-text-import-reads-saved-while-unsaved.md`): "Save" reads "Saved" only when the text is saved, "Send to Text Editor" with an image included. [report 2026-10-02]
-  - the Body Text's languages (Rules 14, 14a, 17a, 24, 24b): a scenario of its own on a journal with two submission languages: "Body text language:" with the version's language pressed, a text saved in each language and shown back after a switch and a reload, "Save your changes?" on a switch with unsaved text ("Cancel" stays, "Save and switch" saves first), no question for a language with nothing changed, one style for both languages, and "Export to HTML" in each language making a galley per language that a second export revises. [upstream 2026-12-07]
   - the guard for A15 (issue report `docs/issues/U48-A15-body-text-leaving-loses-text-unasked.md`): with unsaved text on "Body Text", choosing another side-menu entry asks "The data on this form has changed. Do you wish to continue without saving?", and "Cancel" keeps the text. [report 2026-10-02]
   - the guard for A23 (Rule 24b): two exports of one version sent at the
     same moment leave one galley, the later one a revision [upstream 2026-11-09]
@@ -1591,7 +1656,7 @@ d6, d20, d28).
 **d31** — Live-probed 2026-09-25 (Settings bullet 3; Actors), OJS, two runs: Roles › "Layout Editor" › "Edit" lists "Permit submission metadata edit." unticked under "Role Options"; the assignment's "Edit Assignment" window carries "Permissions" with "Allow this person to make changes to the publication, such as the title, abstract, metadata and other publication details. …". A Layout Editor whose assignment carried it got "Upload", "More Information", "Delete", "Download" and working saves; at the default, "More Information", "Download" and refusals. Ticking the role's box and pressing "OK" made a default Layout Editor's save succeed; unticking it again took the permission from the Layout Editor whose assignment had carried it.
 
 <a id="fn-v"></a>
-**v** — Scenario seeding. Every article is a scratch submission from `POST scenarios/submission`, brought to Production with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` unless said otherwise; the published ones add `published: true`. Scenarios 2 to 6 and 10 run on `publicknowledge` as `manager.maya` (the Journal Manager), with `author.alex` as submitter; passwords as `docs/process/users.md` gives them. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Scenarios 1, 7 and 8 run on their own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` and `author` (the submitter), and `reader` in scenario 8. Scenario 1: `title: 'JATS scenario article'`, an `abstract` holding a `<ul>` with "First point" and "Second point", `citationsRaw` the two reference lines, `galleys: [{label: 'HTML', file: 'article.html'}]`; the abstract's sentence is stored as the rich-text box stores a typed "<" (note h), `<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>`; the upload is the fixture `article.xml` (a small JATS article titled "A JATS fixture article"); the third reference is typed on screen, as the scenario says. Scenario 2: `citationsRaw` the same two lines, `files: [{file: 'article.docx'}, {file: 'notes.docx'}]` (the `article.docx` fixture is `shared/playwright/checks/U48/K3/k3-figure.docx` under a plain name: the heading, the two paragraphs and a PNG figure with its caption, as the given quotes them; `notes.docx` is a plain text file under a Word file's name, as note d20 drove it); "Insert" › "Figure" takes the fixture `figure.png`. Scenario 3: the Production article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]` (`canChangeMetadata` left to the role, unticked at the install default) and `jats: {file: 'article.xml'}`; the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and `jats: {file: 'article.xml'}`. Scenario 4: `galleys: [{label: 'PDF', file: 'article.pdf'}]` and no `jats` key, the seed's publish giving the version "Version of Record" 1.0; the visitor is a browser with no session. Scenario 5: `jats: {makePublic: true}`, unpublished; another Author `author.bea`, the Reader `reader.rosa`. Scenario 6: `jats: {file: 'article.xml', makePublic: true}`; the seed uploads as `admin`, so both lines read "by admin". No key makes a Body Text or an exported galley: before the scenario the test types "Text of the first version." on the published version's "Body Text" and presses "Export to HTML" there (Rule 24a; [A3](#a3)), as note d33 drove it. Scenario 7: the context with `plugins: {jatstemplateplugin: {enabled: false}}`, the article with `jats: {makePublic: true}`; the control runs on `publicknowledge` as `manager.maya`. Scenario 8: the context with `restrictArticleAccess: true`, the article with `jats: {makePublic: true}`. Scenario 9: OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager), the submission `published: true`, on OMP after `decisions: ['skipExternalReview', 'sendToProduction']`, on OPS with none. Scenario 10: two submissions brought to Production, neither with a `galleys` key; no key makes a Body Text, so the second article's figure is placed on screen before the scenario ("Insert" › "Figure", `figure.png`, then "Save"). Both pastes put HTML holding one `<img>` on the clipboard: the second article's figure's address, then `ftp://example.org/figure.png`. One export at a time, never two at once ([A23](#a23)).
+**v** — Scenario seeding. Every article is a scratch submission from `POST scenarios/submission`, brought to Production with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` unless said otherwise; the published ones add `published: true`. Scenarios 2 to 6 and 10 run on `publicknowledge` as `manager.maya` (the Journal Manager), with `author.alex` as submitter; passwords as `docs/process/users.md` gives them. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Scenarios 1, 7, 8, 11 and 12 run on their own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` and `author` (the submitter), and `reader` in scenario 8. Scenario 1: `title: 'JATS scenario article'`, an `abstract` holding a `<ul>` with "First point" and "Second point", `citationsRaw` the two reference lines, `galleys: [{label: 'HTML', file: 'article.html'}]`; the abstract's sentence is stored as the rich-text box stores a typed "<" (note h), `<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>`; the upload is the fixture `article.xml` (a small JATS article titled "A JATS fixture article"); the third reference is typed on screen, as the scenario says. Scenario 2: `citationsRaw` the same two lines, `files: [{file: 'article.docx'}, {file: 'notes.docx'}]` (the `article.docx` fixture is `shared/playwright/checks/U48/K3/k3-figure.docx` under a plain name: the heading, the two paragraphs and a PNG figure with its caption, as the given quotes them; `notes.docx` is a plain text file under a Word file's name, as note d20 drove it); "Insert" › "Figure" takes the fixture `figure.png`. Scenario 3: the Production article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]` (`canChangeMetadata` left to the role, unticked at the install default) and `jats: {file: 'article.xml'}`; the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and `jats: {file: 'article.xml'}`. Scenario 4: `galleys: [{label: 'PDF', file: 'article.pdf'}]` and no `jats` key, the seed's publish giving the version "Version of Record" 1.0; the visitor is a browser with no session. Scenario 5: `jats: {makePublic: true}`, unpublished; another Author `author.bea`, the Reader `reader.rosa`. Scenario 6: `jats: {file: 'article.xml', makePublic: true}`; the seed uploads as `admin`, so both lines read "by admin". No key makes a Body Text or an exported galley: before the scenario the test types "Text of the first version." on the published version's "Body Text" and presses "Export to HTML" there (Rule 24a; [A3](#a3)), as note d33 drove it. Scenario 7: the context with `plugins: {jatstemplateplugin: {enabled: false}}`, the article with `jats: {makePublic: true}`; the control runs on `publicknowledge` as `manager.maya`. Scenario 8: the context with `restrictArticleAccess: true`, the article with `jats: {makePublic: true}`. Scenario 9: OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager), the submission `published: true`, on OMP after `decisions: ['skipExternalReview', 'sendToProduction']`, on OPS with none. Scenario 10: two submissions brought to Production, neither with a `galleys` key; no key makes a Body Text, so the second article's figure is placed on screen before the scenario ("Insert" › "Figure", `figure.png`, then "Save"). Both pastes put HTML holding one `<img>` on the clipboard: the second article's figure's address, then `ftp://example.org/figure.png`. One export at a time, never two at once ([A23](#a23)). Scenario 11: the context with `plugins: {citationstylelanguageplugin: {enabled: true}}` and no other key of the plugin's, the article with `citationsRaw` the same two lines as scenario 1; note d35 drove the same controls with structured references, in APA. Scenario 12: the context with `context: {supportedSubmissionLocales: ['en', 'fr_CA']}` and the same `plugins` key, the article with no `locale`, `galleys` or `citationsRaw` key; notes d37 and d38 drove the languages, the question and the exports (French first there), the galleys read from the database and the files from disk (`<html lang="en">`, `<html lang="fr-CA">`). One export at a time here too.
 
 <a id="fn-f-a1"></a>
 **f-a1** — Note c: the tick box's only guard is `loadingContentError == null`; `updateVisibility()` hits `PublicationWritePolicy`, which refuses a user whose assignment lacks `canChangeMetadata` (`api.submissions.403.userCantEdit`, answered 401); the box is not reset (note l). Probe: d2.
