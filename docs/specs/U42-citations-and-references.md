@@ -1159,7 +1159,8 @@ Left out of the scenarios above, by reason:
   - the guard for A3 (issue report `docs/issues/U42-A3-reference-search-keeps-rows-without-word.md`): "Search references here" with a word or a digit no row shows (such as "false", or "5" on a list of five references without a 5) keeps no row, and a word a row shows keeps that row [report 2026-10-04]
   - Rule 23, the order of new data citations (A8 retired): scenario 6's
     three data citations listed in the order they were added, and one
-    added after "Save Order" listed last, also after a reload
+    added after "Save Order" listed last, also after a reload;
+    waits for the apps' `main` to take the merged fix with their next `lib/pkp` update
     [upstream 2026-12-21]
   - the guard for A15 (issue report `docs/issues/U42-A15-data-citation-identifier-cannot-be-removed.md`): on "Edit Data Citation", choosing the empty "Identifier type" and clearing "Identifier" removes the identifier, and a cleared "Repository", "Year" or "URL" is gone on the next "Edit" [report 2026-10-04]
 - **Rarely met**:

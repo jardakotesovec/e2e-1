@@ -823,7 +823,8 @@ Left out of the scenarios above, by reason:
     ticked under "Languages"), creating the journal; and on a site whose
     only enabled language is Serbian (Latin), a new journal saved with
     it: the guard the issue report for `pkp/pkp-lib#14074` proposed,
-    once a refusal and fixed on `main` and 3.5 [report 2026-12-21]
+    once a refusal and fixed on `main` and 3.5; waits for the apps' `main` to take the merged fix with their next `lib/pkp` update
+    [report 2026-12-21]
 - **Rarely met**:
   - exactly one journal enabled publicly, where the site's address opens
     that journal instead of the list (Rule 19; Settings bullet 4): a

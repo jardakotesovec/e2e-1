@@ -127,7 +127,8 @@ const fromSync = (file) => /^\d{4}-\d{2}-\d{2}-/.test(file);
 // "pkp-e2e-sec#3"), in either order the footnotes write the pair. A
 // regression with no register entry (one only a stable line or `ore` shows)
 // is linked the same way from its ci-triage "Open regressions" row.
-// So is a report written from a pkp-lib issue, from its row in pkp-lib-triage.md.
+// So is a report written from a pkp-lib issue, from its row in pkp-lib-triage.md,
+// and one that came out of a research report (docs/reports/), from that report.
 function footnoteLinks() {
     const map = new Map();
     const tracker = String.raw`\[(pkp-e2e(?:-sec)?)#(\d+)\]\([^)]*\)`;
@@ -136,7 +137,8 @@ function footnoteLinks() {
     const specs = (dir) => (fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)) : []).filter((x) => x.endsWith('.md')).map((f) => `${dir}/${f}`);
     const lines = fs.readdirSync(path.join(root, 'lines'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `lines/${d.name}/docs/specs`);
     const files = ['docs/specs', ...lines].flatMap(specs);
-    for (const f of [...files, 'docs/tracking/ci-triage.md', 'docs/tracking/pkp-lib-triage.md']) {
+    const research = fs.readdirSync(path.join(root, 'docs/reports'), { recursive: true }).filter((x) => x.endsWith('.md')).map((x) => `docs/reports/${x}`);
+    for (const f of [...research, ...files, 'docs/tracking/ci-triage.md', 'docs/tracking/pkp-lib-triage.md']) {
         const text = read(f);
         for (const m of text.matchAll(new RegExp(`${tracker}[\\s,(]+${file}`, 'g'))) map.set(m[3], { repo: BY_NAME[m[1]], number: +m[2] });
         for (const m of text.matchAll(new RegExp(`${file},?\\s+filed\\s+as\\s+${tracker}`, 'g'))) map.set(m[1], { repo: BY_NAME[m[2]], number: +m[3] });

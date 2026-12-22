@@ -543,7 +543,8 @@ Left out of the scenarios above, by reason:
     alone [report 2026-10-03]
   - Rule 7, a funder added after a saved order (A7 retired): in scenario
     1, a funder added after "Save Order" is listed last, also after a
-    reload [upstream 2026-12-21]
+    reload; waits for the apps' `main` to take the merged fix with their next `lib/pkp` update
+    [upstream 2026-12-21]
   - the guard for A4 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a funder added in the submission wizard shows in its table and on "Review" at once, without a reload [report 2026-10-04]
 - **Nothing new to test**:
   - grant validation on while the registry service is unreachable, the
