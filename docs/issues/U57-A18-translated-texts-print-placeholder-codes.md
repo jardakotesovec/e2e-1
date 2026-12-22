@@ -9,7 +9,7 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code; some of the Steps' texts are right there, others are wrong)
 - **Introduced** not traced to one change, since each translator's text has its own mistake; present since at least [49a91d565b](https://github.com/pkp/pkp-lib/commit/49a91d565b2e60da4d3ba1044e102d9c8bfb0f04) (2019-10-23, the French (Canada) text of step 1)
-- **Upstream** pkp/pkp-lib#8081 (open), covering a general check of the translation files, variables included; pkp/pkp-lib#14083 (closed; merged 2026-12-22 on main, 3.5, 3.4 and 3.3), covering only codes inside link addresses, seven of the texts here
+- **Upstream** pkp/pkp-lib#8081 (open), covering a general check of the translation files, variables included; pkp/pkp-lib#14083 (two sets of pull requests, both merged 2026-12-22 on main, 3.5, 3.4 and 3.3), covering only codes inside link addresses, seven of the texts here with the first set and more with the second
 - **Tracked in** spec U57 [A18](https://github.com/pkp/e2e/blob/main/docs/specs/U57-languages-and-locales.md#a18)
 - **Checked** 2026-12-22, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-6

@@ -10,14 +10,14 @@ and no CI follows this branch. `main`'s baselines are in
 
 | Repo | Last-read commit | Date | Read by |
 |------|------------------|------|---------|
-| ojs | `b5ffc64600` | 2026-12-22 | claude (daily session, VM s0) |
-| omp | `380ac83263` | 2026-12-22 | claude (pkp/pkp-lib#14083 merge, VM s0) |
-| ops | `c85fa48fe3` | 2026-12-22 | claude (pkp/pkp-lib#14083 merge, VM s0) |
-| pkp-lib | `0207c09588` (the branch tip, pkp/pkp-lib#14083; ojs, omp and ops still at `9d0bd86381`) | 2026-12-22 | claude (daily session, VM s0); ui-library `0f33b2fca9` (the branch tip, "Testing submodule update"; ojs at it, omp and ops at `71c96fb7a6`); citationStyleLanguage `6d955e1` (ojs, omp, ops); no other bundled plugin submodule moved since 2026-12-04 (lensGalley `fe8470f187`, pflPlugin `92ce40325a`, customBlockManager `5e2abd3e0e`, webFeed `5e128c7e2c`, oaiJats `bd9c497fc0`); ojs `plugins/generic/jatsTemplate` `fc51429cd4`, crossref OJS `a291742`, OPS `ec3d248` |
+| ojs | `ca324198df` | 2026-12-22 | claude (pkp/pkp-lib#14083 follow-up merge, VM s1) |
+| omp | `348c2e3a33` | 2026-12-22 | claude (pkp/pkp-lib#14083 follow-up merge, VM s1) |
+| ops | `7624a0cc59` | 2026-12-22 | claude (pkp/pkp-lib#14083 follow-up merge, VM s1) |
+| pkp-lib | `4d39123263` (the branch tip, pkp/pkp-lib#14083's follow-up; ojs, omp and ops still at `9d0bd86381`) | 2026-12-22 | claude (daily session, VM s0); ui-library `0f33b2fca9` (the branch tip, "Testing submodule update"; ojs at it, omp and ops at `71c96fb7a6`); citationStyleLanguage `6d955e1` (ojs, omp, ops); no other bundled plugin submodule moved since 2026-12-04 (lensGalley `fe8470f187`, pflPlugin `92ce40325a`, customBlockManager `5e2abd3e0e`, webFeed `5e128c7e2c`, oaiJats `bd9c497fc0`); ojs `plugins/generic/jatsTemplate` `fc51429cd4`, crossref OJS `a291742`, OPS `ec3d248` |
 
 ## Read log
 
-- **2026-12-22 — PR review round 5 of pkp/pkp-lib#14083 on `stable-3_5_0` (the follow-up PRs, `.po` files only; asked in the thread, round 4 VM s0, round 5 VM s1; `main`'s, 3.4's and 3.3's halves in `upstream-sync.md`): pkp-lib#14107 `d9f23c9bfb`, ojs#6317 `9b8dee45a3`, omp#2694 `a1fc6d443d`, ops#1623 `9d1618146a`, the same edits as `main`'s, nothing outstanding. CI at the heads, `--line stable-3_5_0`, [51053712006](https://github.com/pkp-e2e-bot/e2e/actions/runs/51053712006): 9/9 green. Not merged; baselines not advanced. Security: none routed.**
+- **2026-12-22 — Merge of the follow-up set of pkp/pkp-lib#14083 on `stable-3_5_0` (`.po` files only; "merged" in the thread, VM s1; PR review rounds 4 and 5 the same day, nothing outstanding; the other branches in `upstream-sync.md`): jardakotesovec merged pkp-lib#14107 `4d39123263`, ojs#6317 `ca324198df`, omp#2694 `348c2e3a33`, ops#1623 `7624a0cc59`, each patch-identical to the reviewed head. CI at those heads, `--line stable-3_5_0`, [51053712006](https://github.com/pkp-e2e-bot/e2e/actions/runs/51053712006): 9/9 green. Baselines advanced to these commits, each alone above the last one read. Security: none routed.**
 - **2026-12-22 (daily session, VM s0) — ojs `56b74070c0..b5ffc64600` (3), omp and ops unchanged (`380ac83263`, `c85fa48fe3`), pkp-lib `199258ecf9..0207c09588` (2; the apps' pointers still at `9d0bd86381`), ui-library unchanged (`0f33b2fca9`); no plugin submodule moved. Read in full; baselines advanced.**
   - pkp-lib `7052e85308` (`=main` `3f36cfff10`, pkp/pkp-lib#14074, PR #14076): `main`'s read stands (`upstream-sync.md` 2026-12-22); 3.5's callers are the same services. Walked pinned on the 3.5 dataset fleets of the three apps when pkp-e2e#1263 closed (`7d6eb3339`): creating a journal, press or server in Serbian (Latin) saves. In no app pointer yet. No regression, security nothing.
   - ojs `abaa82ce0c` (`=main` `87d47223ab`, pkp/pkp-lib#14009, PR ojs#6273): patch-identical to the reviewed `3d0422d3a0` (PR review round 1, 2026-12-16, nothing outstanding).
