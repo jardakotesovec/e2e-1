@@ -402,14 +402,18 @@ and "Save" is greyed out until the boxes are filled: <sup>g</sup>
       it. This holds in the editor's
       [→ Review Details window](U27-reviewer-assignment-and-management.md#read-review),
       in its "Modify Review", and in the Activity Log's "View changes" of
-      an editor's change to the review. "Modify Review" refuses to save a
-      review with a pick on the row right after the deleted one, and the
-      editor's own pick of that row, saved there, reaches the reviewer and
-      the author as the row below it. The reviewer's own pages, the
+      an editor's change to the review. On a review with a pick on the row
+      right after the deleted one, "Modify Review" refuses "Save Changes",
+      even with nothing changed. A radio button's pick saves only once the
+      editor picks that row again in a newly opened window, and a review
+      with that box ticked can never be saved
+      ([→ modifying a review](U27-reviewer-assignment-and-management.md#modify-review)).
+      The editor's own pick of that row, once saved, reaches the reviewer
+      and the author as the row below it. The reviewer's own pages, the
       author's "Read Review" and the reviews quoted in a decision email
       read the reviewer's answer right, and a "Drop-down box" item that
       lost a row reads right in "Review Details" and "Modify Review"
-      ⚠ [A22](#a22).
+      ⚠ [A22](#a22). <sup>f-a22</sup>
 
 15. **What an item does for the reviewer.** The wizard's step 3 shows the
     form's title, description and items instead of its two free-text boxes
@@ -1123,7 +1127,8 @@ Left out of the scenarios above, by reason:
     13)
   - A22 (a radio or checkbox item that lost a row read wrongly to the
     editor in "Review Details", "Modify Review" and "View changes", and
-    "Modify Review" refusing the review or saving another row; Rule 14b)
+    "Modify Review" refusing the review, for good when the pick is a
+    ticked box, or saving another row; Rule 14b)
   - A23 (a removed "Response Options" row added or retyped in the same
     window kept by a "Save" pressed while the row fades out; Fields
     "Review Forms")
@@ -1483,15 +1488,20 @@ The answers the reviewers gave are stored intact; they are misread
 when shown. On `main`, "Review Details", its "Modify Review", the
 Activity Log's "View changes" and the review's XML download misread
 them, and nothing tells the editor. In "Modify Review" the save is
-refused while a ticked box sits on C, and an editor who picks C and
-saves stores an answer that the reviewer's own review and the decision
-email to the author read as D. On 3.5 the editor's review window is
-right, and the XML and PDF downloads are wrong.
+refused while the reviewer's answer, a radio button or a ticked box,
+sits on C, even when the editor changed nothing or only another
+question. A radio button's answer saves once the editor picks C again in
+a newly opened window; a review with C ticked can never be saved,
+whatever the editor ticks or unticks. An editor who picks C and saves
+stores an answer that the reviewer's own review and the decision email
+to the author read as D. On 3.5 the editor's review window is right, and
+the XML and PDF downloads are wrong.
 
 The deletion is the red "×" on an option in the review form's item
 window, offered with no warning. A "Drop-down box" question that lost
 an option reads right.
-Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-18; issue report walk, 2026-12-21. <sup>f-a22</sup>
+Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-18; issue report walk, 2026-12-21; probe, 2026-12-22. <sup>f-a22</sup>
+Report: refresh owed — the probe of 2026-12-22 (OJS and OMP `main`) found the refusal in "Modify Review" wider than the Summary's "the save is refused while a ticked box sits on C": a radio's answer on C is refused too, both with nothing changed and with only another question changed; the radio saves once C is picked again in a new window, while a review with C ticked can never be saved, whatever is ticked or unticked (the Cause says so, the Summary does not). The Impact's "Lost" ("an editor's correction in "Modify Review" is either refused or saved one option off") leaves out that every other change to such a review is refused with it, and for good when C is ticked; an observation, no class or method the report names is changed (2026-12-22)
 
 <a id="a23"></a>
 **A23 — A removed answer option is kept when "Save" is pressed before its row has faded out** · 🐞 · minor.
@@ -2841,6 +2851,23 @@ the save as a deletion whatever the timing of "Save", and a retyped
 option the race kept stayed in its place ("Nope" second, as "No"
 was), so the race leaves no gap of its own; the reach above is
 unchanged.
+Live-probed 2026-12-22 (Rule 14b; OJS and OMP `main`, two runs each,
+scratch contexts; `shared/playwright/checks/U29/I1222/i1222.js`): a
+radio alone and checkboxes alone, each with Beta removed and a
+reviewer's Gamma (stored `1`, `[1]`), were each refused (422) with
+nothing changed and, in a new window, with only a single-line question
+changed. The radio with Gamma picked again in a new window saved (stored
+2); the checkboxes were refused in every new window, with Gamma ticked
+and unticked, Alpha ticked and Gamma ticked, because the stored `1`
+belongs to no box and stays in every post (the windows step by step:
+[→ modifying a review](U27-reviewer-assignment-and-management.md#modify-review),
+its footnote i). A review with Delta, two rows after the deleted one, or
+Alpha, before it, saved with nothing changed. Gamma ticked by the editor
+beside a reviewer's Alpha (`PART=box`, two runs each) saved as `[0,2]`:
+"Review Details" read Alpha and Gamma, the reviewer's own page and the
+author's "Read Review" Alpha and Delta. A radio that lost its last row
+read right. The XML downloads gave the picks "Review Details" showed.
+OPS has no "Review" tab. No response of 500 or more and no page error.
 Issue report: [pkp-e2e#1212](https://github.com/pkp/e2e/issues/1212) ([docs/issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md](../issues/pkp-lib-13606-review-form-deleted-option-wrong-answer.md)).
 
 <a id="fn-f-a23"></a>

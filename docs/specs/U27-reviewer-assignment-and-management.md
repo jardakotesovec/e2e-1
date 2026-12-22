@@ -469,13 +469,14 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     takes back only the completion, and the thank, already sent, stands
     ([A33](#a33), retired).
     <sup>i</sup>
-14b. **Modifying a review.** "Modify Review" first asks "Modify this
-    review?" with the text "You are about to modify the review submitted by
-    {reviewer name}. All modifications will be recorded in the activity
-    log." and the buttons "Modify Review" and "Cancel". It then opens a
-    second side window, "Modify Review", stacked over the first. That
-    window names the submission, repeats "You are modifying a submitted
-    review. All modifications will be recorded in the activity log." and
+14b. <a id="modify-review"></a> **Modifying a review.** "Modify Review"
+    first asks "Modify this review?" with the text "You are about to
+    modify the review submitted by {reviewer name}. All modifications will
+    be recorded in the activity log." and the buttons "Modify Review" and
+    "Cancel". It then opens a second side window, "Modify Review", stacked
+    over the first. That window names the submission, repeats "You are
+    modifying a submitted review. All modifications will be recorded in
+    the activity log." and
     {OJS} shows a "Submitted recommendation:" line. Above the editable
     parts it repeats the view window's "Download Review Form" menu, with
     the same four entries (Rule 15), and, on a submitted review, the dated
@@ -537,16 +538,23 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       by a screen reader, is "Go to reviewFormResponses: The response
       submitted for the review question with element ID {number} is not
       valid.": it names no question. <sup>i</sup>
-    - "Save Changes" then stays disabled, even once the editor picks that
-      row or ticks that box again. Only closing the window with "Cancel"
-      ("Yes" if the "Warning" below asks) and pressing "Modify Review"
-      again gives a window that saves. <sup>i</sup>
+    - "Save Changes" then stays disabled in that window, whatever the
+      editor changes there, even once they pick that row or tick that box
+      again. "Cancel" ("Yes" if the "Warning" below asks) and "Modify
+      Review" again open a new window, where "Save Changes" can be
+      pressed. <sup>i</sup>
 
-    In that new window, the radio question picked again saves ("Your
-    changes have been saved."). Review Details and "View changes" then
-    read the row picked, while the reviewer's own review and the decision
-    email to the author (read on "Decline Submission") read the row below
-    it. A box ticked again there is refused in the same way. <sup>i</sup>
+    What the new window saves depends on the question's type:
+    - "Radio buttons": with that row picked again, "Save Changes" saves
+      ("Your changes have been saved."). Review Details and "View changes"
+      then read the row picked, while the reviewer's own review and the
+      decision email to the author (read on "Decline Submission") read the
+      row below it. With only another question changed, the save is refused
+      as before. <sup>i</sup>
+    - "Checkboxes": a review with that box among the reviewer's ticks can
+      never be saved. "Save Changes" is refused as before with that box
+      ticked again, or ticked and unticked, with another box ticked, and
+      with only another question changed. <sup>i</sup>
 
     {OJS} The "Recommendation" select lists the journal's active
     recommendations as they stood when the workflow page loaded (the
@@ -1949,7 +1957,7 @@ Left out of the scenarios above, by reason:
   - the reviewer's own file listed under "Reviewer Files", read-only, in the Review Details window, before the submit and after it (Rules 14a, 14c; *Reviewer's review*, scenarios 6 and 7)
   - the "Information Center" window a "Reviewer Files" row's "More Information" opens, and the two alerts and the "Loading" an assistant-level participant meets there (Rule 14a; *Submission files*, its findings A3 and A27)
   - new reviewers no longer asked about competing interests once the "Competing Interests" policy is emptied (Settings; *Reviewer's review*, scenario 13)
-  - a review on a form whose "Radio buttons" or "Checkboxes" question lost a row: the answer misread in "Modify Review" and "View changes", the save refused and the window left unable to save, and the editor's re-pick reaching the reviewer and the author as the row below (Rule 14b, Side effects; *Review setup & review forms*, its finding A22)
+  - a review on a form whose "Radio buttons" or "Checkboxes" question lost a row: the answer misread in "Modify Review" and "View changes", the save refused (for good when the pick is a ticked box), and the editor's re-pick reaching the reviewer and the author as the row below (Rule 14b, Side effects; *Review setup & review forms*, its finding A22)
 
 ## Findings register
 
@@ -3773,6 +3781,28 @@ Review", "Updated Form Responses" over "Previous Form Responses"
 re-pick. No response of 500 or more and no page error in any run. Kept
 script `shared/playwright/checks/U27/I1221/i1221.js` (`PART=required`
 for the required question).
+Live-probed 2026-12-22 (Rule 14b, the deleted row; OJS and OMP `main`,
+ojs `dee1cf2291` / omp `23029face`, lib/pkp `5e06408cbf` /
+`9c2fa5dd11`, two runs per app, a scratch journal or press per run; the
+Journal editor or Press editor, the Section Editor or Series Editor on
+the "Delta" answers; "Beta" deleted from "Alpha Beta Gamma Delta", a
+single-line question beside it on the form). A reviewer's
+"Gamma" on a radio alone (stored `1`) and on checkboxes alone (stored
+`[1]`), "Save Changes" with nothing changed: 422 on both, the notice and
+the summary as quoted in the rule, nothing stored. In the refused window
+"Save Changes" stayed disabled after "Gamma" picked or ticked, "Alpha"
+picked or ticked, the single-line question changed, {OJS} the
+recommendation changed, and six seconds more. In a new window after
+"Cancel" and "Yes": only the single-line question changed, 422 on both;
+the radio's "Gamma" picked, 200 and "Your changes have been saved."
+(stored `2`). On the checkboxes each further new window answered 422:
+"Gamma" ticked and unticked (posted `[1]`), "Alpha" ticked (`[1,0]`),
+"Gamma" ticked (`[1,2]`), the stored answer still `[1]`: no box has the
+value `1`, so no tick takes it out of the post. A "Delta" answer, on
+radio or checkboxes, opened as "Gamma" and saved, with nothing changed
+and with the single-line question changed. No response of 500 or more and
+no page error. Kept script
+`shared/playwright/checks/U29/I1222/i1222.js`.
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):

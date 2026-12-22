@@ -79,7 +79,7 @@ encountered. Please correct these errors and try again." <sup>c</sup> <sup>n</su
 | **Contributor Type** | Yes | Radio choice: **"Person"** (preselected), **"Organization or group"** or **"Anonymous"**. An Anonymous contributor has no name of its own and is shown everywhere as "Anonymous" (Rule 3). For it, only Email, Country, Contributor Roles, CRediT roles and Publication Lists remain; there are no name fields, ROR ID, Homepage URL, Bio Statement or Affiliations. Of those, only Contributor Roles is required, and only it is marked "* Required". Switching types leaves what you typed on screen. On save, the other type's entries are discarded, as the guidance warns. The exception is a typed ROR ID, which silently stays in the saved record ⚠ [A4](#a4). After a refused save, choosing another type keeps "This field is required." under each flagged field the new type still shows, even one it does not require ("Anonymous": Email and Country; "Organization or group": Email), and Save stays disabled until each such field is typed into ⚠ [A34](#a34). <sup>c</sup> |
 | **Given Name** | Yes (Person) | Text, multilingual. Person only. |
 | **Family Name** | No | Text, multilingual. Person only. |
-| **Preferred Public Name** | No | Text, multilingual. Person only. Guidance: "Please provide the full name as the author should be identified on the published work. Example: Dr. Alan P. Mwandenga". Once saved, it replaces the given and family names on the contributor's row (Rule 3), in the Delete confirmation (Rule 5), in the names assistive technology reads for the ordering arrows (Rule 6) and in Preview's "Publication Lists" and "Full" formats (Rule 7): a contributor saved as Given Name "Quilla", Family Name "Brandt" and Preferred Public Name "Dr. Ilse Moravec" is listed as "Dr. Ilse Moravec", and the Delete confirmation asks "Are you sure you want to remove Dr. Ilse Moravec as a contributor? …". Preview's "Abbreviated" does not use it ("Brandt et al.", Rule 7). On the Contributors page the given and family names then show only in the "Edit" window. Emptying the box and saving gives the row back the given and family names. <sup>a</sup> |
+| **Preferred Public Name** | No | Text, multilingual. Person only. Guidance: "Please provide the full name as the author should be identified on the published work. Example: Dr. Alan P. Mwandenga". Once saved, it replaces the given and family names on the contributor's row (Rule 3), in the Delete confirmation (Rule 5), in the names assistive technology reads for the ordering arrows (Rule 6), in Preview's "Publication Lists" and "Full" formats (Rule 7) and in the reader pages' credits and author lines (Rules 14–15): a contributor saved as Given Name "Quilla", Family Name "Brandt" and Preferred Public Name "Dr. Ilse Moravec" is listed as "Dr. Ilse Moravec", and the Delete confirmation asks "Are you sure you want to remove Dr. Ilse Moravec as a contributor? …". Preview's "Abbreviated" does not use it ("Brandt et al.", Rule 7). Each language's name counts for that language alone: a page, the workflow's included, shows the Preferred Public Name saved in the language the page is read in, and never one saved in another language, not even the submission's. Without one in that language, the page shows the given and family names saved in it, or the submission language's when it has no given name either. So for Quilla Brandt, whose given and family names and "Dr. Ilse Moravec" are saved in English alone, the English pages read "Dr. Ilse Moravec" and the French ones "Quilla Brandt"; with "Dr. Ilse Moravec" saved in French alone, it is the other way round. On the Contributors page read in a language that has a Preferred Public Name, the given and family names then show only in the "Edit" window. Emptying a language's box and saving brings the given and family names back in that language. <sup>a</sup> <sup>h</sup> |
 | **Organization Name** | Yes (Organization) | Text, multilingual. Organization only. |
 | **Email** | Yes (Person) | Text; must be an email address when filled. Required, and marked "* Required", for a Person only: an Organization or an Anonymous contributor saves with it empty. The label reads "Email" on some installs and "Email address" on others ⚠ [A19](#a19). <sup>c</sup> |
 | **Country** | Yes (Person, Organization) | Drop-down of countries. The submitting author's auto-created contributor can arrive with no country. Every later edit of that contributor is then refused until one is chosen ⚠ [A16](#a16). Not required for an Anonymous contributor, and not marked for one either. <sup>c</sup> |
@@ -116,10 +116,9 @@ screen, Rule 12): <sup>e</sup>
    list: the heading "Contributors", with **"Order"**, **"Preview"** and
    **"Add Contributor"** above the rows. <sup>a</sup>
 3. **The row.** Each contributor's row shows their Preferred Public Name
-   when one is saved, otherwise their given and family names (Fields
-   "Preferred Public Name"), and one badge per contributor role
-   ("Author", "Translator", …). The primary
-   contact's row adds a **"Primary Contact"** badge; other rows offer
+   or their given and family names (Fields "Preferred Public Name" says
+   which), and one badge per contributor role ("Author", "Translator",
+   …). The primary contact's row adds a **"Primary Contact"** badge; other rows offer
    **"Set Primary Contact"** instead. Each row ends with **"Edit"** and
    **"Delete"**. An Anonymous contributor's row is titled with the literal
    word **"Anonymous"**. That word serves as the name in every place the
@@ -219,8 +218,9 @@ screen, Rule 12): <sup>e</sup>
      order is saved, then whoever the saved order puts first.
    - **"Publication Lists"**: the Full format below, restricted to
      contributors ticked for publication lists (Rule 8).
-   - **"Full"**: every contributor's name followed by their own roles in
-     parentheses, with the entries joined by semicolons. For example
+   - **"Full"**: every contributor's name (Fields "Preferred Public
+     Name" says which) followed by their own roles in parentheses, with
+     the entries joined by semicolons. For example
      "Daniel Barnes (Author); Carlo Corino (Author); Alan Mwandenga
      (Translator)". Contributors sharing a role are never grouped under
      one parenthesis. <sup>a</sup>
@@ -306,9 +306,9 @@ screen, Rule 12): <sup>e</sup>
 14. **What readers see on the landing page.** A published item's landing
     page is the article page on a journal, the catalog's book page on a
     press, and the preprint's page on a server. It credits every
-    contributor in list order: name, affiliation names, contributor role
-    names (in the reader's language, Rule 15a), ORCID iD, and any CRediT
-    roles, each followed by its degree in parentheses ("Conceptualization
+    contributor in list order: name (Fields "Preferred Public Name" says
+    which), affiliation names, contributor role names (in the reader's
+    language, Rule 15a), ORCID iD, and any CRediT roles, each followed by its degree in parentheses ("Conceptualization
     (Lead)"). The CRediT roles are in no released version yet, and their
     degree words exist only in English, so a French landing page
     (article, book or preprint) prints the degree as a raw code,
@@ -333,6 +333,18 @@ screen, Rule 12): <sup>e</sup>
     book page credits its volume editors in place of the contributor
     list, each name suffixed "(ed)", with the role name [OMP2](#omp2).
     <sup>h</sup>
+
+14a. **A press's book page in French (Canada).** {OMP} OMP's French
+    (Canada) translation lacks two of the texts Rule 14 describes, so
+    each shows as a raw code
+    ([Languages & locales](U57-languages-and-locales.md), its Rule 21a).
+    An Edited Volume's book page reads "##submission.editorName##" where
+    the volume editor's name and "(ed)" belong, so it does not say who
+    edited the volume; the catalog's line for the volume still names
+    that person. A book with five or more contributors has
+    "##submission.authorListSeparator##" between the names in place of
+    the semicolon. <sup>f-omp1</sup> <sup>f-omp2</sup>
+
 15. **What readers see in listings.** Issue tables of contents, search
     results, the archive and other listing pages show each item's author
     line in the "Full" format of Rule 7: names with roles in parentheses.
@@ -1097,6 +1109,11 @@ Left out of the scenarios above, by reason:
   - a contributor whose hand-entered institution is named in a language
     then unticked under "Metadata" saved with nothing changed, the save
     going through ([A28](#a28)): the guard the issue report proposes [report 2026-10-13]
+  - a contributor's Preferred Public Name saved in English alone, on a
+    journal read in English and in French: the English landing page,
+    listing and "Contributors" row reading that name, the French ones
+    the given and family names (Fields "Preferred Public Name";
+    Rules 3, 14, 15) [incidental 2026-12-22]
 - **Nothing new to test**:
   - a fresh hand-entered institution's status on a journal with English
     alone under "Metadata", "All translations available" (Fields
@@ -1121,6 +1138,10 @@ Left out of the scenarios above, by reason:
     a wording variant of the degree scenario 6 reads in English; the
     degree words exist only in English, so there is no French text to
     read
+  - a press's book page in French (Canada), its volume editor and its
+    line of five or more names (Rule 14a): the layouts scenarios 10 and
+    6 read in English; the translation lacks both texts, so there is no
+    French text to read
   - a program's edit that names no type on an organization or an
     anonymous contributor (Rule 4a "The contributor type left out"):
     the same keeping of the contributor's type that scenario 12's "The
@@ -1758,8 +1779,9 @@ Basis: probe, 2026-12-20. <sup>f-a36</sup>
 **OMP1 — Five or more contributors compact the book page's credits** · ✅ · user-visible.
 On a press, a catalog book page with five or more contributors switches
 from the full per-contributor blocks to a single flowed line of names
-joined by semicolons, with no ROR marks, no ORCID icons, no role names
-and no CRediT roles. This is a deliberate layout for long author lists.
+joined by semicolons (in French (Canada), by a raw code, Rule 14a), with
+no ROR marks, no ORCID icons, no role names and no CRediT roles. This is
+a deliberate layout for long author lists.
 A contributor with an affiliation reads "{name}, {affiliations}" (several
 joined by ", ", with no space before the comma), one without reads as
 the name alone. The same line serves a chapter page's authors and an
@@ -1773,7 +1795,8 @@ Basis: code reading + probe. <sup>f-omp1</sup>
 **OMP2 — An Edited Volume credits volume editors** · ✅ · user-visible.
 On a press, an Edited Volume's book page shows the volume's editors where
 a monograph shows its contributor list. Each name is suffixed "(ed)",
-with the role name. The catalog's listing line keeps the full contributor
+with the role name (in French (Canada), a raw code replaces the name,
+Rule 14a). The catalog's listing line keeps the full contributor
 list, and chapter pages carry their own author lines. The contributors
 list remains the source the catalog draws from. The swap is the catalog's
 presentation choice.
@@ -1911,6 +1934,29 @@ reload. The submitter's own list (read-only on OJS and OMP, editable
 on OPS) showed the same names. "Close" on an "Edit" with a name typed
 and not saved shut the panel with no dialog or notice, the row
 unchanged and the box empty on reopening (Rule 4).
+Which language's name shows, live-probed 2026-12-22 (Fields "Preferred
+Public Name"; Rules 3, 5, 6, 7, 14, 15): OJS `dee1cf2291` (lib/pkp
+`5e06408cbf`), OMP `23029face` and OPS `17927c3c95` (lib/pkp
+`9c2fa5dd11`), `main`, two runs each on scratch contexts with English
+and French (`fr_CA`) as interface, form and submission languages; kept
+script `shared/playwright/checks/U41/I1222/i1222.js`. On an English
+item, read in English and in French: Quilla Brandt (names in English,
+"Dr. Ilse Moravec" in English) "Dr. Ilse Moravec" and "Quilla Brandt";
+Tomas Varga (French names "Thomas Vargas", "Prof. Tomas Xavier" in
+English) "Prof. Tomas Xavier" and "Thomas Vargas"; Nadia Okoro (names in
+English, "Mme Nadine Okoro-Lys" in French) "Nadia Okoro" and "Mme Nadine
+Okoro-Lys"; Lior Halden (both saved) "Dr. Lior Hale" and "Docteur Lior
+Halde". On a French item, Basile Fournier (names in French, "Dr Basile
+Roy" in French) "Basile Fournier" and "Dr Basile Roy". The Contributors
+rows, "Publication Lists" and "Full" read so for the manager, the
+assigned Section Editor, the assigned Copyeditor (OJS, OMP) and the
+submitter, and so did the manager's Delete confirmation and arrows;
+"Abbreviated" read "Brandt et al." in both languages. Tomas's English
+box emptied and saved, the row and the English landing page read "Tomas
+Varga". Mechanism: `Identity::getFullName()` reads
+`getPreferredPublicName()` for the current locale alone, then the given
+name of that locale, then both names of `getDefaultLocale()` (the
+submission's locale) when that given name is empty.
 
 <a id="fn-b"></a>
 **b — the edit gate, read-only rendering, API roles.** `canEditPublication`
@@ -2447,6 +2493,12 @@ published scratch item; kept script `shared/playwright/checks/U41/SW20/sw20.js`,
 an Anonymous contributor added, its `citation_author` read "Anonymous".
 The DOI deposits and the JATS and other exports were not read for
 roles.
+Names by the reader's language, live-probed 2026-12-22 on the three
+apps (fn a's contributors and runs): the landing pages, the line above
+each biography, a press's chapter page, the issue table of contents,
+catalog and archive lines and the search results each printed the name
+fn a gives for the page's language; an item's landing page read the same
+signed out, as the context's Reader and as its manager.
 
 <a id="fn-i"></a>
 **i — the wizard mount.** `PKPSubmissionHandler::getSteps()` pushes the
@@ -3694,6 +3746,13 @@ Kennepohl, Athabasca University; Terry Anderson, University of Calgary;
 Paul Gorsky, University of Alberta; Gale Parchoma, Athabasca University;
 Stuart Palmer, University of Alberta", and a sixth contributor added
 without an affiliation as "Ana u41a Person", no comma.
+In French (Rule 14a), live-probed 2026-12-22 (OMP `main` `23029face`, two
+runs; kept script `shared/playwright/checks/U41/I1222/i1222.js`): a
+five-contributor book at `fr_CA` read "Quilla Brandt, Harbour
+Institute##submission.authorListSeparator## Tomas
+Varga##submission.authorListSeparator## Nadia Okoro…", and at `en` the
+names joined by "; ". `submission.authorListSeparator` has an empty
+`msgstr` in OMP's `locale/fr_CA/submission.po`; `locale/fr` has one.
 
 <a id="fn-f-omp2"></a>
 **f-omp2 — OMP2 evidence.** OMP `monograph_full.tpl` passes `$editors`
@@ -3704,6 +3763,14 @@ only "Vera Editorova (ed)" with role "Volume editor" while the catalog
 listing line kept the full contributor list. Work types and chapters
 belong to *Chapters & work type*; recorded here because the reader-facing
 contributor block is this spec's surface.
+In French (Rule 14a), live-probed 2026-12-22 (f-omp1's runs): an Edited
+Volume's book page at `fr_CA` read "##submission.editorName##" and "Volume
+editor", and at `en` "Dr. Ilse Moravec (ed)"; the French catalog line read
+"Quilla Brandt (Volume editor); Tomas Varga (Author)".
+`submission.editorName`, "{$editorName} (ed)" in English, has an empty
+`msgstr` in `locale/fr_CA/submission.po` (`locale/fr` has "(éd.)"), so the
+name passed into it is lost with it. By the code, five or more volume
+editors lose only the names of those with an affiliation (OMP1).
 
 <a id="fn-f-ops1"></a>
 **f-ops1 — OPS1 evidence.** The panel's `canEdit` is
