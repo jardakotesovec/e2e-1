@@ -1,0 +1,136 @@
+--- a/lib/pkp/classes/plugins/ThemePlugin.php
++++ b/lib/pkp/classes/plugins/ThemePlugin.php
+@@ -23,6 +23,7 @@
+ use APP\template\TemplateManager;
+ use Exception;
+ use Illuminate\Support\Facades\Cache;
++use PKP\components\forms\FieldColor;
+ use PKP\config\Config;
+ use PKP\context\Context;
+ use PKP\core\Core;
+@@ -666,8 +667,12 @@
+     }
+ 
+     /**
+-     * Overwrite this function to perform any validation on options before they
+-     * are saved
++     * Validate the options before they are saved
++     *
++     * Checks that every colour option (FieldColor) of this theme and its parent
++     * themes is empty or a hex colour of three or six digits. Overwrite this
++     * function to perform any further validation, and call
++     * parent::validateOptions() to keep this check.
+      *
+      * If this is a child theme, you must call $this->parent->validateOptions() to
+      * perform any validation defined on the parent theme.
+@@ -688,7 +693,18 @@
+      */
+     public function validateOptions($options, $themePluginPath, $contextId, $request)
+     {
+-        return [];
++        $errors = [];
++        foreach ($this->getOptionsConfig() as $name => $option) {
++            $value = $options[$name] ?? '';
++            // An empty value puts the option's default back
++            if (!$option instanceof FieldColor || $value === '') {
++                continue;
++            }
++            if (!is_string($value) || !preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/D', $value)) {
++                $errors[$name] = [__('validator.regex')];
++            }
++        }
++        return $errors;
+     }
+ 
+     /**
+--- /dev/null
++++ b/lib/pkp/tests/classes/plugins/ThemePluginTest.php
+@@ -0,0 +1,88 @@
++<?php
++
++/**
++ * @file tests/classes/plugins/ThemePluginTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class ThemePluginTest
++ *
++ * @brief Tests for the ThemePlugin class.
++ */
++
++namespace PKP\tests\classes\plugins;
++
++use APP\core\Application;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PKP\plugins\ThemePlugin;
++use PKP\tests\PKPTestCase;
++
++#[CoversClass(ThemePlugin::class)]
++class ThemePluginTest extends PKPTestCase
++{
++    private function getTheme(): ThemePlugin
++    {
++        $theme = new class () extends ThemePlugin {
++            public function init()
++            {
++                $this->addOption('baseColour', 'FieldColor', ['label' => 'Colour', 'default' => '#1E6292']);
++                $this->addOption('tagline', 'FieldText', ['label' => 'Tagline']);
++            }
++
++            public function getDisplayName()
++            {
++                return 'Test';
++            }
++
++            public function getDescription()
++            {
++                return 'Test';
++            }
++        };
++        $theme->init();
++        return $theme;
++    }
++
++    private function validate(ThemePlugin $theme, array $options): array
++    {
++        return $theme->validateOptions($options, 'test', 1, Application::get()->getRequest());
++    }
++
++    public static function validColours(): array
++    {
++        return [['#1E6292'], ['#fff'], [''], [null]];
++    }
++
++    public static function invalidColours(): array
++    {
++        return [['red'], ['#12'], ['#12345'], ["#1E6292\n"], [['#1E6292']]];
++    }
++
++    #[DataProvider('validColours')]
++    public function testValidColour(mixed $colour)
++    {
++        $this->assertSame([], $this->validate($this->getTheme(), ['baseColour' => $colour]));
++    }
++
++    #[DataProvider('invalidColours')]
++    public function testInvalidColour(mixed $colour)
++    {
++        $this->assertSame(['baseColour'], array_keys($this->validate($this->getTheme(), ['baseColour' => $colour])));
++    }
++
++    public function testOtherOptions()
++    {
++        $this->assertSame([], $this->validate($this->getTheme(), ['tagline' => 'red']));
++    }
++
++    public function testParentThemeColour()
++    {
++        $child = $this->getTheme();
++        $child->options = [];
++        $child->parent = $this->getTheme();
++        $this->assertSame(['baseColour'], array_keys($this->validate($child, ['baseColour' => 'red'])));
++    }
++}

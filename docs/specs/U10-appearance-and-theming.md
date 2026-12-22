@@ -1426,8 +1426,8 @@ otherwise; the team settles them on spec review.
 | [A24](#a24) | A REST API client reading the site's theme gets a server error while "Default Theme" is switched off on the site | 🐞 | low · crash: server | issues (claude), 2026-10-26 — re-verified |
 | [A26](#a26) | "Save" under "Theme" fails with a server error while the theme in use is unticked | 🐞 | low · crash: server | issues (claude), 2026-10-27 — re-verified |
 | [A27](#a27) | A light "Colour" stored as three digits leaves the header's text white on every public page | 🐞 | minor | — |
-| [A28](#a28) | A "Colour" stored as two or five digits leaves every public page's header without a background, its name and menu unseen | 🐞 | minor | — |
-| [A29](#a29) | A theme save that sends the colour as anything but text fails with a server error | 🐞 | minor · crash: server | — |
+| [A28](#a28) | A "Colour" stored as two or five digits leaves every public page's header without a background, its name and menu unseen | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
+| [A29](#a29) | A theme save that sends the colour as anything but text fails with a server error | 🐞 | low · crash: server | issues (claude), 2026-12-22 — re-verified |
 | [OJS5](#ojs5) | Unticking every "Journal Content Organization" box says "Saved", but the home page keeps the current issue | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS6](#ojs6) | On a journal's home page, each "Latest Publications" title is a heading at the section's own level | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP2](#omp2) | A press's category page shows only its first page of books, with no way to the rest | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
@@ -1895,7 +1895,7 @@ three-digit code (Rule 6).
 Basis: probe, 2026-12-08. <sup>f-a27</sup>
 
 <a id="a28"></a>
-**A28 — A "Colour" stored as two or five digits leaves every public page's header without a background, its name and menu unseen** · 🐞 · minor.
+**A28 — A "Colour" stored as two or five digits leaves every public page's header without a background, its name and menu unseen** · 🐞 · low.
 A program that stores the header's colour through the REST API may
 send two or five digits ("#12", "#12345"), which no browser reads as a
 colour; the API accepts and stores them. The header of every public
@@ -1906,17 +1906,17 @@ pressing "Save" there without touching the box sends the stored code
 back and shows "Saved", so nothing on the tab tells the manager why the
 header is blank. The colour box itself never stores such a code
 (Rule 6).
-Basis: probe, 2026-12-09. <sup>f-a28</sup>
+Basis: probe, 2026-12-09; issue report walk, 2026-12-22. <sup>f-a28</sup>
 
 <a id="a29"></a>
-**A29 — A theme save that sends the colour as anything but text fails with a server error** · 🐞 · minor · crash: server.
+**A29 — A theme save that sends the colour as anything but text fails with a server error** · 🐞 · low · crash: server.
 A program that saves the journal's theme through the REST API and sends
 the header's colour as a list ("#fff" inside brackets) instead of text
 gets a server error back, not a refusal that names the field. Nothing
 is stored: the header keeps its colour, and the "Theme" tab still
 shows and saves it. The tab itself always sends the colour as text, so
 only a program meets this.
-Basis: probe, 2026-12-09. <sup>f-a29</sup>
+Basis: probe, 2026-12-09; issue report walk, 2026-12-22. <sup>f-a29</sup>
 
 <a id="a30"></a>
 **A30 — Under a theme that works other shades out of the header's colour, a colour stored as two or five digits may leave the public pages unstyled** · ❓ · latent.
@@ -3169,6 +3169,7 @@ visitor's header on the home page and "About" had the background
 on the white page, the header showing blank. The tab's colour box then
 read "#000000"; "Save" pressed untouched sent "#12" ("#12345") back,
 answered 200, showed "Saved" and changed nothing.
+Issue report: [docs/issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md](../issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md).
 
 <a id="fn-f-a29"></a>
 **f-a29** — `DefaultThemePlugin::saveOption()` runs `preg_match()` on
@@ -3179,6 +3180,7 @@ own body and `baseColour` `["#fff"]`: 500 (the server log's line
 `[500]: PUT /index.php/<context>/api/v1/contexts/{id}/theme`),
 `plugin_settings` still "#1E6292", the header unchanged; the tab then
 read "#1E6292" and an untouched "Save" answered 200 with "Saved".
+Issue report: [docs/issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md](../issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md).
 
 <a id="fn-f-a30"></a>
 **f-a30** — `PageHandler::css()` compiles the theme's LESS
