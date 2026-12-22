@@ -39,7 +39,7 @@ on the site" is ticked (Rule 11).
 | **Create, edit, order and remove journals** (Rules 3–15) | • Site Administrator alone <sup>a</sup> |
 | **Change the Settings Wizard's "Journal" tab** (Rule 17) | • Site Administrator alone; the wizard's other tabs belong to the features Rule 16 names <sup>a</sup> |
 | **Change the same identity from the journal's own Settings** (Rule 9) | • whoever opens that journal's Settings pages ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#settings-access)); never "Path", "Enable" or the journal's removal <sup>g</sup> |
-| **See the site's list of journals** (Rules 20–21) | • every visitor, signed in or not, on the site's home page <sup>m</sup> |
+| **See the site's list of journals** (Rules 19–20) | • every visitor, signed in or not, on the site's home page <sup>m</sup> |
 
 ## Fields & validation
 

@@ -2,7 +2,7 @@
 /**
  * @file playwright/tests/serial/U59-hosted-journals.spec.js
  *
- * Hosted journals (site admin) — OMP suite: scenarios 1–7 (all common), in
+ * Hosted journals (site admin) — OMP suite: scenarios 1–8 (all common), in
  * OMP vocabulary (press, Press Manager, "Hosted Presses", "Create Press",
  * "Presses", "Setup" › "Press", "View Press Website"); scenario 4's {OJS}
  * "Current Issue" steps do not run on a press, and a press has no
@@ -12,14 +12,18 @@
  * Serial project (PRINCIPLES A7, A9; spec footnote s): every scenario
  * creates, changes or removes journals that join or leave the site-wide
  * lists other tests read (the site's home page, Hosted Journals, the
- * journals switcher, Site Settings' "Bulk Emails"). S5 carries `@solo` and
- * runs alone in the `omp-solo` project: its "Done" rewrites the whole
- * site's order as the page loaded it (harness.md "Project chain").
+ * journals switcher, Site Settings' "Bulk Emails"). S5 and S8 carry
+ * `@solo` and run alone in the `omp-solo` project (harness.md "Project
+ * chain"): S5's "Done" rewrites the whole site's order as the page loaded
+ * it; S8 adds Serbian (Latin) to the site through "Install Locale" (no
+ * harness key installs a site language), which every "Create Press" window
+ * shows (S2 counts its boxes), and takes it off again in a `finally`, even
+ * when it fails midway.
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register:
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
  * A2 🐞, A3 🐞, A4 🐞, A5 ❓, A6 🐞, A7 🐞, A8 🐞, A9 ❓, A10 🐞, A11 🐞,
- * A12 🐞, OPS1 🐞. The spec's Coverage section records everything else
+ * A12 🐞, A14 🐞, OPS1 🐞. The spec's Coverage section records everything else
  * left out.
  *
  * Seeding (footnote s): scratch presses from `POST scenarios/context`
@@ -43,7 +47,7 @@ const {ProfilePage} = require('../../../../../shared/playwright/pages/ProfilePag
 const {SettingsPages} = require('../../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {SiteSettingsPage} = require('../../../../../shared/playwright/pages/SiteSettingsPages.js');
 const {EditorialChrome} = require('../../../../../shared/playwright/pages/NavigationChromePages.js');
-const {LanguageMenu} = require('../../../../../shared/playwright/pages/LanguagesPages.js');
+const {LanguageMenu, SiteLanguagesList, SITE_CHANGE} = require('../../../../../shared/playwright/pages/LanguagesPages.js');
 const {UsersListPage} = require('../../../../../shared/playwright/pages/UsersManagementPages.js');
 const {SectionsTab, expectNoticeTopRight} = require('../../../../../shared/playwright/pages/SectionsPages.js');
 const {TasksPanel, DISCUSSION_TASK} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
@@ -987,5 +991,95 @@ test.describe('hosted journals', () => {
         form = await wizard.journalForm();
         await expect(form.initials('en')).toHaveValue('CL');
         await expect(form.title('en')).toHaveValue(cape.name);
+    });
+
+    test('S8: creating a journal with Serbian (Latin) as its primary language @solo', async ({asUser, ompApi}, testInfo) => {
+        // Up to three changes of the site's languages (a failed run's
+        // leftover taken off, the install, the `finally`'s removal), each
+        // saving every press again.
+        test.setTimeout(4 * SITE_CHANGE);
+        const tag = makeTag(8, testInfo);
+        const cove = {path: `coveletters${tag}`, name: `Cove Letters ${tag}`};
+        const lagoon = {path: `lagoonreview${tag}`, name: `Lagoon Review ${tag}`, sr: `Pregled lagune ${tag}`};
+        const ap = await signedIn(asUser, 'admin');
+        const site = new SiteLanguagesList(ap);
+        await site.restore({remove: ['sr_Latn']});
+        try {
+            // The given: Serbian (Latin) on the site beside English and
+            // French, and Cove Letters, in English (footnote s).
+            expect((await site.install(['sr_Latn'])).status(), 'the install answers').toBe(200);
+            await expect(site.row('sr_Latn')).toHaveCount(1, {timeout: T});
+            await ompApi.createContext({tag: cove.path, context: {name: {en: cove.name}}});
+            const hosted = new HostedJournalsPage(ap, LABELS);
+
+            // The languages offered: one box and one choice each for
+            // English, French and Serbian, plainly named, none ticked or
+            // picked (Fields; Settings bullet 3).
+            await hosted.gotoFromAdministration();
+            const win = await hosted.openCreate();
+            const languages = win.form.getByRole('group', {name: /^Languages/});
+            const primary = win.form.getByRole('group', {name: /^Primary locale/});
+            await expect(languages.getByRole('checkbox')).toHaveCount(3);
+            await expect(primary.getByRole('radio')).toHaveCount(3);
+            for (const name of ['English', 'French', 'Serbian']) {
+                await expect(languages.getByRole('checkbox', {name, exact: true}), `"Languages": ${name}`).not.toBeChecked();
+                await expect(primary.getByRole('radio', {name, exact: true}), `"Primary locale": ${name}`).not.toBeChecked();
+            }
+
+            // Accepted: the English and Serbian names and initials, English
+            // and Serbian ticked, Serbian the primary locale; the browser
+            // leaves for the Settings Wizard (Fields; Rule 5).
+            await win.type(win.title('en'), lagoon.name);
+            await win.type(win.initials('en'), 'LR');
+            await win.showLanguage('Serbian', 'sr_Latn');
+            await win.type(win.title('sr_Latn'), lagoon.sr);
+            await win.type(win.initials('sr_Latn'), 'PL');
+            await win.type(win.contactName, 'Ana Pereira');
+            await win.type(win.contactEmail, `ana.pereira.${tag}@mail.test`);
+            await win.country.selectOption({label: 'Canada'});
+            await win.type(win.path, lagoon.path);
+            await win.setBox(languages.getByRole('checkbox', {name: 'English', exact: true}), true);
+            await win.setBox(languages.getByRole('checkbox', {name: 'Serbian', exact: true}), true);
+            await win.setBox(primary.getByRole('radio', {name: 'Serbian', exact: true}), true);
+            const created = await win.pressSave();
+            expect(created.status(), `the save answers ${created.status()}`).toBe(200);
+            await ap.waitForURL(/\/admin\/wizard\/\d+/, {timeout: T});
+            let wizard = new SettingsWizardPage(ap, WIZARD);
+            await wizard.expectOpen();
+
+            // The wizard's "Press" tab: the form holds the Serbian values
+            // and no English or French box (Rules 3, 17). That the Serbian
+            // boxes show is not asserted: the wizard takes the site's
+            // primary language for the press's and hides them
+            // (A14, pkp/pkp-lib#12537).
+            let form = await wizard.journalForm();
+            await expect(form.contactName).toBeVisible();
+            await expect(form.contactName).toHaveValue('Ana Pereira');
+            await expect(form.title('sr_Latn')).toHaveValue(lagoon.sr);
+            await expect(form.initials('sr_Latn')).toHaveValue('PL');
+            await expect(form.boxesIn('sr_Latn')).not.toHaveCount(0);
+            await expect(form.boxesIn('en')).toHaveCount(0);
+            await expect(form.boxesIn('fr_CA')).toHaveCount(0);
+            await expect(form.languageButtons()).toHaveCount(0);
+
+            // The new row: the table's last (nothing runs beside this
+            // test), under its English name (Rules 2, 3, 5).
+            await hosted.gotoFromAdministration();
+            await expect.poll(async () => (await hosted.paths()).pop()).toBe(lagoon.path);
+            await expect.poll(() => hosted.rowName(lagoon.path)).toBe(lagoon.name);
+
+            // Control: Cove Letters' wizard, the same reads the other way
+            // round: the English boxes alone (Rules 8, 17).
+            wizard = await hosted.openWizard(cove.path, WIZARD);
+            form = await wizard.journalForm();
+            await expect(form.title('en')).toBeVisible();
+            await expect(form.title('en')).toHaveValue(cove.name);
+            await expect(form.boxesIn('en')).not.toHaveCount(0);
+            await expect(form.boxesIn('sr_Latn')).toHaveCount(0);
+            await expect(form.boxesIn('fr_CA')).toHaveCount(0);
+            await expect(form.languageButtons()).toHaveCount(0);
+        } finally {
+            await site.restore({remove: ['sr_Latn']});
+        }
     });
 });

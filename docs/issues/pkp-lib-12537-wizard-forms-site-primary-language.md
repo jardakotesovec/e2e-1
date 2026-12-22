@@ -10,7 +10,7 @@
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** `pkp/pkp-lib#3931` for `pkp/pkp-lib#3594` · [5f3be929e6](https://github.com/pkp/pkp-lib/commit/5f3be929e69f428774dfd0237f666c356859e2b3) · committed 2018-10-23, merged 2019-01-09 · Nate Wright (NateWr)
 - **Upstream** pkp/pkp-lib#12537 (open), this report's origin; no pull request names it. pkp/pkp-lib#10908 (open), covering "Create Journal" accepting a new journal without values in its own language, which then shows in the wizard
-- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `pkp/pkp-lib#12537`
+- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `pkp/pkp-lib#12537`; spec U59 [A14](https://github.com/pkp/e2e/blob/main/docs/specs/U59-hosted-journals.md#a14)
 - **Checked** 2026-12-11, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
 

@@ -659,6 +659,11 @@ class WizardJournalForm extends SettingsForm {
         return `context-description-control-${locale}`;
     }
 
+    /** Every box of the form in a language (none for a language the form does not offer). */
+    boxesIn(locale) {
+        return this.form.locator(`[id*="-control-"][id$="-${locale}"]`);
+    }
+
     /** The form's language buttons (none on a one-language form). */
     languageButtons() {
         return this.form.locator('.pkpFormLocales button');

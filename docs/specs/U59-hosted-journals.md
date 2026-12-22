@@ -39,7 +39,7 @@ on the site" is ticked (Rule 11).
 | **Create, edit, order and remove journals** (Rules 3–15) | • Site Administrator alone <sup>a</sup> |
 | **Change the Settings Wizard's "Journal" tab** (Rule 17) | • Site Administrator alone; the wizard's other tabs belong to the features Rule 16 names <sup>a</sup> |
 | **Change the same identity from the journal's own Settings** (Rule 9) | • whoever opens that journal's Settings pages ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#settings-access)); never "Path", "Enable" or the journal's removal <sup>g</sup> |
-| **See the site's list of journals** (Rules 20–21) | • every visitor, signed in or not, on the site's home page <sup>m</sup> |
+| **See the site's list of journals** (Rules 19–20) | • every visitor, signed in or not, on the site's home page <sup>m</sup> |
 
 ## Fields & validation
 
@@ -48,11 +48,12 @@ Server"), a row's "Edit" and the Settings Wizard's "Journal" tab hold the
 same form; only "Create Journal" adds "Languages" and "Primary locale",
 and only on a site that offers two or more languages. Fields in screen
 order. A field marked "per language" takes one value for each language
-the form offers (Rules 3, 8). A required one needs the primary
-language's value: on "Create Journal" the site's primary language
-(English on the test installs), even when "Primary locale" picks
-another or the page is read in another language; on "Edit" and the
-wizard, the journal's primary language. <sup>c</sup> <sup>d</sup>
+the form offers (Rules 3, 8). A required one needs the value in the
+site's primary language (English on the test installs). On "Create
+Journal" that is so even when "Primary locale" picks another or the page
+is read in another language. "Edit" and the wizard ask for the site's
+language too, where the journal's own primary language is expected
+⚠ [A14](#a14). <sup>c</sup> <sup>d</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
@@ -101,9 +102,10 @@ wizard, the journal's primary language. <sup>c</sup> <sup>d</sup>
    language the site offers. A value typed in a language other than the
    new journal's primary one is kept (Hosted Journals read in that
    language shows the name, Rule 2), but the journal's form languages
-   start as its primary language alone, so its "Edit" window and wizard
-   "Journal" tab offer only that language's boxes
+   start as its primary language alone
    ([Languages & locales](U57-languages-and-locales.md#form-languages)).
+   Its "Edit" window and wizard "Journal" tab then offer no other
+   language's boxes ⚠ [A14](#a14).
    Closing the window, or leaving the page, with values typed asks
    nothing: they are dropped, and the window reopens empty. <sup>c</sup>
    <sup>td3</sup>
@@ -160,6 +162,11 @@ wizard, the journal's primary language. <sup>c</sup> <sup>d</sup>
    filled in with the journal's values; its per-language fields offer
    the journal's "Forms" languages
    ([Languages & locales](U57-languages-and-locales.md#form-languages)).
+   On a journal whose primary language is not the site's, the form
+   treats the site's as the journal's: it shows the boxes in the site's
+   language first and asks for those alone, and when the site's language
+   is not among the journal's "Forms" languages it shows none of the
+   per-language fields ⚠ [A14](#a14).
    An accepted "Save" shows "Saved" beside the button, and the window
    closes by itself a moment later. The row keeps the old name and path
    until the page is reloaded ⚠ [A2](#a2). A journal whose "Country" was
@@ -279,8 +286,8 @@ wizard, the journal's primary language. <sup>c</sup> <sup>d</sup>
     | "Plugins" | "Installed Plugins", "Plugin Gallery" | [Plugins management](U62-plugins-management.md), Rule 3 |
     | "Users" | — | [Users management](U53-users-management.md), Rule 19 |
 
-17. **The "Journal" tab.** It holds the "Edit" window's form (Rule 8)
-    with "Save"; an accepted save shows "Saved" beside the button and the
+17. **The "Journal" tab.** It holds the "Edit" window's form (Rule 8;
+    ⚠ [A14](#a14)) with "Save"; an accepted save shows "Saved" beside the button and the
     page stays. A change not saved is still there after opening another
     tab and coming back; leaving the page asks nothing and drops it.
     <sup>l</sup> <sup>td11</sup>
@@ -449,7 +456,8 @@ Every scenario runs as the Site Administrator (a ready account) at the
 site's own address, on scratch journals with throwaway accounts that the
 test tooling seeds or that the scenario creates on "Create Journal"; the
 seeded journal is only read, and a scenario that reorders the site's
-journals runs alone. <sup>s</sup>
+journals, or that needs one more language on the site, runs alone.
+<sup>s</sup>
 
 1. **Who reaches Hosted Journals**
 
@@ -789,6 +797,41 @@ journals runs alone. <sup>s</sup>
      Initials" reads CL, the save having changed Bay Letters alone (Rule
      16). <sup>s</sup>
 
+8. **Creating a journal with Serbian (Latin) as its primary language**
+
+   Given: Site Administrator, reading in English, on a site offering
+   Serbian (Latin) beside English and French and hosting a scratch
+   journal "Cove Letters", whose primary language is English.
+
+   - **The languages offered**: open Administration › "Hosted Journals"
+     and press "Create Journal" ("Create Press", "Create Server"):
+     "Languages" has one box each for English, French and Serbian, none
+     ticked, and "Primary locale" one choice each for the same three,
+     none picked. Serbian (Latin) reads plain "Serbian", the site having
+     no other Serbian (Fields; Settings bullet 3;
+     [Languages & locales](U57-languages-and-locales.md), Fields).
+   - **Accepted**: type Lagoon Review in the English "Journal Title"
+     ("Press Name", "Server Title") and LR in the English "Journal
+     Initials" ("Press Initials", "Server Initials"), Pregled lagune in
+     the Serbian "Journal Title" and PL in the Serbian "Journal
+     Initials", Ana Pereira in "Principal Contact Name" and
+     ana.pereira@mail.test in "Principal Contact Email address", choose
+     "Canada" under "Country", type lagoonreview in "Path", tick English
+     and Serbian under "Languages", choose Serbian under "Primary locale"
+     and press "Save": the browser leaves Hosted Journals for the page
+     headed "Settings Wizard" (Fields; Rule 5).
+   - **The wizard's "Journal" tab**: the form offers no English boxes and
+     no button for another language (Rules 3, 17). The Serbian boxes,
+     with Pregled lagune in "Journal Title" and PL in "Journal Initials",
+     should show and do not: the form starts at "Principal Contact Name"
+     ⚠ [A14](#a14).
+   - **The new row**: open Administration › "Hosted Journals": the last
+     row reads Lagoon Review, the English name, under "Name" and
+     lagoonreview under "Path" (Rules 2, 3, 5).
+   - **Control**: open Cove Letters' "Settings wizard": "Journal Title"
+     reads Cove Letters, and the form offers the English boxes alone,
+     with no Serbian ones (Rules 8, 17). <sup>s</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -818,13 +861,10 @@ Left out of the scenarios above, by reason:
   - {OPS} the path "0" on "Create Server" refused with "A path is
     required." under "Path", not a raw code ([OPS1](#ops1)): the guard
     the issue report proposes [report 2026-10-02]
-  - "Create Journal" saved with a language whose code names a script
-    as "Primary locale" (Serbian (Latin), `sr_Latn`, installed and
-    ticked under "Languages"), creating the journal; and on a site whose
-    only enabled language is Serbian (Latin), a new journal saved with
-    it: the guard the issue report for `pkp/pkp-lib#14074` proposed,
-    once a refusal and fixed on `main` and 3.5; waits for the apps' `main` to take the merged fix with their next `lib/pkp` update
-    [report 2026-12-21]
+  - the Settings Wizard's "Journal" tab showing the journal's own
+    language's boxes on a journal whose primary language is not the
+    site's, such as scenario 8's Lagoon Review ([A14](#a14)): the guard
+    the issue report proposes [report 2026-12-22]
 - **Rarely met**:
   - exactly one journal enabled publicly, where the site's address opens
     that journal instead of the list (Rule 19; Settings bullet 4): a
@@ -840,6 +880,9 @@ Left out of the scenarios above, by reason:
     Manager of scenario 1 gets (Actors row 1)
   - leaving the page with values typed in "Create Journal", which drops
     them as closing the window does in scenario 2 (Rule 3)
+  - a new journal saved on a site whose only enabled language is Serbian
+    (Latin), which the journal then takes as its primary language: the
+    save of scenario 8 with the same language (Rules 5, 7)
 - **Register carries it**:
   - A1 ("Country" left empty refused on the journal form; Fields;
     Rule 8)
@@ -866,6 +909,9 @@ Left out of the scenarios above, by reason:
   - A13 ({OJS OMP} a new journal giving the Site Administrator
     "Production editor" instead of the Journal Manager role; Rule 6;
     scenario 2 marks it)
+  - A14 ("Edit" and the Settings Wizard taking the site's primary
+    language for the journal's, with the name boxes missing; Fields;
+    Rules 3, 8, 17; scenario 8 marks it)
   - OPS1 (the path "0" refused with a raw code on a preprint server;
     Fields)
 - **No seed**:
@@ -938,6 +984,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A11](#a11) | Journal form: a path of zeros such as "00" is refused with "A path is required." | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A12](#a12) | A program adding a journal through the API without required fields gets a server error, or a journal whose submissions fail | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A13](#a13) | A new journal or press now and then gives the Site Administrator who created it "Production editor" instead of its manager role {OJS OMP} | 🐞 | minor | — |
+| [A14](#a14) | Hosted Journals' Settings Wizard and "Edit" use the site's language as the journal's, hiding its name boxes | 🐞 | medium | — |
 | [OPS1](#ops1) | Hosted Servers: a path of zeros ("0", "00") on a preprint server is refused with a raw code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A5](#a5) | A changed path leaves the default "For Readers" and "For Authors" texts linking to the old address {OJS OMP} | ❓ | minor | — |
 | [A9](#a9) | On the Login page of a journal not enabled publicly, "Register" and "Home" load the Login page again | ❓ | minor | — |
@@ -1155,6 +1202,31 @@ preprint server has one manager role, "Preprint Server manager", and
 always gives that one. Up to 3.3 a new journal always gave the Journal
 Manager role: a regression, not a choice.
 Basis: test run, 2026-12-09. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — Hosted Journals' Settings Wizard and "Edit" use the site's language as the journal's, hiding its name boxes** · 🐞 · medium.
+A Site Administrator opens a journal's "Settings wizard" or "Edit" on
+Administration › "Hosted Journals". When the journal's primary language
+is not the site's (a French journal on an English site), these forms
+treat the site's language as the journal's. If the journal has both
+under "Forms", the form shows the English boxes, with the French ones
+behind a "French" button, and "Save" asks for the English values alone:
+it says "Saved" without asking for initials the journal lacks in French.
+
+If the site's language is not among the journal's "Forms" languages, the
+wizard's "Journal" tab and the "Edit" window show no "Journal Title",
+"Journal Initials", "Journal Abbreviation" or "Journal description" in
+any language, and no button that brings them back. The wizard's "Search
+Indexing" tab shows none of its fields. Nothing says why. Every journal
+created with a "Primary locale" other than the site's starts this way
+(Rule 3), so the Site Administrator who has just created one lands on a
+"Journal" tab without its name.
+
+No save from these forms blanks or overwrites a stored value, and the
+journal's own Settings pages show its language and every box.
+
+Since: 2019-01-09 (pkp/pkp-lib#3594) · Basis: test run, 2026-12-22. <sup>f-a14</sup>
+Report: refresh owed — walk the case the report leaves out: on a journal with no stored title or initials in the site's language, is every save of the wizard's "Journal" tab and of "Edit" refused over boxes the form does not show? Read in the code (`Form.vue` `validateRequired()`), not driven (2026-12-22)
 
 ### OPS
 
@@ -1820,7 +1892,11 @@ it stands at the end of the table. Where they run: scenario 5 carries
 `@solo`, because "Done" rewrites the whole site's order as the page
 loaded it, so a reordering test runs alone. Live-probed 2026-09-27:
 "Done" posted every row's id in the table's order, the disabled
-journal's included. Every other scenario runs in the serial project:
+journal's included. Scenario 8 carries `@solo` too: it adds a language to
+the site, which every "Create Journal" window and every journal's
+"Website Languages" list shows (scenario 2 reads the window's boxes), and
+takes it off again in a `finally`, even when it fails midway. Every other
+scenario runs in the serial project:
 each creates, changes or removes journals that join or leave the
 site-wide lists other tests read (the site's home page, Hosted Journals,
 the journals switcher, Site Settings' "Bulk Emails"), and the serial
@@ -1861,6 +1937,18 @@ and one `tasks[]` discussion created by the manager, `participants` the
 manager and Nova, which gives Nova her "Discussion added." row; her
 Tasks panel is read by that row, never by count. Scenario 7: `bayletters`
 and `capeletters` with `acronym` `BL` and `CL` and a `country` each.
+Scenario 8: `coveletters` with an English name and no language key, so
+English is its primary language and its one form language; Serbian (Latin)
+is `sr_Latn`, which no harness key installs, so the test installs it
+through "Install Locale" before its steps ("Serbian (Latin)/srpski
+(latinica) (sr_Latn)" there; a language alone in its scripts takes the
+plain name, the Languages & locales spec's note a), without `sr_Cyrl`,
+whose presence would add the scripts to both names; the typed path is
+`lagoonreview`, and on "Create Journal" the Serbian boxes stand behind
+the form's "Serbian" button. On the wizard the suites read the Serbian
+values from the form's hidden boxes and assert neither that those boxes
+show nor that they are hidden (A14). Removing `sr_Latn` at the end gives the new journal the site's
+primary language (the Languages & locales spec, Rules 3a, 5).
 
 <a id="fn-f-a1"></a>
 **f-a1** — Note d: `country` has no `nullable` in
@@ -2078,6 +2166,37 @@ CI sightings: the same cell read "Production editor" on OMP
 48163555265), both green on the retry. No request failed and no page
 error was seen.
 
+<a id="fn-f-a14"></a>
+**f-a14** — `FormComponent::getConfig()` sets a form's `primaryLocale`,
+and the first of its `visibleLocales`, from `Locale::getPrimaryLocale()`:
+the request's journal's, or the site's when the request has none.
+`AdminHandler::wizard()` and `ContextGridHandler::editContext()` run at
+the site's address, so `PKPContextForm` and `PKPSearchIndexingForm` get
+the journal's form languages with the site's primary one. `Form.vue`
+requires and first shows the boxes of `primaryLocale` and draws the
+language buttons only for two or more form languages. The line came with
+pkp/pkp-lib@5f3be929e6 (pkp/pkp-lib#3594, merged 2019-01-09).
+Test runs 2026-12-22 (scenario 8), OJS and OMP, English the site's
+primary language, a journal just created with `sr_Latn` as its primary
+and only form language: on the wizard's "Journal" ("Press") tab the box
+`context-name-control-sr_Latn` was in the page and stayed hidden for the
+whole 10 s wait; the tab opened with "Principal Contact Name" "Ana
+Pereira", then "Principal Contact Email address", "Country", "Path",
+"Enable" and "Save", with no title, initials, abbreviation (OJS) or
+description box and no language button. The OPS run of the same day read
+the Serbian values in the form, not whether the boxes show. Walked
+2026-12-11 for the issue report on `main` and 3.5, all three apps
+(`shared/playwright/checks/issues/wizard-forms-site-primary-language/walk.js`),
+on a journal with French as its primary language and an English site:
+with both languages under "Forms" the wizard showed the English boxes
+and a "French" button, and "Save" answered "Saved" with the French
+initials empty; with "Forms" unticked for English, the wizard's
+"Journal" tab and the "Edit" window showed the five fields above alone,
+"Search Indexing" its heading, help text and "Save", and Settings ›
+Journal the French boxes. That a save changes no stored value is read
+from the code (`Form.vue` `submitValues()`, `SchemaDAO::updateObject()`).
+Issue report: [pkp-e2e#1244](https://github.com/pkp/e2e/issues/1244) ([docs/issues/pkp-lib-12537-wizard-forms-site-primary-language.md](../issues/pkp-lib-12537-wizard-forms-site-primary-language.md)).
+
 <a id="fn-f-ops1"></a>
 **f-ops1** — `PKPContextService::validate()` adds
 `admin.contexts.form.pathRequired` for the path "0"; OJS's and OMP's
@@ -2122,6 +2241,7 @@ Issue report: [pkp-e2e#503](https://github.com/pkp/e2e/issues/503) ([docs/issues
   `lib/pkp/js/controllers/modal/ModalHandler.js`.
 - **Form**: `lib/pkp/classes/components/forms/context/PKPContextForm.php`;
   `<app>/classes/components/forms/context/ContextForm.php`;
+  `lib/pkp/classes/components/forms/context/PKPSearchIndexingForm.php`;
   `lib/pkp/classes/components/forms/FormComponent.php`;
   `lib/ui-library/src/components/Form/context/AddContextForm.vue`,
   `Form/Form.vue`, `Form/FormErrors.vue`, `Container/AddContextContainer.vue`.

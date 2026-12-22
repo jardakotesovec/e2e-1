@@ -2,7 +2,7 @@
 /**
  * @file playwright/tests/serial/U59-hosted-journals.spec.js
  *
- * Hosted journals (site admin) — OPS suite: scenarios 1–7 (all common;
+ * Hosted journals (site admin) — OPS suite: scenarios 1–8 (all common;
  * scenario 4's {OJS} "Current Issue" steps do not run on a preprint
  * server, whose list entries carry "View Server" alone, which S4 reads).
  * Spec: docs/specs/U59-hosted-journals.md
@@ -10,9 +10,14 @@
  * Serial project (PRINCIPLES A7, A9; spec footnote s): every scenario
  * creates, changes or removes preprint servers that join or leave the
  * site-wide lists other tests read (the site's home page, Hosted Servers,
- * the journals switcher, Site Settings' "Bulk Emails"). S5 carries `@solo`
- * and runs alone in the `ops-solo` project: its "Done" rewrites the whole
- * site's order as the page loaded it (harness.md "Project chain").
+ * the journals switcher, Site Settings' "Bulk Emails"). S5 and S8 carry
+ * `@solo` and run alone in the `ops-solo` project (harness.md "Project
+ * chain"): S5's "Done" rewrites the whole site's order as the page loaded
+ * it; S8 adds a language to the site, which every "Create Server" window
+ * shows (S2 reads the window's boxes), and takes it off again in a
+ * `finally`, even when it fails midway. No harness key installs a site
+ * language, so S8 installs Serbian (Latin) through "Install Locale"; each
+ * site change re-saves every server, hence its long ceiling.
  *
  * Not asserted here, by register ID: A1, A3, A4, A5, A12, OPS1 (the
  * register carries them, the spec's Coverage section); A2 and A6 are
@@ -41,7 +46,7 @@ const {ProfilePage} = require('../../../../../shared/playwright/pages/ProfilePag
 const {SettingsPages} = require('../../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {SiteSettingsPage} = require('../../../../../shared/playwright/pages/SiteSettingsPages.js');
 const {EditorialChrome} = require('../../../../../shared/playwright/pages/NavigationChromePages.js');
-const {LanguageMenu} = require('../../../../../shared/playwright/pages/LanguagesPages.js');
+const {LanguageMenu, SiteLanguagesList, SITE_CHANGE} = require('../../../../../shared/playwright/pages/LanguagesPages.js');
 const {UsersListPage} = require('../../../../../shared/playwright/pages/UsersManagementPages.js');
 const {SectionsTab, expectNoticeTopRight} = require('../../../../../shared/playwright/pages/SectionsPages.js');
 const {TasksPanel, DISCUSSION_TASK} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
@@ -994,5 +999,96 @@ test.describe('hosted journals', () => {
         form = await wizard.journalForm();
         await expect(form.initials('en')).toHaveValue('CL');
         await expect(form.title('en')).toHaveValue(cape.name);
+    });
+
+    test('S8: creating a journal with Serbian (Latin) as its primary language @solo', async ({asUser, opsApi}, testInfo) => {
+        test.setTimeout(3 * SITE_CHANGE);
+        const tag = makeTag(8, testInfo);
+        const cove = {path: `coveletters${tag}`, name: `Cove Letters ${tag}`};
+        const lagoon = {path: `lagoonreview${tag}`, name: `Lagoon Review ${tag}`, sr: `Pregled lagune ${tag}`};
+        await opsApi.createContext({tag: cove.path, context: {name: {en: cove.name}}});
+        const ap = await signedIn(asUser, 'admin');
+        const hosted = new HostedJournalsPage(ap, LABELS);
+        const siteLanguages = new SiteLanguagesList(ap);
+        // (what a failed earlier run left, then the given: Serbian (Latin)
+        // on the site beside English and French, footnote s)
+        await siteLanguages.removeIfInstalled('sr_Latn');
+        try {
+            expect((await siteLanguages.install(['sr_Latn'])).status(), 'the install answers').toBe(200);
+
+            // The languages offered: one box and one choice each for
+            // English, French and Serbian, plain, none ticked or picked
+            // (Fields; Settings bullet 3).
+            await hosted.gotoFromAdministration();
+            const win = await hosted.openCreate();
+            const languages = win.form.getByRole('group', {name: /^Languages/}).getByRole('checkbox');
+            const primary = win.form.getByRole('group', {name: /^Primary locale/}).getByRole('radio');
+            await expect(languages).toHaveCount(3);
+            await expect(primary).toHaveCount(3);
+            for (const name of ['English', 'French', 'Serbian']) {
+                const box = win.form.getByRole('group', {name: /^Languages/}).getByRole('checkbox', {name, exact: true});
+                const choice = win.form.getByRole('group', {name: /^Primary locale/}).getByRole('radio', {name, exact: true});
+                await expect(box).toHaveCount(1);
+                await expect(box).not.toBeChecked();
+                await expect(choice).toHaveCount(1);
+                await expect(choice).not.toBeChecked();
+            }
+
+            // Accepted: the English and the Serbian values typed, English
+            // and Serbian ticked, Serbian the primary locale; the browser
+            // leaves for the Settings Wizard (Fields; Rule 5).
+            await win.type(win.title('en'), lagoon.name);
+            await win.type(win.initials('en'), 'LR');
+            await win.showLanguage('Serbian', 'sr_Latn');
+            await win.type(win.title('sr_Latn'), lagoon.sr);
+            await win.type(win.initials('sr_Latn'), 'PL');
+            await win.type(win.contactName, 'Ana Pereira');
+            await win.type(win.contactEmail, 'ana.pereira@mail.test');
+            await win.country.selectOption({label: 'Canada'});
+            await win.type(win.path, lagoon.path);
+            await win.setBox(win.languageBox('en'), true);
+            await win.setBox(win.languageBox('sr_Latn'), true);
+            await win.setBox(win.primaryChoice('sr_Latn'), true);
+            expect((await win.pressSave()).status()).toBe(200);
+            await ap.waitForURL(/\/admin\/wizard\/\d+/, {timeout: T});
+            let wizard = new SettingsWizardPage(ap, WIZARD);
+            await wizard.expectOpen();
+
+            // The wizard's "Server" tab: the form holds the Serbian values
+            // and no English or French box (Rules 3, 17). That the Serbian
+            // boxes show is not asserted: the wizard takes the site's
+            // primary language for the server's and hides them (A14,
+            // pkp/pkp-lib#12537).
+            let form = await wizard.journalForm();
+            await expect(form.contactName).toBeVisible();
+            await expect(form.contactName).toHaveValue('Ana Pereira');
+            await expect(form.title('sr_Latn')).toHaveValue(lagoon.sr);
+            await expect(form.initials('sr_Latn')).toHaveValue('PL');
+            await expect(form.boxesIn('sr_Latn')).not.toHaveCount(0);
+            await expect(form.boxesIn('en')).toHaveCount(0);
+            await expect(form.boxesIn('fr_CA')).toHaveCount(0);
+            await expect(form.languageButtons()).toHaveCount(0);
+
+            // The new row: the table's last (the test runs alone), under
+            // its English name (Rules 2, 3, 5).
+            await hosted.gotoFromAdministration();
+            await expect.poll(() => hosted.rowName(lagoon.path)).toBe(lagoon.name);
+            await expect(hosted.pathCell(lagoon.path)).toHaveText(lagoon.path);
+            await expect.poll(async () => (await hosted.paths()).pop()).toBe(lagoon.path);
+
+            // Control: Cove Letters' wizard offers the English boxes alone
+            // (Rules 8, 17).
+            wizard = await hosted.openWizard(cove.path, WIZARD);
+            form = await wizard.journalForm();
+            await expect(form.title('en')).toHaveValue(cove.name);
+            await expect(form.initials('en')).toHaveCount(1);
+            await expect(form.boxesIn('en')).not.toHaveCount(0);
+            await expect(form.boxesIn('sr_Latn')).toHaveCount(0);
+            await expect(form.languageButtons()).toHaveCount(0);
+        } finally {
+            // The site as it was: Serbian (Latin) taken off, confirmed on
+            // the list after a reload.
+            await siteLanguages.removeIfInstalled('sr_Latn');
+        }
     });
 });
