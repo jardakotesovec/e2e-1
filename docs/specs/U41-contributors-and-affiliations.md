@@ -1772,8 +1772,10 @@ The failed save still stores the new contributor, without a role, and the
 list does not show it until the page is reloaded. Pressing "Save" again
 after the import adds the person a second time.
 
-An author's "Begin Submission" fails with the same error during such an
-import. It has a second, older cause as well.
+An author's "Begin Submission" waits or fails with the same error during
+such an import ([→ Submission wizard A32](U21-submission-wizard.md#a32)).
+It has a second, older cause as well, the only one met when the start form
+shows "Submit As".
 
 Since: 2025-11-11 (pkp/pkp-lib#11765) · Basis: issue report walk, 2026-12-22. <sup>f-a36</sup>
 
@@ -3741,7 +3743,10 @@ Walked again 2026-12-22 for the issue report
 OPS on MariaDB and OJS on MySQL 8.0.46 too, with the same result; an
 "Edit" that gives a new CRediT role to the last contributor stored
 before the import fails the same way. 3.5 has no table of contributor
-roles.
+roles. "Begin Submission", driven 2026-12-22 on OJS on MariaDB: without
+"Submit As" it waits at the contributor's role, as here; with "Submit As"
+at the submission's settings, before a contributor is stored (the
+submission wizard spec's note fn-a32).
 Issue report: [pkp-e2e#1276](https://github.com/pkp/e2e/issues/1276) ([docs/issues/U41-A36-add-contributor-fails-during-native-import.md](../issues/U41-A36-add-contributor-fails-during-native-import.md)).
 
 <a id="fn-f-omp1"></a>

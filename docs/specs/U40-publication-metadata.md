@@ -184,6 +184,14 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
    note clears without "Saved", and nothing is written. Every successful
    save adds the activity-log line "Submission metadata updated" (Side
    effects). <sup>c</sup>
+
+   On an install whose database is MySQL or MariaDB, a Save on "Title &
+   Abstract" pressed while a Native XML import runs waits for the import
+   when it fills in a field for the first time on the newest submission of
+   the install. Once that wait passes 50 seconds, the database's default
+   limit on waiting, the save fails: the notice "An unexpected error has
+   occurred. Please reload the page and try again." shows, with no error
+   summary, and nothing is written ⚠ [A27](#a27). <sup>f-a27</sup>
 5. **Title & Abstract.** The title is required in the submission language
    for any submitted submission. On a journal or preprint server, the
    abstract's requirement and word limit follow the submission's section
@@ -604,7 +612,8 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
   press's ONIX export, which carries the Thema categories a book's
   Subjects hold, whether "Thema Subjects" is on or not (Rule 7c).
 - [Import & export](U63-import-export.md): owns the Tools page and its tab bar.
-  The Permissions tab's content is Rule 14.
+  The Permissions tab's content is Rule 14. Its Native XML import can hold
+  up a Save while it runs (Rule 4).
 - [Article landing page & reading](U13-article-landing-page-and-reading.md)
   (press counterpart *Catalog book page*): owns the landing page. The License,
   Data Availability Statement and Funding Statement blocks on it are described
@@ -1200,6 +1209,8 @@ Left out of the scenarios above, by reason:
     the box; Settings)
   - A26 (the "Other license URL" address box without a name for a screen
     reader; Settings)
+  - A27 (on MySQL and MariaDB, a first "Subtitle" saved on the newest
+    submission during a Native XML import, waiting or failing; Rule 4)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
     license; Rule 15; scenario 5 marks it)
   - OMP6 (a Thema category's heading typed in full, not listed: kept as
@@ -1241,7 +1252,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-28; A16, A17 and the
-retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to every rich-text box tried 2026-12-20), unreviewed unless an entry notes otherwise;
+retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to every rich-text box tried 2026-12-20; A27 2026-12-22), unreviewed unless an entry notes otherwise;
 the team settles them on spec review. The summary
 is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
 and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1259,6 +1270,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A23](#a23) | Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [OMP6](#omp6) | Subjects on a press with Thema: a category's heading typed in full is not listed, so it is kept as free text or cannot be added | 🐞 | minor | — |
 | [A25](#a25) | A rich-text box (License Terms, Abstract, a review's competing-interests statement …): Bold or Italic pressed after a typed space puts the word's first letter at the caret and the rest at the start of the box | 🐞 | user-visible | — |
+| [A27](#a27) | On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission | 🐞 | user-visible · crash: server | — |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished and declined included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A17](#a17) | The Author's Contributors page offers "Add Contributor", "Edit", "Delete" and "Order" on a new version of a published item; whether a save there is kept is untried | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled article keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-10-07 — seen live |
@@ -1560,6 +1572,26 @@ Question: should the box carry a name, such as the choice's own?
 Lean: yes, a minor accessibility defect: every box needs a name, and
 the words are already on the screen.
 Basis: probe, 2026-12-09. <sup>f-a26</sup>
+
+<a id="a27"></a>
+**A27 — On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission** · 🐞 · user-visible · crash: server.
+On a journal, press or preprint server whose database is MySQL or
+MariaDB, someone else's Native XML import is running. An editor types a
+first "Subtitle" on the submission made last before the import and
+presses "Save". It should be saved at once; it is saved only when the
+import ends. If the import goes on for another 50 seconds, the server
+fails: "An unexpected error has occurred. Please reload the page and try
+again." The page keeps the text, but nothing is stored, and after a reload
+the box is empty.
+Changing the title, or adding a subtitle to an older submission, saves at
+once. In the submission wizard a first abstract is held up the same way,
+but the wizard sends it again by itself and nothing is lost
+([→ Submission wizard, Rule 9a](U21-submission-wizard.md#autosave)).
+The same fault holds up "Begin Submission"
+([→ Submission wizard A32](U21-submission-wizard.md#a32),
+[A33](U21-submission-wizard.md#a33)): until an import ends, the database
+holds back what others store for the first time on the newest submission.
+Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>f-a27</sup>
 
 ### OJS
 
@@ -3181,6 +3213,27 @@ control in it, the radio; the box carries only `aria-describedby`.
 `PKPLicenseForm` builds "License" (`licenseUrl`) as such a field, its
 "Other license URL" option `isInput: true`. Other forms with an
 `isInput` option were not driven.
+
+<a id="fn-f-a27"></a>
+**f-a27 — A27 evidence.** Live-probed 2026-12-22 (Rule 4), two runs of
+each case, OJS `main` `dee1cf2291` (lib/pkp `5e06408cbf`) on the `mariadb`
+line (MariaDB 10.11, `innodb_lock_wait_timeout` 50), scratch journals,
+kept script `shared/playwright/checks/U21/I1222/i1222.js`, "Save" pressed
+about 1 s after another user's "Import" in the same journal. A first
+"Subtitle" on the newest submission: 200 after 23.9 and 24.1 s during
+imports of 25.0 and 25.2 s; during imports of 73.6 and 80.3 s
+`PUT …/publications/{id}` answered 500 after 50.1 s, with the notice, the
+text still in the box, and the box empty after a reload. With no import,
+0.2 s. The title changed on the newest submission: 0.1 to 0.2 s in short
+and long imports. On an older submission, title or first "Subtitle": 0.2 s.
+The waiting statement was the `INSERT` into `publication_settings`, in the
+gap before the import's first rows; a stored value that only changes needs
+no `INSERT`. Mechanism, and the other branches: the submission wizard
+spec's note fn-a32 (the `DELETE` in `EntityUpdate::updateSettings()`, held
+by the import's one transaction; a reading of the code). By the code, any
+publication setting stored for the first time waits; of this feature's
+pages only "Title & Abstract" was driven. OMP, OPS and MySQL: not driven,
+the same code.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1 — OJS1 evidence.** The submission's status comes from lib/pkp

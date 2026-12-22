@@ -163,10 +163,11 @@ itself enforces before submission is Rule 13.
       "Preprint Server manager") it adds "Select an editorial role if you
       want to edit and publish this submission yourself."
     <sup>d</sup>
-5. **Begin Submission creates the draft.** Pressing "Begin Submission"
-   creates the submission immediately, with the entered title, the chosen
-   language, section or type, and the chosen submitting role. It then opens
-   the wizard at its first step. The draft already carries a submission
+5. **Begin Submission creates the draft.** Unless a running import holds
+   it up (Rule 5b), pressing "Begin Submission" creates the submission
+   immediately, with the entered title, the chosen language, section or
+   type, and the chosen submitting role. It then opens the wizard at its
+   first step. The draft already carries a submission
    date, the moment it was created, until "Submit" replaces it (Rule 14)
    ⚠ [A26](#a26). When submitting in an author-role group, the
    author is also placed on the submission's Contributors list, as its
@@ -175,7 +176,8 @@ itself enforces before submission is Rule 13.
    Submitting under an editorial role chosen in "Submit As" makes the
    submitter the submission's only participant, in that role, with no
    Author entry, and leaves the Contributors list empty (Rule 12b). The
-   button shows a spinner while the wizard loads. <sup>e</sup>
+   button is greyed out, and "Saving" shows above it with a spinner, while
+   the wizard loads. <sup>e</sup>
 5a. **A refused "Begin Submission".** In two cases "Begin Submission"
     makes no draft and the start form stays as filled:
     - The browser has signed in afresh in another tab since the form
@@ -194,6 +196,25 @@ itself enforces before submission is Rule 13.
       preprint server both places read
       "##api.submission.400.inactiveSection##" instead ⚠ [OPS12](#ops12).
     <sup>e</sup>
+5b. <a id="begin-during-import"></a>**"Begin Submission" while an import
+    runs.** On an install whose database is MySQL or MariaDB, "Begin
+    Submission" waits while someone else's Native XML import (Tools ›
+    "Import/Export", see [Import & export](U63-import-export.md)) is
+    running ⚠ [A32](#a32):
+    - The form shows "Saving" until the import ends, and the wizard then
+      opens.
+    - If the import goes on for another 50 seconds, the database's default
+      limit on waiting, the notice "An unexpected error has occurred.
+      Please reload the page and try again." shows and the form stays as
+      filled.
+    - Unlike the refusals of Rule 5a, each press that fails this way
+      leaves a draft. My Submissions lists it without a title, with
+      "Complete submission" in its row. When the form had "Submit As", My
+      Submissions does not list it and nobody can open it
+      ⚠ [A33](#a33).
+    - Pressed again once the import is over, the button opens the wizard
+      on a further draft.
+    <sup>[fn-a32](#fn-a32)</sup>
 6. **A draft persists until submitted or cancelled.** The draft appears on
    the author's My Submissions list as an incomplete submission, with
    "Complete submission" in its row (see *My Submissions*). On a preprint
@@ -363,6 +384,14 @@ itself enforces before submission is Rule 13.
     them ("No, discard unsaved changes"). Whether a reload that lands
     while a retry is being sent keeps the change is not settled
     ⚠ [A28](#a28). <sup>i</sup>
+
+    A save on which the server itself fails is kept and resent the same
+    way. An import can cause one, on MySQL or MariaDB, when "Details"
+    sends a first abstract
+    ⚠ [→ Publication metadata A27](U40-publication-metadata.md#a27):
+    "Continue" opens the next step, the footer turns from "Saving" to
+    "Reconnecting" after 50 seconds, and the abstract is saved when the
+    import ends. <sup>i</sup>
 9b. **A save the server refuses.** The server refuses a step's save,
     whether sent by the timer or by "Continue", in these cases:
     - a plain language summary longer than the section's word limit
@@ -696,6 +725,8 @@ them live are the subject of *Submission intake configuration*.
   (Rules 9b, 9c).
 - **Reviewer suggestions**: the suggestions panel and what editors later
   do with them. The wizard owns the step's presence gate.
+- **[Import & export](U63-import-export.md)**: the Native XML import that
+  holds up "Begin Submission" while it runs (Rule 5b).
 - **Sections**: section configuration (deactivated, editor-restricted,
   abstract policy) whose effects gate this feature.
 - **Submission intake configuration**: the settings screens behind most of
@@ -1244,6 +1275,7 @@ Left out of the scenarios above, by reason:
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
 - **Rarely met**:
+  - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
   - Submit As offered to a user with two submitting roles, with the editorial-role hint, and a submission made in an editorial role: its only participant, the Contributors note, the editor-assigned email to the submitter (Rules 4a, 5, 12b; Side effects): a second role with submission access is a grant few authors hold
   - a Section Editor already on the draft emailed at the submit (Side effects, "Editors already on the submission are emailed too"): a Journal Manager seldom adds an editor before the author has submitted
@@ -1279,6 +1311,8 @@ Left out of the scenarios above, by reason:
   - A28 (a reload while the wizard is resending a save)
   - A29 (the sidebar's "Start A New Submission" pressed on the open wizard)
   - A31 (the level of a legacy list's heading in a screen reader's heading list, on a preprint server's "Upload Files" and a press's "Details")
+  - A32 ("Begin Submission" pressed during a Native XML import on MySQL or MariaDB, waiting or failing and leaving a draft without a title; Rule 5b)
+  - A33 (the draft such a failed press leaves when the form had "Submit As", missing from My Submissions and opening a blank page; Rule 5b)
   - OMP2 (a second copy address on a press)
   - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang)
   - OPS2 (a Moderator with no other role opening the start screen on a preprint server)
@@ -1317,7 +1351,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-25; additions
-2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27 and 2026-12-09), unreviewed unless an entry notes otherwise; the team settles
+2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09 and 2026-12-22), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis:
 [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1343,6 +1377,8 @@ are the source; badges, Impact and Basis:
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A29](#a29) | On the open submission wizard, the side menu's "Start A New Submission" does nothing | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
+| [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | user-visible · crash: server | — |
+| [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | user-visible · crash: both | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1849,6 +1885,47 @@ same template is behind the skipped level in the Tasks list window
 (pkp/pkp-lib#9342), so the two can be fixed together.
 Basis: probe, 2026-12-09; issue report walk, 2026-12-21. <sup>[fn-a30](#fn-a30)</sup>
 
+<a id="a32"></a>
+**A32 — On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title** · 🐞 · user-visible · crash: server.
+A user who presses "Begin Submission" should be in the wizard within a
+second. On a journal, press or preprint server whose database is MySQL or
+MariaDB, the form shows "Saving" instead for as long as someone else's
+Native XML import runs, and the wizard opens when the import ends. If the
+import goes on for another 50 seconds, the server fails: "An unexpected
+error has occurred. Please reload the page and try again." Nothing on
+screen mentions the import.
+Each failed press still leaves a draft. My Submissions lists it without a
+title, one row per press, and its "Contributors" step lists the author
+without a role. Once the import is over, "Begin Submission" works again,
+on a further draft.
+With "Submit As" on the form the press waits and fails the same way, and
+the draft it leaves is lost to its maker ([A33](#a33)).
+One fault is behind both entries and
+[→ Publication metadata A27](U40-publication-metadata.md#a27): until an
+import ends, the database holds back what others store for the first time
+on the newest submission. Without "Submit As", the press is held at the
+contributor's role, as "Add Contributor" is
+([→ Contributors & affiliations A36](U41-contributors-and-affiliations.md#a36)).
+Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>[fn-a32](#fn-a32)</sup>
+
+<a id="a33"></a>
+**A33 — On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open** · 🐞 · user-visible · crash: both.
+A user who holds two roles that may submit gets "Submit As" on the start
+form. When their "Begin Submission" fails during an import as in
+[A32](#a32), whichever role they chose, the draft it leaves is not on
+their My Submissions, under "Active submissions" or "Incomplete
+submissions".
+Only the editorial dashboard's "Active submissions" lists it, for a
+Journal Manager and a Journal Editor, and the page's own script fails on
+the row: it shows the submission's number and "Incomplete" but no author
+or title, with its cells one column out of place. The other rows are
+drawn as usual. "Complete submission", the row's only button, should open
+the wizard; the server fails and the page is blank. Whether a Journal
+Manager can remove the draft with the list's "Delete Incomplete
+Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-delete))
+was not tried.
+Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>[fn-a33](#fn-a33)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2314,6 +2391,14 @@ correct one error.", the notice "The form was not saved because 1
 error(s) were encountered. …", no draft, and after a reload no "Section"
 choice at all (one section left open). No server error and no page
 error in any run.
+Live-probed again 2026-12-22 (Rules 5, 5a), two runs per app on OJS, OMP
+and OPS `main` (PostgreSQL), the same script and
+`shared/playwright/checks/U21/I1222/rule5.js`: every sentence held. The
+language, section or type and role chosen were the draft's; an Author with
+and without a profile affiliation (OJS) was listed as primary contact.
+While the wizard loaded, the button was disabled and the spinner with
+"Saving" stood above it. During an import on MySQL or MariaDB: note
+fn-a32.
 
 <a id="fn-f"></a>
 **f** — Draft state and access. `submissionProgress` (submission schema,
@@ -2541,6 +2626,15 @@ followed. The rail back to "Upload Files" saved the same way. The
 2026-08-25 observation in note f (no write on "Continue") was a step with
 nothing changed. An untouched step sent its timer save 58.7–59.7 s after
 typing stopped. Leaving: note fn-a15.
+Server failure (Rule 9a), live-probed 2026-12-22, OJS `main` on MariaDB
+10.11, two runs: a draft begun just before a Native XML import of 74 and
+79 s, a first abstract typed on "Details", "Continue" pressed 1 s into
+the import. "Contributors" opened, `PUT …/publications/{id}` answered 500
+after 50.1 s, the footer read "Reconnecting", no dialog was up, and five
+seconds later, with the resend under way, the footer read "Last saved 1
+minute ago". The resent save answered 200 as the import ended, and the
+abstract was there after a reload. A changed title went through at once
+(0.5 and 0.7 s). Cause: note fn-a32.
 A4 issue report: [pkp-e2e#324](https://github.com/pkp/e2e/issues/324) ([docs/issues/U21-A4-wizard-footer-claims-save-on-load.md](../issues/U21-A4-wizard-footer-claims-save-on-load.md)).
 
 <a id="fn-j"></a>
@@ -3444,6 +3538,63 @@ keywords and funders off, no empty heading. "Contributors": h2
 "Upload Files", h2 "Files" on OJS and OMP, h2 "Upload Files", h4
 "Files" on OPS.
 A31's issue report, which does not cover A30: [pkp-e2e#1226](https://github.com/pkp/e2e/issues/1226) ([docs/issues/U21-A31-wizard-list-heading-skips-level.md](../issues/U21-A31-wizard-list-heading-skips-level.md)).
+
+<a id="fn-a32"></a>
+**fn-a32** — Rule 5b, A32. Live-probed 2026-12-22, two runs of each case,
+OJS `main` `dee1cf2291` (lib/pkp `5e06408cbf`) on the `mariadb` line
+(MariaDB 10.11, `innodb_lock_wait_timeout` 50), scratch journals, kept
+script `shared/playwright/checks/U21/I1222/i1222.js`: the Journal Manager
+imported a Native XML file of 1,200 to 1,800 articles (shorter files for
+the short cases) and another user of the same journal pressed "Begin
+Submission" about 1 s after "Import".
+Author, no "Submit As": during imports of 27.1 s the wizard opened after
+26.6 and 26.3 s; during imports of 120.2 and 112.8 s
+`POST …/api/v1/submissions` answered 500 after 50.1 s, and so did a second
+press at once. After a reload My Submissions listed both drafts as
+"Incomplete" with no title; a press after the import opened the wizard in
+0.7 and 0.6 s. The author without a role on "Contributors" was read with
+`shared/playwright/checks/issues/add-contributor-fails-during-native-import/walk.js`,
+mode `begin`, which also gave the 500 on MySQL 8.0.46.
+"Submit As": "Journal editor" chosen, the wizard opened after 22.3 and
+22.8 s during imports of 23.1 and 23.5 s, and 500 after 50.1 s during
+imports of 74.5 and 73.5 s; "Author" chosen, 500 after 50.1 s during
+imports of 76.3 and 73.9 s. Not driven on MySQL.
+With no import, 0.4 to 0.7 s. Control, OJS on PostgreSQL, two runs: 0.3 to
+0.6 s during imports of 22 to 28 s.
+Mechanism. The import runs in one transaction
+(`PKPImportExportDeployment::import()`), so its locks last until it ends.
+Without "Submit As" the waiting statement was the `INSERT` into
+`credit_contributor_roles` (U41's A36). With "Submit As" the form sends
+`userGroupId`, stored as a setting of the submission, and the waiting
+statement was the `INSERT` into `submission_settings`, before any
+contributor is stored: a fix of A36 does not reach these users. For the
+others the title's save is the next to wait once A36 is fixed (seen in the
+fix trial of A36's issue report, not here). That the import holds the
+settings tables through the `DELETE` in `EntityUpdate::updateSettings()`,
+which removes settings an object no longer has and matches no row, is a
+reading of the code; with that `DELETE` guarded as well, the same trial
+opened the wizard in 2 s.
+Not held up during imports, two runs each: a file added on "Upload Files",
+an announcement added, a user registered. An import in another journal of
+the install was not driven; the tables are shared.
+Code: OMP and OPS `main` carry the same trait, transaction and "Submit
+As"; 3.5 has the same `DELETE` in `EntityUpdate::updateSettings()` and 3.4
+in `EntityDAO`, and neither has a table of contributor roles. Not walked
+on any of them.
+
+<a id="fn-a33"></a>
+**fn-a33** — Rule 5b, A33. Live-probed 2026-12-22 in the "Submit As" runs
+of note fn-a32 (OJS on MariaDB, two with "Author" chosen, two with
+"Journal editor"). In the database the draft has no publication,
+participant or contributor. My Submissions, reloaded, listed it in none of
+the four runs. It lists no draft made as "Journal editor" whether the
+press failed or not, and it did list the "Author" draft begun before the
+import. The dashboard's "Active submissions", searched by the draft's
+number, showed the row to the Journal Manager and to the presser; the
+console read "TypeError: Cannot read properties of undefined (reading
+'authorsStringShort')". "Complete submission" was opened as the Journal
+Manager, in the two "Journal editor" runs: `GET …/submission?id={id}`
+answered 500 and the page was empty. Cause: note fn-a32.
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds
