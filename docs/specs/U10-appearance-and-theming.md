@@ -3169,7 +3169,7 @@ visitor's header on the home page and "About" had the background
 on the white page, the header showing blank. The tab's colour box then
 read "#000000"; "Save" pressed untouched sent "#12" ("#12345") back,
 answered 200, showed "Saved" and changed nothing.
-Issue report: [docs/issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md](../issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md).
+Issue report: [pkp-e2e#1271](https://github.com/pkp/e2e/issues/1271) ([docs/issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md](../issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md)).
 
 <a id="fn-f-a29"></a>
 **f-a29** — `DefaultThemePlugin::saveOption()` runs `preg_match()` on
@@ -3180,7 +3180,7 @@ own body and `baseColour` `["#fff"]`: 500 (the server log's line
 `[500]: PUT /index.php/<context>/api/v1/contexts/{id}/theme`),
 `plugin_settings` still "#1E6292", the header unchanged; the tab then
 read "#1E6292" and an untouched "Save" answered 200 with "Saved".
-Issue report: [docs/issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md](../issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md).
+Issue report: [pkp-e2e#1271](https://github.com/pkp/e2e/issues/1271) ([docs/issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md](../issues/pkp-lib-14089-invalid-theme-colour-api-resets-colour.md)).
 
 <a id="fn-f-a30"></a>
 **f-a30** — `PageHandler::css()` compiles the theme's LESS
