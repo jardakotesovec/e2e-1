@@ -46,7 +46,7 @@ class CrossrefOjs111Drive extends \PKP\cliTool\CommandLineTool
         $context = $contextDao->getById($context->getId());
         PluginRegistry::loadCategory('generic', true, $context->getId());
         $generic = PluginRegistry::getPlugin('generic', 'crossrefplugin');
-        $generic->setEnabled(true);
+        $generic->updateSetting($context->getId(), 'enabled', true, 'bool');
         $generic->updateSetting($context->getId(), 'depositorName', 'Public Knowledge Project');
         $generic->updateSetting($context->getId(), 'depositorEmail', 'dbarnes@mailinator.com');
         PluginRegistry::loadCategory('importexport', true, $context->getId());

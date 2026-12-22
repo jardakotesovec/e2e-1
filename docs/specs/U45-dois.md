@@ -972,10 +972,7 @@ links under the list. <sup>g</sup>
     enabled, the journal's deposited references are matched to DOIs on an
     hourly schedule
     ([Citations & references](U42-citations-and-references.md), Side
-    effects). An install whose host runs its scheduled tasks with the
-    command-line task tool, as a cron job, never runs that match: there
-    the Crossref plugin fails to load, and the tool's task list has no
-    reference match ⚠ [OJS17](#ojs17). <sup>d</sup>
+    effects). <sup>d</sup>
 41. **"Automatic Deposit".** Ticked, the box promises deposits "at
     scheduled intervals". A journal's install runs that deposit once a
     day, on the DOIs "Deposit All" takes (Rule 29a). The test installs
@@ -2720,10 +2717,6 @@ Left out of the scenarios above, by reason:
   - a preprint server's unlisted "%b" in "Submissions" giving the
     version's own ID number (Rule 6c) {OPS}, which waits for the body to
     say where a tester reads a version's ID number [incidental 2026-12-04]
-  - the guard for OJS17 (Rule 40), written once the fix lands: on a
-    journal with the Crossref Manager Plugin enabled, the command-line
-    task tool's list names the plugin's hourly reference match and
-    prints no "failed to be registered" {OJS} [incidental 2026-12-14]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -2785,7 +2778,6 @@ Left out of the scenarios above, by reason:
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
   - OJS15 (an issue's "Export DOIs" the server accepts leaving its window open with the issue ticked; Rules 24, 29)
   - OJS16 (a DataCite journal's export with no tar program configured reporting success and downloading nothing; Rule 29; Settings bullet 16)
-  - OJS17 (the command-line tools failing to load the Crossref plugin on a journal, and the hourly reference match never run from a cron job; Rule 40)
   - A4 (a deposited item's agency panel; Rule 30; scenario 13 passes it)
   - OPS8 (a preprint server's Crossref deposit run by the job tool giving each preprint the site's address; Rule 33b)
   - A16 (a "Needs Sync" item's agency panel; Rule 30)
@@ -2841,7 +2833,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [OJS14](#ojs14) | A journal whose settings still hold the removed author-response DOI kind cannot save the DOIs "Setup" tab | 🐞 | medium | upstream sync (claude), 2026-12-01 — regression report |
 | [OJS15](#ojs15) | "Export DOIs" on a journal issue downloads nothing and leaves its window open with no message | 🐞 | medium · crash: script | issues (claude), 2026-12-22 — re-verified |
 | [OJS16](#ojs16) | A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured | 🐞 | medium · crash: server | — |
-| [OJS17](#ojs17) | On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job | 🐞 | user-visible | — |
 | [OMP1](#omp1) | A press's DOIs page lists no books when only "Files" is ticked, and "Needs DOI" skips missing file DOIs | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
 | [OMP2](#omp2) | A DOI typed into a book's file row on a press's DOIs page is saved, but "Save" reports a failure | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OPS1](#ops1) | A preprint server's "DOIs" settings box is labelled "Allow … (DOIs) to assigned to works …" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -3525,19 +3516,6 @@ same export leaves its window open instead ([OJS15](#ojs15)). The
 shipped configuration file names a tar program.
 Since: 2022-02-15 (pkp/pkp-lib#7014) · Basis: probe, 2026-12-14; issue report walk, 2026-12-09. <sup>f-ojs16</sup>
 
-<a id="ojs17"></a>
-**OJS17 — On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job** · 🐞 · user-visible.
-On a journal's install with the "Crossref Manager Plugin" enabled,
-every command-line tool, the job tool and the scheduled-task tool
-included, prints that the Crossref plugin "failed to be registered",
-followed by a PHP error, and goes on without the plugin. A host who
-runs the install's scheduled tasks with the task tool, as a cron job,
-expects the plugin's hourly match of deposited references to DOIs
-(Rule 40); the tool's task list has no such task, so the match never
-runs and nothing says so. Crossref deposits the job tool runs are
-still sent.
-Since: 2026-09-29 (pkp/pkp-lib#13221, pkp/ojs#5810) · Basis: probe, 2026-12-14. <sup>f-ojs17</sup>
-
 
 ### OMP
 
@@ -3727,6 +3705,9 @@ Basis: probe + walk, 2026-11-23. <sup>f-ops8</sup>
 
 <a id="ojs9"></a>
 **OJS9 — With "Author Response" DOIs turned on, every DOI assignment gives each author response a new DOI** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13672, pkp/ojs#6013, pkp/ui-library#1038, for pkp/pkp-lib#13530: the kind is gone).
+
+<a id="ojs17"></a>
+**OJS17 — On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job** · ✅ · retired. Not a fault of the product: the check's own setup had stored the plugin as enabled for the whole site, which no screen does. With the plugin ticked on the Plugins screen, the tools load it and the task runs.
 
 <a id="ops4"></a>
 **OPS4 — On a preprint server, a minor version's galleys get new DOIs instead of keeping their source's** · ✅ · retired. Fixed upstream (pkp/ops#1435, pkp/pkp-lib#13460).
@@ -3965,10 +3946,9 @@ then the empty box; the tab without a plugin (all three apps) still has
 survived a move to "Setup" and back and was gone after leaving the
 page. The install's own task list (`lib/pkp/tools/scheduler.php list`,
 read only) shows `CrossrefCitationDoiCheckTask` hourly on the journal
-install, none on the press and preprint-server installs. Since
-pkp/ojs#5810 (2026-09-29) the journal install's list run from the
-command line names none: the plugin fails to load there (OJS17, note
-f-ojs17; seen 2026-12-14).
+install, none on the press and preprint-server installs; the same on
+2026-12-22 (OJS `dee1cf2291`), the plugin ticked on the Plugins screen,
+and `scheduler.php test` ran the task to "DONE".
 The empty box came from the select's value: with no agency stored the
 form passes `null`, and `Field::getConfig()` handed the client `''`
 (pkp/pkp-lib 87999c45b5), which matches no option. pkp/pkp-lib#14016
@@ -5587,10 +5567,7 @@ the Crossref and DataCite export plugins inherit, returns `false` in
 both apps (pkp/pkp-lib#8962, ojs `2de6418b5a`, 2023-05-04), and the
 tool lists only plugins that support it and prints the usage for one
 that does not. Seen 2026-12-14 on `main` (`PKP_CONFIG_FILE=config.test.ds1.inc.php php tools/importExport.php list`):
-the same lists, and on a journal each run also printed "Plugin
-APP\plugins\generic\crossref\CrossrefPlugin failed to be registered"
-with a `TypeError` from `CrossrefCitedBy::__construct()` (OJS17, note
-f-ojs17); a preprint server printed no error.
+the same lists.
 
 <a id="fn-q26"></a>
 **q26** — Live-probed 2026-09-26 (Rule 44; A20), all three apps: Tools ›
@@ -7136,34 +7113,6 @@ Since ojs `81664e1421` (pkp/pkp-lib#7014, 2022-02-15); 3.3's
 export plugin refused with an error notification. Upstream:
 pkp/pkp-lib#13170 (open).
 Issue report: [pkp-e2e#1221](https://github.com/pkp/e2e/issues/1221) ([docs/issues/pkp-lib-13170-datacite-export-without-tar-downloads-nothing.md](../issues/pkp-lib-13170-datacite-export-without-tar-downloads-nothing.md)).
-
-<a id="fn-f-ojs17"></a>
-**f-ojs17** — Live-probed 2026-12-14, OJS `main` (`49ec37941d`,
-crossref `642275280d`), dataset fleet 1 with the Crossref Manager Plugin
-enabled on `publicknowledge`: `php tools/importExport.php list`,
-`php lib/pkp/tools/scheduler.php list` (read only) and
-`php lib/pkp/tools/jobs.php work` each printed "Plugin
-APP\plugins\generic\crossref\CrossrefPlugin failed to be registered"
-and
-`TypeError: APP\plugins\generic\crossref\CrossrefCitedBy::__construct(): Argument #2 ($context) must be of type PKP\context\Context, null given, called in …/plugins/generic/crossref/CrossrefPlugin.php on line 223`;
-the scheduler's list named no `CrossrefCitationDoiCheckTask` (it did on
-2026-09-26, note d), and the queued Crossref deposit job still ran.
-Cause: `CrossrefPlugin::register()` calls `_pluginInitialization()` for
-an enabled plugin, which hooks `ArticleHandler::view` to
-`$this->getCitedBy()->setupCitedByComponents(...)`; `getCitedBy()`
-builds `CrossrefCitedBy` with
-`Application::get()->getRequest()->getContext()`, null without a web
-request, so the constructor throws inside `PluginRegistry::register()`,
-which logs it and leaves the plugin unregistered; then
-`PKPScheduler::registerPluginSchedules()` (all enabled plugins) never
-calls the plugin's `registerSchedules()`. The export plugin is
-registered before the throw; the tool's list leaves it out for another
-reason (note x). Since crossref `017c189`/`3426129` (pkp/pkp-lib#13221,
-pkp/crossref-ojs#108), brought into OJS `main` by `efd71c9e0e`
-(pkp/ojs#5810, 2026-09-29); `ore`'s crossref (`e4920c3`) has the same
-line 223; `stable-3_5_0`'s crossref has no `CrossrefCitedBy`. OPS's
-Crossref plugin has no cited-by and prints no error. A run of the
-scheduled tasks at the end of a page load was not checked.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `omp/classes/submission/Collector.php`

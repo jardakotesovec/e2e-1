@@ -55,7 +55,7 @@ class Pr13913Drive35 extends \PKP\cliTool\CommandLineTool
 
         PluginRegistry::loadCategory('generic', true, $contextId);
         $crossref = PluginRegistry::getPlugin('generic', 'crossrefplugin');
-        $crossref->setEnabled(true);
+        $crossref->updateSetting($contextId, 'enabled', true, 'bool');
         foreach (['depositorName' => 'Public Knowledge Project', 'depositorEmail' => 'dbarnes@mailinator.com', 'username' => 'u', 'password' => 'p', 'testMode' => true] as $k => $v) {
             $crossref->updateSetting($contextId, $k, $v);
         }

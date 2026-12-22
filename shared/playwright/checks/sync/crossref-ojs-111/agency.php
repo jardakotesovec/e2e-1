@@ -20,7 +20,7 @@ class CrossrefOjs111Agency extends \PKP\cliTool\CommandLineTool
         $context = $contextDao->getByPath($path);
         PluginRegistry::loadCategory('generic', true, $context->getId());
         $plugin = PluginRegistry::getPlugin('generic', $agency);
-        $plugin->setEnabled(true);
+        $plugin->updateSetting($context->getId(), 'enabled', true, 'bool');
         $context->setData('registrationAgency', $agency);
         $contextDao->updateObject($context);
         echo json_encode(['agency' => $contextDao->getById($context->getId())->getData('registrationAgency'),

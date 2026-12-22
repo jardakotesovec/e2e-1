@@ -569,6 +569,13 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   `time_zone` does not move: on `main` set `[general] timezone` to an
   offset whose midnight is a minute away; 3.5's web task runner follows
   PHP's `date.timezone`, given to the server when it starts.
+  A walk that waits for a clock time waits before `bin/app-lock.sh`,
+  never under it.
+  A setup script that enables a plugin from the command line writes the
+  context's row (`updateSetting($context->getId(), 'enabled', true, 'bool')`):
+  `setEnabled(true)` there has no context and stores a row for the whole
+  site, which no screen does for a context's plugin, and the
+  command-line tools then fail to load it.
   `database.sql` is a `pg_dump --clean` dump owned by `<app>-ci`: the
   load leaves out the leading drops and the `OWNER TO` lines and runs the
   rest in one transaction with `ON_ERROR_STOP`, so it lands whole or
