@@ -30,3 +30,9 @@ Round 3, 2026-12-21: `rounddiff.py` against round 2's output: 69
 distinct edits, each inside an `href` (a broken placeholder in a link's
 target now the English string's); each repaired target checked to be one
 of the English string's `href`s.
+
+After the merge, 2026-12-22: `python3 -I leftover.py <repo dir> <ref> <label>`
+reads every translated string at a ref, not only a PR's changed ones,
+and lists the links whose address holds a broken placeholder, a name the
+English string lacks, or stray characters. Rounds 1 to 3 had not looked
+there; the result is in the review file.
