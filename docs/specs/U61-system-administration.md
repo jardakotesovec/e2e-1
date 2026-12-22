@@ -272,10 +272,15 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     already emptied elsewhere (in another tab, say), the button is
     refused: a window titled "Error" reads "No failed job found in the
     list." with "OK", and the rows stay ⚠ [A6](#a6). <sup>s</sup>
-20. **Old failed jobs go by themselves.** Once a day, at midnight, a
-    routine task removes the failed jobs that failed before the start of
-    the day 180 days ago (Settings bullet 4); one that failed 180 days
-    and a few hours ago stays until a later day's run. <sup>t</sup>
+20. **Old failed jobs go by themselves.** Once a day a routine task
+    removes the failed jobs that failed before the start of the day 180
+    days ago (Settings bullet 4). It falls due at midnight UTC, whatever
+    time zone the installation's configuration file sets ("time_zone"
+    under "general") ⚠ [A8](#a8). The start of the day is the one in
+    that time zone. On a site set to UTC, every job that failed 180 days
+    ago or longer goes. In another time zone the task runs later in the
+    site's day, and a job that has only just passed 180 days stays until
+    the next day's run. <sup>t</sup>
 
 **Routine tasks ("scheduled tasks")**
 
@@ -284,10 +289,15 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     (Rule 20) and, every minute, running waiting jobs when the
     configuration hands that to the tasks (Settings bullet 3); the others
     (reminders, deposits, usage statistics and the like) belong to the
-    features they serve. Each run writes a log file on the server. With
-    the built-in task runner switched on (the install default, Settings
-    bullet 5), due tasks run at the end of people's requests at most once
-    a minute; the test installs run none. <sup>t</sup>
+    features they serve. The daily ones all fall due at midnight UTC
+    (Rule 20). Each run writes a log file on the server. The test
+    installs run none. <sup>t</sup>
+    - 21a. **With the built-in task runner switched on** (the install
+      default, Settings bullet 5), the tasks due in the current minute
+      run at the end of people's requests, at most once a minute. A task
+      whose minute passes with no page opened is skipped until it next
+      falls due; a daily one waits for the next midnight UTC
+      ⚠ [A9](#a9). <sup>t</sup>
 22. **The report email.** A task run that ends in error sends an email to
     the site's principal contact, from that same name and address
     (Actors). Its subject joins the task's name, the run's code and
@@ -353,7 +363,8 @@ is on a fresh installation, has no row there.
    hand. <sup>t</sup>
 5. **The built-in task runner** ("task_runner" under "schedule"; on,
    with "task_runner_interval" 60 seconds). On: due routine tasks run at
-   the end of people's requests, at most once per interval (Rule 21).
+   the end of people's requests, at most once per interval, and a task
+   can be skipped (Rule 21a).
    Off, as on the test installs: tasks run only when the server's own
    timetable starts them. <sup>t</sup>
 6. **Reports on errors only** ("scheduled_tasks_report_error_only" under
@@ -664,6 +675,10 @@ Left out of the scenarios above, by reason:
   - A4 (a failed job with no stored data; Rules 16, 19)
   - A5 (stored copies of public pages switched on; Settings bullet 8)
   - A6 (a refused "Requeue All Failed Jobs"; Rule 19)
+  - A8 (the daily routine tasks on a site with a time zone of its own;
+    Rule 20)
+  - A9 (a day's routine tasks skipped with the built-in task runner on;
+    Rule 21a)
 - **No seed**:
   - "Check for updates" answered, up to date or with an update
     available, since the test installs never reach PKP's site (Rule 6)
@@ -703,6 +718,8 @@ an entry notes otherwise; the team settles them on spec review.
 | [A1](#a1) | "Check for updates" opens an empty page when the server cannot reach PKP's website | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A4](#a4) | "Requeue All Failed Jobs" fails with a database error when no failed job has stored data | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | Failed Jobs: after a refused "Requeue All Failed Jobs", loading circles keep turning until the page is reloaded | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A8](#a8) | A site that sets its own time zone still gets its daily routine tasks at midnight UTC | 🐞 | minor | — |
+| [A9](#a9) | With the built-in task runner, a day's routine tasks are skipped when nobody opens a page in the one minute they fall due | 🐞 | user-visible | — |
 | [A2](#a2) | The three deleting buttons return to Administration with no message, and "Delete Data Caches" asks nothing first | ❓ | minor | — |
 | [A3](#a3) | A failed job's "Delete" removes it for good without asking | ❓ | minor | — |
 | [A5](#a5) | Neither "Delete Caches" button empties the stored copies of public pages | ❓ | latent | — |
@@ -784,6 +801,29 @@ second one in place of the page number when the list has page links.
 The page looks busy when nothing is happening, until it is reloaded. Every
 error answer to this button does the same, whatever its reason.
 Basis: probe, 2026-10-02. <sup>f-a6</sup>
+
+<a id="a8"></a>
+**A8 — A site that sets its own time zone still gets its daily routine tasks at midnight UTC** · 🐞 · minor.
+The configuration file describes "time_zone" as the site's time zone, and
+System Information shows the zone it sets. The daily routine tasks should
+fall due at midnight in that zone. They fall due at midnight UTC instead,
+which on a site set to Bogota's time is 19:00. The review reminders
+{OJS OMP}, the usage statistics, a journal's automatic DOI deposits, a
+press's scheduled books and the removal of old failed jobs all keep that
+hour. They still run once a day, but at an hour the site did not choose.
+Since: 2024-07-30 · Basis: probe, 2026-12-22. <sup>f-a8</sup>
+
+<a id="a9"></a>
+**A9 — With the built-in task runner, a day's routine tasks are skipped when nobody opens a page in the one minute they fall due** · 🐞 · user-visible.
+With the built-in task runner on, as it is on a fresh installation, the
+daily routine tasks run only when someone opens a page during the one
+minute that begins at midnight UTC. The first page opened after midnight
+should start them, however late it comes. When it comes a minute later,
+none of the day's tasks runs, and nothing makes up for it before the next
+midnight. A quiet site can go days without its review reminders
+{OJS OMP}, its usage statistics, a journal's automatic DOI deposits or
+the publishing of a press's scheduled books, and no screen says so.
+Since: 2024-07-30 · Basis: probe, 2026-12-22. <sup>f-a9</sup>
 
 ### OMP
 
@@ -1195,7 +1235,8 @@ line only. `APP\scheduler\Scheduler` adds, OJS: `ReviewReminder`,
 `RemoveFailedJobs::executeActions()` (name
 `admin.scheduledTask.removeFailedJobs` "Remove much older failed jobs from
 failed job list.") prunes failed jobs older than `delete_failed_jobs_after`
-days (start of day), and does nothing when the key is unset.
+days (`Carbon::now()->subDays()->startOfDay()`, in the zone of
+`[general] time_zone`), and does nothing when the key is unset.
 `ProcessQueueJobs` (name `admin.scheduledTask.processQueueJobs` "Process
 pending queue jobs") returns at once unless
 `process_jobs_at_task_scheduler` is on; from the command line it runs up
@@ -1214,10 +1255,21 @@ and 179 days back, removed only the first; System Information reads
 "delete_failed_jobs_after" 180, "process_jobs_at_task_scheduler" empty,
 "task_runner" empty and "task_runner_interval" 60; `ProcessQueueJobs`
 left a waiting job in place; no task ran at the end of any request, and
-every run wrote its own log. The On ends of "task_runner" and
-"process_jobs_at_task_scheduler", and another "delete_failed_jobs_after"
-or none, are read from the code: the test installs keep their values and
-no screen changes them.
+every run wrote its own log. Live-probed 2026-12-22 (Rules 20–21;
+Settings bullets 3 and 5; OJS and OMP, on installs with the built-in task
+runner on; OPS shares the code): a page every 10 seconds for 130 seconds
+gave three runs of the every-minute task, 60 to 70 seconds apart; a page
+opened in the minute the schedule's midnight was moved to ran every daily
+task `scheduler.php list` names, each writing its own log file. Of three
+failed jobs dated 181 days, 180 days and 3 hours, and 179 days back, a
+run at 00:09 of the site's day left only the last on "Failed Jobs"; a run
+at 19:11 or 20:11 of the site's day left the last two. With "task_runner" Off,
+four pages over 75 seconds started no task. With "job_runner" Off, a
+waiting job stayed on the Jobs page over 75 seconds of page loads while
+"process_jobs_at_task_scheduler" was Off, and left it when that was On.
+The server's own timetable starting the tasks, the monthly tasks, and
+another "delete_failed_jobs_after" or none are read from the code: no
+screen changes any of these settings.
 
 <a id="fn-u"></a>
 **u** — `ScheduledTaskHelper::notifyExecutionResult()`: sends when the
@@ -1472,6 +1524,49 @@ answered 500 on the plugin gallery's list
 (`plugin-gallery-grid/fetch-grid`), on all three apps: the Plugins
 tab's known failure, not this page's.
 
+<a id="fn-f-a8"></a>
+**f-a8** — `ScheduleServiceProvider::register()` builds the `Schedule`
+with `Config::getVar('general', 'timezone', 'UTC')`. No
+`config.TEMPLATE.inc.php` has a key `timezone`; the documented one is
+`time_zone` ("Site time zone"), which `PKPApplication::initializeTimeZone()`
+applies to PHP and the database. So every daily task (`0 0 * * *`) is due
+at 00:00 UTC, started by the web runner or by the server's own cron alike
+(the cron half read from the code). Live-probed 2026-12-22 (OJS once, OMP
+twice), `time_zone` set to America/Bogota (OMP's second run:
+America/Costa_Rica) and shown so on System Information: a page opened at
+00:00:03 of the site's day and two more in the next two minutes ran
+`ProcessQueueJobs` (on OJS also the Crossref plugin's hourly task) and no
+daily task; the three old failed jobs stayed on "Failed Jobs"; and
+`scheduler.php list` put the daily tasks 18 (17) hours ahead, at midnight
+UTC. OPS was not driven: the class is lib/pkp's. Since: lib/pkp
+`fc332ed9e3` (committed 2024-07-30, pkp/pkp-lib#9678), the move of the
+timetable to Laravel's scheduler. On `stable-3_5_0`, lib/pkp `82845b035d`
+(2026-09-14, pkp/pkp-lib#13041) builds the schedule with
+`date_default_timezone_get()`; `main` does not have it (git, lib/pkp
+`5e06408cbf`). Read from the code, 3.5's web runner still resolves the
+schedule before `initializeTimeZone()` runs, so its midnight follows
+PHP's `date.timezone`.
+
+<a id="fn-f-a9"></a>
+**f-a9** — `ScheduleTaskRunner::run()` runs `Schedule::dueEvents()`, the
+events whose cron expression matches the current minute, and keeps no
+record of the last run. Live-probed 2026-12-22 (OJS once, OMP twice),
+with the schedule's midnight moved to a minute close by (with the key
+`timezone`, note f-a8): no page opened in that minute, one 65 seconds and
+one 130 seconds after it began: `ProcessQueueJobs` ran twice and no daily
+task ran. The control, a page opened in that minute, ran them all
+(note t). Read from the code: a monthly task is skipped the same way,
+until the next month; a server cron that runs the scheduler every minute
+skips none. Since: lib/pkp `3992128962` (committed 2024-07-30,
+pkp/pkp-lib#9678), which added the web runner. Known upstream as
+pkp/pkp-lib#13041 "[Schedule Task] | Web based task runner may miss task
+executing without last run tracking", closed 2026-09-14 for 3.5.0-6. Its
+fix, lib/pkp `09534070b5`, stores each task's last run and catches up a
+missed one; checked in git 2026-12-22, it is on `stable-3_5_0` (in tags
+3_5_0-6 and 3_5_0-7) and not on `main` (lib/pkp `5e06408cbf`). The issue's
+closing comment says `main` will not get it, since the web runner is to
+be removed there before 3.6 (pkp/pkp-lib#13320, open on 2026-12-22).
+
 <a id="fn-f-omp1"></a>
 **f-omp1** — `site.upgradeAvailable.admin` in each app's
 `locale/en/locale.po`: OJS and OPS "Please visit <a …>this page</a>",
@@ -1530,6 +1625,7 @@ screen of the test installs can show the notice (note e).
   `lib/pkp/classes/job/traits/JobResource.php`,
   `lib/pkp/tools/jobs.php`.
 - Routine tasks: `lib/pkp/classes/scheduledTask/{PKPScheduler,ScheduledTask,ScheduledTaskHelper,ScheduleTaskRunner}.php`,
+  `lib/pkp/classes/core/ScheduleServiceProvider.php`,
   `lib/pkp/classes/task/{ProcessQueueJobs,RemoveFailedJobs}.php`,
   `classes/scheduler/Scheduler.php` (each app).
 - Version check and configuration: `lib/pkp/classes/site/VersionCheck.php`,
