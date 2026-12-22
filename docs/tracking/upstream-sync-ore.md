@@ -14,8 +14,8 @@ below) plus the U03 S4 skip of `68975b4f`. `main`'s baselines are in
 
 | Repo | Last-read commit | Date | Read by |
 |------|------------------|------|---------|
-| ojs | `0a5beda7d3` | 2026-12-21 | claude (pkp/pkp-lib#13903 merge, VM s3) |
-| pkp-lib | `f09af4d2f5` (the branch tip, pkp/pkp-lib#14062, #13526's event log; ojs at it since `42e067a82c`); ojs `plugins/generic/staticPages` `f76e5b2135` (pkp/staticPages#96); ui-library `fb3d9fdfb7` (the branch tip, pkp/ui-library#1101; ojs at it since `73e03844a8`); ojs `plugins/generic/crossref` `acaa510` (pkp-lib#14052, ojs#6284) | 2026-12-18 | claude (daily session, VM s0) |
+| ojs | `430b5e4fba` | 2026-12-22 | claude (pkp/pkp-lib#14078 port, VM s2) |
+| pkp-lib | `18f9b5b135` (the branch tip, the merge of pkp/pkp-lib#14105, #14078's port; ojs at its one commit `a0df85dbec` since `430b5e4fba`); ojs `plugins/generic/staticPages` `f76e5b2135` (pkp/staticPages#96); ui-library `fb3d9fdfb7` (the branch tip, pkp/ui-library#1101; ojs at it since `73e03844a8`); ojs `plugins/generic/crossref` `acaa510` (pkp-lib#14052, ojs#6284) | 2026-12-18 | claude (daily session, VM s0) |
 
 The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U14 A6 retired, U30 and U26 follow pkp/ui-library#981), its specs brought to the present template by script: the Planned lists dropped, retired entries one line. CI from the folder at the same OJS commit as the branch's last run, the same counts (run 43259507107 against 43211539187: 543 + 38 + 33 passed, 1 skipped).
 
@@ -58,6 +58,7 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
 
 ## Read log
 
+- **2026-12-22 — pkp/pkp-lib#14078 ported to `ore` (an OAI-PMH argument given twice answered 500; "the port to ore is merged too" in the thread, VM s2; no review was asked for it, `main`'s in `upstream-sync.md`): bozana, pkp-lib#14105 `a0df85dbec` (merge `18f9b5b135`) and ojs#6315 `430b5e4fba` (the pointer to it, nothing else). `=main`: `git range-diff` against pkp-lib#14093's `5b605986df` reads `=`, and `classes/oai` is the same on both branches before and after, so `main`'s read and walk stand.** `lines/ore` U19 follows: A16 retired, S4 gains an argument given twice. CI [51033246355](https://github.com/pkp-e2e-bot/e2e/actions/runs/51033246355) (`ore`'s suite at its tip `430b5e4fba`) 3/3 green. ORE site: `surface.js` lists 0 of the 2 commits. Baselines advanced, ojs `0a5beda7d3` → `430b5e4fba`, pkp-lib `f09af4d2f5` → `18f9b5b135` (these commits the whole range).
 - **2026-12-21 — PR review round 1 of pkp/pkp-lib#13995 into `ore` (VM s1; `main`'s half in `upstream-sync.md`): bozana `13995-ore`: pkp-lib#14095 `80f9558a0b` on `f09af4d2f5` (the same patch as #14094), ojs#6310 `104e9cbfac` on `0a5beda7d3` (the tip; googleScholar `f92570ef41..02edef6513`: `67f93d7` a translation merge, then #45). Nothing outstanding. Not merged; baselines not advanced.**
   - Plugin-pointer checks: `checks/sync/ore/pkp-lib-13912/imports.php` on googleScholar at the head, 9 imports, none missing; no "Instantiation" line on the `ore` dataset fleet's server. `checks/sync/pkp-lib-14094/walk.js` on that fleet, head and tip: the same facts as on `main` at the head, neither entry nor tag at the tip. The ORE site's `surface.js` not run (the change is unmerged).
   - CI at the heads [50854998280](https://github.com/pkp-e2e-bot/e2e/actions/runs/50854998280) (`--line ore`) 3/3 green. Companion `13995-ore` `87ae297ad` (`lines/ore` U20, U48: the `main` companion's edits applied): S4 2/2 on the ore line at the heads; CI [50859473325](https://github.com/pkp-e2e-bot/e2e/actions/runs/50859473325) 3/3 green.
