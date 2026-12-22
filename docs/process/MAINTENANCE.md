@@ -406,7 +406,10 @@ that stops before its last step (its trigger no longer refused) is
 dead too; a dead check is fixed first. The kept walks of the spec's filed reports
 (`shared/playwright/checks/issues/<report>/`) run the same way,
 twice each on a dataset fleet reset before every run (a walk that
-starts a server of its own is left out). One fresh checker
+starts a server of its own is left out). The run list is made from two
+reads, not from memory: every folder under `checks/<feature>/`, and
+every script a footnote of the spec names, another feature's report
+walk among them. One fresh checker
 (`briefs/claim-check.md`, `{{rerun}}` naming the outputs, the walks
 and the suites) judges the snapshots against the spec lines each
 chunk owns, drives what the checks no longer reach, and reads each
