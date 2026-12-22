@@ -1,8 +1,16 @@
-diff --git a/classes/dev/ComposerScript.php b/classes/dev/ComposerScript.php
-index 48bd953448..d8643f7ff9 100644
---- a/classes/dev/ComposerScript.php
-+++ b/classes/dev/ComposerScript.php
-@@ -43,7 +43,7 @@ class ComposerScript
+--- a/lib/pkp/classes/dev/ComposerScript.php
++++ b/lib/pkp/classes/dev/ComposerScript.php
+@@ -37,13 +37,17 @@
+     /**
+      * A post-install-cmd custom composer script that
+      * creates languages.json from downloaded Weblate languages.csv.
++     *
++     * The file is read from a release tag, not from a branch: the application's locale folders and
++     * the stored locales must match its codes. Before moving to a newer tag, check that every
++     * locale folder is still listed, and rename the folders and the stored locales if not.
+      */
+     public static function weblateFilesDownload(): void
+     {
          try {
              $dirPath = dirname(__FILE__, 3) . '/lib/weblateLanguages';
              $langFilePath = "{$dirPath}/languages.json";
@@ -11,3 +19,38 @@ index 48bd953448..d8643f7ff9 100644
  
              if (!is_dir($dirPath)) {
                  mkdir($dirPath);
+--- a/lib/pkp/classes/i18n/Locale.php
++++ b/lib/pkp/classes/i18n/Locale.php
+@@ -259,7 +259,7 @@
+      */
+     public function getLocales(): array
+     {
+-        $key = __METHOD__ . static::MAX_CACHE_LIFETIME . array_reduce(
++        $key = __METHOD__ . static::MAX_CACHE_LIFETIME . filemtime($this->_getWeblateLocalesFile()) . array_reduce(
+             array_keys($this->paths),
+             fn (string $hash, string $path): string => sha1($hash . $path),
+             ''
+@@ -465,7 +465,7 @@
+     public function getWeblateLocaleNames(): array
+     {
+         return $this->weblateLocaleNames ??= (function (): array {
+-            $file = Core::getBaseDir() . '/' . PKP_LIB_PATH . '/lib/weblateLanguages/languages.json';
++            $file = $this->_getWeblateLocalesFile();
+             $key = __METHOD__ . self::MAX_WEBLATE_LOCALES_CACHE_LIFETIME . filemtime($file);
+             $expiration = DateInterval::createFromDateString(self::MAX_WEBLATE_LOCALES_CACHE_LIFETIME);
+             return Cache::remember($key, $expiration, fn (): array => collect(json_decode(file_get_contents($file) ?: throw new Exception('Failed to load Weblate locales'), true))
+@@ -475,6 +475,14 @@
+     }
+ 
+     /**
++     * Path of the list of valid locales, created by PKP\dev\ComposerScript::weblateFilesDownload()
++     */
++    private function _getWeblateLocalesFile(): string
++    {
++        return Core::getBaseDir() . '/' . PKP_LIB_PATH . '/lib/weblateLanguages/languages.json';
++    }
++
++    /**
+      * Get appropriately localized display names for submission locales to array
+      * If $filterByLocales empty, return all languages.
+      * Adds '*' (= in English) to display name if no translation available
