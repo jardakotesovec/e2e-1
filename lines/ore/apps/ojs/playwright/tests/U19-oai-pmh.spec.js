@@ -29,8 +29,7 @@
  * - A12 🐞, A15 🐞: MARC records are read by field values, never by their
  *   markup; field 008 is never read.
  * - A13 🐞, A21 ❓: nothing is read in French.
- * - A16 🐞, A17: no argument is given twice.
- * - A18, OMP*, OPS*: the press's and the preprint server's, in those suites.
+ * - A17, A18, OMP*, OPS*: the press's and the preprint server's, in those suites.
  * - A19 🐞: no section is deleted.
  * - A22 🐞: no journal versions its DOIs (feature fact: while any OJS
  *   journal has "DOI Versioning" on, every OJS OAI read on the install
@@ -492,6 +491,9 @@ test.describe('OAI-PMH', () => {
             ['verb=ListRecords&metadataPrefix=jats', 'cannotDisseminateFormat', M.noFormat],
             ['verb=GetRecord&metadataPrefix=oai_dc&identifier=foo', 'badArgument', M.badIdentifier],
             [`verb=GetRecord&metadataPrefix=oai_dc&identifier=${encodeURIComponent(noSuchId)}`, 'idDoesNotExist', M.noIdentifier],
+            ['verb=ListRecords&metadataPrefix=oai_dc&metadataPrefix=oai_dc', 'badArgument', M.multiple('metadataPrefix')],
+            [`verb=ListRecords&metadataPrefix=oai_dc&set=${tag}&set=${tag}`, 'badArgument', M.multiple('set')],
+            ['verb=Identify&verb=Identify', 'badVerb', M.badVerb],
             ['verb=ListRecords&resumptionToken=abc', 'badResumptionToken', M.badToken],
             ['verb=ListRecords&resumptionToken=abc&metadataPrefix=oai_dc', 'badArgument', M.illegal('metadataPrefix')],
         ];

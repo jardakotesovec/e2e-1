@@ -83,6 +83,7 @@ const OAI_TEXT = {
         badVerb: 'Illegal OAI verb',
         missing: (argument) => `Missing ${argument} parameter`,
         illegal: (argument) => `${argument} is an illegal parameter`,
+        multiple: (argument) => `Multiple values are not allowed for the ${argument} parameter`,
         badIdentifier: 'Identifier is not in a valid format',
         noIdentifier: 'No matching identifier in this repository',
         noFormat: 'The requested metadataPrefix is not supported by this repository',
