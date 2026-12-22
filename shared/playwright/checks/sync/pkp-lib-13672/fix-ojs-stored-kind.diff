@@ -8,7 +8,7 @@ index d94b7fc2bc..41c22c6170 100644
              'options' => $filteredOptions,
 -            'value' => $context->getData(Context::SETTING_ENABLED_DOI_TYPES) ? $context->getData(Context::SETTING_ENABLED_DOI_TYPES) : [],
 +            // Only the kinds this form offers, so that a kind no longer supported (authorResponse) is dropped on the next save
-+            'value' => array_values(array_intersect($context->getData(Context::SETTING_ENABLED_DOI_TYPES) ?? [], array_column($this->objectTypeOptions, 'value'))),
++            'value' => array_values(array_intersect($context->getData(Context::SETTING_ENABLED_DOI_TYPES) ?? [], array_column($filteredOptions, 'value'))),
          ]), [FIELD_POSITION_BEFORE, Context::SETTING_DOI_PREFIX])
              ->addField(new FieldText(Repo::doi()::CUSTOM_ISSUE_PATTERN, [
                  'label' => __('issue.issues'),

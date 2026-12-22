@@ -2700,7 +2700,7 @@ Left out of the scenarios above, by reason:
     with the queue held, a published issue ticked on the "Issues" tab
     reading "Submitted" right after "Deposit DOIs" is confirmed, an
     unticked article beside it still "Unregistered" {OJS} [upstream 2026-10-09]
-  - the guard for OJS14 (Fields, "Items with DOIs"; the regression
+  - the guard for OJS14 (Fields, "Items with DOIs"; the issue
     report proposes it, [note f-ojs14](#fn-f-ojs14) names it), written
     once the fix lands: a journal whose stored kinds hold
     author responses saves the "Setup" tab, and the stored kinds lose
@@ -2830,7 +2830,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [OJS10](#ojs10) | A cancelled reviewer's review stays on the DOIs page and is still deposited with Crossref | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [OJS11](#ojs11) | A journal's Crossref deposit names a DOI twice, older version first, after "DOI Versioning" is switched on | 🐞 | medium | issues (claude), 2026-10-20 — re-verified |
 | [OJS13](#ojs13) | On a DataCite journal, a work whose supplementary galley file has a "Subject" can be neither exported nor deposited | 🐞 | high · crash: server | issues (claude), 2026-11-23 — re-verified |
-| [OJS14](#ojs14) | A journal whose settings still hold the removed author-response DOI kind cannot save the DOIs "Setup" tab | 🐞 | medium | upstream sync (claude), 2026-12-01 — regression report |
+| [OJS14](#ojs14) | Every save of the DOIs "Setup" tab is refused on a journal that once turned on DOIs for author responses | 🐞 | medium | issues (claude), 2026-12-22 — re-verified |
 | [OJS15](#ojs15) | "Export DOIs" on a journal issue downloads nothing and leaves its window open with no message | 🐞 | medium · crash: script | issues (claude), 2026-12-22 — re-verified |
 | [OJS16](#ojs16) | A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured | 🐞 | medium · crash: server | — |
 | [OMP1](#omp1) | A press's DOIs page lists no books when only "Files" is ticked, and "Needs DOI" skips missing file DOIs | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
@@ -3462,24 +3462,24 @@ the subject out.
 Since: 2026-01-12 (pkp/pkp-lib#11557) · Basis: probe + walk, 2026-11-23. <sup>f-ojs13</sup>
 
 <a id="ojs14"></a>
-**OJS14 — A journal whose settings still hold the removed author-response DOI kind cannot save the DOIs "Setup" tab** · 🐞 · medium.
-Before 3.6 removed author-response DOIs, a journal could add the
-author-response kind to its "Items with DOIs" through the journal
-settings API, though no box offered it. A journal that did keeps the
-kind stored. Its manager opens Settings › Distribution › DOIs › "Setup"
-and presses "Save", changing anything or nothing: every save is refused
-with "Please correct one error. Go to Items with DOIs: The selected
-enabledDoiTypes.2 is invalid." ("…enabledDoiTypes.1…" once a box is
-unticked), no box is marked, and nothing is stored. The prefix, the
-pattern, the automatic assignment and the kinds cannot be changed.
+**OJS14 — Every save of the DOIs "Setup" tab is refused on a journal that once turned on DOIs for author responses** · 🐞 · medium.
+"Items with DOIs", on Settings › Distribution › DOIs › "Setup", lists
+what a journal gives DOIs to: articles, issues, galleys, peer reviews.
+Development versions of 3.6 also took author responses there, though
+only through the journal settings API; no box offered them. That choice
+has been removed. On a journal that had made it, every "Save" on the
+"Setup" tab is now refused, whatever the manager changed.
 
-The form sends the stored kind back with every save, though it shows
-no box for it. Choosing a registration agency the journal did not have
-on the "Registration" tab rewrites the stored kinds to those the agency
-accepts, and the "Setup" tab saves again after it; nothing on screen
-points there.
-Since: 2026-11-30 (pkp/pkp-lib#13530, pkp/ojs#6013) · Basis: probe, 2026-12-01. <sup>f-ojs14</sup>
-Report: refresh owed — filed 2026-12-04 as pkp-e2e#1151 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; its assignee has not been asked for a ruling yet, so its link is posted with the tags once it is re-verified (sync loop step 5) (2026-12-04)
+The manager can no longer change the DOI prefix, the suffix pattern,
+the automatic assignment or the items. The screen says that there is
+one error, but not what it is, and marks no box. Changing the
+registration agency and then saving "Setup" clears the old choice;
+nothing on screen suggests it.
+
+No 3.x release accepted author responses here, so of the journals in
+production only those of the ORE project can be affected. Whether any
+of them made the choice is not known to us.
+Since: 2026-11-30 (pkp/pkp-lib#13530, pkp/ojs#6013) · Basis: issue report walk, 2026-12-22. <sup>f-ojs14</sup>
 
 <a id="ojs15"></a>
 **OJS15 — "Export DOIs" on a journal issue downloads nothing and leaves its window open with no message** · 🐞 · medium · crash: script.
@@ -3707,7 +3707,7 @@ Basis: probe + walk, 2026-11-23. <sup>f-ops8</sup>
 **OJS9 — With "Author Response" DOIs turned on, every DOI assignment gives each author response a new DOI** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13672, pkp/ojs#6013, pkp/ui-library#1038, for pkp/pkp-lib#13530: the kind is gone).
 
 <a id="ojs17"></a>
-**OJS17 — On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job** · ✅ · retired. Not a fault of the product: the check's own setup had stored the plugin as enabled for the whole site, which no screen does. With the plugin ticked on the Plugins screen, the tools load it and the task runs.
+**OJS17 — On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job** · ✅ · retired. Not reproduced: the check had enabled the plugin site-wide, which no screen does.
 
 <a id="ops4"></a>
 **OPS4 — On a preprint server, a minor version's galleys get new DOIs instead of keeping their source's** · ✅ · retired. Fixed upstream (pkp/ops#1435, pkp/pkp-lib#13460).
@@ -7038,11 +7038,16 @@ journal's `enabledDoiTypes` set to `["publication","peerReview","authorResponse"
 (what `PUT api/v1/contexts/1` stored before the change):
 `checks/sync/pkp-lib-13672/stored-kind.js` "Save" with "DOI Prefix"
 `10.1234`, then "Peer Review" unticked, then ticked again: each request
-carried `enabledDoiTypes[]=authorResponse` and answered 400, the form
-showed the error under its summary, and the setting stayed as stored.
+carried `enabledDoiTypes[]=authorResponse` and answered 400, and the
+setting stayed as stored; the sentence "The selected enabledDoiTypes.2 is
+invalid." is in the page for screen readers only (seen 2026-12-22).
 `checks/sync/pkp-lib-13672/way-round.js`: "Crossref Manager Plugin"
 enabled, "Registration Agency" "Crossref" saved (200), the setting read
 `["publication","peerReview"]`, and the "Setup" "Save" answered 200.
+Walked again 2026-12-22 on `main` and `ore`
+(`checks/sync/pkp-lib-13672/walk.js`): with the leftover stored before
+"peerReview" the agency's save leaves a gap in the list ([A19](#a19)),
+and "Setup" saves only while the page has not been reloaded.
 The same 400s on `ore` (OJS `fa9821b6e2`, the campaign's journal, as
 its Journal Manager). Cause: OJS
 `classes/components/forms/context/DoiSetupSettingsForm.php` gives
