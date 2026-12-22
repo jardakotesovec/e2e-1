@@ -8,7 +8,7 @@
 {{ports}}         the base port per app for this agent's own suite runs, e.g. in slot 0 "OJS PLAYWRIGHT_BASE_PORT=13000, OMP 13100, OPS 13200, PLAYWRIGHT_WORKERS=4", plus 300 times the slot's number (bands clear of every fleet, the +90 validation server included: harness.md "PLAYWRIGHT_BASE_PORT")
 {{fleet_json}}    .reports/<feature>/fleet.json of the probe servers
 {{out_dir}}       .reports/flake-<date>/<slug>/
-{{concurrent}}    the other agents on the fleets at the same time, or "none"
+{{concurrent}}    the other agents on the slot's fleets at the same time, whatever their app (all fleets mail one Mailpit, so theirs lands in a mail lever's window), or "none"
 {{frame}}         docs/process/briefs/frame.md, pasted verbatim
 -->
 {{frame}}

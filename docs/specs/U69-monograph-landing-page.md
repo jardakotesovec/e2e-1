@@ -572,7 +572,7 @@ link, not a button. A journal's page puts the instructions under
     ([Article landing page & reading](U13-article-landing-page-and-reading.md),
     its Rule 17, and its [A3](U13-article-landing-page-and-reading.md#a3)).
     A chapter page has no chart. <sup>n</sup> <sup>td19</sup>
-    - 20a. **Months and files.** Each bar is a month, labelled with the
+    - 20a. **The months.** Each bar is a month, labelled with the
       month and year ("Oct 2026"). The chart runs from January of the
       year the book was first published to the current month, the months
       before publication at 0: a book first published this year shows
@@ -583,10 +583,7 @@ link, not a button. A journal's page puts the instructions under
       months, the chart shows the last twelve, with a button "All time"
       under it, even on a book with no downloads. "All time" widens it
       to every month from that January and then reads "Last 12 months",
-      which narrows it back. Downloads of a supplementary component's
-      file, such as "Appendix", are not charted ([Usage
-      statistics](U64-usage-statistics.md), its Rule 1). <sup>n</sup>
-      <sup>td27</sup>
+      which narrows it back. <sup>n</sup> <sup>td27</sup>
     - 20b. **When downloads appear.** A download reaches the chart only
       once the usage statistics have processed its day ([Usage
       statistics](U64-usage-statistics.md), its Rules 2 and 5). Even then
@@ -595,8 +592,18 @@ link, not a button. A journal's page puts the instructions under
       show, on a reload or in another browser, until a Site
       Administrator presses Administration › "Delete Data Caches"
       ([System administration](U61-system-administration.md), its Rule
-      10); by the code the kept figures also lapse a day after that
-      first opening. <sup>n</sup> <sup>td27</sup>
+      10). Read from the code (no screen shows it), the kept figures
+      also lapse a day after that first opening. <sup>n</sup>
+      <sup>td27</sup>
+    - 20c. **What it counts.** The chart counts only the downloads made
+      on or after the day the book was first published. Downloads made
+      before that day, in an earlier month or earlier in the same month,
+      are left out, so a book published today shows every month at 0
+      whatever was downloaded before. The press's Statistics ›
+      "Monographs" page counts them. Downloads of a supplementary
+      component's file, such as "Appendix", are not charted either
+      ([Usage statistics](U64-usage-statistics.md), its Rule 1).
+      <sup>n</sup> <sup>td27</sup>
 21. **The pages in French.** With French (Canada) as the interface
     language, two texts read wrong ⚠ [A15](#a15): <sup>o</sup> <sup>td20</sup>
     - in "Versions": each version's name, as "{date}
@@ -1262,6 +1269,10 @@ Left out of the scenarios above, by reason:
     right and its two columns in their English places (Fields, the
     book's page); waits for a way to install a language on the test
     install's site for one test [incidental 2026-12-09]
+  - a book whose downloads were made before the day it was first
+    published, earlier in the same month included: its "Downloads"
+    chart at 0 for every month, while Statistics › "Monographs" counts
+    them (Rule 20c) [incidental 2026-12-22]
 - **Nothing new to test**:
   - an unassigned Series editor or assistant role opening the preview
     (Actors row 2)
@@ -1976,13 +1987,13 @@ Basis: probe, 2026-12-08. <sup>f-a30</sup>
 **td18** — Live-probed 2026-09-28 (Actors row 6; Rule 19; A14, A21, A22): APA "Quillfeather, A., & Second, B. (2024). Tides (Vols. 3). K5 Press …. {address}"; MLA without the series; BibTeX "series={Monographs}", "volume={3}", RIS "T3 - Monographs"; an Edited Volume "Quillfeather, A. (2024). Edited Book (L. Editor, Ed.; T. Translator, Trans.)."; a chapter "Quillfeather, A. (2024). Tides: Low and high. In A. Quillfeather & B. Second, K5 Chapter Book (Vols. 3, pp. 1-20)."; an Edited Volume's chapter "In L. Editor (Ed.), & T. Translator (Trans.), Edited Book (pp. 1-10)"; a DOI link ends the citation where there is one; a download is named after the book's title, on a chapter page too ("Tides.bib"). A later version's chapter "Harbours", added in 2026: "(2026). Harbours. … (Original work published 2024)". A book a Press manager submitted without a contributor: "Manager Book. (2024). {press name}. {address}". On a preview, "MLA" changed the text and "BibTeX" downloaded for the Press manager, Press editor, Production editor, the Site Administrator and an assigned Series editor and Copyeditor; for the book's Author and an unassigned Series editor and Copyeditor the format's request answered 404 and "BibTeX" opened "404 Not Found".
 
 <a id="fn-n"></a>
-**n** — `monograph_full.tpl` `.item.downloads_chart` when the active theme's `displayStats` is not `none`, `displayUsageStatsGraph($monograph->getId())`, the canvas and `.usageStatsUnavailable` ("Download data is not yet available.") as on an article; `chapter.tpl` has no chart. The figures (Rules 20a, 20b): `ThemePlugin::getAllDownloadsStats()` reads `Cache::remember("downloadStats-{id}", 24 h)`, filled by `ThemePlugin::downloadStatsCacheMiss()` with the book's monthly file downloads from the first version's `datePublished`; nothing clears that copy when the usage statistics loader runs, `AdminHandler::clearDataCache()` does. `lib/pkp/js/usage-stats-chart.js` on `main` builds one entry per month from January of the first year the server returns to the current month, labelled `{month} {year}`, draws the last twelve and, past twelve, adds the button "All time" / "Last 12 months". On `stable-3_5_0` the chart always shows the last twelve months, labelled by the month alone ("Nov" … "Oct"), with no button; there the current year's months before publication carry no value and the previous year's 0, and neither draws a bar. Live-probed 2026-09-28: see td19; 2026-10-27: see td27.
+**n** — `monograph_full.tpl` `.item.downloads_chart` when the active theme's `displayStats` is not `none`, `displayUsageStatsGraph($monograph->getId())`, the canvas and `.usageStatsUnavailable` ("Download data is not yet available.") as on an article; `chapter.tpl` has no chart. The figures (Rules 20a, 20b, 20c): `ThemePlugin::getAllDownloadsStats()` reads `Cache::remember("downloadStats-{id}", 24 h)`, filled by `ThemePlugin::downloadStatsCacheMiss()` with the book's monthly file downloads from the first version's `datePublished`, so a download dated before that day is never read, in the publication month either; nothing clears that copy when the usage statistics loader runs, `AdminHandler::clearDataCache()` does. `lib/pkp/js/usage-stats-chart.js` on `main` builds one entry per month from January of the first year the server returns to the current month, labelled `{month} {year}`, draws the last twelve and, past twelve, adds the button "All time" / "Last 12 months". On `stable-3_5_0` the chart always shows the last twelve months, labelled by the month alone ("Nov" … "Oct"), with no button; there the current year's months before publication carry no value and the previous year's 0, and neither draws a bar. Live-probed 2026-09-28: see td19; 2026-10-27 and 2026-12-22: see td27.
 
 <a id="fn-td19"></a>
 **td19** — Live-probed 2026-09-28 (Rule 20; Settings bullet 5): with "bar", a book without downloads showed "Downloads" with a bar chart of zeros from January, and never "Download data is not yet available."; "line" drew a line chart; a chapter page had no chart. A book with downloads in July 2025 and September 2026 showed twelve months and "All time", which widened the chart to 21 months from "Jan 2025" and then read "Last 12 months". Seeded downloads, 2 and 1 of the "Book Manuscript" PDF and 5 of an "Appendix" file, charted 3. The OJS and OPS pages drew their zeros the same way.
 
 <a id="fn-td27"></a>
-**td27** — Live-probed 2026-10-27 (Rules 20, 20a, 20b; A28), OMP `main` and `stable-3_5_0`, two runs each, PKP's default test data, `rvaca` saving "Use bar type of the chart for usage statistics display.", read signed out. Book 5 ("Bomb Canada and Other Unkind Remarks in the American Media"), first published 2026-10-26, showed on `main` "Jan 2026" … "Oct 2026" (10 bars, no button). Book 14 ("From Bricks to Brains"), its only version's date set to 2025-06-01 in the database, showed "Nov 2025" … "Oct 2026" with "All time" before any download; pressed, "Jan 2025" … "Oct 2026" (22 bars, January to May 2025 at 0) and "Last 12 months"; pressed again, the twelve months and "All time". On `stable-3_5_0` both books showed twelve months "Nov" … "Oct" and no button. A reader opened book 5's chapter "PDF", book 14's chapter 1 "PDF" ("Book Manuscript") and its supplementary "Other" file; the next day's "Usage statistics file loader task", run by hand, counted one view of each. Both charts, first opened before the loader ran, still read 0 after it, on the page and on a reload; after `admin` pressed "Delete Data Caches" each read 1 for October, the supplementary file's view not charted. The chapter page `catalog/book/14/chapter/54` had no chart and no "Downloads" heading. Every PDF view page opened logged A23's script error and nothing else. The OJS and OPS pages, driven the same day on the same chart code, agree (Article landing page & reading, its Rule 17).
+**td27** — Live-probed 2026-10-27 (Rules 20, 20a, 20b; A28), OMP `main` and `stable-3_5_0`, two runs each, PKP's default test data, `rvaca` saving "Use bar type of the chart for usage statistics display.", read signed out. Book 5 ("Bomb Canada and Other Unkind Remarks in the American Media"), first published 2026-10-26, showed on `main` "Jan 2026" … "Oct 2026" (10 bars, no button). Book 14 ("From Bricks to Brains"), its only version's date set to 2025-06-01 in the database, showed "Nov 2025" … "Oct 2026" with "All time" before any download; pressed, "Jan 2025" … "Oct 2026" (22 bars, January to May 2025 at 0) and "Last 12 months"; pressed again, the twelve months and "All time". On `stable-3_5_0` both books showed twelve months "Nov" … "Oct" and no button. A reader opened book 5's chapter "PDF", book 14's chapter 1 "PDF" ("Book Manuscript") and its supplementary "Other" file; the next day's "Usage statistics file loader task", run by hand, counted one view of each. Both charts, first opened before the loader ran, still read 0 after it, on the page and on a reload; after `admin` pressed "Delete Data Caches" each read 1 for October, the supplementary file's view not charted. The chapter page `catalog/book/14/chapter/54` had no chart and no "Downloads" heading. Every PDF view page opened logged A23's script error and nothing else. The OJS and OPS pages, driven the same day on the same chart code, agree (Article landing page & reading, its Rule 17). Live-probed 2026-12-22 (Rules 20, 20a, 20b, 20c; A28, A29), OMP `main` at omp `23029face`, lib/pkp `9c2fa5dd11`, two runs with the same figures, each on a scratch press set to the bar chart, its books' downloads seeded by date and read signed out. Two books published that day, one with 4 downloads on November 12 and 2 on December 12, one with the 2 of December 12 alone: every month from "Jan 2026" to "Dec 2026" at 0, while the Press manager's Statistics › "Monographs" gave each "File Views" 2 for 2026-11-21 to 2026-12-21. A book first published 2026-09-15 with 5 downloads on August 20, 3 on September 5, 6 on September 14, 1 on September 15, 7 on September 25, 4 on November 12 and 2 on December 12: August 0, September 8, October 0, November 4, December 2, the same for the press's Reader and Press manager. A book first published 2024-03-05, "All time" pressed: February 2024 0 (9 made), March 2024 6 (4 more made on March 2), June 2025 5, December 2026 2. Yesterday's 3 "Book Manuscript" and 4 "Appendix" downloads of one book charted 3. A visitor's opening of a "PDF", in the usage log but not processed, did not show even after "Delete Data Caches"; a processed day of 3 downloads, written to the database as the loader would, did not show in a fresh browser or on a reload (December 2) until the Site Administrator pressed "Delete Data Caches" (December 5). A29's empty chart was reached by a stand-in, a published book's date moved to 2027-01-01 in the database: the "Downloads" heading over an empty frame. The line chart and "Do not display submission usage statistics chart for reader." as Rule 20 says; the chapter page had no chart.
 
 <a id="fn-o"></a>
 **o** — OMP `locale/fr_CA`: empty `msgstr` for `submission.plainLanguageSummary`, `plugins.themes.default.displayStats.downloads`, `catalog.published`, `catalog.forthcoming`, `catalog.categories`, `catalog.manage.series.onlineIssn`, `catalog.manage.series.printIssn`, `catalog.viewableFile.title`, `catalog.viewableFile.return`, `doi.readerDisplayName`, `chapter.volume`, `chapter.pages`, `submission.chapterCreated`, `submission.withoutChapter`, `submission.editorName`, `submission.authorListSeparator`, `monograph.publicationFormatDetails`; `payment.directSales.purchase` reads "Achat ({$amount} {$currency})" with no format. Translated: `submission.synopsis` "Synopsis", `series.series` "Séries", lib/pkp's `submission.versions`, `common.keywords`, `submission.outdatedVersion`, `submission.viewingPreview`. Incidental (U10 claim check K1, 2026-09-24): "24.09.2026 (##publication.versionStage.display##)" and "##catalog.published##" on a press's book page, under a short date format other than the default. Live-probed 2026-09-28: see td20.

@@ -2648,9 +2648,10 @@ Left out of the scenarios above, by reason:
 - **Planned**:
   - the guard for A19 (Rule 35; issue report
     `docs/issues/U45-A19-agency-choice-unticks-every-doi-kind.md`): a
-    journal and a preprint server with the galley kind ticked before a
-    kept kind choose Crossref and save; the Setup tab then shows the kept
-    kinds ticked and the DOIs page lists its items {OJS OPS} [report 2026-10-01]
+    journal with every kind ticked top to bottom, and a preprint server
+    with "Preprints" ticked again after the galley kind, choose Crossref
+    and save; after a reload the Setup tab shows the kept kinds ticked
+    and the DOIs page lists its items {OJS OPS} [report 2026-12-22]
   - the guard for OMP1 (Rules 4, 22; issue report
     `docs/issues/U45-OMP1-file-dois-ignored-on-dois-page.md`): a press
     with "Files" alone ticked listing its books on the DOIs page, and a
@@ -2818,7 +2819,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A14](#a14) | The "Mark DOIs Needs Sync" window on the DOIs page asks to mark the records "as stale" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | "Deposit DOIs" on a published work with no DOI reports success, and nothing is deposited | 🐞 | medium · crash: server | issues (claude), 2026-10-12 — re-verified |
 | [A17](#a17) | With "DOI Versioning" "Yes", publishing a new major version leaves the earlier version's DOI "Registered" instead of "Needs Sync" | 🐞 | low | issues (claude), 2026-10-12 — re-verified |
-| [A19](#a19) | Saving a DOI registration agency can untick every DOI kind and leave the DOIs page blank | 🐞 | high · crash: script | issues (claude), 2026-10-01 — re-verified |
+| [A19](#a19) | Saving a DOI registration agency can untick every DOI kind and leave the DOIs page blank | 🐞 | medium · crash: script | issues (claude), 2026-12-22 — re-verified |
 | [A20](#a20) | The Crossref and DataCite pages under Tools open with an empty heading and an unnamed browser tab | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A21](#a21) | "Save" on the DOI "Registration" tab with no agency plugin enabled logs a PHP "Undefined array key" warning | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A22](#a22) | The DOIs page's "Bulk Actions" menu stays open over the list when an action is confirmed at once | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -3093,29 +3094,37 @@ has nothing new to name.
 Basis: probe, 2026-10-12. <sup>f-a17</sup>
 
 <a id="a19"></a>
-**A19 — Saving a DOI registration agency can untick every DOI kind and leave the DOIs page blank** · 🐞 · high · crash: script.
-A journal manager chooses Crossref or DataCite as the registration
-agency and saves. Saving an agency unticks the DOI types it does not
-register (the boxes the Setup tab lists under "Items with DOIs", here
-called kinds). When such a kind comes before one the agency keeps, every
-"Items with DOIs" box then reads unticked, and the DOIs page shows its
-heading and tabs but no list: the page's script fails. Nothing on screen
-explains it. The stored kinds survive: the setting still holds
-"Articles" and the other kept kind, and the server goes on assigning
-DOIs and, where "Automatic Deposit" is on, depositing them by those
-kinds. What is lost is the two screens. The DOIs page is the only place
-to deposit, assign, edit or mark DOIs by hand, so a manager without
-"Automatic Deposit" cannot register any DOI. The Setup tab cannot put
-the kinds back: its boxes tick and untick all together, and "Save" is
-refused. "Comes before" is the order of the stored list, which follows
-the order the boxes were ticked, across saves. It is reached on a
-journal choosing Crossref, with galleys before "Peer Review" or before
-"Issues"; on a preprint server choosing Crossref, with galleys before
-"Preprints"; and on a journal choosing DataCite, with "Peer Review"
-before a kept kind (seen once in the spec's footnote, not reproduced
-here).
-Basis: probe, 2026-10-01. <sup>f-a19</sup>
-Report: refresh owed — the report's Impact and Evidence say automatic deposit goes on for preprint servers as for journals, but no preprint server runs one (OPS2, pkp-lib-14036, walked 2026-12-22): on OPS a manager with "Automatic Deposit" on is as stuck as one without (2026-12-22)
+**A19 — Saving a DOI registration agency can untick every DOI kind and leave the DOIs page blank** · 🐞 · medium · crash: script.
+A manager ticks kinds of DOI under "Items with DOIs", then chooses
+Crossref or DataCite as the registration agency and presses "Save". The
+save drops the kinds the agency does not register, as it should. But when
+a dropped kind was ticked earlier than one that stays, the save also
+damages the setting. From the next page load every kind reads unticked,
+and the DOIs page shows no list, because its script fails. The save said
+"Saved".
+
+DOIs can then no longer be assigned, deposited or edited by hand, and the
+kinds cannot be ticked again: "Save" refuses them. Only a journal with
+"Automatic Deposit" on still registers DOIs; on a preprint server that
+setting has no effect
+([pkp-e2e#1272](https://github.com/pkp/e2e/issues/1272)). Some journals
+can get out by choosing DataCite and then Crossref again, which nothing
+on screen suggests. Other journals, and preprint servers, have no way
+back on screen once the page has been reloaded.
+
+Which setups meet it depends on the order the boxes were ticked in, over
+all saves, not on their order on screen:
+
+- **Crossref, on a journal with galleys and "Peer Review" ticked:** every
+  time the boxes are ticked from top to bottom.
+- **Crossref, on a journal without "Peer Review"** (3.5 and 3.4 do not
+  offer it): only when "Issues" or "Articles" was ticked after the
+  galleys, for example added later.
+- **Crossref, on a preprint server:** only when "Preprints" was unticked
+  and ticked again after the galleys.
+- **DataCite, on a journal:** only when "Peer Review" was ticked before
+  another kind.
+Basis: probe, 2026-12-22. <sup>f-a19</sup>
 
 <a id="a20"></a>
 **A20 — The Crossref and DataCite pages under Tools open with an empty heading and an unnamed browser tab** · 🐞 · low.
@@ -6378,7 +6387,16 @@ only) instead of a list; the Setup form then ticks nothing and
 `DoiListPanel` fails with `TypeError: this.enabledDoiTypes.includes is
 not a function`. Live-probed 2026-09-26, OJS, three journals over two
 processes (Crossref and DataCite); controls with the dropped kind last,
-and DataCite with nothing to drop, kept the other kinds.
+and DataCite with nothing to drop, kept the other kinds. Live-probed
+2026-12-22, `main` and `stable-3_5_0`, OJS and OPS, PKP's default data
+reset before each case
+(`shared/playwright/checks/issues/agency-choice-unticks-every-doi-kind/`,
+`walk.js` and `wayback.js`): on a `main` journal with every box ticked
+top to bottom, Crossref led to the fault, and DataCite then Crossref
+again brought both screens back; with "Issues" ticked after the galleys
+it did not. "None" then the agency again repaired nothing anywhere.
+"Save" on Setup before the first reload stored a list again. DataCite on
+`main` led to the fault with "Peer Review" ticked before "Issues".
 Issue report: [pkp-e2e#206](https://github.com/pkp/e2e/issues/206) ([docs/issues/U45-A19-agency-choice-unticks-every-doi-kind.md](../issues/U45-A19-agency-choice-unticks-every-doi-kind.md)).
 
 <a id="fn-f-a20"></a>

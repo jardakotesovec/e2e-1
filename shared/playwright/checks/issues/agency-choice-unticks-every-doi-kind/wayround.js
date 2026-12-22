@@ -1,7 +1,7 @@
 // Issue report docs/issues/U45-A19-agency-choice-unticks-every-doi-kind.md (U45 A19):
 // the way round on screen, on the dataset fleet walk.js left (no reset in
 // between). As `dbarnes`: Settings › Distribution › "DOIs" › "Setup", tick
-// the kinds again (OJS "Articles" then "Peer Review"; OPS "Preprints"),
+// the kinds again (OJS "Articles" then "Peer Review", on 3.5 "Issues"; OPS "Preprints"),
 // "Save"; then the DOIs page. Reads the stored `enabledDoiTypes` after the save.
 // Run: PROBE_FEATURE=issues-ir1 PROBE_AGENT=ir1 node bin/probe.js all shared/playwright/checks/issues/agency-choice-unticks-every-doi-kind/wayround.js
 const {forEachApp, launch, signIn, screen, record, idle, sql} = require('../../../probe');
@@ -12,6 +12,8 @@ const BOXES = {ojs: ['Articles', 'Peer Review'], ops: ['Preprints']};
 
 forEachApp(async (app) => {
     if (!BOXES[app.name]) return;
+    // 3.5 has no "Peer Review" kind; there the walk ticked "Issues"
+    const boxes = app.name === 'ojs' && app.line === 'stable-3_5_0' ? ['Articles', 'Issues'] : BOXES[app.name];
     if (!app.dataset) throw new Error('wayround.js runs on a dataset fleet left by walk.js');
     const {DoiSettings} = require('../../../pages/DoisPages.js');
     const {expect} = require('@playwright/test');
@@ -36,7 +38,7 @@ forEachApp(async (app) => {
         page.on('request', (r) => {
             if (/\/api\/v1\/contexts\/\d+$/.test(r.url()) && r.method() !== 'GET') posted.push((r.postData() || '').slice(0, 600));
         });
-        for (const label of BOXES[app.name]) {
+        for (const label of boxes) {
             await settings.kindBox(label).click();
             fact(`after ticking ${label}`, await settings.kinds());
         }

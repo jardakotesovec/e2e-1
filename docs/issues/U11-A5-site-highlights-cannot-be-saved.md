@@ -13,7 +13,7 @@
 - **Upstream** pkp/pkp-lib#14096 (open), the team's copy of this issue (2026-12-21), with the fix for 3.5 in pkp/pkp-lib#14097 (open). pkp/pkp-lib#13521 (for pkp/pkp-lib#13520, the Confirm Access fix) fixes it on `main`, merged 2026-10-20, by its `HasRoles` change (pkp/pkp-lib#13577 ports it to `ore`)
 - **Tracked in** spec U11 [A5](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a5)
 - **Checked** 2026-10-04, each branch's tip; 2026-10-20, `main` with pkp-lib `58c2998847` in `lib/pkp`; 2026-11-05, `main` and `stable-3_5_0` tips (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 ## Summary
 

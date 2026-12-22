@@ -12,7 +12,7 @@
 - **Upstream** pkp/pkp-lib#13415 (open), this report's origin; no pull request names it. pkp/pkp-lib#10316 (open), covering the reason the error leaves out, on 3.4 and 3.5. pkp/pkp-lib#13507 (closed) fixed both on `main` and on `ore` (pkp/pkp-lib#13542, pkp/ui-library#1020, pkp/ojs#5943), not on 3.5
 - **Tracked in** [`docs/tracking/pkp-lib-triage.md`](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), the rows of `pkp/pkp-lib#13415` and `pkp/pkp-lib#10316`
 - **Checked** 2026-12-09, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 ## Summary
 

@@ -30,16 +30,30 @@
 // "Preprint galleys…" after "Preprints". The fix must leave that case as
 // it is: the galley kind goes, the other stays ticked, the list shows.
 //
+// With WALK=auto it takes the Steps with two additions, to see whether
+// "Automatic Deposit" still registers DOIs once the screens are lost:
+//   after 4: on the DOIs page, "Assign DOIs" on one published work
+//            (OJS article 17, OPS preprint 2)
+//   in 5:    "Enable automatic depositing" ticked before "Save"
+//   8.       the daily deposit task run by its name (`scheduler.php test`),
+//            four pages opened so that queued jobs run, and the DOI's
+//            stored status read before and after (the DOIs page is blank).
+// The installs reach no agency, so a deposit that was tried ends "Error" (4).
+//
 // Reset first:  npm run fleet-prep -- --feature issues-ir1 --dataset 1 --reset
 // Run (main):   PROBE_FEATURE=issues-ir1 PROBE_AGENT=ir1 node bin/probe.js all shared/playwright/checks/issues/agency-choice-unticks-every-doi-kind/walk.js
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-ir1-3_5 --dataset 1 --reset
 //               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-ir1-3_5 PROBE_AGENT=ir1 node bin/probe.js all shared/playwright/checks/issues/agency-choice-unticks-every-doi-kind/walk.js
 // Facts: .reports/<feature>/ir1/facts[-<run>]-<app>.json
 const {forEachApp, launch, signIn, screen, shot, record, idle, sql} = require('../../../probe');
+const {scheduler, scheduledTasks} = require('./lib');
 
 const T = 20_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEIGHBOUR = process.env.WALK === 'neighbour';
+const AUTO = process.env.WALK === 'auto';
+const WORK = {ojs: 17, ops: 2};
+const TASK = 'PKP\\task\\DepositDois';
 
 const KINDS = {
     ojs: {
@@ -65,17 +79,17 @@ forEachApp(async (app) => {
         return;
     }
     if (!app.dataset) throw new Error('walk.js runs on a dataset fleet');
-    const {DoiSettings} = require('../../../pages/DoisPages.js');
+    const {DoiSettings, DoisPage} = require('../../../pages/DoisPages.js');
     const {expect} = require('@playwright/test');
     const {table, id, settings: settingsTable} = app.contextTables;
     const cid = sql(app, `select ${id} from ${table} where path='${app.contextPath}'`);
     const stored = () => sql(app, `select setting_value from ${settingsTable} where ${id}=${cid} and setting_name='enabledDoiTypes'`);
-    const facts = {app: app.name, line: app.line || 'main', mode: NEIGHBOUR ? 'neighbour' : 'walk', fix: process.env.PROBE_RUN || null};
+    const facts = {app: app.name, line: app.line || 'main', mode: NEIGHBOUR ? 'neighbour' : AUTO ? 'auto' : 'walk', fix: process.env.PROBE_RUN || null};
     const fact = (k, v) => {
         facts[k] = v;
         console.log(`[fact] ${app.name} ${k}: ${JSON.stringify(v).slice(0, 900)}`);
     };
-    const name = (s) => `${NEIGHBOUR ? 'nb-' : ''}${s}`;
+    const name = (s) => `${NEIGHBOUR ? 'nb-' : AUTO ? 'auto-' : ''}${s}`;
 
     const {page, close} = await launch(app);
     const consoleErrors = [];
@@ -135,12 +149,21 @@ forEachApp(async (app) => {
         // 4
         fact('4 dois page before agency', await doisPage('4-dois-before'));
 
+        const doiStatus = () => sql(app, `select d.doi || ' status ' || d.status from dois d join publications p on p.doi_id=d.doi_id join submissions s on s.current_publication_id=p.publication_id where s.submission_id=${WORK[app.name]}`);
+        if (AUTO) {
+            const dois = new DoisPage(page, app.contextPath);
+            await dois.goto();
+            await dois.row(WORK[app.name]).waitFor({timeout: T});
+            fact('4 assign', (await dois.runBulk('Assign DOIs', [WORK[app.name]])).status());
+        }
+
         // 5
         await settings.goto('Registration');
         await settings.chooseAgency('Crossref');
         await expect(settings.field('depositorName')).toBeVisible({timeout: T});
         await settings.field('depositorName').fill('Public Knowledge Project');
         await settings.field('depositorEmail').fill('dbarnes@mailinator.com');
+        if (AUTO) await settings.automaticDepositBox().check();
         const r5 = await settings.pressSave(settings.registration);
         await expect(settings.savedStatus(settings.registration)).toBeVisible({timeout: T});
         fact('5 save', {status: r5.status(), body: (await r5.text().catch(() => '')).slice(0, 400)});
@@ -156,6 +179,21 @@ forEachApp(async (app) => {
 
         // 7
         fact('7 dois page after agency', await doisPage('7-dois-after'));
+
+        // 8
+        if (AUTO) {
+            fact('8 automaticDoiDeposit stored', sql(app, `select setting_value from ${settingsTable} where ${id}=${cid} and setting_name='automaticDoiDeposit'`));
+            fact('8 DOI before the daily task', doiStatus());
+            const list = scheduledTasks(app);
+            fact('8 task list', {...list, depositDois: list.tasks.includes(TASK)});
+            const t = scheduler(app, ['test', `--name=${TASK}`]);
+            fact('8 daily task run by name', {code: t.code, out: t.out.slice(0, 400), err: t.err.slice(0, 300)});
+            for (let i = 0; i < 4; i++) {
+                await page.goto(app.url(`/index.php/${app.contextPath}/about`));
+                await sleep(6000);
+            }
+            fact('8 DOI after the daily task', doiStatus());
+        }
     } finally {
         record(name('facts'), facts);
         await close();

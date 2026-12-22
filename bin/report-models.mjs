@@ -6,7 +6,7 @@
 // this machine, never by hand: an agent that created a report (Write, or a shell
 // `cat >`/`tee` onto it) counts with every model that served it, since its walk
 // and trace are the report; an agent that only edited it (a revision, a join, a
-// filing link) counts with the models of those edits alone. The models found are
+// filing link; by Edit, sed or a script that writes the file) counts with the models of those edits alone. The models found are
 // merged into the report's `- **Model**` bullet, never dropping one it names,
 // since transcripts expire (cleanupPeriodDays) and another machine's are not here.
 // One exception: a report re-verified end to end (its dated update paragraph
@@ -47,6 +47,13 @@ const jsonls = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e)
     e.isDirectory() ? jsonls(path.join(dir, e.name)) : e.name.endsWith('.jsonl') ? [path.join(dir, e.name)] : []);
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A python or node script in the command that writes the report: the name, or a variable
+// holding it, is what open(…, 'w') / Path(…).write_text() / writeFileSync() writes to.
+const scriptWrites = (cmd, n) => {
+    const quoted = `["'][^"'\\n]*${n}["']`;
+    const targets = [quoted, ...[...cmd.matchAll(new RegExp(`(\\w+)\\s*=\\s*(?:Path\\()?${quoted}`, 'g'))].map((m) => `\\b${m[1]}\\b`)];
+    return targets.some((t) => new RegExp(`open\\(\\s*${t}\\s*,\\s*["'][wa]|${t}\\)?\\.write_text\\(|writeFileSync\\(\\s*${t}`).test(cmd));
+};
 // turns are [model, day] pairs, so a re-verified report can drop the ones before its date
 const add = (into, from, name) => { for (const [m, day] of from) if (!since.has(name) || day >= since.get(name)) into.set(m, (into.get(m) || 0) + 1); };
 const found = new Map(); // basename -> Map(model -> turns)
@@ -77,6 +84,7 @@ for (const file of folders.flatMap(jsonls)) {
                     const n = esc(name);
                     if (new RegExp(`(^|[^>2])>\\s*["']?\\S*${n}|\\btee\\s+["']?\\S*${n}`).test(cmd)) touch(name, true);
                     else if (new RegExp(`(>>\\s*\\S*${n}|\\b(cp|mv)\\b[^\\n;|&]*${n}|\\b(sed|perl)\\s+-p?i[^\\n;|&]*${n})`).test(cmd)) touch(name, false);
+                    else if (scriptWrites(cmd, n)) touch(name, false);
                 }
             }
         }

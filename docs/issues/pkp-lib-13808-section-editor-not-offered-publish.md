@@ -13,7 +13,7 @@
 - **Upstream** pkp/pkp-lib#13808 (open), this report's origin; pull requests open for `main`, `ore` and 3.5 (Alternative proposed fix)
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13808`; spec U49 [A2](https://github.com/pkp/e2e/blob/main/docs/specs/U49-publish-schedule-and-versions.md#a2)
 - **Checked** 2026-12-09, each branch's tip (the commits in Evidence)
-- **Model** claude-mythos-5-2
+- **Model** claude-mythos-5-2, parts on claude-opus-5-5
 
 Update 2026-12-09: a journal's Guest Editor added. They meet the same
 fault (walked on `main` and 3.5). Unlike a section editor's, a guest

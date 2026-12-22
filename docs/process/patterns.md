@@ -184,8 +184,10 @@ instead).
     - **11a. A multilingual form's second-language box** is named the same
       way: its label opens with a hidden language name ("French Given Name
       in French"), so an anchored or `exact: true` match finds nothing;
-      match it unanchored. A Vue form hides its second-language boxes
-      until that language's button ("French") is pressed.
+      match it unanchored. A Vue form opens on one language (a
+      submission's own form on the submission's) and hides the others'
+      boxes until their button is pressed; match it `/^French/`, since
+      some read "French (Canada)".
 12. **AJAX-loaded email templates** (decision Composer steps). Wait for
     `.composer__loadingTemplateMask` to be gone before submitting, or the POST
     validates against an empty body.

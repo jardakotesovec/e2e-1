@@ -12,7 +12,7 @@
 - **Upstream** pkp/pkp-lib#13793 (open), covering the filter and its other caller, the COUNTER "Article Report 1", not the keywords; none found for the keywords (2026-12-08)
 - **Tracked in** spec U13 [OJS10](https://github.com/pkp/e2e/blob/main/docs/specs/U13-article-landing-page-and-reading.md#ojs10) · [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `pkp/pkp-lib#13793`
 - **Checked** 2026-12-08, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-mythos-5-2
 
 Update 2026-12-08: the fix now also takes in the COUNTER "Article
 Report 1" call of the same filter, which `pkp/pkp-lib#13793` names, and

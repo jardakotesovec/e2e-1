@@ -565,6 +565,10 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   bound to a date) sets it in `config.test.ds<n>.inc.php` after
   each reset, and the Steps name the setting as the team sets it in
   `config.inc.php`.
+  A daily scheduled task falls due at the schedule's own midnight, which
+  `time_zone` does not move: on `main` set `[general] timezone` to an
+  offset whose midnight is a minute away; 3.5's web task runner follows
+  PHP's `date.timezone`, given to the server when it starts.
   `database.sql` is a `pg_dump --clean` dump owned by `<app>-ci`: the
   load leaves out the leading drops and the `OWNER TO` lines and runs the
   rest in one transaction with `ON_ERROR_STOP`, so it lands whole or
