@@ -40,6 +40,24 @@ tinymce ^5.10.9, then `npm audit fix` inside the ranges (vue 2.7.16);
 `docs/reports/dep-update/2026-12-18-3_4_0-*.md`. On the merge or close:
 as the 3.3 set.
 
+**2026-12-21, TinyMCE 8.12.0 on `stable-3_3_0` and `stable-3_4_0`** (asked
+in the thread, for pkp/pkp-lib#14066; its comment
+[7950884342](https://github.com/pkp/pkp-lib/issues/14066#issuecomment-7950884342)
+is the overview). 3.3: pkp/pkp-lib#14091, pkp/ui-library#1108,
+pkp/tinymce#101, pkp/ojs#6306, pkp/omp#2688, pkp/ops#1617 (on pkp/ops#1607,
+still open). 3.4: pkp/pkp-lib#14090, pkp/ui-library#1107, pkp/tinymce#100,
+pkp/ojs#6305, pkp/omp#2687, pkp/ops#1616. Branches `i14066-3_3_0` and
+`i14066-3_4_0` on the bot's forks. CI, 2026-12-22: 3.4 green; 3.3 on
+Cypress 9.7, 31 of 33 test jobs green, the two reds timeouts without an
+editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
+`MdawsonSubmission`, `waitJQuery` after the proof files' save). OJS's and
+OMP's `lib/pkp` pointer is one commit behind pkp-lib#14091's head (OPS's
+galley wait only). Owed before the merge: the security check of the removed
+pkp-lib#13933 normalisation (the maintainer: Mythos, once its usage is
+back). Notes: `shared/playwright/checks/sync/tinymce8-real/port-3_3/` and
+`port-3_4/`. On the merge: the apps' pointers move to the merged commits;
+delete this row and the forks' branches.
+
 ## Held packages
 
 | Package | Stays at | Could not reach | What failed | What would unblock it |
