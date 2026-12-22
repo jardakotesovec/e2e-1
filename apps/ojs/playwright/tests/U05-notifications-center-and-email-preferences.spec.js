@@ -1296,8 +1296,7 @@ test.describe('notifications center & email preferences', () => {
         await wizard.chooseRecommendation('Accept Submission');
         const confirm = await wizard.pressSubmitReview();
         await expect(confirm).toContainText('Are you sure you want to submit this review?');
-        await confirm.getByRole('button', {name: 'OK', exact: true}).click();
-        await expect(confirm).toBeHidden({timeout: 30_000});
+        await wizard.answerSubmitConfirm('OK');
         await wizard.expectCompleted();
 
         // The Section Editor's mailbox: the review-complete email, ending

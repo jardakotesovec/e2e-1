@@ -34,11 +34,13 @@
  * engine stems and a long-lived database keeps everything). The visitor is
  * the default `page` (no `user` option → no storage state); the Press
  * Manager comes from `asUser` on the scratch press's own manager. S1's
- * mail read takes the whole catcher (every recipient) since the searches
- * began, bounded by a positive control the visitor sends afterwards (a
- * "Forgot your password?" request for the scratch press's manager): it
- * assumes nothing else on the slot mails during S1, which holds on CI and
- * under the machine test lock (fn-s1, A8).
+ * mail read is bounded by a positive control the visitor sends after the
+ * searches (a "Forgot your password?" request for the scratch press's
+ * manager) and scoped by this run's own markers: the press's addresses, its
+ * path and the searched words, across every recipient. Other tests mail the
+ * same catcher while S1 runs (the serial project has several workers, and
+ * every fleet of the slot shares it), so a message that carries none of the
+ * markers is theirs (fn-s1, A8).
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {
@@ -132,27 +134,18 @@ async function seedBook(ompApi, {tag, submitter, title, abstract, published = tr
     return submissionId;
 }
 
-/**
- * Every message Mailpit received at or after `since` (ms), any recipient,
- * newest first, read page by page until one is older (the whole catcher,
- * S1). Local until a shared reader exists (proposed:
- * `pkpMail.receivedSince(since)`).
- */
-async function mailReceivedSince(pkpMail, since) {
-    const out = [];
-    for (let start = 0; start < 2000; start += 100) {
-        const result = await pkpMail._get('/api/v1/messages', {limit: '100', start: String(start)});
-        const messages = result.messages || [];
-        for (const m of messages) {
-            if (new Date(m.Created).getTime() >= since) out.push(m);
-        }
-        if (!messages.length || new Date(messages[messages.length - 1].Created).getTime() < since) break;
-    }
-    return out;
-}
+/** The scratch press's own principal contact (S1's mail read covers it). */
+const contactOf = (tag) => `${tag}pc@mail.test`;
 
-/** A message's recipients, To, Cc and Bcc. */
-const recipientsOf = (m) => [...(m.To || []), ...(m.Cc || []), ...(m.Bcc || [])].map((a) => a.Address || '');
+/**
+ * Messages anywhere in the mail catcher carrying `marker`, a token unique
+ * to this run (the scratch press's path, a searched word). Mailpit's `to:`
+ * matches part of an address, so `'@'` spans every recipient; read only
+ * after a control mail has arrived (A8).
+ */
+function catcherCount(pkpMail, marker) {
+    return pkpMail.count({to: '@', contains: marker});
+}
 
 /**
  * The visitor's "Forgot your password?" request for `email` on the Login
@@ -184,12 +177,18 @@ test.describe('Search — the press Search page', () => {
         const wordB = makeWord(used);
         const titleA = `The ${wordA} expedition`;
         const titleB = `The ${wordB} chronicle`;
-        const {manager, aut} = await seedPress(ompApi, tag, [{key: 'aut', givenName: 'Zelda', familyName: 'Zorvakilen'}]);
+        // Its own principal contact, so every address the press could mail,
+        // `admin` apart, is a throwaway one this test reads (the catcher is
+        // shared).
+        const {manager, aut} = await seedPress(
+            ompApi,
+            tag,
+            [{key: 'aut', givenName: 'Zelda', familyName: 'Zorvakilen'}],
+            {contactName: 'Paula Contact', contactEmail: contactOf(tag)}
+        );
         await seedBook(ompApi, {tag, submitter: aut, title: titleA});
         await seedBook(ompApi, {tag, submitter: aut, title: titleB});
         runJobs();
-        // The mail catcher is read whole from here on (Side effects).
-        const searchesBegan = Date.now();
 
         // The header's "Search" link: from the press's home page, the page
         // "Search" opens with an empty box (Rule 1).
@@ -229,22 +228,24 @@ test.describe('Search — the press Search page', () => {
         await expect(search.heading).toBeVisible();
         await expect(search.box).toHaveValue(wordA);
 
-        // The mail catcher holds no email from the searches (Side effects),
-        // read whole: every message any recipient received since the
-        // searches began. Seeding sends none (scenarios.md, the mail fake)
-        // and was over before. Positive control, which also bounds the
-        // wait: the visitor then asks "Forgot your password?" for the
-        // press's manager, and that message arrives in the same catcher;
-        // apart from it, nothing arrived.
+        // The mail catcher holds no email from the searches (Side effects).
+        // Positive control, which also bounds the wait: the visitor then
+        // asks "Forgot your password?" for the press's manager, whose inbox
+        // holds that one message, while the press's author and principal
+        // contact have none. Seeding sends no mail (scenarios.md, the mail
+        // fake), so only the test's own actions could write to them.
         await requestPasswordReset(page, emailOf(manager));
-        await pkpMail.find({to: emailOf(manager), since: new Date(searchesBegan)});
-        const received = await mailReceivedSince(pkpMail, searchesBegan);
-        expect(received.filter((m) => recipientsOf(m).includes(emailOf(manager))).length).toBeGreaterThan(0);
-        const fromSearches = received
-            .filter((m) => !recipientsOf(m).includes(emailOf(manager)))
-            .map((m) => `${m.Subject} → ${recipientsOf(m).join(', ')}`);
-        expect(fromSearches, 'no email arrived from the searches').toEqual([]);
-        expect(await pkpMail.count({to: emailOf(aut), since: new Date(searchesBegan)})).toBe(0);
+        await pkpMail.find({to: emailOf(manager), subject: 'Password Reset Confirmation'});
+        expect(await pkpMail.count({to: emailOf(manager)}), 'the manager received the control alone').toBe(1);
+        for (const address of [emailOf(aut), contactOf(tag)]) {
+            expect(await pkpMail.count({to: address}), `no mail to ${address}`).toBe(0);
+        }
+        // The whole catcher, any recipient (`admin`, enrolled as a manager of
+        // every scratch press, included): the one message naming this press's
+        // path is the control, and none carries a searched word.
+        expect(await catcherCount(pkpMail, tag), 'one message in the catcher names the press').toBe(1);
+        expect(await catcherCount(pkpMail, wordA), 'no message carries the searched word').toBe(0);
+        expect(await catcherCount(pkpMail, wordB), "no message carries the other book's word").toBe(0);
     });
 
     test('S2: Abstract and contributor names are searched too', async ({page, ompApi}, testInfo) => {

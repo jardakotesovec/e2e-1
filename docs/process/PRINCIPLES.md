@@ -59,7 +59,8 @@ behavior under test.
 - **A9 — Operations that scan globally run serially.** Scheduled tasks,
   site-level plugin toggles, site-settings changes, cache clears, queue
   drains: serial project only (`apps/<app>/playwright/tests/serial/`), which
-  depends on the parallel projects and runs alone at the end.
+  depends on the parallel projects and runs after them. Its tests still
+  run beside each other; only an `@solo` test runs alone.
 
 ## Organization
 

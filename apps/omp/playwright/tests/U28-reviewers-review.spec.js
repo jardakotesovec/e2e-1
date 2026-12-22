@@ -34,7 +34,7 @@
 const {test, expect} = require('../support/fixtures.js');
 const {getEmail, getPassword} = require('../../../../shared/playwright/data/users.js');
 const {disableMotion} = require('../../../../shared/playwright/support/motion.js');
-const {legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
+const {legacyTabLoaded, pastLegacyModalCleanup} = require('../../../../shared/playwright/support/legacy.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {
     ReviewerAssignmentsPage,
@@ -695,9 +695,8 @@ test.describe("Reviewer's review (U28)", () => {
 
         // "Cancel" on the confirmation leaves step 3 as it was, both texts
         // still in their boxes.
-        const confirm = await wizard.pressSubmitReview();
-        await confirm.getByRole('button', {name: 'Cancel', exact: true}).click();
-        await expect(confirm).toBeHidden({timeout: 30_000});
+        await wizard.pressSubmitReview();
+        await wizard.answerSubmitConfirm('Cancel');
         await wizard.expectStep(3);
         await expect(wizard.commentsBody).toContainText(shared);
         await expect(wizard.privateCommentsBody).toContainText(priv);
@@ -834,6 +833,7 @@ test.describe("Reviewer's review (U28)", () => {
         await expect(uploadStep3.getByRole('combobox')).toHaveCount(0);
         await upload.getByRole('button', {name: 'Complete', exact: true}).click();
         await expect(upload).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(page);
         await expect(wizard.reviewerFileRow(secondFile)).toBeVisible({timeout: 30_000});
         await expect(wizard.reviewerFileRow(firstFile)).toBeVisible();
         await expect(wizard.reviewerFilesGrid.locator('tbody tr.gridRow')).toHaveCount(2);
@@ -1009,9 +1009,9 @@ test.describe("Reviewer's review (U28)", () => {
         await walkToStep3(wizard, seeded.submissionId);
         await wizard.expectReviewerFilesSettled();
         await expect(wizard.reviewerFilesGrid).toContainText('No Files');
-        const confirm = await wizard.pressSubmitReview();
+        await wizard.pressSubmitReview();
         await expect(page.locator('label.error')).toHaveCount(0);
-        await confirm.getByRole('button', {name: 'OK', exact: true}).click();
+        await wizard.answerSubmitConfirm('OK');
         await wizard.expectCompleted();
         await pkpMail.find({to: getEmail(ANA), subject: 'Review complete', contains: tag});
 
@@ -1047,6 +1047,7 @@ test.describe("Reviewer's review (U28)", () => {
         await legacyTabLoaded(upload, '3. Confirm');
         await upload.getByRole('button', {name: 'Complete', exact: true}).click();
         await expect(upload).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(paulPage);
         const fileRow = paulWizard.reviewerFileRow(fileName);
         await expect(fileRow).toBeVisible({timeout: 30_000});
         // (The legacy grid keeps a hidden empty-state row, so "No Files" is

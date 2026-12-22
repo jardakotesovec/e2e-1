@@ -659,9 +659,8 @@ test.describe('reviewer\'s review', () => {
         await wizard.chooseRecommendation('Revisions Required');
 
         // "Cancel" on the confirmation leaves step 3 as it was.
-        const confirm = await wizard.pressSubmitReview();
-        await confirm.getByRole('button', {name: 'Cancel', exact: true}).click();
-        await expect(confirm).toBeHidden({timeout: 30_000});
+        await wizard.pressSubmitReview();
+        await wizard.answerSubmitConfirm('Cancel');
         await wizard.expectStep(3);
         await expect(wizard.commentsBody).toContainText(publicText);
         await expect(wizard.privateCommentsBody).toContainText(privateText);
@@ -970,9 +969,9 @@ test.describe('reviewer\'s review', () => {
 
         // The confirmation comes at once, with no field marked; after "OK"
         // the only check is the recommendation.
-        const confirm = await wizard.pressSubmitReview();
+        await wizard.pressSubmitReview();
         await expect(wizard.recommendationError).toHaveCount(0);
-        await confirm.getByRole('button', {name: 'OK', exact: true}).click();
+        await wizard.answerSubmitConfirm('OK');
         await expect(wizard.recommendationError).toHaveText('This field is required.', {timeout: 30_000});
         await wizard.expectStep(3);
 

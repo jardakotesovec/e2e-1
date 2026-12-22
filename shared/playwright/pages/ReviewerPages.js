@@ -670,11 +670,25 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         return dialog;
     }
 
+    /**
+     * Answer the open confirmation ("OK" or "Cancel") and return once its
+     * teardown has run: 300 ms after the press it puts the focus back on
+     * "Submit Review", which scrolls the page back down to the buttons, so
+     * a scroll up to a refused field made meanwhile is undone for good and
+     * a press can be lost (`pastLegacyModalCleanup`; OJS U28 S8's radio
+     * group).
+     */
+    async answerSubmitConfirm(answer) {
+        const dialog = this.confirmDialog();
+        await dialog.getByRole('button', {name: answer, exact: true}).click();
+        await expect(dialog).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
     /** "Submit Review" › "OK". The caller asserts what follows. */
     async submitReview() {
-        const dialog = await this.pressSubmitReview();
-        await dialog.getByRole('button', {name: 'OK', exact: true}).click();
-        await expect(dialog).toBeHidden({timeout: 30_000});
+        await this.pressSubmitReview();
+        await this.answerSubmitConfirm('OK');
     }
 
     /** Step 4 is open with "Review Submitted". */
@@ -784,6 +798,8 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         await wizard.getByRole('button', {name: 'Complete', exact: true}).click();
         await expect(wizard).toBeHidden({timeout: 30_000});
         await expect(this.reviewerFileRow(fileName)).toBeVisible({timeout: 30_000});
+        // The window's teardown puts the focus back on "Upload File".
+        await pastLegacyModalCleanup(this.page);
     }
 
     // ---------------------------------------------------------------------

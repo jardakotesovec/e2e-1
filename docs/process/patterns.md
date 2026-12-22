@@ -110,12 +110,16 @@ instead).
      2 s after the close.
    - **4g. A closed legacy window still moves the page for 300 ms.** A
      window a jQuery link action opened ("Review Guidelines", "About Due
-     Dates", an AjaxModal) hides at once, but `ModalHandler.modalClose`
-     tears it down on a 300 ms timer whose `focus()` on the opener scrolls
-     the page back and takes the keys typed meanwhile; a press in that
-     time can be lost without a sound, since Playwright checks the target
-     on the button-down only. A page object that closes such a window
-     returns after `pastLegacyModalCleanup(page)` (`support/legacy.js`).
+     Dates", an AjaxModal) or a legacy confirmation ("Submit Review" ›
+     "OK") hides at once, but `ModalHandler.modalClose` tears it down on a
+     300 ms timer whose `focus()` on the opener scrolls the page back for
+     good and takes the keys typed meanwhile; a press in that time can be
+     lost without a sound, since Playwright checks the target on the
+     button-down only. Only a quick runner fails. A page object that closes
+     such a window, or answers such a confirmation, returns after
+     `pastLegacyModalCleanup(page)` (`support/legacy.js`), as
+     `ReviewWizardPage.answerSubmitConfirm()` does; a test never presses
+     its buttons by hand.
 
 5. **The side-modal outer wrapper reports `visibility: hidden`** while it
    opens, and permanently on some wrappers. Anchor `toBeVisible()` on inner
@@ -352,8 +356,14 @@ over.
    raises her tasks for every later reader).
 3. **`searchPhrase=` OR-joins on whitespace.** Search by the tag alone, a
    single whitespace-free token. Never `'Published article {tag}'`.
-4. **Mailpit is shared across workers AND fleets.** The rules and the
-   `pkpMail` API are in `scenarios.md` "Mailpit" (PRINCIPLES A8).
+4. **Mailpit is shared across workers AND fleets, and never quiet**, in
+   the serial project either: its tests run beside each other, and
+   `@solo` does not stop the other fleets' mail. So "no email went out" is
+   never "nothing arrived since T". After a control mail has arrived,
+   count the messages to the test's own addresses and, for any other
+   recipient, those that carry a marker only this run has (the scratch
+   context's path, a made-up word): `pkpMail.count({to: '@', contains: marker})`,
+   as U15 S1 does. The API is in `scenarios.md` "Mailpit" (PRINCIPLES A8).
 5. **Sessions are minted per test through `POST _test/session`**, so
    `signInAs`/`signOutAs` migrating a session never strands another test's
    cookies. Specs do nothing special. Never change a roster persona's
