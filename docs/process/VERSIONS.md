@@ -82,7 +82,10 @@ order.
    take the next one. On the VM also run
    `node bin/slot.js claim U<nn>-<branch>`; the plain `U<nn>` is
    `main`'s feature and stays free for `main`'s sessions.
-2. **Fleet prep.** As step 2, on the version:
+2. **Fleet prep.** First bring the version's install up to date and copy
+   the folder's seeding code into it, which fleet prep does not do:
+   `npm run fetch-apps -- --line <branch> --update`, then
+   `PKP_E2E_LINE=<branch> npm run mount`. Then as step 2, on the version:
    `PKP_E2E_LINE=<branch> npm run fleet-prep -- --feature U<nn>-<branch>`.
    `U<nn>-<branch>` is the build's token: it fills the `{{feature}}`
    slot of every brief, so the scratch folder is
@@ -98,7 +101,8 @@ order.
    written against `main`'s library of today. Specs and tests are never
    merged. A file both sides changed in the same place is left with
    conflict markers and the run ends red: settle it, keeping the
-   version's screens and adding `main`'s new functions. The built
+   version's screens and adding `main`'s new functions. When the refresh
+   changed seeding code, mount it again (step 2). The built
    features' tests run on the refreshed library before the claim check
    starts (`PKP_E2E_LINE=<branch> npm run test:<app>`, or a CI run from
    the build's branch), so a red is the refresh's and not the new
