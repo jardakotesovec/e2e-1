@@ -7111,7 +7111,7 @@ format), and `stable-3_5_0` with Crossref, where the file downloaded: on
 `main` the same answer and script error with both agencies, and the
 window's spinner never stopped
 (`shared/playwright/checks/issues/issue-export-dois-window-stays-open/walk.js`).
-Issue report: docs/issues/U45-OJS15-issue-export-dois-window-stays-open.md
+Issue report: [pkp-e2e#1275](https://github.com/pkp/e2e/issues/1275) ([docs/issues/U45-OJS15-issue-export-dois-window-stays-open.md](../issues/U45-OJS15-issue-export-dois-window-stays-open.md)).
 
 <a id="fn-f-ojs16"></a>
 **f-ojs16** — Live-probed 2026-12-14, OJS `main` as note q55, DataCite
