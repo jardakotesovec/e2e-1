@@ -38,7 +38,7 @@
  * `php -S` servers (stopSlotServers): the probe, validation and dataset
  * servers outlive their scripts on purpose, and nothing else stopped them.
  * The browsers a run of the slot left behind go with them. A release also
- * prunes the slot's `.reports/` of bulk older than four weeks
+ * prunes the slot's `.reports/` of bulk older than a week
  * (bin/reports-prune.js).
  *
  * acquire, release, reconcile and free belong to the bot and the operator: a
@@ -56,7 +56,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const {execFileSync} = require('child_process');
+const {execFileSync, spawn} = require('child_process');
 const crypto = require('crypto');
 
 const SLOTS_HOME = process.env.PKP_E2E_SLOTS_HOME || path.join(os.homedir(), '.pkp-e2e-slots');
@@ -732,7 +732,12 @@ function hook(input) {
     try {
         slots = slotList();
     } catch {
-        return null; // not a slotted machine
+        // Not a slotted machine: no release ever prunes .reports/ here, so a
+        // session start does, in a process of its own the session never waits on.
+        if (!process.env.CI && source !== 'compact') {
+            spawn(process.execPath, [path.join(__dirname, 'reports-prune.js'), '--apply'], {detached: true, stdio: 'ignore'}).unref();
+        }
+        return null;
     }
     const s = slotOfDir(cwd || process.cwd());
     if (!s) return null;

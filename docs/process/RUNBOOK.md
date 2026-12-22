@@ -90,8 +90,8 @@ orchestrator.
     CI run was the full run, `main`'s own push run confirms it after the
     merge, and the app repos' PR checks call this `main`, so unpushed work
     counts for nothing. `.reports/` never (session scratch, gitignored, deletable
-    after review, its bulk pruned after four weeks at each slot release
-    by `bin/reports-prune.js`; the kept checks under `shared/playwright/checks/` are
+    after review, its bulk pruned by step 11 and after a week by
+    `bin/reports-prune.js`; the kept checks under `shared/playwright/checks/` are
     the exception). App checkouts are read-only: pkp push URLs are
     disabled by construction, app changes go through maintainer-reviewed
     PRs, a bad push gets a follow-up commit, never a force-push. Before
@@ -104,6 +104,10 @@ orchestrator.
     probe (`briefs/security-verify.md`, a `sec-report` agent) has run, the orchestrator has
     committed and pushed the private repo, and the report gives counts only
     (the findings themselves go to the thread, "What goes where").
+    Last, once nothing reads them any more, delete the feature's
+    screenshots, traces and videos; the notes stay:
+    `npm run reports-prune -- --apply --feature <feature>`, the name of
+    its folder under `.reports/`.
     Then stop; the next feature starts in a fresh session. Gate: `security ·
     <date> · none | routed, see pkp-e2e-sec` in phase-status.
 
