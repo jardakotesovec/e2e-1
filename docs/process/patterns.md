@@ -814,6 +814,12 @@ script.
   `forEachApp`. `launch(app, {record: false})` keeps the record empty for
   a check that must leave nothing behind. `launch(app, {locale: 'fr-CA'})`
   is a visitor whose browser prefers that language.
+  The variant servers (`app.variant()`) count as the install in the run
+  record, so a 500 one of them answers is among its `crashes`.
+- An upload over 2 MB, a Native XML import file among them, meets the PHP
+  host's limit (seed-facts.md "Picture uploads"): the script waits for an
+  answer that never comes and reads "waitForResponse timeout". Keep the
+  file under it, or many small articles in place of a large one.
 - `screen(page)`: the screen as data, taken after the page's outstanding
   requests: the aria snapshot of the main region (the body when the page
   has no `main`, as on the frontend) and of every open dialog; the

@@ -571,8 +571,12 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
     // A request to a host other than the install's (a badge, an icon, a
     // font) is page traffic too: it goes into the record marked `outside`,
     // its failure as status 0, so a check reads which hosts a page contacts.
-    const appOrigin = new URL(app.baseURL).origin;
-    const isOutside = (url) => /^https?:/.test(url) && new URL(url).origin !== appOrigin;
+    // The variant servers (app.variant()) are the install too.
+    const ownOrigins = new Set([
+        new URL(app.baseURL).origin,
+        ...Object.values(app.variantServers || {}).map(({port}) => `http://127.0.0.1:${port}`),
+    ]);
+    const isOutside = (url) => /^https?:/.test(url) && !ownOrigins.has(new URL(url).origin);
     if (keepRecord) context.on('requestfailed', (request) => {
         if (isOutside(request.url())) {
             record.responses.push({at: new Date().toISOString(), method: request.method(), url: request.url(), status: 0, size: null, outside: true,

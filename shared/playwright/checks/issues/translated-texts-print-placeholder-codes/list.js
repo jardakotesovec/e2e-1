@@ -3,7 +3,7 @@
 // No browser, no lock; about ten seconds:
 //   node shared/playwright/checks/issues/translated-texts-print-placeholder-codes/list.js [main|stable-3_5_0] [--texts]
 // Output: .reports/issues/placeholder-codes/list-<line>.json (every row) and a summary; --texts prints the texts in use.
-// (Grown from checks/U57/I1222/placeholders.js, the claim check's list: this one also sees "{name}", "{{name}}" and
+// (Grown from the claim check's list of 2026-12-22, removed since: this one also sees "{name}", "{{name}}" and
 // "{name$}", and knows the names an email is given although no mailable describes them.)
 //
 // A row's `kind`:
