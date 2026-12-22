@@ -1,0 +1,34 @@
+--- a/lib/pkp/classes/controllers/grid/users/reviewer/PKPReviewerGridHandler.php
++++ b/lib/pkp/classes/controllers/grid/users/reviewer/PKPReviewerGridHandler.php
+@@ -74,7 +74,6 @@
+ use PKP\submission\reviewRound\ReviewRound;
+ use PKP\submission\reviewRound\ReviewRoundDAO;
+ use PKP\user\User;
+-use PKP\userGroup\UserGroup;
+ use Symfony\Component\Mailer\Exception\TransportException;
+ 
+ class PKPReviewerGridHandler extends GridHandler
+@@ -474,17 +473,16 @@
+         $context = $request->getContext();
+         $term = $request->getUserVar('term');
+ 
+-        $reviewerUserGroupIds = UserGroup::query()
+-            ->withContextIds([$context->getId()])
+-            ->withRoleIds([Role::ROLE_ID_REVIEWER])
+-            ->get()
+-            ->pluck('id')
++        $reviewerUserIds = Repo::user()
++            ->getCollector()
++            ->filterByContextIds([$context->getId()])
++            ->filterByRoleIds([Role::ROLE_ID_REVIEWER])
++            ->getIds()
+             ->toArray();
+ 
+         $users = Repo::user()
+             ->getCollector()
+-            ->filterByContextIds([$context->getId()])
+-            ->filterExcludeUserGroupIds($reviewerUserGroupIds)
++            ->excludeUserIds($reviewerUserIds)
+             ->searchPhrase($term)
+             ->getMany();
+ 
