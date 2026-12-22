@@ -1,0 +1,98 @@
+--- a/lib/ui-library/src/components/Form/Form.vue
++++ b/lib/ui-library/src/components/Form/Form.vue
+@@ -81,7 +81,7 @@
+ import {useScrollTo} from '@/composables/useScrollTo';
+ import FormLocales from './FormLocales.vue';
+ import FormPage from './FormPage.vue';
+-import {shouldShowField, requireWhen} from './formHelpers';
++import {isValueMissing, requireWhen, shouldShowField} from './formHelpers';
+ import {structuredErrors} from '@/composables/useForm';
+ import Icon from '@/components/Icon/Icon.vue';
+ 
+@@ -405,27 +405,7 @@
+ 				) {
+ 					return;
+ 				}
+-				let missingValue = false;
+-				// Only require the primary locale by default for multilingual fields
+-				let value = field.isMultilingual
+-					? field.value[this.primaryLocale]
+-					: field.value;
+-				switch (typeof value) {
+-					case 'undefined':
+-						missingValue = true;
+-						break;
+-					case 'boolean':
+-						missingValue = !value;
+-						break;
+-					case 'string':
+-					case 'object':
+-						// null values are stored as objects
+-						if (!value || (Array.isArray(value) && !value.length)) {
+-							missingValue = true;
+-						}
+-						break;
+-				}
+-				if (missingValue) {
++				if (isValueMissing(field, this.primaryLocale)) {
+ 					if (field.isMultilingual) {
+ 						errors[field.name] = {};
+ 						errors[field.name][this.primaryLocale] = [
+@@ -619,20 +599,33 @@
+ 		/**
+ 		 * Remove an error from the error list
+ 		 *
++		 * Called when a field has changed. When other fields are required only for
++		 * some values of the changed field, such as `['contributorType', ['PERSON']]`,
++		 * those which are empty and no longer required lose their error too.
++		 *
+ 		 * @param {String} name The name of the field
+ 		 * @param {String|Null} localeKey The locale to remove, if not removing the
+ 		 *  whole error.
+ 		 */
+ 		removeError: function (name, localeKey) {
+-			if (!this.errors[name]) {
++			const noLongerRequired = this.fields.filter(
++				(field) =>
++					this.errors[field.name] &&
++					Array.isArray(field.isRequired) &&
++					field.isRequired[0] === name &&
++					!requireWhen(field.isRequired, this.fields) &&
++					isValueMissing(field, this.primaryLocale),
++			);
++			if (!this.errors[name] && !noLongerRequired.length) {
+ 				return;
+ 			}
+ 			// Vue.js can't detect changes in subproperties, so replace the whole
+ 			// object to trigger a re-render of the effected templates
+ 			let newErrors = {...this.errors};
++			noLongerRequired.forEach((field) => delete newErrors[field.name]);
+ 			if (!localeKey || typeof newErrors[name] === 'string') {
+ 				delete newErrors[name];
+-			} else {
++			} else if (newErrors[name]) {
+ 				if (newErrors[name][localeKey]) {
+ 					delete newErrors[name][localeKey];
+ 				}
+--- a/lib/ui-library/src/components/Form/formHelpers.js
++++ b/lib/ui-library/src/components/Form/formHelpers.js
+@@ -83,3 +83,19 @@
+ 
+ 	return whenValues.includes(val);
+ }
++
++/**
++ * Is the value of a field missing?
++ *
++ * A multilingual field needs a value in the primary locale only.
++ *
++ * @param {Object} field One of the form's fields
++ * @param {String} primaryLocale The form's primary locale
++ * @return {Boolean}
++ */
++export function isValueMissing(field, primaryLocale) {
++	const value = field.isMultilingual ? field.value[primaryLocale] : field.value;
++	if (typeof value === 'number') return false;
++
++	return !value || (Array.isArray(value) && !value.length);
++}

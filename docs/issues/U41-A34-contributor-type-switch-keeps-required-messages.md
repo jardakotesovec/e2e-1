@@ -16,8 +16,8 @@
 
 ## Summary
 
-In "Add Contributor", a save as a "Person" without an email and a
-country is refused, with "This field is required." under both. If the
+In "Add Contributor", a "Person" saved with the email and the country
+left empty is refused, with "This field is required." under both. If the
 user then changes the Contributor Type to "Anonymous", which needs
 neither, both messages stay and "Save" stays greyed out. With
 "Organization or group", which needs no email, the message under Email
@@ -172,7 +172,15 @@ that both use it. Only an empty field loses its message: an address the
 server refused as malformed keeps its own message, because the server
 would refuse it again.
 
-@@TRIAL@@
+Tried on the three apps on `main`. With the fix, the messages in the
+Steps are gone as soon as the type is chosen, "Save" is enabled, and both contributors
+save at once. What must stay did: "Country" keeps its message for an
+organization, "Contributor Roles" keeps its message for every type, "This
+is not a valid email address." stays under a malformed address, and
+choosing "Person" again still refuses a save without an email and a
+country. Settings › Journal › "Contact" ("Press", "Server"), whose
+requirements depend on no other field, behaves the same with and without
+the fix.
 
 **Alternatives**:
 
