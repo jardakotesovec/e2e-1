@@ -6511,7 +6511,7 @@ through `add()` and skips `Repository::validate()`, whose character rule
 runs only for the DOIs page's edit (n). First seen 2026-12-02 on a
 journal's "Issues" box by the issues spec's drive
 ([Issues](U50-issues.md), its note f-a24).
-Issue report: [docs/issues/U45-A32-custom-doi-pattern-saves-any-character.md](../issues/U45-A32-custom-doi-pattern-saves-any-character.md).
+Issue report: [pkp-e2e#1279](https://github.com/pkp/e2e/issues/1279) ([docs/issues/U45-A32-custom-doi-pattern-saves-any-character.md](../issues/U45-A32-custom-doi-pattern-saves-any-character.md)).
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of
