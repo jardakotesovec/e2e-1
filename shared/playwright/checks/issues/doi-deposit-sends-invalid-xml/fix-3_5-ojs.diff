@@ -1,0 +1,98 @@
+--- a/classes/plugins/PubObjectsExportPlugin.php
++++ b/classes/plugins/PubObjectsExportPlugin.php
+@@ -26,6 +26,7 @@
+ use APP\plugins\importexport\doaj\DOAJInfoSender;
+ use APP\submission\Submission;
+ use APP\template\TemplateManager;
++use LibXMLError;
+ use PKP\core\EntityDAO;
+ use PKP\core\JSONMessage;
+ use PKP\db\DAO;
+@@ -484,6 +485,7 @@
+             $exportFilter->setNoValidation($noValidation);
+         }
+         libxml_use_internal_errors(true);
++        libxml_clear_errors();
+         $exportXml = $exportFilter->execute($objects, true);
+         $xml = $exportXml->saveXml();
+         $errors = array_filter(libxml_get_errors(), function ($a) {
+@@ -497,6 +499,20 @@
+             }
+         }
+         return $xml;
++    }
++
++    /**
++     * Get the messages of the schema validity errors (libxml XML_SCHEMAV_* codes).
++     * Other errors, e.g. that the schema could not be loaded, do not mean the XML is invalid.
++     *
++     * @param LibXMLError[] $errors
++     *
++     * @return string[]
++     */
++    protected function getSchemaValidityErrorMessages(array $errors): array
++    {
++        $validityErrors = array_filter($errors, fn (LibXMLError $error) => $error->code >= 1800 && $error->code < 1900);
++        return array_unique(array_map(fn (LibXMLError $error) => trim($error->message), $validityErrors));
+     }
+ 
+     /**
+--- a/plugins/generic/datacite/DataciteExportPlugin.php
++++ b/plugins/generic/datacite/DataciteExportPlugin.php
+@@ -154,6 +154,7 @@
+         ?bool $noValidation = null
+     ): bool {
+         $fileManager = new FileManager();
++        $resultErrors = [];
+ 
+         $errorsOccurred = false;
+         foreach ($objects as $object) {
+@@ -161,6 +162,12 @@
+             $exportErrors = [];
+             $filter = $this->_getFilterFromObject($object);
+             $exportXml = $this->exportXML($object, $filter, $context, $noValidation, $exportErrors);
++            if ($messages = $this->getSchemaValidityErrorMessages($exportErrors)) {
++                $failedMsg = __('plugins.generic.datacite.export.error.validation') . PHP_EOL . implode(PHP_EOL, $messages);
++                $this->updateDepositStatus($object, Doi::STATUS_ERROR, $failedMsg);
++                $resultErrors[] = [['plugins.generic.datacite.export.error.validation']];
++                continue;
++            }
+             // Write the XML to a file.
+             // export file name example: datacite-20160723-160036-articles-1-1.xml
+             $objectFileNamePart = $this->_getObjectFileNamePart($object);
+--- a/plugins/generic/datacite/locale/en/locale.po
++++ b/plugins/generic/datacite/locale/en/locale.po
+@@ -96,3 +96,6 @@
+ 
+ msgid "plugins.generic.datacite.deposit.unsuccessful"
+ msgstr "Registration was not successful! Please check your configuration and try again."
++
++msgid "plugins.generic.datacite.export.error.validation"
++msgstr "The XML is not valid against the DataCite schema and was not deposited. Validation errors:"
+--- a/plugins/generic/crossref/CrossrefExportPlugin.php
++++ b/plugins/generic/crossref/CrossrefExportPlugin.php
+@@ -221,6 +221,12 @@
+             // Supply an exportErrors array because otherwise exportXML() will echo out export errors
+             $exportErrors = [];
+             $exportXml = $this->exportXML([$object], $filter, $context, $noValidation, $exportErrors);
++            if ($messages = $this->getSchemaValidityErrorMessages($exportErrors)) {
++                $failedMsg = __('plugins.importexport.crossref.export.error.validation') . PHP_EOL . implode(PHP_EOL, $messages);
++                $this->updateDepositStatus($context, $object, Doi::STATUS_ERROR, null, $failedMsg);
++                $resultErrors[] = [['plugins.importexport.crossref.export.error.validation']];
++                continue;
++            }
+             // Write the XML to a file.
+             // export file name example: crossref-20160723-160036-articles-1-1.xml
+             $objectFileNamePart = $this->_getObjectFileNamePart($object);
+--- a/plugins/generic/crossref/locale/en/locale.po
++++ b/plugins/generic/crossref/locale/en/locale.po
+@@ -153,6 +153,9 @@
+ msgid "plugins.importexport.crossref.export.error.unauthorized"
+ msgstr "Please check that your Crossref credentials are correct and try again."
+ 
++msgid "plugins.importexport.crossref.export.error.validation"
++msgstr "The XML is not valid against the Crossref schema and was not deposited. Validation errors:"
++
+ msgid "plugins.importexport.crossref.register.success.warning"
+ msgstr "Registration was successful but the following warning occurred: '{$param}'."
+ 

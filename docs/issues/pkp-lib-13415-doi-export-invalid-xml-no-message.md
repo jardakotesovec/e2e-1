@@ -315,3 +315,5 @@ What is left for this issue is to merge those three.
   selection and published articles missing from the DOIs page, are a
   request and a state that could not be shown to be a fault.
 - Unverified: how often production records fail Crossref's check.
+
+Report: refresh owed — ui-library `71c96fb7` (`pkp/ui-library#1098` for `pkp/pkp-lib#14039`, 2026-12-17, in the 3.5 apps' pointers) keeps a dialog that replaces another open: a refused DataCite export on 3.5, walked 2026-12-22 for `pkp/pkp-lib#14039`, now opens an "Error" window that says the export failed and still gives no reason. The Crossref walk, the title, the Summary, the severity and the fix (its ui-library half is in) are to be redone; `pkp/pkp-lib#14039` replaces `pkp/pkp-lib#10316`, and its open 3.5 pull requests bring the reasons (2026-12-22)

@@ -1,0 +1,24 @@
+--- a/plugins/generic/datacite/DataciteExportPlugin.php
++++ b/plugins/generic/datacite/DataciteExportPlugin.php
+@@ -201,6 +201,7 @@
+     public function exportAsDownload(Context $context, array $objects, ?bool $noValidation = null, ?array &$outputErrors = null): ?int
+     {
+         $fileManager = new TemporaryFileManager();
++        $outputErrors = [];
+ 
+         // Export
+         $result = $this->_checkForTar();
+@@ -209,7 +210,12 @@
+             foreach ($objects as $object) {
+                 $filter = $this->_getFilterFromObject($object);
+                 // Get the XML
+-                $exportXml = $this->exportXML($object, $filter, $context, $noValidation, $outputErrors);
++                $exportErrors = [];
++                $exportXml = $this->exportXML($object, $filter, $context, $noValidation, $exportErrors);
++                $doi = $object instanceof Submission ? $object->getCurrentPublication()->getDoi() : $object->getDoi();
++                foreach ($exportErrors as $error) {
++                    $outputErrors[] = $doi . ': ' . trim($error->message);
++                }
+                 // Write the XML to a file.
+                 // export file name example: datacite-20160723-160036-articles-1-1.xml
+                 $objectFileNamePart = $this->_getObjectFileNamePart($object);

@@ -1,0 +1,63 @@
+--- a/classes/plugins/PubObjectsExportPlugin.php
++++ b/classes/plugins/PubObjectsExportPlugin.php
+@@ -27,6 +27,7 @@
+ use APP\publication\Publication;
+ use APP\submission\Submission;
+ use APP\template\TemplateManager;
++use LibXMLError;
+ use PKP\context\Context;
+ use PKP\core\EntityDAO;
+ use PKP\core\JSONMessage;
+@@ -569,6 +570,20 @@
+     }
+ 
+     /**
++     * Get the messages of the schema validity errors (libxml XML_SCHEMAV_* codes).
++     * Other errors, e.g. that the schema could not be loaded, do not mean the XML is invalid.
++     *
++     * @param LibXMLError[] $errors
++     *
++     * @return string[]
++     */
++    protected function getSchemaValidityErrorMessages(array $errors): array
++    {
++        $validityErrors = array_filter($errors, fn (LibXMLError $error) => $error->code >= 1800 && $error->code < 1900);
++        return array_unique(array_map(fn (LibXMLError $error) => trim($error->message), $validityErrors));
++    }
++
++    /**
+      * Mark selected submissions, publications or issues as registered.
+      *
+      * @param array $objects Array of published submissions, publications, issues or galleys
+--- a/plugins/generic/datacite/DataciteExportPlugin.php
++++ b/plugins/generic/datacite/DataciteExportPlugin.php
+@@ -154,6 +154,7 @@
+         ?bool $noValidation = null
+     ): bool {
+         $fileManager = new FileManager();
++        $resultErrors = [];
+ 
+         $errorsOccurred = false;
+         foreach ($objects as $object) {
+@@ -161,6 +162,12 @@
+             $exportErrors = [];
+             $filter = $this->_getFilterFromObject($object);
+             $exportXml = $this->exportXML($object, $filter, $context, $noValidation, $exportErrors);
++            if ($messages = $this->getSchemaValidityErrorMessages($exportErrors)) {
++                $failedMsg = __('plugins.generic.datacite.export.error.validation') . PHP_EOL . implode(PHP_EOL, $messages);
++                $this->updateDepositStatus($object, Doi::STATUS_ERROR, $failedMsg);
++                $resultErrors[] = [['plugins.generic.datacite.export.error.validation']];
++                continue;
++            }
+             // Write the XML to a file.
+             // export file name example: datacite-20160723-160036-articles-1-1.xml
+             $objectFileNamePart = $this->_getObjectFileNamePart($object);
+--- a/plugins/generic/datacite/locale/en/locale.po
++++ b/plugins/generic/datacite/locale/en/locale.po
+@@ -93,3 +93,6 @@
+ 
+ msgid "plugins.generic.datacite.deposit.unsuccessful"
+ msgstr "Registration was not successful! Please check your configuration and try again."
++
++msgid "plugins.generic.datacite.export.error.validation"
++msgstr "The XML is not valid against the DataCite schema and was not deposited. Validation errors:"
