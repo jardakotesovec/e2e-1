@@ -1,0 +1,56 @@
+--- a/api/v1/dois/DoiController.php
++++ b/api/v1/dois/DoiController.php
+@@ -114,7 +114,7 @@
+         }
+ 
+         return response()->json([
+-            'temporaryFileId' => $responseData['temporaryFileId']
++            'temporaryFileIds' => [$responseData['temporaryFileId']]
+         ], Response::HTTP_OK);
+     }
+ 
+--- a/docs/dev/swagger-source.json
++++ b/docs/dev/swagger-source.json
+@@ -6360,12 +6360,15 @@
+ 				"responses": {
+ 					"200": {
+ 						"x-summary": "Success",
+-						"description": "An object with the temporary file ID to download the exported data. See \"Download a DOI Export\" above.",
++						"description": "An object with the temporary file IDs to download the exported data. See \"Download a DOI Export\" above.",
+ 						"schema": {
+ 							"type": "object",
+ 							"properties": {
+-								"temporaryFileId": {
+-									"type": "integer"
++								"temporaryFileIds": {
++									"type": "array",
++									"items": {
++										"type": "integer"
++									}
+ 								}
+ 							}
+ 						}
+@@ -6754,16 +6757,19 @@
+ 				"responses": {
+ 					"200": {
+ 						"x-summary": "Success",
+-						"description": "An object with the temporary file ID needed to download the exported data. See \"Download a DOI Export\" above.",
++						"description": "An object with the temporary file IDs needed to download the exported data. See \"Download a DOI Export\" above.",
+ 						"schema": {
+ 							"type": "object",
+ 							"properties": {
+-								"temporaryFileId": {
+-									"type": "integer"
++								"temporaryFileIds": {
++									"type": "array",
++									"items": {
++										"type": "integer"
++									}
+ 								}
+ 							},
+ 							"example": {
+-								"temporaryFileId": 1
++								"temporaryFileIds": [1]
+ 							}
+ 						}
+ 					},

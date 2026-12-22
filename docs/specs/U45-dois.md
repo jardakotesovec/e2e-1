@@ -2708,6 +2708,11 @@ Left out of the scenarios above, by reason:
     once the fix lands: a journal whose stored kinds hold
     author responses saves the "Setup" tab, and the stored kinds lose
     them {OJS} [upstream 2026-12-01]
+  - the guard for OJS15 (Rule 29; issue report
+    `docs/issues/U45-OJS15-issue-export-dois-window-stays-open.md`): a
+    published issue ticked on the "Issues" tab and exported downloads its
+    file, the window closes with "Items successfully exported" and the
+    issue is unticked {OJS} [report 2026-12-22]
   - the guard for OPS8 (Rule 33b), written once the fix lands: the file
     a preprint server's Crossref deposit run by the job tool sends,
     copied on the server as the job runs ([note f-ops8](#fn-f-ops8)),
@@ -2834,7 +2839,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [OJS11](#ojs11) | A journal's Crossref deposit names a DOI twice, older version first, after "DOI Versioning" is switched on | 🐞 | medium | issues (claude), 2026-10-20 — re-verified |
 | [OJS13](#ojs13) | On a DataCite journal, a work whose supplementary galley file has a "Subject" can be neither exported nor deposited | 🐞 | high · crash: server | issues (claude), 2026-11-23 — re-verified |
 | [OJS14](#ojs14) | A journal whose settings still hold the removed author-response DOI kind cannot save the DOIs "Setup" tab | 🐞 | medium | upstream sync (claude), 2026-12-01 — regression report |
-| [OJS15](#ojs15) | On the "Issues" tab, an "Export DOIs" the server accepts leaves its window open with no message and downloads nothing | 🐞 | user-visible · crash: script | — |
+| [OJS15](#ojs15) | "Export DOIs" on a journal issue downloads nothing and leaves its window open with no message | 🐞 | medium · crash: script | issues (claude), 2026-12-22 — re-verified |
 | [OJS16](#ojs16) | A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured | 🐞 | medium · crash: server | — |
 | [OJS17](#ojs17) | On a journal, the command-line tools fail to load the Crossref plugin, so its hourly reference-DOI match never runs from a cron job | 🐞 | user-visible | — |
 | [OMP1](#omp1) | A press's DOIs page lists no books when only "Files" is ticked, and "Needs DOI" skips missing file DOIs | 🐞 | medium | issues (claude), 2026-10-12 — re-verified |
@@ -3486,24 +3491,25 @@ Since: 2026-11-30 (pkp/pkp-lib#13530, pkp/ojs#6013) · Basis: probe, 2026-12-01.
 Report: refresh owed — filed 2026-12-04 as pkp-e2e#1151 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; its assignee has not been asked for a ruling yet, so its link is posted with the tags once it is re-verified (sync loop step 5) (2026-12-04)
 
 <a id="ojs15"></a>
-**OJS15 — On the "Issues" tab, an "Export DOIs" the server accepts leaves its window open with no message and downloads nothing** · 🐞 · user-visible · crash: script.
-On a journal's DOIs page, "Issues" tab, a Journal Manager ticks a
-published issue and confirms "Export DOIs". When the server accepts the
-export, the page's script fails: the "Export DOIs" window stays open
-with its question and both buttons, no message shows, nothing
-downloads, and the issue stays ticked. Pressing "Export DOIs" again
-sends the export again, with the same result. "Cancel" closes the
-window, but the issue stays ticked until the page is reloaded. The
-manager expects the issue's file and "Items successfully exported", as
-the "Articles" tab gives.
+**OJS15 — "Export DOIs" on a journal issue downloads nothing and leaves its window open with no message** · 🐞 · medium · crash: script.
+On the "Issues" tab of a journal's DOIs page, a Journal Manager ticks a
+published issue and confirms "Export DOIs". The page's script fails in
+the browser: no file downloads, no message shows, and the "Export DOIs"
+window stays open with its spinner turning, as if still at work, until
+"Cancel" is pressed. The manager expects the issue's file and "Items successfully exported", as
+for an article.
 
-On a DataCite journal the test installs show it only when the install
-names no tar program ([OJS16](#ojs16)); with one named, the export
-stops earlier, at the format check's "Error" window, and an install
-that can fetch DataCite's format meets it on every issue export that
-passes the check. A Crossref journal's issue export is not checked
-(Rule 29), so it meets it on every install (both read in the code).
-Since: 2026-07-01 (pkp/pkp-lib#12509) · Basis: probe, 2026-12-14. <sup>f-ojs15</sup>
+It fails on every try. The issue can still be registered another way:
+"Deposit DOIs" sends it to the agency, and with Crossref the export file
+of one of its articles holds the issue's record too, though nothing on
+screen says so.
+
+It needs a registration agency (Crossref or DataCite) and "Issues"
+ticked under "Items with DOIs", which is off by default.
+
+On a DataCite journal the export gets this far only where the server can
+fetch DataCite's format, or names no tar program ([OJS16](#ojs16)).
+Since: 2026-07-01 (pkp/pkp-lib#12509) · Basis: probe, 2026-12-22. <sup>f-ojs15</sup>
 
 <a id="ojs16"></a>
 **OJS16 — A DataCite journal's "Export DOIs" says "Items successfully exported" and downloads nothing when no tar program is configured** · 🐞 · medium · crash: server.
@@ -7099,6 +7105,13 @@ export is not checked, so it reaches the same 200 and the same loop on
 the test installs too (code; not driven since). First
 seen 2026-12-09 on the walks of pkp/pkp-lib#13170's report (note
 f-ojs16).
+Live-probed 2026-12-22 on PKP's default OJS dataset, `main` with Crossref
+and with DataCite (the proxy emptied so that the server fetched the
+format), and `stable-3_5_0` with Crossref, where the file downloaded: on
+`main` the same answer and script error with both agencies, and the
+window's spinner never stopped
+(`shared/playwright/checks/issues/issue-export-dois-window-stays-open/walk.js`).
+Issue report: docs/issues/U45-OJS15-issue-export-dois-window-stays-open.md
 
 <a id="fn-f-ojs16"></a>
 **f-ojs16** — Live-probed 2026-12-14, OJS `main` as note q55, DataCite
