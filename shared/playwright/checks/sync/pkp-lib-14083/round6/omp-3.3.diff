@@ -1,0 +1,511 @@
+diff --git a/locale/ca_ES/emails.po b/locale/ca_ES/emails.po
+index adeb2c9d7..c11b7d907 100644
+--- a/locale/ca_ES/emails.po
++++ b/locale/ca_ES/emails.po
+@@ -279,7 +279,7 @@ msgstr ""
+ "del resum s'ha d'inserir a sota i espero que considereu dur a terme aquesta "
+ "tasca tan important per a nosaltres.<br />\n"
+ "<br />\n"
+-"Accediu al lloc web de la publicació a través de {$weekLaterDate} per "
++"Accediu al lloc web de la publicació a través de {$responseDueDate} per "
+ "indicar si accepteu o no de dur a terme la revisió, així com per accedir a "
+ "la tramesa i enregistrar la vostra revisió i recomanació.<br />\n"
+ "<br />\n"
+@@ -339,7 +339,7 @@ msgstr ""
+ "electrònic. La vostra revisió de la tramesa, juntament amb les vostres "
+ "recomanacions, me les haureu d'enviar el {$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Indiqueu en un correu electrònic abans del {$weekLaterDate} si esteu "
++"Indiqueu en un correu electrònic abans del {$responseDueDate} si esteu "
+ "disponible i accepteu de fer la revisió.<br />\n"
+ "<br />\n"
+ "Gràcies per considerar aquesta sol·licitud.<br />\n"
+diff --git a/locale/ca_ES/locale.po b/locale/ca_ES/locale.po
+index 9dcf47fe6..6273b72c4 100644
+--- a/locale/ca_ES/locale.po
++++ b/locale/ca_ES/locale.po
+@@ -1485,7 +1485,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "S'ha enviat una nova monografia a la qual s'ha d'assignar un editor/a."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Se us ha demanat revisar els continguts per a «{$file}»."
++msgstr "Se us ha demanat revisar els continguts per a «{$title}»."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Se us ha demanat revisar la maquetació per a «{$title}»."
+diff --git a/locale/cs_CZ/locale.po b/locale/cs_CZ/locale.po
+index 7ee7cbc6b..1c27841a3 100644
+--- a/locale/cs_CZ/locale.po
++++ b/locale/cs_CZ/locale.po
+@@ -1375,7 +1375,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "Byl předložen nový rukopis, k němuž je třeba přiřadit editora."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Byl/a jste požádán/a, abyste schválil/a korektury souboru \"{$file}\"."
++msgstr "Byl/a jste požádán/a, abyste schválil/a korektury souboru \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr ""
+diff --git a/locale/da_DK/emails.po b/locale/da_DK/emails.po
+index 36ba71dcd..ea1dbc951 100644
+--- a/locale/da_DK/emails.po
++++ b/locale/da_DK/emails.po
+@@ -279,7 +279,7 @@ msgstr ""
+ "finder du et resumé af manuskriptet, og jeg håber, at du vil overveje at "
+ "påtage dig denne vigtige opgave for os.<br />\n"
+ "<br />\n"
+-"Log på tidsskriftets websted inden den {$weekLaterDate} for at angive, om du "
++"Log på tidsskriftets websted inden den {$responseDueDate} for at angive, om du "
+ "vil påtage dig bedømmelsen eller ej, samt for at få adgang til manuskriptet "
+ "og registrere din bedømmelse og anbefaling.<br />\n"
+ "<br />\n"
+@@ -401,7 +401,7 @@ msgstr ""
+ "af manuskriptet samt din anbefaling skal sendes til mig pr. e-mail senest "
+ "den {$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Meld venligst tilbage via e-mail inden den {$weekLaterDate} , om du kan og "
++"Meld venligst tilbage via e-mail inden den {$responseDueDate} , om du kan og "
+ "er villig til at foretage bedømmelsen.<br />\n"
+ "<br />\n"
+ "Tak for din overvejelse af denne forespørgsel.<br />\n"
+diff --git a/locale/da_DK/locale.po b/locale/da_DK/locale.po
+index 0d8141d37..1b63552ef 100644
+--- a/locale/da_DK/locale.po
++++ b/locale/da_DK/locale.po
+@@ -1473,7 +1473,7 @@ msgstr "Der er indsendt en ny monografi, som en redaktør skal tilknyttes."
+ msgid "notification.type.copyeditorRequest"
+ msgstr ""
+ "Du er blevet bedt om at gennemgå det tilrettede i forbindelse med "
+-"\"{$file}\"."
++"\"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr ""
+diff --git a/locale/de_DE/locale.po b/locale/de_DE/locale.po
+index 25e9e7824..3dba533f7 100644
+--- a/locale/de_DE/locale.po
++++ b/locale/de_DE/locale.po
+@@ -1504,7 +1504,7 @@ msgstr ""
+ 
+ msgid "notification.type.copyeditorRequest"
+ msgstr ""
+-"Sie wurden um die Durchsicht der lektorierten Manuskripte \"{$file}\" "
++"Sie wurden um die Durchsicht der lektorierten Manuskripte \"{$title}\" "
+ "gebeten."
+ 
+ msgid "notification.type.layouteditorRequest"
+diff --git a/locale/el_GR/emails.po b/locale/el_GR/emails.po
+index 2cccb44af..55896911c 100644
+--- a/locale/el_GR/emails.po
++++ b/locale/el_GR/emails.po
+@@ -293,7 +293,7 @@ msgstr ""
+ "σημαντική εργασία για εμάς.<br />\n"
+ "<br />\n"
+ "Σε κάθε περίπτωση θα σας παρακαλούσαμε να συνδεθείτε στον δικτυακό τόπο των "
+-"εκδόσεων μέχρι την {$weekLaterDate} για να μας γνωστοποιήσετε εάν θα "
++"εκδόσεων μέχρι την {$responseDueDate} για να μας γνωστοποιήσετε εάν θα "
+ "αναλάβετε την συγκεκριμένη αξιολόγηση ή όχι, και σε περίπτωση θετικής "
+ "απάντησης να αποκτήσετε πρόσβαση στο πλήρες κείμενο της υποβολής και να "
+ "καταχωρίσετε την αξιολόγησή σας και τις συστάσεις σας.<br />\n"
+@@ -358,7 +358,7 @@ msgstr ""
+ "εισηγήσεις σας για την υποβολή θα πρέπει να αποσταλούν με email σε εμάς "
+ "μέχρι την {$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Θα σας παρακαλούσαμε να μας ενημερώσετε με email μέχρι την {$weekLaterDate} "
++"Θα σας παρακαλούσαμε να μας ενημερώσετε με email μέχρι την {$responseDueDate} "
+ "εάν είστε διαθέσιμοι και πρόθυμοι να αναλάβετε την συγκεκριμένη αξιολόγηση."
+ "<br />\n"
+ "<br />\n"
+diff --git a/locale/el_GR/locale.po b/locale/el_GR/locale.po
+index bb582daf4..ba23e66a3 100644
+--- a/locale/el_GR/locale.po
++++ b/locale/el_GR/locale.po
+@@ -1467,7 +1467,7 @@ msgstr ""
+ "επιμελητή."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Έχετε κληθεί να θεωρήσετε την επιμέλεια κειμένων για το \"{$file}\"."
++msgstr "Έχετε κληθεί να θεωρήσετε την επιμέλεια κειμένων για το \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr ""
+diff --git a/locale/en_US/emails.po b/locale/en_US/emails.po
+index 9a8951cde..f959eb25c 100644
+--- a/locale/en_US/emails.po
++++ b/locale/en_US/emails.po
+@@ -270,7 +270,7 @@ msgstr ""
+ "The submission's abstract is inserted below, and I hope that you will "
+ "consider undertaking this important task for us.<br />\n"
+ "<br />\n"
+-"Please log into the press web site by {$weekLaterDate} to indicate whether "
++"Please log into the press web site by {$responseDueDate} to indicate whether "
+ "you will undertake the review or not, as well as to access the submission "
+ "and to record your review and recommendation.<br />\n"
+ "<br />\n"
+@@ -389,7 +389,7 @@ msgstr ""
+ "review of the submission, along with your recommendation, should be emailed "
+ "to me by {$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Please indicate in a return email by {$weekLaterDate} whether you are able "
++"Please indicate in a return email by {$responseDueDate} whether you are able "
+ "and willing to do the review.<br />\n"
+ "<br />\n"
+ "Thank you for considering this request.<br />\n"
+diff --git a/locale/en_US/locale.po b/locale/en_US/locale.po
+index 35366236e..7465909c8 100644
+--- a/locale/en_US/locale.po
++++ b/locale/en_US/locale.po
+@@ -1309,7 +1309,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "A new monograph has been submitted to which an editor needs to be assigned."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "You have been asked to review copyedits for \"{$file}\"."
++msgstr "You have been asked to review copyedits for \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "You have been asked to review layouts for \"{$title}\"."
+diff --git a/locale/es_ES/emails.po b/locale/es_ES/emails.po
+index bdc7b3290..c4411cab3 100644
+--- a/locale/es_ES/emails.po
++++ b/locale/es_ES/emails.po
+@@ -282,7 +282,7 @@ msgstr ""
+ "se incluye debajo. Espero que considere llevar a cabo esta importante tarea "
+ "para nosotros.<br />\n"
+ "<br />\n"
+-"Inicie sesión en la página web de la publicación antes del {$weekLaterDate} "
++"Inicie sesión en la página web de la publicación antes del {$responseDueDate} "
+ "para indicar si podrá o no realizar la revisión, así como para acceder al "
+ "envío y registrar su revisión y recomendación.<br />\n"
+ "<br />\n"
+@@ -408,7 +408,7 @@ msgstr ""
+ "haga del envío, junto con su recomendación, antes del {$reviewDueDate}.<br /"
+ ">\n"
+ "<br />\n"
+-"Indique mediante un correo electrónico antes del {$weekLaterDate} si puede y "
++"Indique mediante un correo electrónico antes del {$responseDueDate} si puede y "
+ "desea realizar la revisión.<br />\n"
+ "<br />\n"
+ "Gracias por considerar la solicitud.<br />\n"
+diff --git a/locale/es_ES/locale.po b/locale/es_ES/locale.po
+index c9274e736..081605dbc 100644
+--- a/locale/es_ES/locale.po
++++ b/locale/es_ES/locale.po
+@@ -1490,7 +1490,7 @@ msgstr ""
+ "asignar un Editor."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Le pedimos que revise las correcciones para \"{$file}\"."
++msgstr "Le pedimos que revise las correcciones para \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Le pedimos que revise la maquetación para \"{$title}\"."
+diff --git a/locale/fi_FI/emails.po b/locale/fi_FI/emails.po
+index 533a8e601..1544dd65d 100644
+--- a/locale/fi_FI/emails.po
++++ b/locale/fi_FI/emails.po
+@@ -277,7 +277,7 @@ msgstr ""
+ "lopusta. Toivon, että harkitsette tähän meille tärkeään tehtävään ryhtymistä."
+ "<br />\n"
+ "<br />\n"
+-"Kirjautukaa julkaisijan verkkosivustolle {$weekLaterDate} mennessä "
++"Kirjautukaa julkaisijan verkkosivustolle {$responseDueDate} mennessä "
+ "ilmoittaaksenne haluatteko suorittaa arvioinnin vai ette. Teidän on "
+ "kirjauduttava verkkosivustolle myös, jotta saatte pääsyn käsikirjoitukseen "
+ "ja voitte tallentaa arviointinne ja suosituksenne.<br />\n"
+@@ -403,7 +403,7 @@ msgstr ""
+ "minulle sähköpostitse {$reviewDueDate} mennessä.<br />\n"
+ "<br />\n"
+ "Ilmoitattehan oletteko halukas suorittamaan arvioinnin vastaamalla tähän "
+-"viestiin {$weekLaterDate} mennessä.<br />\n"
++"viestiin {$responseDueDate} mennessä.<br />\n"
+ "<br />\n"
+ "Kiitos, että harkitsette arvioijaksi ryhtymistä.<br />\n"
+ "<br />\n"
+diff --git a/locale/fi_FI/locale.po b/locale/fi_FI/locale.po
+index 811a657e6..1848d5bc5 100644
+--- a/locale/fi_FI/locale.po
++++ b/locale/fi_FI/locale.po
+@@ -1477,7 +1477,7 @@ msgstr "Uusi kirja on lähetetty ja sille tulee valita toimittaja."
+ 
+ msgid "notification.type.copyeditorRequest"
+ msgstr ""
+-"Sinua on pyydetty arvioimaan tiedoston \"{$file}\" teknisesti toimitetut "
++"Sinua on pyydetty arvioimaan tiedoston \"{$title}\" teknisesti toimitetut "
+ "tiedostot."
+ 
+ msgid "notification.type.layouteditorRequest"
+diff --git a/locale/fr_CA/emails.po b/locale/fr_CA/emails.po
+index 154ef1491..94ffa3dfc 100644
+--- a/locale/fr_CA/emails.po
++++ b/locale/fr_CA/emails.po
+@@ -283,7 +283,7 @@ msgstr ""
+ "ci-dessous le résumé de l'article. J'espère que vous accepterez cette tâche "
+ "importante du processus de publication.<br />\n"
+ "<br />\n"
+-"Veuillez ouvrir une session sur le site Web d'ici le {$weekLaterDate} pour "
++"Veuillez ouvrir une session sur le site Web d'ici le {$responseDueDate} pour "
+ "indiquer si vous acceptez ou refusez d'évaluer l'article. Ceci vous "
+ "permettra également d'accéder à la soumission, et de saisir votre évaluation "
+ "et vos recommandations.<br />\n"
+@@ -348,7 +348,7 @@ msgstr ""
+ "et vos recommandations devraient nous parvenir par courriel d'ici le "
+ "{$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Veuillez répondre à ce courriel d'ici le {$weekLaterDate} pour confirmer si "
++"Veuillez répondre à ce courriel d'ici le {$responseDueDate} pour confirmer si "
+ "vous acceptez d'évaluer cet article.<br />\n"
+ "<br />\n"
+ "<br />\n"
+diff --git a/locale/fr_CA/locale.po b/locale/fr_CA/locale.po
+index 3bcb12ccf..42989a5f2 100644
+--- a/locale/fr_CA/locale.po
++++ b/locale/fr_CA/locale.po
+@@ -1479,7 +1479,7 @@ msgstr ""
+ "chef."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "On vous a demandé de réviser les corrections dans \"{$file}\"."
++msgstr "On vous a demandé de réviser les corrections dans \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "On vous a demandé de réviser la mise en page de \"{$title}\"."
+diff --git a/locale/it_IT/locale.po b/locale/it_IT/locale.po
+index e2b12d7de..95811d57d 100644
+--- a/locale/it_IT/locale.po
++++ b/locale/it_IT/locale.po
+@@ -1432,7 +1432,7 @@ msgstr ""
+ "È stata proposta una nuova Monografia, a cui occorre assegnare un editor."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Sei stato sollecitato a fare il copyediting per \"{$file}\"."
++msgstr "Sei stato sollecitato a fare il copyediting per \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Sei stato sollecitato a rivedere il layout per \"{$title}\"."
+diff --git a/locale/mk_MK/emails.po b/locale/mk_MK/emails.po
+index 76aec0d48..2e311e6cd 100644
+--- a/locale/mk_MK/emails.po
++++ b/locale/mk_MK/emails.po
+@@ -272,7 +272,7 @@ msgstr ""
+ "поднесокот е вметнат подолу, и се надевам дека ќе размислите да ја преземете "
+ "оваа важна задача за нас. <br />\n"
+ "<br />\n"
+-"Ве молиме, најавете се на веб-страницата за печат до {$weekLaterDate} за да "
++"Ве молиме, најавете се на веб-страницата за печат до {$responseDueDate} за да "
+ "наведете дали ќе го направите прегледот или не, како и да пристапите до "
+ "поднесувањето и да ги снимите прегледот и препораката. <br />\n"
+ "<br />\n"
+@@ -393,7 +393,7 @@ msgstr ""
+ "заедно со вашата препорака, треба да ми биде испратен по е-пошта до "
+ "{$reviewDueDate}. <br />\n"
+ "<br />\n"
+-"Ве молиме наведете во повратна е-пошта до {$weekLaterDate} дали сте во "
++"Ве молиме наведете во повратна е-пошта до {$responseDueDate} дали сте во "
+ "можност и дали сакате да го направите прегледот. <br />\n"
+ "<br />\n"
+ "Ви благодариме што го разгледавте ова барање. <br />\n"
+diff --git a/locale/mk_MK/locale.po b/locale/mk_MK/locale.po
+index f4d9ac15a..89291c89f 100644
+--- a/locale/mk_MK/locale.po
++++ b/locale/mk_MK/locale.po
+@@ -1483,7 +1483,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "Доставена е нова монографија на која треба да и биде доделен уредник."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Од вас е побарано да прегледате копии за „{$file}“."
++msgstr "Од вас е побарано да прегледате копии за „{$title}“."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Од вас е побарано да ги прегледате распоредите за „{$title}“."
+diff --git a/locale/nb_NO/emails.po b/locale/nb_NO/emails.po
+index d65f859f2..c233f804a 100644
+--- a/locale/nb_NO/emails.po
++++ b/locale/nb_NO/emails.po
+@@ -271,7 +271,7 @@ msgstr ""
+ "Nedenfor finder du et sammendrag av innleveringen, og jeg håper, at du vil "
+ "vurdere å påta deg denne vigtige opgaven for oss.<br />\n"
+ "<br />\n"
+-"Logg på utgiverens nettsted innen {$weekLaterDate} for å gi beskjed om du "
++"Logg på utgiverens nettsted innen {$responseDueDate} for å gi beskjed om du "
+ "vil påta deg fagfellevurderingen eller ikke, samt for å få adgang til "
+ "innleveringen og registrere din vurdering og anbefaling.<br />\n"
+ "<br />\n"
+@@ -393,7 +393,7 @@ msgstr ""
+ "denne e-posten. Din vurdering av innleveringen samt din anbefaling må sendes "
+ "til meg pr. e-post senest den {$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Vennligst gi beskjed per e-post innen den {$weekLaterDate} , om du kan og er "
++"Vennligst gi beskjed per e-post innen den {$responseDueDate} , om du kan og er "
+ "villig til å foreta fagfellevurderingen.<br />\n"
+ "<br />\n"
+ "Takk for at du vurderer denne forespøreselen.<br />\n"
+diff --git a/locale/pl_PL/emails.po b/locale/pl_PL/emails.po
+index 1a1246e3e..1fd5d1d6c 100644
+--- a/locale/pl_PL/emails.po
++++ b/locale/pl_PL/emails.po
+@@ -268,7 +268,7 @@ msgstr ""
+ "został załączony poniżej, mam nadzieję, że rozważysz podjęcie się tego "
+ "ważnego dla nas zadania. <br />\n"
+ "<br />\n"
+-"Proszę, zaloguj się na stronę wydawnictwa przed {$weekLaterDate}, aby "
++"Proszę, zaloguj się na stronę wydawnictwa przed {$responseDueDate}, aby "
+ "oświadczyć, czy podejmujesz się recenzji, a także aby mieć dostęp do "
+ "zgłoszenia oraz wgrać swoje recenzje i rekomendacje.<br />\n"
+ "<br />\n"
+@@ -388,7 +388,7 @@ msgstr ""
+ "razem z rekomendacjami powinna być wysłana do mnie emailem przed: "
+ "{$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Proszę, określ w odpowiedzi na tę wiadomość przed {$weekLaterDate}, czy masz "
++"Proszę, określ w odpowiedzi na tę wiadomość przed {$responseDueDate}, czy masz "
+ "możliwość i chęć podjęcia się recenzji.<br />\n"
+ "<br />\n"
+ "Dziękujemy za rozpatrzenie naszej prośby.<br />\n"
+diff --git a/locale/pl_PL/locale.po b/locale/pl_PL/locale.po
+index 7f3c26793..299a29d99 100644
+--- a/locale/pl_PL/locale.po
++++ b/locale/pl_PL/locale.po
+@@ -1471,7 +1471,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "Zgłoszono nową monografię, do której należy przypisać redaktora."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Zostałeś poproszony o sprawdzenie redakcji \"{$file}\"."
++msgstr "Zostałeś poproszony o sprawdzenie redakcji \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Zostałeś poproszony o recenzję składu  \"{$title}\"."
+diff --git a/locale/pt_BR/emails.po b/locale/pt_BR/emails.po
+index 50f8e80f7..b82bc0a8d 100644
+--- a/locale/pt_BR/emails.po
++++ b/locale/pt_BR/emails.po
+@@ -273,7 +273,7 @@ msgstr ""
+ "submissão está incluído na mensagem e esperamos que considere assumir esta "
+ "importante tarefa para nós.<br />\n"
+ "<br />\n"
+-"Acesse o sistema até {$weekLaterDate} para indicar se aceitará ou não "
++"Acesse o sistema até {$responseDueDate} para indicar se aceitará ou não "
+ "realizar a avaliação, bem como acessar a submissão e registrar sua avaliação "
+ "e recomendação.<br />\n"
+ "<br />\n"
+@@ -393,7 +393,7 @@ msgstr ""
+ "submissão está em anexo à mensagem. Sua avaliação e sua recomendação devem "
+ "ser encaminhados a este endereço até {$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Por favor responda a esta mensagem até {$weekLaterDate} se está disponível "
++"Por favor responda a esta mensagem até {$responseDueDate} se está disponível "
+ "ou não para realizar a revisão.<br />\n"
+ "<br />\n"
+ "Agradecemos por considerar nossa solicitação.<br />\n"
+diff --git a/locale/pt_BR/locale.po b/locale/pt_BR/locale.po
+index 3c163db3d..c57334b8c 100644
+--- a/locale/pt_BR/locale.po
++++ b/locale/pt_BR/locale.po
+@@ -1470,7 +1470,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "Um editor precisa ser designado à nova monografia submetida."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Solicitação de edição de texto de \"{$file}\"."
++msgstr "Solicitação de edição de texto de \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Solicitação de revisão dos layouts de \"{$title}\"."
+diff --git a/locale/pt_PT/emails.po b/locale/pt_PT/emails.po
+index 6b44dd5af..6ce07f9c7 100644
+--- a/locale/pt_PT/emails.po
++++ b/locale/pt_PT/emails.po
+@@ -269,7 +269,7 @@ msgstr ""
+ "{$submissionTitle},&quot; que foi submetido a {$contextName}. O resumo da "
+ "submissão encontra-se abaixo na mensagem. <br />\n"
+ "<br />\n"
+-"Entre no sistema com o seu nome de utilizador até {$weekLaterDate} para nos "
++"Entre no sistema com o seu nome de utilizador até {$responseDueDate} para nos "
+ "inidicar se está disponível ou não para realizar a tarefa de revisão, bem "
+ "como poder visualizar a submissão e registar a sua revisão e recomendações. "
+ "<br />\n"
+@@ -390,7 +390,7 @@ msgstr ""
+ "{$reviewDueDate}.<br />\n"
+ "<br />\n"
+ "O prazo de resposta se está ou não disponível para realizar esta revisão é "
+-"{$weekLaterDate}.<br />\n"
++"{$responseDueDate}.<br />\n"
+ "<br />\n"
+ "Agradecemos considerar a nossa solicitação.<br />\n"
+ "<br />\n"
+diff --git a/locale/pt_PT/locale.po b/locale/pt_PT/locale.po
+index a991aa0f8..c7c8f222a 100644
+--- a/locale/pt_PT/locale.po
++++ b/locale/pt_PT/locale.po
+@@ -1467,7 +1467,7 @@ msgstr ""
+ "Uma nova monografia foi submetida e necessita de ser designada a um editor."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Foi-lhe solicitado que realize a edição de texto de \"{$file}\"."
++msgstr "Foi-lhe solicitado que realize a edição de texto de \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Foi-lhe solicitado que reveja o design de \"{$title}\"."
+diff --git a/locale/ru_RU/emails.po b/locale/ru_RU/emails.po
+index cf776f9b7..86c13bab8 100644
+--- a/locale/ru_RU/emails.po
++++ b/locale/ru_RU/emails.po
+@@ -400,7 +400,7 @@ msgstr ""
+ "рекомендацией, должны быть отправлены мне электронной почтой до "
+ "{$reviewDueDate}.<br />\n"
+ "<br />\n"
+-"Пожалуйста, сообщите в ответном письме до {$weekLaterDate} сможете ли Вы "
++"Пожалуйста, сообщите в ответном письме до {$responseDueDate} сможете ли Вы "
+ "взяться за рецензирование.<br />\n"
+ "<br />\n"
+ "Заранее благодарю Вас,<br />\n"
+diff --git a/locale/sl_SI/emails.po b/locale/sl_SI/emails.po
+index 18babcf73..1fd9137ee 100644
+--- a/locale/sl_SI/emails.po
++++ b/locale/sl_SI/emails.po
+@@ -213,7 +213,7 @@ msgstr ""
+ "{$reviewerName}: <br /> <br /> Verjamemo, da bi lahko bili odličen recenzent "
+ "rokopisa &quot;{$submissionTitle},&quot;, ki je bil oddan v {$contextName}. "
+ "Povzetek prispevka je priložen spodaj. Upam, da boste prevzeli to pomembno "
+-"opravilo.<br /> <br /> Prosimo, da se do {$weekLaterDate} prijavite na "
++"opravilo.<br /> <br /> Prosimo, da se do {$responseDueDate} prijavite na "
+ "spletni strani založbe in navedete, ali boste opravljali recenzijo ali ne, "
+ "ter ali boste dostopali do prispevka in ali naj se vaša recenzija in "
+ "priporočila zapišejo. Datum za oddajo recenzije je {$reviewDueDate}.<br /> "
+diff --git a/locale/sl_SI/locale.po b/locale/sl_SI/locale.po
+index 93f3eb842..215e17075 100644
+--- a/locale/sl_SI/locale.po
++++ b/locale/sl_SI/locale.po
+@@ -1434,7 +1434,7 @@ msgstr ""
+ "urednika."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Prosili so vas za pregled korektur za \"{$file}\"."
++msgstr "Prosili so vas za pregled korektur za \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Prosili so vas za pregled postavitev za \"{$title}\"."
+diff --git a/locale/sv_SE/locale.po b/locale/sv_SE/locale.po
+index f59693626..3057da386 100644
+--- a/locale/sv_SE/locale.po
++++ b/locale/sv_SE/locale.po
+@@ -1316,7 +1316,7 @@ msgid "notification.type.editorAssignmentTask"
+ msgstr "En ny bok har skickats in och behöver tilldelas en redaktör."
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "Du har ombetts att granska det redigerade manuset för \"{$file}\"."
++msgstr "Du har ombetts att granska det redigerade manuset för \"{$title}\"."
+ 
+ msgid "notification.type.layouteditorRequest"
+ msgstr "Du har ombetts att granska layouter för \"{$title}\"."
+diff --git a/locale/uk_UA/emails.po b/locale/uk_UA/emails.po
+index df1e3e8e4..0aa6ecc4b 100644
+--- a/locale/uk_UA/emails.po
++++ b/locale/uk_UA/emails.po
+@@ -273,7 +273,7 @@ msgstr ""
+ "анотація цієї праці, і маю надію, Ви розглянете можливість виконання цієї "
+ "важливої роботи для нас.<br />\n"
+ "<br />\n"
+-"Будь ласка, до {$weekLaterDate} зайдіть на сайт видавництва, щоб повідомити, "
++"Будь ласка, до {$responseDueDate} зайдіть на сайт видавництва, щоб повідомити, "
+ "чи візьметеся Ви за цю рецензію, а також для того, щоб отримати доступ до "
+ "подання, записати Вашу рецензію та рекомендацію. <br />\n"
+ "<br />\n"

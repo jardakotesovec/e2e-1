@@ -1,0 +1,595 @@
+diff --git a/locale/bg/author.po b/locale/bg/author.po
+index 4fabec5adc..ff47c8d743 100644
+--- a/locale/bg/author.po
++++ b/locale/bg/author.po
+@@ -15,11 +15,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Нов материал"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Конфликт на интереси: <a target=\"_new\" class=\"action\" href=\""
+-"{$competingInterestGuidelinesUrl}\">Правила за КИ</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Щракнете тук</a>, за да преминете "
+diff --git a/locale/bg/emails.po b/locale/bg/emails.po
+index b56fa2076e..73dc10fbb1 100644
+--- a/locale/bg/emails.po
++++ b/locale/bg/emails.po
+@@ -67,7 +67,7 @@ msgstr ""
+ "<br />\n"
+ "Ако имате въпроси, моля свържете се с мен.<br />\n"
+ "<br />\n"
+-"{$signature}"
++"{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.subject"
+ msgstr "Потвърждение за изпращане на материал"
+@@ -132,7 +132,7 @@ msgstr ""
+ "<p>Уважаема/и {$recipientName},</p><p>Благодарим ви, че публикувахте нова "
+ "версия на вашия препринт на {$contextName}. Новата версия вече е <a href=\""
+ "{$submissionPublishedUrl}\">налична</a>.</p><p>Ако имате въпроси, моля "
+-"свържете се с мен.</p>{$signature}"
++"свържете се с мен.</p>{$contextSignature}"
+ 
+ msgid "emails.passwordResetConfirm.body"
+ msgstr ""
+diff --git a/locale/cs/author.po b/locale/cs/author.po
+index 1a26e02446..664ca21a66 100644
+--- a/locale/cs/author.po
++++ b/locale/cs/author.po
+@@ -14,11 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nový příspěvek"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Konflikt zájmů <a target=\"_new\" class=\"action\" href=\""
+-"{$competingInterestGuidelinesUrl}\">Zásady pro konflikt zájmů</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "Pro přechod k prvnímu z pěti kroků odesílání příspěvku <a href=\"{$submitUrl}"
+diff --git a/locale/cs/emails.po b/locale/cs/emails.po
+index 5a1f0ebd7f..5be9fe30a6 100644
+--- a/locale/cs/emails.po
++++ b/locale/cs/emails.po
+@@ -64,7 +64,7 @@ msgstr ""
+ "<p>Vážený/á{$recipientName},</p><p>Děkujeme vám za zveřejnění nové verze "
+ "vašeho preprintu na {$contextName}. Nová verze je nyní <a href=\""
+ "{$submissionPublishedUrl}\">k dispozici</a>.</p><p>Pokud máte jakékoli "
+-"dotazy, kontaktujte mě, prosím.</p>{$signature}"
++"dotazy, kontaktujte mě, prosím.</p>{$contextSignature}"
+ 
+ msgid "emails.userRegister.body"
+ msgstr ""
+@@ -141,7 +141,7 @@ msgstr ""
+ "<br />\n"
+ "V případě jakýchkoli dotazů mě, prosím, kontaktujte.<br />\n"
+ "<br />\n"
+-"{$signature}"
++"{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.subject"
+ msgstr "Poděkování za příspěvek"
+diff --git a/locale/de/author.po b/locale/de/author.po
+index 3ab4c27a4c..118e5da752 100644
+--- a/locale/de/author.po
++++ b/locale/de/author.po
+@@ -17,11 +17,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Neue Einreichung"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Konkurrierende Interessen <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">CI Policy</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Klicken Sie hier</a>, um zum "
+diff --git a/locale/de/emails.po b/locale/de/emails.po
+index b8f179a014..94f2f5b068 100644
+--- a/locale/de/emails.po
++++ b/locale/de/emails.po
+@@ -108,7 +108,7 @@ msgstr ""
+ "<br />\n"
+ "Wenn Sie Fragen haben, kontaktieren Sie mich bitte.<br />\n"
+ "<br />\n"
+-"{$signature}"
++"{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.subject"
+ msgstr "Einreichungsbestätigung"
+diff --git a/locale/en/author.po b/locale/en/author.po
+index 537e7faeef..bae3ebfe48 100644
+--- a/locale/en/author.po
++++ b/locale/en/author.po
+@@ -18,9 +18,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "New Submission"
+ 
+-msgid "author.competingInterests"
+-msgstr "Competing interests <a target=\"_new\" class=\"action\" href=\"{$competingInterestGuidelinesUrl}\">CI Policy</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr "<a href=\"{$submitUrl}\" class=\"action\">Click here</a> to go to step one of the five-step submission process."
+ 
+diff --git a/locale/en/emails.po b/locale/en/emails.po
+index 9b92e4ec0c..e6184f6446 100644
+--- a/locale/en/emails.po
++++ b/locale/en/emails.po
+@@ -103,7 +103,7 @@ msgstr ""
+ "<br />\n"
+ "If you have any questions, please contact me.<br />\n"
+ "<br />\n"
+-"{$signature}"
++"{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.subject"
+ msgstr "Submission Acknowledgement"
+@@ -244,4 +244,4 @@ msgstr ""
+ "<p>Dear {$recipientName},</p><p>Thank you for posting a new version of your "
+ "preprint to {$contextName}. The new version is now <a href="
+ "\"{$submissionPublishedUrl}\">available</a>.</p><p>If you have any "
+-"questions, please contact me.</p>{$signature}"
++"questions, please contact me.</p>{$contextSignature}"
+diff --git a/locale/es/author.po b/locale/es/author.po
+index 0eaaa319e2..b225ad1d93 100644
+--- a/locale/es/author.po
++++ b/locale/es/author.po
+@@ -14,11 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nuevo envío"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Conflicto de intereses <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\"> Política de CI</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\"> Haga clic aquí</a> para ir al "
+diff --git a/locale/fi/author.po b/locale/fi/author.po
+index b1e5db97c9..e359c8635f 100644
+--- a/locale/fi/author.po
++++ b/locale/fi/author.po
+@@ -15,11 +15,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Uusi käsikirjoitus"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Sidonnaisuudet <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">Sidonnaisuuksien ilmoittaminen</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Klikkaa tästä</a> päästäksesi "
+diff --git a/locale/fr_CA/author.po b/locale/fr_CA/author.po
+index 01f3fda405..582f7570ad 100644
+--- a/locale/fr_CA/author.po
++++ b/locale/fr_CA/author.po
+@@ -15,11 +15,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nouvelle soumission"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Intérêts conflictuels <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">Politique de CI</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Cliquer ici</a> pour vous rendre à "
+diff --git a/locale/mk/author.po b/locale/mk/author.po
+index 195470d816..be6bf51a11 100644
+--- a/locale/mk/author.po
++++ b/locale/mk/author.po
+@@ -15,11 +15,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Нов поднесок"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Интереси во конкуренција <a target=\"_new\" class=\"action\" href=\""
+-"{$competingInterestGuidelinesUrl}\">CI Policy</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\"> Кликнете овде </a> за да отидете "
+diff --git a/locale/mk/emails.po b/locale/mk/emails.po
+index 1a89d5f371..b636f7f6cb 100644
+--- a/locale/mk/emails.po
++++ b/locale/mk/emails.po
+@@ -108,7 +108,7 @@ msgstr ""
+ "<br />\n"
+ "Доколку имате било какви прашања, Ве молам да ме контактирате.<br />\n"
+ "<br />\n"
+-"{$signature}"
++"{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.subject"
+ msgstr "Потврда за поднесување"
+@@ -231,7 +231,7 @@ msgstr ""
+ "<p>Драг {$recipientName},</p><p>Ви благодариме за објавувањето на нова "
+ "верзија на Вашиот препринт во {$contextName}.Новата верзија сега е<a href=\""
+ "{$submissionPublishedUrl}\">достапна</a>.</p><p>Ако имате било какви "
+-"прашања, Ве молиме контактирајте не.</p>{$signature}"
++"прашања, Ве молиме контактирајте не.</p>{$contextSignature}"
+ 
+ msgid "emails.editorDecisionRevertInitialDecline.body"
+ msgstr ""
+diff --git a/locale/pt_BR/author.po b/locale/pt_BR/author.po
+index ebe4da8e63..8d2356f7bd 100644
+--- a/locale/pt_BR/author.po
++++ b/locale/pt_BR/author.po
+@@ -15,11 +15,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nova Submissão"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Interesses concorrentes<a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">Política de IC</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Clique aqui</a>para ir para a "
+diff --git a/locale/pt_BR/emails.po b/locale/pt_BR/emails.po
+index 60db5559a0..19a7839666 100644
+--- a/locale/pt_BR/emails.po
++++ b/locale/pt_BR/emails.po
+@@ -107,7 +107,7 @@ msgstr ""
+ "<br />\n"
+ "Se você tiver alguma dúvida, entre em contato comigo. <br />\n"
+ "<br />\n"
+-"{$signature}"
++"{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.subject"
+ msgstr "Agradecimento pela Submissão"
+@@ -228,7 +228,7 @@ msgstr ""
+ "<p>Prezado(a) {$recipientName},</p><p>Obrigado por postar uma nova versão de "
+ "seu preprint em {$contextName}. A nova versão agora está <a href="
+ "\"{$submissionPublishedUrl}\">disponível</a>.</p><p>Se você tiver alguma "
+-"dúvida, entre em contato comigo.</p>{$signature}"
++"dúvida, entre em contato comigo.</p>{$contextSignature}"
+ 
+ msgid "emails.submissionAckCanPost.body"
+ msgstr ""
+diff --git a/plugins/importexport/native/locale/ar/locale.po b/plugins/importexport/native/locale/ar/locale.po
+index 871352f58e..9dde228518 100644
+--- a/plugins/importexport/native/locale/ar/locale.po
++++ b/plugins/importexport/native/locale/ar/locale.po
+@@ -65,4 +65,5 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "قسم غير معروف: {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "المستخدم المحدد: \"{$userName}\"غير موجود."
++msgstr ""
++"لا بد من إعطاء اسم المستخدم باستعمال العامل --user_name أو -u بشكله المختصر."
+diff --git a/plugins/importexport/native/locale/ca/locale.po b/plugins/importexport/native/locale/ca/locale.po
+index 42b9d5b4e3..650162cfdf 100644
+--- a/plugins/importexport/native/locale/ca/locale.po
++++ b/plugins/importexport/native/locale/ca/locale.po
+@@ -73,4 +73,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Secció desconeguda {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "L'usuari/ària especificat (\"{$userName}\") no existeix."
++msgstr ""
++"S'ha de proporcionar un usuari/ària mitjançant el paràmetre d'ordre --"
++"user_name o -u."
+diff --git a/plugins/importexport/native/locale/ckb/locale.po b/plugins/importexport/native/locale/ckb/locale.po
+index 98c29ccfa8..afaa06c093 100644
+--- a/plugins/importexport/native/locale/ckb/locale.po
++++ b/plugins/importexport/native/locale/ckb/locale.po
+@@ -74,7 +74,7 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "بەشێکی نەناسراو {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "بەکارهێنەری دیاریکراو: \"{$userName}\"بەردەست نییە."
++msgstr "بەکارهێنەری دیاریکراو بەردەست نییە."
+ 
+ #~ msgid "plugins.importexport.native.import.error.sectionAbbrevMatch"
+ #~ msgstr ""
+diff --git a/plugins/importexport/native/locale/cs/locale.po b/plugins/importexport/native/locale/cs/locale.po
+index 2f6b068cc7..34869d07dd 100644
+--- a/plugins/importexport/native/locale/cs/locale.po
++++ b/plugins/importexport/native/locale/cs/locale.po
+@@ -76,4 +76,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Neznámá sekce {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Zadaný úživatel \"{$userName}\" neexistuje."
++msgstr "Uživatel musí být zadán pomocí parametru --user_name nebo -u."
+diff --git a/plugins/importexport/native/locale/da/locale.po b/plugins/importexport/native/locale/da/locale.po
+index 0c35f273c9..ed2d74be55 100644
+--- a/plugins/importexport/native/locale/da/locale.po
++++ b/plugins/importexport/native/locale/da/locale.po
+@@ -79,4 +79,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Ukendt sektion {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Den angivne bruger, \"{$userName}\", eksisterer ikke."
++msgstr ""
++"Der skal angives en bruger ved at benytte --user_name eller -u kommando-"
++"parametrene."
+diff --git a/plugins/importexport/native/locale/de/locale.po b/plugins/importexport/native/locale/de/locale.po
+index a61925aad9..77cdc6a248 100644
+--- a/plugins/importexport/native/locale/de/locale.po
++++ b/plugins/importexport/native/locale/de/locale.po
+@@ -76,6 +76,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Unbekannte Rubrik {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr ""
+-"Der angegebene Nutzer/die angegebene Nutzerin, \"{$userName}\", existiert "
+-"nicht."
++msgstr "Der angegebene Nutzer/die angegebene Nutzerin existiert nicht."
+diff --git a/plugins/importexport/native/locale/en/locale.po b/plugins/importexport/native/locale/en/locale.po
+index 853d19ea5c..78396030fe 100644
+--- a/plugins/importexport/native/locale/en/locale.po
++++ b/plugins/importexport/native/locale/en/locale.po
+@@ -55,4 +55,5 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Unknown section {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "The specified user, \"{$userName}\", does not exist."
++msgstr ""
++"A user must be provided by using the --user_name or -u command parameter."
+diff --git a/plugins/importexport/native/locale/es/locale.po b/plugins/importexport/native/locale/es/locale.po
+index 60a6e6ae71..fe96f80f36 100644
+--- a/plugins/importexport/native/locale/es/locale.po
++++ b/plugins/importexport/native/locale/es/locale.po
+@@ -78,7 +78,9 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Sección desconocida {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "El usuario/a especificado (\"{$userName}\") no existe."
++msgstr ""
++"Se debe proporcionar un usuario/a a través del parámetro de comando --"
++"user_name o -u."
+ 
+ #~ msgid "plugins.importexport.native.export"
+ #~ msgstr "Exportar"
+diff --git a/plugins/importexport/native/locale/fa/locale.po b/plugins/importexport/native/locale/fa/locale.po
+index e05d39c97b..a4f426d42a 100644
+--- a/plugins/importexport/native/locale/fa/locale.po
++++ b/plugins/importexport/native/locale/fa/locale.po
+@@ -62,4 +62,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "بخش ناشناس {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "کاربر ذکر شده \"{$userName}\" وجود ندارد."
++msgstr "کاربر ذکر شده وجود ندارد."
+diff --git a/plugins/importexport/native/locale/fi/locale.po b/plugins/importexport/native/locale/fi/locale.po
+index 6587f406dc..94c069f702 100644
+--- a/plugins/importexport/native/locale/fi/locale.po
++++ b/plugins/importexport/native/locale/fi/locale.po
+@@ -78,4 +78,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Tuntematon osasto  {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Annettua käyttäjää \"{$userName}\" ei ole olemassa."
++msgstr "Käyttäjä on annettava käyttämällä valintaa --user_name- tai -u."
+diff --git a/plugins/importexport/native/locale/fr_CA/locale.po b/plugins/importexport/native/locale/fr_CA/locale.po
+index 4adc8b3adc..fe19971ec9 100644
+--- a/plugins/importexport/native/locale/fr_CA/locale.po
++++ b/plugins/importexport/native/locale/fr_CA/locale.po
+@@ -83,7 +83,7 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Section {$param} inconnue"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "L'utilisateur-trice spécifié-e, « {$userName} », n'existe pas."
++msgstr "L'utilisateur-trice spécifié-e n'existe pas."
+ 
+ #~ msgid "plugins.importexport.native.import.error.sectionAbbrevMismatch"
+ #~ msgstr ""
+diff --git a/plugins/importexport/native/locale/fr_FR/locale.po b/plugins/importexport/native/locale/fr_FR/locale.po
+index 526b478fc1..2c36db17c3 100644
+--- a/plugins/importexport/native/locale/fr_FR/locale.po
++++ b/plugins/importexport/native/locale/fr_FR/locale.po
+@@ -76,4 +76,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Section {$param} inconnue"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "L'utilisatrice ou utilisateur spécifié, « {$userName} », n'existe pas."
++msgstr ""
++"Un utilisateur doit être fourni en utilisant le paramètre de commande --user "
++"ou -u."
+diff --git a/plugins/importexport/native/locale/hu/locale.po b/plugins/importexport/native/locale/hu/locale.po
+index fefbbd21c8..29cc529c10 100644
+--- a/plugins/importexport/native/locale/hu/locale.po
++++ b/plugins/importexport/native/locale/hu/locale.po
+@@ -75,4 +75,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Ismeretlen rovat {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "A kiválaszott felhasználó \"{$userName}\", nem létezik."
++msgstr "A kiválaszott felhasználó nem létezik."
+diff --git a/plugins/importexport/native/locale/id/locale.po b/plugins/importexport/native/locale/id/locale.po
+index 6889c6a33a..3491bee44f 100644
+--- a/plugins/importexport/native/locale/id/locale.po
++++ b/plugins/importexport/native/locale/id/locale.po
+@@ -72,4 +72,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Bagian Tak Diketahui {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Pengguna yang dimaksud,  \"{$userName}\", tidak ada."
++msgstr "Pengguna yang dimaksud tidak ada."
+diff --git a/plugins/importexport/native/locale/it/locale.po b/plugins/importexport/native/locale/it/locale.po
+index a0ebc7261e..343172f76e 100644
+--- a/plugins/importexport/native/locale/it/locale.po
++++ b/plugins/importexport/native/locale/it/locale.po
+@@ -76,4 +76,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Sezione non conosciuta  {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "L'utente specificato, \"{$userName}\", non esiste."
++msgstr ""
++"È necessario fornire un utente utilizzando il parametro di comando --"
++"user_name o -u."
+diff --git a/plugins/importexport/native/locale/nb/locale.po b/plugins/importexport/native/locale/nb/locale.po
+index 4197f06568..91e05c861c 100644
+--- a/plugins/importexport/native/locale/nb/locale.po
++++ b/plugins/importexport/native/locale/nb/locale.po
+@@ -76,4 +76,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Ukjent seksjon {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Brukeren du spesifiserte, «{$userName}», finnes ikke."
++msgstr "Brukeren du spesifiserte finnes ikke."
+diff --git a/plugins/importexport/native/locale/nl/locale.po b/plugins/importexport/native/locale/nl/locale.po
+index 66c5a4dfaa..35eb125815 100644
+--- a/plugins/importexport/native/locale/nl/locale.po
++++ b/plugins/importexport/native/locale/nl/locale.po
+@@ -76,4 +76,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Onbekende sectie {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "De opgegeven gebruiker \"{$userName} bestaat niet."
++msgstr ""
++"Er moet een gebruiker aangegeven worden door gebruik van de --user_name "
++"parameter of het -u command."
+diff --git a/plugins/importexport/native/locale/pl/locale.po b/plugins/importexport/native/locale/pl/locale.po
+index 3d87d5ad7f..728e5a4394 100644
+--- a/plugins/importexport/native/locale/pl/locale.po
++++ b/plugins/importexport/native/locale/pl/locale.po
+@@ -77,4 +77,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Nieznany dział {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Określony użytkownik nie istnieje: \"{$userName}\"."
++msgstr ""
++"Należy wprowadzić użytkownika, używając parametru polecenia --username lub "
++"-u."
+diff --git a/plugins/importexport/native/locale/pt_BR/locale.po b/plugins/importexport/native/locale/pt_BR/locale.po
+index 64286b6be5..e4bdb9ce00 100644
+--- a/plugins/importexport/native/locale/pt_BR/locale.po
++++ b/plugins/importexport/native/locale/pt_BR/locale.po
+@@ -76,7 +76,9 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Seção desconhecida {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "O usuário informado, \"{$userName}\", não existe."
++msgstr ""
++"Um usuário deve ser fornecido usando o parâmetro de comando --user_name ou "
++"-u."
+ 
+ #~ msgid "plugins.importexport.native.export"
+ #~ msgstr "Exportar"
+diff --git a/plugins/importexport/native/locale/pt_PT/locale.po b/plugins/importexport/native/locale/pt_PT/locale.po
+index d0e9fe5bcf..5cace2f461 100644
+--- a/plugins/importexport/native/locale/pt_PT/locale.po
++++ b/plugins/importexport/native/locale/pt_PT/locale.po
+@@ -79,4 +79,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Secção desconhecida {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "O utilizador especificado, \"{$userName}\", não existe."
++msgstr ""
++"Um utilizador deve ser fornecido usando o parâmetro de comando --user_name "
++"ou -u."
+diff --git a/plugins/importexport/native/locale/ro/locale.po b/plugins/importexport/native/locale/ro/locale.po
+index 022e9d58d7..d3e18527e8 100644
+--- a/plugins/importexport/native/locale/ro/locale.po
++++ b/plugins/importexport/native/locale/ro/locale.po
+@@ -78,4 +78,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Secțiune necunoscută {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Utilizatorul specificat, \"{$userName}\", nu există."
++msgstr "Utilizatorul specificat nu există."
+diff --git a/plugins/importexport/native/locale/ru/locale.po b/plugins/importexport/native/locale/ru/locale.po
+index 2e583a2d0e..0e8993401e 100644
+--- a/plugins/importexport/native/locale/ru/locale.po
++++ b/plugins/importexport/native/locale/ru/locale.po
+@@ -75,4 +75,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Неизвестный раздел {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Указанный пользователь, «{$userName}», не существует."
++msgstr "Пользователь должен быть указан с помощью параметра --user_name или -u."
+diff --git a/plugins/importexport/native/locale/sk/locale.po b/plugins/importexport/native/locale/sk/locale.po
+index ef25d374be..40b9b892a0 100644
+--- a/plugins/importexport/native/locale/sk/locale.po
++++ b/plugins/importexport/native/locale/sk/locale.po
+@@ -72,4 +72,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Neznáma sekcia {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Zadaný používateľ \"{$userName}\" neexistuje."
++msgstr "Zadaný používateľ neexistuje."
+diff --git a/plugins/importexport/native/locale/sl/locale.po b/plugins/importexport/native/locale/sl/locale.po
+index a37ca29dce..e0d5efb314 100644
+--- a/plugins/importexport/native/locale/sl/locale.po
++++ b/plugins/importexport/native/locale/sl/locale.po
+@@ -73,4 +73,5 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Neznana rubrika {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Podani uporabnik, \"{$userName}\", ne obstaja."
++msgstr ""
++"Uporabnik mora biti določen z uporabo --user_name or -u ukaznega parametra."
+diff --git a/plugins/importexport/native/locale/sr@latin/locale.po b/plugins/importexport/native/locale/sr@latin/locale.po
+index cf18db8d35..bf116b4b3b 100644
+--- a/plugins/importexport/native/locale/sr@latin/locale.po
++++ b/plugins/importexport/native/locale/sr@latin/locale.po
+@@ -73,7 +73,7 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr ""
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Navedeni korisnik, \"{$userName}\", ne postoji."
++msgstr "Navedeni korisnik ne postoji."
+ 
+ #~ msgid "plugins.importexport.native.cliError"
+ #~ msgstr "GREŠKA:"
+diff --git a/plugins/importexport/native/locale/sv/locale.po b/plugins/importexport/native/locale/sv/locale.po
+index d232e2b5fa..062e49ebff 100644
+--- a/plugins/importexport/native/locale/sv/locale.po
++++ b/plugins/importexport/native/locale/sv/locale.po
+@@ -73,4 +73,5 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Okänd sektion: {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Användaren \"{$userName}\" existerar inte."
++msgstr ""
++"En användare måste anges med hjälp av parametrerna --user_name eller -u."
+diff --git a/plugins/importexport/native/locale/tr/locale.po b/plugins/importexport/native/locale/tr/locale.po
+index c39effa132..67110b052e 100644
+--- a/plugins/importexport/native/locale/tr/locale.po
++++ b/plugins/importexport/native/locale/tr/locale.po
+@@ -73,4 +73,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Bilinmeyen bölüm {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Belirtilen kullanıcı \"{$userName}\" mevcut değil."
++msgstr ""
++"Bir kullanıcı --user_name veya -u komut parametresi kullanılarak "
++"sağlanmalıdır."
+diff --git a/plugins/importexport/native/locale/uk/locale.po b/plugins/importexport/native/locale/uk/locale.po
+index faf368d576..6f654df75a 100644
+--- a/plugins/importexport/native/locale/uk/locale.po
++++ b/plugins/importexport/native/locale/uk/locale.po
+@@ -74,4 +74,6 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Невідомий розділ {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Вказаний користувач, \"{$userName}\", не існує."
++msgstr ""
++"Користувач повинен бути вказаний за допомогою параметра команди --user_name "
++"або -u."
+diff --git a/plugins/importexport/native/locale/vi/locale.po b/plugins/importexport/native/locale/vi/locale.po
+index 767c21e003..53e01df860 100644
+--- a/plugins/importexport/native/locale/vi/locale.po
++++ b/plugins/importexport/native/locale/vi/locale.po
+@@ -72,4 +72,4 @@ msgid "plugins.importexport.native.error.unknownSection"
+ msgstr "Chuyên mục không xác định {$param}"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "Người dùng được chỉ định, \"{$userName}\", không tồn tại."
++msgstr "Người dùng được chỉ định không tồn tại."

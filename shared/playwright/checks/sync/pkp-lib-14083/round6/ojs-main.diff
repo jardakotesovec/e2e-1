@@ -1,0 +1,777 @@
+diff --git a/locale/an/locale.po b/locale/an/locale.po
+index 42fdd6721f..c15d5fbaa0 100644
+--- a/locale/an/locale.po
++++ b/locale/an/locale.po
+@@ -2185,7 +2185,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "La calendata limite pa la tongada de revisión {$round} d'o ninvio "
+-"{$submissionId} de {$reviewerName} s'ha establiu pa {$dueDate}."
++"{$submissionId} de {$reviewerName} s'ha establiu pa {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ar/locale.po b/locale/ar/locale.po
+index d88b9f7a5c..9dc4c4336a 100644
+--- a/locale/ar/locale.po
++++ b/locale/ar/locale.po
+@@ -2086,7 +2086,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "تأريخ استيجاب التحكيم للجولة {$round} من تحكيم المؤلَّف {$submissionId} من قبل "
+-"{$reviewerName}تم ضبطها إلى {$dueDate}."
++"{$reviewerName}تم ضبطها إلى {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/az/locale.po b/locale/az/locale.po
+index d88b1a5181..1df12139d0 100644
+--- a/locale/az/locale.po
++++ b/locale/az/locale.po
+@@ -2387,7 +2387,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} adlı rəyçiyə {$submissionId} nömrəli məqalənin {$round}. "
+-"Turdakı dəyərləndirməsi üçün son tarix {$dueDate} olaraq müəyyənləşdirildi."
++"Turdakı dəyərləndirməsi üçün son tarix {$reviewDueDate} olaraq müəyyənləşdirildi."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/bg/locale.po b/locale/bg/locale.po
+index f95b9552e7..2bbaf77e84 100644
+--- a/locale/bg/locale.po
++++ b/locale/bg/locale.po
+@@ -2194,7 +2194,7 @@ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Крайният срок за етап {$round} за резензия на изпратени материали с "
+ "идентификатор {$submissionId} от рецензент {$reviewerName} е зададен до "
+-"{$dueDate}."
++"{$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/bs_Latn/locale.po b/locale/bs_Latn/locale.po
+index 434614e865..d8ceb935f8 100644
+--- a/locale/bs_Latn/locale.po
++++ b/locale/bs_Latn/locale.po
+@@ -2186,7 +2186,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Krajnji rok za {$round}. krug recenzije za prilog {$submissionId} za "
+-"recenzenta {$reviewerName} je izmijenjen na {$dueDate}."
++"recenzenta {$reviewerName} je izmijenjen na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ca/locale.po b/locale/ca/locale.po
+index d70e470418..aa07e260f4 100644
+--- a/locale/ca/locale.po
++++ b/locale/ca/locale.po
+@@ -2155,7 +2155,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "S’ha definit la data de venciment per a la ronda {$round} de revisió de la "
+-"tramesa {$submissionId} feta per {$reviewerName}: {$dueDate}."
++"tramesa {$submissionId} feta per {$reviewerName}: {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ckb/locale.po b/locale/ckb/locale.po
+index 1bbd6afad7..7d3ddb40c0 100644
+--- a/locale/ckb/locale.po
++++ b/locale/ckb/locale.po
+@@ -2120,7 +2120,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "دوا وادە بۆ خولی {$round} هەڵسەنگاندنی {$submissionId} لە لایەن "
+-"{$reviewerName}ئەمەیە: {$dueDate}."
++"{$reviewerName}ئەمەیە: {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/cnr/locale.po b/locale/cnr/locale.po
+index e8dfce7ef8..ff5e49b421 100644
+--- a/locale/cnr/locale.po
++++ b/locale/cnr/locale.po
+@@ -1994,7 +1994,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Krajnji rok za {$round}. krug recenzije za prilog {$submissionId} za "
+-"recenzenta {$reviewerName} je izmijenjen na {$dueDate}."
++"recenzenta {$reviewerName} je izmijenjen na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/cs/locale.po b/locale/cs/locale.po
+index f75dcaa9b4..8770d5a2fd 100644
+--- a/locale/cs/locale.po
++++ b/locale/cs/locale.po
+@@ -2140,7 +2140,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Termín splnění recenzního kola {$round} příspěvku {$submissionId} recenzenta "
+-"{$reviewerName} byl nastaven na {$dueDate}."
++"{$reviewerName} byl nastaven na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/da/locale.po b/locale/da/locale.po
+index ec0c0cef19..207b037094 100644
+--- a/locale/da/locale.po
++++ b/locale/da/locale.po
+@@ -2163,7 +2163,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Forfaldsdatoen for rundebedømmelsen {$round} af manuskriptet {$submissionId} "
+-"af {$reviewerName} er angivet til {$dueDate}."
++"af {$reviewerName} er angivet til {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/de/locale.po b/locale/de/locale.po
+index a6ec35cc4b..97c4a25660 100644
+--- a/locale/de/locale.po
++++ b/locale/de/locale.po
+@@ -2230,7 +2230,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Abgabetermin für Durchgang {$round} der Begutachtung von Beitrag "
+-"{$submissionId} durch {$reviewerName} festgesetzt auf {$dueDate}."
++"{$submissionId} durch {$reviewerName} festgesetzt auf {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/el/locale.po b/locale/el/locale.po
+index 653a987271..5cee9af288 100644
+--- a/locale/el/locale.po
++++ b/locale/el/locale.po
+@@ -2233,7 +2233,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Ως ημερομηνία λήξης για τον γύρο αξιολόγησης {$round} της υποβολής "
+-"{$submissionId} από τον/την {$reviewerName} έχει οριστεί η {$dueDate}."
++"{$submissionId} από τον/την {$reviewerName} έχει οριστεί η {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/en/locale.po b/locale/en/locale.po
+index 4ae330fa57..e11929a1fc 100644
+--- a/locale/en/locale.po
++++ b/locale/en/locale.po
+@@ -1992,7 +1992,7 @@ msgid "log.review.reviewerRated"
+ msgstr "{$reviewerName} has been rated for the round {$round} review of submission {$submissionId}."
+ 
+ msgid "log.review.reviewDueDateSet"
+-msgstr "The due date for the round {$round} review of submission {$submissionId} by {$reviewerName} has been set to {$dueDate}."
++msgstr "The due date for the round {$round} review of submission {$submissionId} by {$reviewerName} has been set to {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr "The recommendation for the round {$round} review of submission {$submissionId} by {$reviewerName} has been set."
+diff --git a/locale/es/locale.po b/locale/es/locale.po
+index 5ea9ec7457..34234c16ab 100644
+--- a/locale/es/locale.po
++++ b/locale/es/locale.po
+@@ -2189,7 +2189,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "La fecha límite para la ronda de revisión {$round} del envío {$submissionId} "
+-"de {$reviewerName} se estableció para {$dueDate}."
++"de {$reviewerName} se estableció para {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/et/locale.po b/locale/et/locale.po
+index c9f6aaa37d..b3c4475532 100644
+--- a/locale/et/locale.po
++++ b/locale/et/locale.po
+@@ -2136,7 +2136,7 @@ msgstr "Osta uus tellimus"
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Kaastöö ringi {$round} retsensioon {$submissionId} {$reviewerName} poolt on "
+-"määratud {$dueDate}."
++"määratud {$reviewDueDate}."
+ 
+ msgid "grid.catalogEntry.approvedRepresentation.removeMessage"
+ msgstr "<p>Eemalda selle lõppfaili heakskiit.</p>"
+diff --git a/locale/eu/locale.po b/locale/eu/locale.po
+index fa6c04f116..9b0d67b09b 100644
+--- a/locale/eu/locale.po
++++ b/locale/eu/locale.po
+@@ -2180,7 +2180,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} ebaluatzailearen {$submissionId} bidalketaren {$round}. "
+-"ebaluazio-itzuliaren mugaeguna {$dueDate} izango da."
++"ebaluazio-itzuliaren mugaeguna {$reviewDueDate} izango da."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/fa/locale.po b/locale/fa/locale.po
+index ceb92158b5..c3d630a750 100644
+--- a/locale/fa/locale.po
++++ b/locale/fa/locale.po
+@@ -2074,7 +2074,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "مهلت داوری دور  {$round} مقاله  {$submissionId} توسط {$reviewerName} به  "
+-"{$dueDate} تغییر یافت."
++"{$reviewDueDate} تغییر یافت."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/fi/locale.po b/locale/fi/locale.po
+index 2f8cee19ae..106c901ce5 100644
+--- a/locale/fi/locale.po
++++ b/locale/fi/locale.po
+@@ -2164,7 +2164,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Kierroksen {$round} määräpäivä {$reviewerName}:n arvioinnille "
+-"käsikirjoituksesta {$submissionId} on {$dueDate}."
++"käsikirjoituksesta {$submissionId} on {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/fr/locale.po b/locale/fr/locale.po
+index 9264dbe4d3..2a7eb778ec 100644
+--- a/locale/fr/locale.po
++++ b/locale/fr/locale.po
+@@ -2207,7 +2207,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "La date d'échéance pour le cycle {$round} d'évaluation de la soumission "
+-"{$submissionId} par {$reviewerName} a été établie à {$dueDate}."
++"{$submissionId} par {$reviewerName} a été établie à {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/fr_CA/locale.po b/locale/fr_CA/locale.po
+index feb0219d69..ff6cbcbf64 100644
+--- a/locale/fr_CA/locale.po
++++ b/locale/fr_CA/locale.po
+@@ -2221,7 +2221,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "La date d'échéance pour le cycle {$round} d'évaluation de la soumission "
+-"{$submissionId} par {$reviewerName} a été établie au {$dueDate}."
++"{$submissionId} par {$reviewerName} a été établie au {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/gd/locale.po b/locale/gd/locale.po
+index c4182b647c..484cee7675 100644
+--- a/locale/gd/locale.po
++++ b/locale/gd/locale.po
+@@ -2266,7 +2266,7 @@ msgstr ""
+ 
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+-"Chaidh {$dueDate} a shuidheachadh le {$reviewerName} mar cheann-là "
++"Chaidh {$reviewDueDate} a shuidheachadh le {$reviewerName} mar cheann-là "
+ "lìbhrigidh airson lèirmheas cuairt {$round} dhen tagradh {$submissionId}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+diff --git a/locale/gl/locale.po b/locale/gl/locale.po
+index 709756f222..08ed505051 100644
+--- a/locale/gl/locale.po
++++ b/locale/gl/locale.po
+@@ -2135,7 +2135,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Determinouse a data de vencemento para a rolda {$round} de revisión do envío "
+-"{$submissionId} asignada a {$reviewerName}: {$dueDate}."
++"{$submissionId} asignada a {$reviewerName}: {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/he/locale.po b/locale/he/locale.po
+index f2d0f5b2d0..229ce334d7 100644
+--- a/locale/he/locale.po
++++ b/locale/he/locale.po
+@@ -1916,7 +1916,7 @@ msgstr "{$reviewerName} דורג עבור סקירת {$round} של הגשה {$su
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "תאריך היעד לסבב הסקירה {$round} של הגשת {$submissionId} על ידי "
+-"{$reviewerName} נקבע ל-{$dueDate}."
++"{$reviewerName} נקבע ל-{$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/hi/locale.po b/locale/hi/locale.po
+index e17086f303..f441ebfec3 100644
+--- a/locale/hi/locale.po
++++ b/locale/hi/locale.po
+@@ -2309,7 +2309,7 @@ msgstr ""
+ 
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+-"{$round} सबमिशन {$submissionId} की समीक्षा {$reviewerName} द्वारा {$dueDate} के "
++"{$round} सबमिशन {$submissionId} की समीक्षा {$reviewerName} द्वारा {$reviewDueDate} के "
+ "लिए नियत तिथि निर्धारित की गई है।"
+ 
+ msgid "log.review.reviewRecommendationSet"
+diff --git a/locale/hr/locale.po b/locale/hr/locale.po
+index 8fb4a50242..94c1eaaa8d 100644
+--- a/locale/hr/locale.po
++++ b/locale/hr/locale.po
+@@ -2157,7 +2157,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Krajnji rok za {$round}. krug recenzije za prilog {$submissionId} za "
+-"recenzenta {$reviewerName} je izmijenjen na {$dueDate}."
++"recenzenta {$reviewerName} je izmijenjen na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/hu/locale.po b/locale/hu/locale.po
+index 02be2416ec..c922ab2342 100644
+--- a/locale/hu/locale.po
++++ b/locale/hu/locale.po
+@@ -2168,7 +2168,7 @@ msgstr ""
+ 
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+-"{$reviewerName} beállította a {$dueDate} dátumot induló dátumnak a "
++"{$reviewerName} beállította a {$reviewDueDate} dátumot induló dátumnak a "
+ "{$submissionId} beadvány {$round} fordulós lektorálásához."
+ 
+ msgid "log.review.reviewRecommendationSet"
+diff --git a/locale/hy/locale.po b/locale/hy/locale.po
+index ef0fab1189..4749cab005 100644
+--- a/locale/hy/locale.po
++++ b/locale/hy/locale.po
+@@ -2167,7 +2167,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} -ի {$submissionId} ներկայացման {$round} փուլի գրախոսման "
+-"վերջնաժամկետը սահմանվել է {$dueDate}:"
++"վերջնաժամկետը սահմանվել է {$reviewDueDate}:"
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/id/locale.po b/locale/id/locale.po
+index 26b0769b28..73a12b729e 100644
+--- a/locale/id/locale.po
++++ b/locale/id/locale.po
+@@ -2121,7 +2121,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Tenggat waktu untuk ronde {$round} review naskah {$submissionId} oleh "
+-"{$reviewerName} adalah tanggal {$dueDate}."
++"{$reviewerName} adalah tanggal {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/is/locale.po b/locale/is/locale.po
+index 801405fdc7..99dc0811f9 100644
+--- a/locale/is/locale.po
++++ b/locale/is/locale.po
+@@ -2137,7 +2137,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Skiladagur fyrir ritrýniumferð {$round} fyrir {$submissionId} framkvæmd af "
+-"{$reviewerName} er {$dueDate}."
++"{$reviewerName} er {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/it/locale.po b/locale/it/locale.po
+index 7085d5bf41..03e031d7a1 100644
+--- a/locale/it/locale.po
++++ b/locale/it/locale.po
+@@ -2205,7 +2205,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "La data di scadenza per il ciclo di revisione {$round} della proposta "
+-"{$submissionId} assegnata a {$reviewerName} è il {$dueDate}."
++"{$submissionId} assegnata a {$reviewerName} è il {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ja/locale.po b/locale/ja/locale.po
+index 3dc0ed1ff1..44fd4dac76 100644
+--- a/locale/ja/locale.po
++++ b/locale/ja/locale.po
+@@ -2109,7 +2109,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "投稿物 {$submissionId} の{$reviewerName}による{$round}回目の査読の期限日が"
+-"{$dueDate}に設定された。"
++"{$reviewDueDate}に設定された。"
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ka/locale.po b/locale/ka/locale.po
+index e9c3a0c9cb..99c077dcb9 100644
+--- a/locale/ka/locale.po
++++ b/locale/ka/locale.po
+@@ -2154,7 +2154,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "რეცენზიის შესრულების ვადა {$round} რაუნდის ფარგლებში მასალის {$submissionId} "
+-"რეცენზირებისათვის რეცენზენტის {$reviewerName} დადგენილია შემდეგი: {$dueDate}."
++"რეცენზირებისათვის რეცენზენტის {$reviewerName} დადგენილია შემდეგი: {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/kk/locale.po b/locale/kk/locale.po
+index 9622e8eda7..38e83ad8c2 100644
+--- a/locale/kk/locale.po
++++ b/locale/kk/locale.po
+@@ -2152,7 +2152,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} шолушысының {$submissionId} материалын қараудың {$round} "
+-"раундында қараудың соңғы мерзімі {$dueDate} деп белгіленді."
++"раундында қараудың соңғы мерзімі {$reviewDueDate} деп белгіленді."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ky/locale.po b/locale/ky/locale.po
+index 9cd51488ab..89b210dd48 100644
+--- a/locale/ky/locale.po
++++ b/locale/ky/locale.po
+@@ -556,7 +556,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} тарабынан {$submissionId} тапшырмасынын {$round}-раунд "
+-"кароосунун мөөнөтү {$dueDate} болуп коюлду."
++"кароосунун мөөнөтү {$reviewDueDate} болуп коюлду."
+ 
+ #, fuzzy
+ msgid "log.review.reviewDeclined"
+diff --git a/locale/lt/locale.po b/locale/lt/locale.po
+index fc941d312d..25c5346b17 100644
+--- a/locale/lt/locale.po
++++ b/locale/lt/locale.po
+@@ -2151,7 +2151,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Recenzentas {$reviewerName} turi pateikti straipsnio „{$submissionId}“ "
+-"recenziją iki {$dueDate}."
++"recenziją iki {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/lv/locale.po b/locale/lv/locale.po
+index bab630dfab..b990c481d6 100644
+--- a/locale/lv/locale.po
++++ b/locale/lv/locale.po
+@@ -2137,7 +2137,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Iesniegtā materiāla {$submissionId} {$round}. kārtas recenzijas, ko veic "
+-"{$reviewerName}, termiņš iestatīts uz {$dueDate}."
++"{$reviewerName}, termiņš iestatīts uz {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/mk/locale.po b/locale/mk/locale.po
+index 970036b91d..9990c3d06e 100644
+--- a/locale/mk/locale.po
++++ b/locale/mk/locale.po
+@@ -2172,7 +2172,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Датумот на достасување за кружниот преглед на {$round} прегледот на "
+-"поднесувањето {$submissionId} од {$reviewerName} е поставен на {$dueDate}."
++"поднесувањето {$submissionId} од {$reviewerName} е поставен на {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/mn/locale.po b/locale/mn/locale.po
+index 447f2c2423..a34e2e9f2a 100644
+--- a/locale/mn/locale.po
++++ b/locale/mn/locale.po
+@@ -1823,7 +1823,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$submissionId} илгээлтийн {$round}-р үеийн хяналтыг хийх {$reviewerName} "
+-"хянагчийн дуусах хугацааг {$dueDate} болгож тохирууллаа."
++"хянагчийн дуусах хугацааг {$reviewDueDate} болгож тохирууллаа."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/mr/locale.po b/locale/mr/locale.po
+index 3e7b179f2a..52b2823f4e 100644
+--- a/locale/mr/locale.po
++++ b/locale/mr/locale.po
+@@ -2273,7 +2273,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} द्वारे होणार्‍या {$submissionId} सादरीकरणाच्या {$round} या "
+-"फेरीच्या समीक्षणासाठीची अंतिम तारीख {$dueDate} वर सेट केली गेली आहे."
++"फेरीच्या समीक्षणासाठीची अंतिम तारीख {$reviewDueDate} वर सेट केली गेली आहे."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ms/locale.po b/locale/ms/locale.po
+index 309a936bd9..044d0341c5 100644
+--- a/locale/ms/locale.po
++++ b/locale/ms/locale.po
+@@ -2152,7 +2152,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Tarikh tamat tempoh untuk pusingan ulasan {$round} penyerahan "
+-"{$submissionId} oleh {$reviewerName} telah ditetapkan menjadi {$dueDate}."
++"{$submissionId} oleh {$reviewerName} telah ditetapkan menjadi {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/nb_NO/locale.po b/locale/nb_NO/locale.po
+index fff5c3d288..ed8c2aa537 100644
+--- a/locale/nb_NO/locale.po
++++ b/locale/nb_NO/locale.po
+@@ -2149,7 +2149,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Frist for vurderingsrunde {$round} av {$submissionId} ved {$reviewerName} er "
+-"satt til {$dueDate}."
++"satt til {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/nl/locale.po b/locale/nl/locale.po
+index 38d5b01c07..dec98e3cb4 100644
+--- a/locale/nl/locale.po
++++ b/locale/nl/locale.po
+@@ -2169,7 +2169,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "De uiterste reviewdatum voor ronde {$round} van inzending {$submissionId} "
+-"door {$reviewerName} is ingesteld op {$dueDate}."
++"door {$reviewerName} is ingesteld op {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/pl/locale.po b/locale/pl/locale.po
+index b2632536f3..64039bd4e5 100644
+--- a/locale/pl/locale.po
++++ b/locale/pl/locale.po
+@@ -2144,7 +2144,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Termin ukończenia recenzji tekstu {$submissionId} w {$round} rundzie dla "
+-"recenzenta {$reviewerName} został ustalony na {$dueDate}."
++"recenzenta {$reviewerName} został ustalony na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/pt/locale.po b/locale/pt/locale.po
+index 49a3495643..c73b67337e 100644
+--- a/locale/pt/locale.po
++++ b/locale/pt/locale.po
+@@ -2168,7 +2168,7 @@ msgstr ""
+ 
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+-"Foi definido para {$dueDate} o prazo para conclusão da ronda {$round} de "
++"Foi definido para {$reviewDueDate} o prazo para conclusão da ronda {$round} de "
+ "revisão da submissão {$submissionId}, designada a {$reviewerName}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+diff --git a/locale/pt_BR/locale.po b/locale/pt_BR/locale.po
+index 6475efb2b0..e2eae46e5c 100644
+--- a/locale/pt_BR/locale.po
++++ b/locale/pt_BR/locale.po
+@@ -2176,7 +2176,7 @@ msgstr ""
+ 
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+-"Definido para {$dueDate} o prazo para conclusão da rodada {$round} de "
++"Definido para {$reviewDueDate} o prazo para conclusão da rodada {$round} de "
+ "avaliação da submissão {$submissionId}, designada a {$reviewerName}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+diff --git a/locale/ro/locale.po b/locale/ro/locale.po
+index a888ae230c..ef42ea70c6 100644
+--- a/locale/ro/locale.po
++++ b/locale/ro/locale.po
+@@ -2190,7 +2190,7 @@ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Data scadenței pentru runda {$round} de revizuire a manuscrisului "
+ "{$submissionId} ce va fi făcută de {$reviewerName} a fost fixată la "
+-"{$dueDate}."
++"{$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/ru/locale.po b/locale/ru/locale.po
+index cc5461b475..de604e9355 100644
+--- a/locale/ru/locale.po
++++ b/locale/ru/locale.po
+@@ -2186,7 +2186,7 @@ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Срок выполнения рецензии в рамках {$round}-го раунда рецензирования "
+ "материала {$submissionId} рецензентом {$reviewerName} был установлен равным "
+-"{$dueDate}."
++"{$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/rue/locale.po b/locale/rue/locale.po
+index ad75671e28..c042e05b06 100644
+--- a/locale/rue/locale.po
++++ b/locale/rue/locale.po
+@@ -2245,4 +2245,4 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Термін завершыня перегляду зголошыня {$submissionId} в рамах рунды {$round}, "
+-"проведеного през {$reviewerName}, был усталеный на {$dueDate}."
++"проведеного през {$reviewerName}, был усталеный на {$reviewDueDate}."
+diff --git a/locale/sk/locale.po b/locale/sk/locale.po
+index 66ca5414e7..da72e54daa 100644
+--- a/locale/sk/locale.po
++++ b/locale/sk/locale.po
+@@ -2155,7 +2155,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Termín splnenia recenzného kola {$round} príspevku {$submissionId} "
+-"recenzenta {$reviewerName} bol nastavený na {$dueDate}."
++"recenzenta {$reviewerName} bol nastavený na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/sl/locale.po b/locale/sl/locale.po
+index 0201777b06..f94888c6df 100644
+--- a/locale/sl/locale.po
++++ b/locale/sl/locale.po
+@@ -2119,7 +2119,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Končni datum za {$round}. krog recenzije prispevka {$submissionId} "
+-"recenzenta {$reviewerName} je bil postavljen na {$dueDate}."
++"recenzenta {$reviewerName} je bil postavljen na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/sr_Cyrl/locale.po b/locale/sr_Cyrl/locale.po
+index a49bbfb4a4..15fa7dcd61 100644
+--- a/locale/sr_Cyrl/locale.po
++++ b/locale/sr_Cyrl/locale.po
+@@ -2152,7 +2152,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Крајњи рок за {$round}. круг рецензије за прилог {$submissionId} за "
+-"рецензента {$reviewerName} је промењен на {$dueDate}."
++"рецензента {$reviewerName} је промењен на {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/sr_Latn/locale.po b/locale/sr_Latn/locale.po
+index f6ad9e6906..39c99a1061 100644
+--- a/locale/sr_Latn/locale.po
++++ b/locale/sr_Latn/locale.po
+@@ -2151,7 +2151,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Krajnji rok za {$round}. krug recenzije za prilog {$submissionId} za "
+-"recenzenta {$reviewerName} je promenjen na {$dueDate}."
++"recenzenta {$reviewerName} je promenjen na {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/sv/locale.po b/locale/sv/locale.po
+index f4007ddb43..52c0a40239 100644
+--- a/locale/sv/locale.po
++++ b/locale/sv/locale.po
+@@ -2156,7 +2156,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Deadline för omgång {$round} i granskningen av bidrag {$submissionId} av "
+-"{$reviewerName} har satts till {$dueDate}."
++"{$reviewerName} har satts till {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/th/locale.po b/locale/th/locale.po
+index 358ef2be86..c2ed427e09 100644
+--- a/locale/th/locale.po
++++ b/locale/th/locale.po
+@@ -1941,7 +1941,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "กำหนดวันครบกำหนดการประเมินบทความ {$submissionId} รอบที่ {$round} โดย "
+-"{$reviewerName} เป็น {$dueDate} แล้ว"
++"{$reviewerName} เป็น {$reviewDueDate} แล้ว"
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/tr/locale.po b/locale/tr/locale.po
+index b3c308a015..f01f509eee 100644
+--- a/locale/tr/locale.po
++++ b/locale/tr/locale.po
+@@ -2149,7 +2149,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} adlı hakeme {$submissionId} numaralı makalenin {$round}. "
+-"turdaki değerlendirmesi için son tarih {$dueDate} olarak belirlendi."
++"turdaki değerlendirmesi için son tarih {$reviewDueDate} olarak belirlendi."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/uk/locale.po b/locale/uk/locale.po
+index f695af0eee..560af0928b 100644
+--- a/locale/uk/locale.po
++++ b/locale/uk/locale.po
+@@ -2173,7 +2173,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Дата кінцевого терміну {$round} раунду рецензування подання {$submissionId} "
+-"фахівцем {$reviewerName} була призначена на {$dueDate}."
++"фахівцем {$reviewerName} була призначена на {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/uz_Latn/locale.po b/locale/uz_Latn/locale.po
+index ed3ab8c82e..9c16218432 100644
+--- a/locale/uz_Latn/locale.po
++++ b/locale/uz_Latn/locale.po
+@@ -2182,7 +2182,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName} tomonidan taqdim etilgan {$round} turini {$submissionId} "
+-"ko'rib chiqish muddati {$dueDate} qilib belgilandi."
++"ko'rib chiqish muddati {$reviewDueDate} qilib belgilandi."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/vi/locale.po b/locale/vi/locale.po
+index c040bf2f23..a9fb89db87 100644
+--- a/locale/vi/locale.po
++++ b/locale/vi/locale.po
+@@ -2157,7 +2157,7 @@ msgstr ""
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "Ngày hết hạn của vòng phản biện {$round} của bài gửi {$submissionId} bởi "
+-"{$reviewerName} đã được đặt thành {$dueDate}."
++"{$reviewerName} đã được đặt thành {$reviewDueDate}."
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr ""
+diff --git a/locale/zh_Hans/locale.po b/locale/zh_Hans/locale.po
+index 9910661625..72c1039478 100644
+--- a/locale/zh_Hans/locale.po
++++ b/locale/zh_Hans/locale.po
+@@ -1971,7 +1971,7 @@ msgstr "{$reviewerName}对稿件{$submissionId}进行{$round}审的工作已评
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+ "{$reviewerName}对稿件{$submissionId}进行{$round}审工作的截止期限日期已经被配"
+-"置为{$dueDate}。"
++"置为{$reviewDueDate}。"
+ 
+ msgid "log.review.reviewRecommendationSet"
+ msgstr "{$reviewerName}已经对稿件{$submissionId}的{$round}审工作做出建议。"
+diff --git a/locale/zh_Hant/locale.po b/locale/zh_Hant/locale.po
+index 521f2be632..26f6c3edd6 100644
+--- a/locale/zh_Hant/locale.po
++++ b/locale/zh_Hant/locale.po
+@@ -1786,7 +1786,7 @@ msgstr "已評價{$reviewerName}在第{$round}輪對投稿{$submissionId}的評
+ 
+ msgid "log.review.reviewDueDateSet"
+ msgstr ""
+-"已設定{$dueDate}為{$reviewerName}為第{$round} 輪投稿{$submissionId}評審的完成"
++"已設定{$reviewDueDate}為{$reviewerName}為第{$round} 輪投稿{$submissionId}評審的完成"
+ "日期。"
+ 
+ msgid "log.review.reviewRecommendationSet"

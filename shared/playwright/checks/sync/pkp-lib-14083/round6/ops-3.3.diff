@@ -1,0 +1,97 @@
+diff --git a/locale/en_US/author.po b/locale/en_US/author.po
+index 54c4982648..0caf0986d6 100644
+--- a/locale/en_US/author.po
++++ b/locale/en_US/author.po
+@@ -14,11 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "New Submission"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Competing interests <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">CI Policy</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Click here</a> to go to step one "
+diff --git a/locale/es_ES/author.po b/locale/es_ES/author.po
+index 74e123f0d0..6ba802af12 100644
+--- a/locale/es_ES/author.po
++++ b/locale/es_ES/author.po
+@@ -14,11 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nuevo envío"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Conflicto de intereses <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\"> Política de CI</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\"> Haga clic aquí</a> para ir al "
+diff --git a/locale/fi_FI/author.po b/locale/fi_FI/author.po
+index 718db855c4..b28b52ca38 100644
+--- a/locale/fi_FI/author.po
++++ b/locale/fi_FI/author.po
+@@ -14,11 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Uusi käsikirjoitus"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Sidonnaisuudet <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">Sidonnaisuuksien ilmoittaminen</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Klikkaa tästä</a> päästäksesi "
+diff --git a/locale/fr_CA/author.po b/locale/fr_CA/author.po
+index 9ab143415a..24fd743f2f 100644
+--- a/locale/fr_CA/author.po
++++ b/locale/fr_CA/author.po
+@@ -15,11 +15,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nouvelle soumission"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Conflits&nbsp;d'intérêts <a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">Politique de CI</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Cliquer ici</a> pour vous rendre à "
+diff --git a/locale/mk_MK/author.po b/locale/mk_MK/author.po
+index 7ccab1067b..237c68b5f6 100644
+--- a/locale/mk_MK/author.po
++++ b/locale/mk_MK/author.po
+@@ -14,12 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Нов поднесок"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Интереси во конкуренција \n"
+-"<a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">CI Policy</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\"> Кликнете овде </a> за да отидете "
+diff --git a/locale/pt_BR/author.po b/locale/pt_BR/author.po
+index e165fd3971..8c2880c024 100644
+--- a/locale/pt_BR/author.po
++++ b/locale/pt_BR/author.po
+@@ -14,11 +14,6 @@ msgstr ""
+ msgid "author.submit"
+ msgstr "Nova Submissão"
+ 
+-msgid "author.competingInterests"
+-msgstr ""
+-"Interesses concorrentes<a target=\"_new\" class=\"action\" href="
+-"\"{$competingInterestGuidelinesUrl}\">Política de IC</a>"
+-
+ msgid "author.submit.startHereLink"
+ msgstr ""
+ "<a href=\"{$submitUrl}\" class=\"action\">Clique aqui</a>para ir para a "

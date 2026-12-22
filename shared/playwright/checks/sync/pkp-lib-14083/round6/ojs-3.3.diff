@@ -1,0 +1,348 @@
+diff --git a/plugins/importexport/native/locale/ar_IQ/locale.po b/plugins/importexport/native/locale/ar_IQ/locale.po
+index c463e52a65..f29906c321 100644
+--- a/plugins/importexport/native/locale/ar_IQ/locale.po
++++ b/plugins/importexport/native/locale/ar_IQ/locale.po
+@@ -99,4 +99,4 @@ msgid "plugins.importexport.native.import.error.issueIdentificationMissing"
+ msgstr "إن عنصر تعريف العدد مفقود من المقالة \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+-msgstr "إن المقالة \"{$articleTitle}\" مضمنة في أحد الأعداد، لكنها بلا تأريخ نشر."
++msgstr "إن المقالة \"{$publicationTitle}\" مضمنة في أحد الأعداد، لكنها بلا تأريخ نشر."
+diff --git a/plugins/importexport/native/locale/ca_ES/locale.po b/plugins/importexport/native/locale/ca_ES/locale.po
+index 8f1b56f6af..5b3b60a0d0 100644
+--- a/plugins/importexport/native/locale/ca_ES/locale.po
++++ b/plugins/importexport/native/locale/ca_ES/locale.po
+@@ -121,5 +121,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"L'article \"{$articleTitle}\" està inclòs en un número, però no té data de "
++"L'article \"{$publicationTitle}\" està inclòs en un número, però no té data de "
+ "publicació."
+diff --git a/plugins/importexport/native/locale/cs_CZ/locale.po b/plugins/importexport/native/locale/cs_CZ/locale.po
+index e50b9fe6c9..c6dc0f161b 100644
+--- a/plugins/importexport/native/locale/cs_CZ/locale.po
++++ b/plugins/importexport/native/locale/cs_CZ/locale.po
+@@ -114,5 +114,5 @@ msgstr "Identifikační element čísla chybí v článku \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Článek \"{$articleTitle}\" je obsažen v tomto čísle, ale nemá zadáno datum "
++"Článek \"{$publicationTitle}\" je obsažen v tomto čísle, ale nemá zadáno datum "
+ "zveřejnění."
+diff --git a/plugins/importexport/native/locale/da_DK/locale.po b/plugins/importexport/native/locale/da_DK/locale.po
+index 59f48a3d7e..ab7249e92c 100644
+--- a/plugins/importexport/native/locale/da_DK/locale.po
++++ b/plugins/importexport/native/locale/da_DK/locale.po
+@@ -105,4 +105,4 @@ msgid "plugins.importexport.native.import.error.issueIdentificationMissing"
+ msgstr "Artiklen \"{$articleTitle}\" mangler nummer-identifikation."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+-msgstr "Artiklen \"{$articleTitle}\" er indeholdt i et nummer, men har ingen publiceringsdato."
++msgstr "Artiklen \"{$publicationTitle}\" er indeholdt i et nummer, men har ingen publiceringsdato."
+diff --git a/plugins/importexport/native/locale/de_DE/locale.po b/plugins/importexport/native/locale/de_DE/locale.po
+index f112f65d3f..77e4b755d4 100644
+--- a/plugins/importexport/native/locale/de_DE/locale.po
++++ b/plugins/importexport/native/locale/de_DE/locale.po
+@@ -121,5 +121,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Der Artikel \"{$articleTitle}\" ist in einer Ausgabe enthalten, aber hat "
++"Der Artikel \"{$publicationTitle}\" ist in einer Ausgabe enthalten, aber hat "
+ "kein Veröffentlichungsdatum."
+diff --git a/plugins/importexport/native/locale/el_GR/locale.po b/plugins/importexport/native/locale/el_GR/locale.po
+index bd7bfbfbe0..ccbfac0250 100644
+--- a/plugins/importexport/native/locale/el_GR/locale.po
++++ b/plugins/importexport/native/locale/el_GR/locale.po
+@@ -117,5 +117,5 @@ msgstr "Το αναγνωριστικό τεύχους λείπει για το
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Το άρθρο \"{$articleTitle}\" περιέχεται σε ένα τεύχος, αλλά δεν έχει "
++"Το άρθρο \"{$publicationTitle}\" περιέχεται σε ένα τεύχος, αλλά δεν έχει "
+ "ημερομηνία δημοσίευσης."
+diff --git a/plugins/importexport/native/locale/en_US/locale.po b/plugins/importexport/native/locale/en_US/locale.po
+index 428a346793..5ed9b5733b 100644
+--- a/plugins/importexport/native/locale/en_US/locale.po
++++ b/plugins/importexport/native/locale/en_US/locale.po
+@@ -123,5 +123,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"The article \"{$articleTitle}\" is contained within an issue, but has no "
++"The article \"{$publicationTitle}\" is contained within an issue, but has no "
+ "published date."
+diff --git a/plugins/importexport/native/locale/es_ES/locale.po b/plugins/importexport/native/locale/es_ES/locale.po
+index 670c342f3f..874431e800 100644
+--- a/plugins/importexport/native/locale/es_ES/locale.po
++++ b/plugins/importexport/native/locale/es_ES/locale.po
+@@ -123,7 +123,7 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"El artículo \"{$articleTitle}\" está asignado a un número pero no tiene "
++"El artículo \"{$publicationTitle}\" está asignado a un número pero no tiene "
+ "fecha de publicación."
+ 
+ #~ msgid "plugins.importexport.native.export"
+diff --git a/plugins/importexport/native/locale/fa_IR/locale.po b/plugins/importexport/native/locale/fa_IR/locale.po
+index da919d0ec9..1f1eaab903 100644
+--- a/plugins/importexport/native/locale/fa_IR/locale.po
++++ b/plugins/importexport/native/locale/fa_IR/locale.po
+@@ -98,5 +98,5 @@ msgstr "شناسه شماره مقاله «{$articleTitle}» یافت نشد."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"مقاله «{$articleTitle}» در داخل شماره‌ای گنجانده شده است، اما دارای تاریخ "
++"مقاله «{$publicationTitle}» در داخل شماره‌ای گنجانده شده است، اما دارای تاریخ "
+ "انتشاری نمی‌باشد."
+diff --git a/plugins/importexport/native/locale/fi_FI/locale.po b/plugins/importexport/native/locale/fi_FI/locale.po
+index faf7109aeb..473b55a389 100644
+--- a/plugins/importexport/native/locale/fi_FI/locale.po
++++ b/plugins/importexport/native/locale/fi_FI/locale.po
+@@ -119,5 +119,5 @@ msgstr "Numeron tunnistetieto puuttuu artikkelista \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Artikkeli \"{$articleTitle}\" sisältyy numeroon, mutta sille ei ole annettu "
++"Artikkeli \"{$publicationTitle}\" sisältyy numeroon, mutta sille ei ole annettu "
+ "julkaisupäivää."
+diff --git a/plugins/importexport/native/locale/fr_CA/locale.po b/plugins/importexport/native/locale/fr_CA/locale.po
+index d28985dd7b..fb2c977f37 100644
+--- a/plugins/importexport/native/locale/fr_CA/locale.po
++++ b/plugins/importexport/native/locale/fr_CA/locale.po
+@@ -128,5 +128,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"L'article intitulé « {$articleTitle} » se retrouve dans un numéro, mais n'a "
++"L'article intitulé « {$publicationTitle} » se retrouve dans un numéro, mais n'a "
+ "pas de date de publication."
+diff --git a/plugins/importexport/native/locale/fr_FR/locale.po b/plugins/importexport/native/locale/fr_FR/locale.po
+index 1a90e07c17..8f5754884d 100644
+--- a/plugins/importexport/native/locale/fr_FR/locale.po
++++ b/plugins/importexport/native/locale/fr_FR/locale.po
+@@ -121,5 +121,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"L'article « {$articleTitle} » est présent dans un numéro, mais n'a pas de "
++"L'article « {$publicationTitle} » est présent dans un numéro, mais n'a pas de "
+ "date de publication."
+diff --git a/plugins/importexport/native/locale/hu_HU/locale.po b/plugins/importexport/native/locale/hu_HU/locale.po
+index 9673779c90..3fda8d9ed4 100644
+--- a/plugins/importexport/native/locale/hu_HU/locale.po
++++ b/plugins/importexport/native/locale/hu_HU/locale.po
+@@ -101,4 +101,4 @@ msgid "plugins.importexport.native.import.error.issueIdentificationMissing"
+ msgstr "A szám azonosító elem hiányzik ennél a cikknél. \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+-msgstr "A cikk \"{$articleTitle}\" egy számban szerepel, de nincs közzétételi dátuma."
++msgstr "A cikk \"{$publicationTitle}\" egy számban szerepel, de nincs közzétételi dátuma."
+diff --git a/plugins/importexport/native/locale/id_ID/locale.po b/plugins/importexport/native/locale/id_ID/locale.po
+index 387cf67652..a0d4e243ca 100644
+--- a/plugins/importexport/native/locale/id_ID/locale.po
++++ b/plugins/importexport/native/locale/id_ID/locale.po
+@@ -112,5 +112,5 @@ msgstr "Elemen identifikasi issue untuk artikel \"{$articleTitle}\" hilang."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Artikel \"{$articleTitle}\" terdapat dalam issue, tapi tidak memiliki "
++"Artikel \"{$publicationTitle}\" terdapat dalam issue, tapi tidak memiliki "
+ "tanggal terbit."
+diff --git a/plugins/importexport/native/locale/it_IT/locale.po b/plugins/importexport/native/locale/it_IT/locale.po
+index 18f48f1b1a..0c3849cd8a 100644
+--- a/plugins/importexport/native/locale/it_IT/locale.po
++++ b/plugins/importexport/native/locale/it_IT/locale.po
+@@ -99,4 +99,4 @@ msgid "plugins.importexport.native.import.error.issueIdentificationMissing"
+ msgstr "L'elemento identificativo del fascicolo non è presente nell'articolo \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+-msgstr "L'articolo \"{$articleTitle}\" è contenuto dentro un fascicolo, ma non ha data di pubblicazione."
++msgstr "L'articolo \"{$publicationTitle}\" è contenuto dentro un fascicolo, ma non ha data di pubblicazione."
+diff --git a/plugins/importexport/native/locale/ka_GE/locale.po b/plugins/importexport/native/locale/ka_GE/locale.po
+index be06e0c48f..0fc39ccd12 100644
+--- a/plugins/importexport/native/locale/ka_GE/locale.po
++++ b/plugins/importexport/native/locale/ka_GE/locale.po
+@@ -115,5 +115,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"სტატია „{$articleTitle}“ არის გამოცემაში, მაგრამ მისთვის არ არის მითითებული "
++"სტატია „{$publicationTitle}“ არის გამოცემაში, მაგრამ მისთვის არ არის მითითებული "
+ "გამოქვეყნების თარიღი."
+diff --git a/plugins/importexport/native/locale/ku_IQ/locale.po b/plugins/importexport/native/locale/ku_IQ/locale.po
+index d9a52ee883..b84f52ef9a 100644
+--- a/plugins/importexport/native/locale/ku_IQ/locale.po
++++ b/plugins/importexport/native/locale/ku_IQ/locale.po
+@@ -110,5 +110,5 @@ msgstr "ناسێنەری ئەم ژمارەیە لە توێژینەوەی \"{$art
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"توێژینەوەی \"{$articleTitle}\" لەگەڵ ژمارەیەکی گۆڤارە بەڵام ڕێککەوتی "
++"توێژینەوەی \"{$publicationTitle}\" لەگەڵ ژمارەیەکی گۆڤارە بەڵام ڕێککەوتی "
+ "بڵاوکردنەوەی لەسەر نییە."
+diff --git a/plugins/importexport/native/locale/mk_MK/locale.po b/plugins/importexport/native/locale/mk_MK/locale.po
+index b9cf6ae809..344d799fc6 100644
+--- a/plugins/importexport/native/locale/mk_MK/locale.po
++++ b/plugins/importexport/native/locale/mk_MK/locale.po
+@@ -124,4 +124,4 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Трудот \"{$articleTitle}\" е содржан во изданието, но нема датум на објава."
++"Трудот \"{$publicationTitle}\" е содржан во изданието, но нема датум на објава."
+diff --git a/plugins/importexport/native/locale/nb_NO/locale.po b/plugins/importexport/native/locale/nb_NO/locale.po
+index f8940095b1..9e9d7f14a9 100644
+--- a/plugins/importexport/native/locale/nb_NO/locale.po
++++ b/plugins/importexport/native/locale/nb_NO/locale.po
+@@ -119,4 +119,4 @@ msgstr "«{$articleTitle}» mangler utgaveidentifikatorelementet."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Artikkelen «{$articleTitle}» er i en utgave, men har ingen publiseringsdato."
++"Artikkelen «{$publicationTitle}» er i en utgave, men har ingen publiseringsdato."
+diff --git a/plugins/importexport/native/locale/nl_NL/locale.po b/plugins/importexport/native/locale/nl_NL/locale.po
+index bc0f638450..66afa10219 100644
+--- a/plugins/importexport/native/locale/nl_NL/locale.po
++++ b/plugins/importexport/native/locale/nl_NL/locale.po
+@@ -122,5 +122,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Het artikel \"{$articleTitle}\" is opgenomen in een nummer, maar heeft geen "
++"Het artikel \"{$publicationTitle}\" is opgenomen in een nummer, maar heeft geen "
+ "publicatiedatum."
+diff --git a/plugins/importexport/native/locale/pl_PL/locale.po b/plugins/importexport/native/locale/pl_PL/locale.po
+index e5482086c3..f88dc3f44f 100644
+--- a/plugins/importexport/native/locale/pl_PL/locale.po
++++ b/plugins/importexport/native/locale/pl_PL/locale.po
+@@ -100,4 +100,4 @@ msgid "plugins.importexport.native.import.error.issueIdentificationMissing"
+ msgstr "Brakuje elementu identyfikatora w artykule \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+-msgstr "Artykuł \"{$articleTitle}\" jest umieszczony w numerze, ale nie posiada daty publikacji."
++msgstr "Artykuł \"{$publicationTitle}\" jest umieszczony w numerze, ale nie posiada daty publikacji."
+diff --git a/plugins/importexport/native/locale/pt_BR/locale.po b/plugins/importexport/native/locale/pt_BR/locale.po
+index 2d98a04b4f..791e56c11e 100644
+--- a/plugins/importexport/native/locale/pt_BR/locale.po
++++ b/plugins/importexport/native/locale/pt_BR/locale.po
+@@ -120,7 +120,7 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"O artigo \"{$articleTitle}\"está contido em um fascículo, mas não possui "
++"O artigo \"{$publicationTitle}\"está contido em um fascículo, mas não possui "
+ "data de publicação."
+ 
+ #~ msgid "plugins.importexport.native.export"
+diff --git a/plugins/importexport/native/locale/pt_PT/locale.po b/plugins/importexport/native/locale/pt_PT/locale.po
+index 591fc5c834..abc3ead189 100644
+--- a/plugins/importexport/native/locale/pt_PT/locale.po
++++ b/plugins/importexport/native/locale/pt_PT/locale.po
+@@ -123,5 +123,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"O artigo  \"{$articleTitle}\" faz parte de um número, mas não tem data de "
++"O artigo  \"{$publicationTitle}\" faz parte de um número, mas não tem data de "
+ "publicação."
+diff --git a/plugins/importexport/native/locale/ro_RO/locale.po b/plugins/importexport/native/locale/ro_RO/locale.po
+index acbc98ad5a..ffb44c5c0f 100644
+--- a/plugins/importexport/native/locale/ro_RO/locale.po
++++ b/plugins/importexport/native/locale/ro_RO/locale.po
+@@ -122,5 +122,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Articolul \"{$articleTitle}\"face parte dintr-un număr, dar nu are dată de "
++"Articolul \"{$publicationTitle}\"face parte dintr-un număr, dar nu are dată de "
+ "publicare."
+diff --git a/plugins/importexport/native/locale/ru_RU/locale.po b/plugins/importexport/native/locale/ru_RU/locale.po
+index 197cd626b0..16a7487413 100644
+--- a/plugins/importexport/native/locale/ru_RU/locale.po
++++ b/plugins/importexport/native/locale/ru_RU/locale.po
+@@ -117,5 +117,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Статья «{$articleTitle}» есть в выпуске, но для нее не указана дата "
++"Статья «{$publicationTitle}» есть в выпуске, но для нее не указана дата "
+ "публикации."
+diff --git a/plugins/importexport/native/locale/sk_SK/locale.po b/plugins/importexport/native/locale/sk_SK/locale.po
+index a553a218bb..5d60252345 100644
+--- a/plugins/importexport/native/locale/sk_SK/locale.po
++++ b/plugins/importexport/native/locale/sk_SK/locale.po
+@@ -111,5 +111,5 @@ msgstr "Identifikačný element čísla chýba v článku \"{$articleTitle}\"."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Článok \"{$articleTitle}\" je obsiahnutý v tomto čísle, ale nemá zadaný "
++"Článok \"{$publicationTitle}\" je obsiahnutý v tomto čísle, ale nemá zadaný "
+ "dátum zverejnenia."
+diff --git a/plugins/importexport/native/locale/sl_SI/locale.po b/plugins/importexport/native/locale/sl_SI/locale.po
+index 742752c1f1..95bf4a5468 100644
+--- a/plugins/importexport/native/locale/sl_SI/locale.po
++++ b/plugins/importexport/native/locale/sl_SI/locale.po
+@@ -115,5 +115,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Prispevek \"{$articleTitle}\" je vsebovan v številki, ampak nima datuma "
++"Prispevek \"{$publicationTitle}\" je vsebovan v številki, ampak nima datuma "
+ "izdaje."
+diff --git a/plugins/importexport/native/locale/sv_SE/locale.po b/plugins/importexport/native/locale/sv_SE/locale.po
+index e9dad1afac..e540b87ed9 100644
+--- a/plugins/importexport/native/locale/sv_SE/locale.po
++++ b/plugins/importexport/native/locale/sv_SE/locale.po
+@@ -115,5 +115,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Artikeln \"{$articleTitle}\" finns i ett nummer, men har inget "
++"Artikeln \"{$publicationTitle}\" finns i ett nummer, men har inget "
+ "publiceringsdatum."
+diff --git a/plugins/importexport/native/locale/tr_TR/locale.po b/plugins/importexport/native/locale/tr_TR/locale.po
+index 95c785da64..e9e2f365fa 100644
+--- a/plugins/importexport/native/locale/tr_TR/locale.po
++++ b/plugins/importexport/native/locale/tr_TR/locale.po
+@@ -113,5 +113,5 @@ msgstr "\"{$articleTitle}\" makalesi için sayı tanımlama öğesi eksik."
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"\"{$articleTitle}\" makalesi bir sayı içende yer alıyor, ancak yayın bir "
++"\"{$publicationTitle}\" makalesi bir sayı içende yer alıyor, ancak yayın bir "
+ "yayın tarihi yok."
+diff --git a/plugins/importexport/native/locale/uk_UA/locale.po b/plugins/importexport/native/locale/uk_UA/locale.po
+index baacd36b2e..5d46037f54 100644
+--- a/plugins/importexport/native/locale/uk_UA/locale.po
++++ b/plugins/importexport/native/locale/uk_UA/locale.po
+@@ -115,5 +115,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Стаття \"{$articleTitle}\" є у випуску, але для неї не вказана дата "
++"Стаття \"{$publicationTitle}\" є у випуску, але для неї не вказана дата "
+ "публікації."
+diff --git a/plugins/importexport/native/locale/vi_VN/locale.po b/plugins/importexport/native/locale/vi_VN/locale.po
+index 514b0ebf54..250a60d816 100644
+--- a/plugins/importexport/native/locale/vi_VN/locale.po
++++ b/plugins/importexport/native/locale/vi_VN/locale.po
+@@ -114,5 +114,5 @@ msgstr ""
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+ msgstr ""
+-"Bài báo \"{$articleTitle}\" được chứa trong một số xuất bản, nhưng không có "
++"Bài báo \"{$publicationTitle}\" được chứa trong một số xuất bản, nhưng không có "
+ "ngày xuất bản."
+diff --git a/plugins/importexport/native/locale/zh_TW/locale.po b/plugins/importexport/native/locale/zh_TW/locale.po
+index 613b23ac3e..16784f0320 100644
+--- a/plugins/importexport/native/locale/zh_TW/locale.po
++++ b/plugins/importexport/native/locale/zh_TW/locale.po
+@@ -82,4 +82,4 @@ msgid "plugins.importexport.native.import.error.issueIdentificationMissing"
+ msgstr "文章\"{$articleTitle}\"欠缺期號認證部分。"
+ 
+ msgid "plugins.importexport.native.import.error.publishedDateMissing"
+-msgstr "文章\"{$articleTitle}\"已編配到其中一期，但未有出版日期。"
++msgstr "文章\"{$publicationTitle}\"已編配到其中一期，但未有出版日期。"

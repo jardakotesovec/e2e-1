@@ -41,3 +41,21 @@ Round 4, 2026-12-22 (the follow-up PRs): `scan.py <repo dir> <ref> <label>`
 looks at every string for stray backslashes, typographic quotes round an
 attribute and attributes unlike the English ones, which the other scripts
 do not see.
+
+Round 6, 2026-12-22 (the third set, "placeholders printed as code"):
+
+- `codes.py` takes each PR's changed strings apart: an edit that only
+  puts the English text's `{$name}` where a broken one stood is judged by
+  the script, `--read` prints the rest for a reader.
+- The rounds before compared translations with English, so a wrong name
+  in English itself stayed unseen. Three scripts compare with the code:
+  `enfilled.js` (the English names nothing near a use of the text fills),
+  `strict.js` (the calls that name their values in place, and an app's own
+  copy of a pkp-lib text) and `mailvars.php` with `mailcheck.js` (every
+  email text against what its mailables declare, 3.4 on). All three give
+  hints: texts a page's script fills later show up too, and each row left
+  was read in the code.
+- `names.py` writes the fix of what they found; `round6/<app>-<line>.diff`
+  is its result on the PR heads. With it in, the app printed no code in
+  any of those texts (`Locale::get()` with the values the code passes, in
+  en, de, da and fi; main, 3.5 and 3.4).
