@@ -389,8 +389,8 @@ as "Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)". <sup>a</sup>
     the journal does not offer, such as one chosen on another journal, is
     passed over. On a journal with one interface language the page then
     opens in that one language ⚠ [A19](#a19). On a journal with two or
-    more, it is open whether the browser's preferred language then
-    decides or the journal's primary language at once ⚠ [A20](#a20).
+    more it opens in the journal's primary language, whatever the
+    browser prefers ⚠ [A20](#a20).
     <sup>m</sup>
 19. <a id="language-block"></a>**The sidebar "Language" block.** Where the
     journal has placed "Language Toggle Block" in its sidebar (Settings
@@ -1008,6 +1008,11 @@ Left out of the scenarios above, by reason:
     `docs/issues/U57-A1-site-language-change-unticks-submission-languages.md`): a language the site does not enable, ticked under "Submissions" and made the "Default", keeping both ticks and its place on "Make a Submission" after the Site Administrator installs another language [report 2026-10-01]
   - the guard for A8 (issue report
     `docs/issues/U57-A8-french-default-texts-stored-as-codes.md`): a press and a server created with French under "UI", and French "Reload defaults", leaving no "##" code on the French "Submissions", "Privacy Statement" and "Editorial Masthead" pages {OMP OPS} [report 2026-10-01]
+  - the guard for A19 (Rule 18; issue report
+    `docs/issues/U57-A19-remembered-language-logs-error-every-request.md`): "français"
+    chosen on a journal in two languages, then a journal in English alone
+    opened, with no "Invalid/unsupported locale" line in the test
+    install's server log ([note f-a19](#fn-a19) says where) [report 2026-12-22]
 - **Rarely met**:
   - the Site Administrator's "Reload defaults" on a journal's "Website
     Languages" row, which puts the default texts back over the
@@ -1105,14 +1110,14 @@ an entry notes otherwise; the team settles them on spec review.
 | [A14](#a14) | Norwegian (Bokmål) vanishes from a site after an update: its pages are "Not Found", its submissions cannot be finished or edited | 🐞 | high · crash: server | issues (claude), 2026-12-22 — re-verified |
 | [A16](#a16) | Two saves at once on a journal's "Languages" tab: one change is silently undone | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A18](#a18) | In some fifty languages, texts and emails show a code such as "{$jaar}" or "{$ count}" where a date, a name or a number belongs | 🐞 | user-visible | — |
-| [A19](#a19) | A one-language journal writes an error to the server's log for every request of a visitor who chose another language elsewhere | 🐞 | invisible | — |
+| [A19](#a19) | A one-language journal logs an error for every request of a visitor who chose another language elsewhere | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
 | [A2](#a2) | "Reload defaults" is offered to the Site Administrator alone | ❓ | minor | — |
 | [A10](#a10) | With German the site's primary, the site's home once named a press in French | ❓ | minor | — |
 | [A11](#a11) | A browser that lists only "en-US" opened a French-primary journal in French, not English | ❓ | minor | — |
 | [A12](#a12) | "Change Language" on "Site Settings" names the languages in the language being read, not each in its own | ❓ | minor | — |
 | [A13](#a13) | A form language that is not an interface language gets empty email template boxes, not the default texts | ❓ | minor | — |
 | [A17](#a17) | Overlapping "Forms" and "Submissions" ticks on one journal were seen, not reproduced, to fail on the server and to leave "Metadata" unticked | ❓ | minor · crash: server | — |
-| [A20](#a20) | On a journal of two or more languages, a remembered language it does not offer is expected to open the primary language, not the browser's | ❓ | minor | — |
+| [A20](#a20) | On a journal of two or more languages, a remembered language it does not offer opens the primary language, not the browser's | ❓ | minor | — |
 | [OMP1](#omp1) | A press's site "Languages" list prints its own asterisk before "Marked locales may be incomplete." | ✅ | — | — |
 
 ### All apps
@@ -1405,36 +1410,43 @@ The same fault, recorded for particular texts: [Journal identity & about pages](
 Basis: probe, 2026-12-22; the number of languages: code. <sup>[f-a18](#fn-a18)</sup>
 
 <a id="a19"></a>
-**A19 — A one-language journal writes an error to the server's log for every request of a visitor who chose another language elsewhere** · 🐞 · invisible.
-A visitor who chose a language on one journal and then opens a journal
-whose one interface language is another reads that journal in its own
-language, as Rule 18 says. But every request the visit sends there
-writes an error, with its trace, to the server's log: each page and its
-style sheets, an OAI request, the sitemap, a web feed, and the requests
-the editorial screens send in the background. Nothing shows on screen,
-signed in or out. It goes on across signing out and in, and stops only
-when the remembered language becomes one the journal offers: an address
-with the journal's own language does that (Rule 17d), and so does
-choosing that language on another journal. The server's administrator
-finds the log filling with errors behind pages that worked. The log
-line, and where the test installs write it, are in the footnote.
-Basis: probe, 2026-12-21. <sup>[f-a19](#fn-a19)</sup>
+**A19 — A one-language journal logs an error for every request of a visitor who chose another language elsewhere** · 🐞 · low.
+A visitor reads one journal of a site in French, then opens another
+journal of the site that has English as its only language. The page
+opens in English, as it should, but the server writes an error with its
+stack trace to the PHP error log. It does so for every request of the
+visit: each page, each of its style sheets, and each request an
+editorial screen sends in the background.
+
+The visitor loses nothing and sees nothing wrong. The site's
+administrator gets a log that fills with errors behind pages that
+worked, and real faults are harder to find among them.
+
+The errors repeat on a journal with one interface language, when the
+visitor's browser remembers another, usually from another journal of the
+same site. A site with a single journal meets it when the journal is cut
+down to one language and visitors had chosen the other.
+
+From 3.5 on, a journal with two or more languages, none of them the
+remembered one, logs the error only once per visit: its addresses carry
+a language, and that replaces the remembered one.
+Since: 2022-02-18 · Basis: issue report walk, 2026-12-22. <sup>[f-a19](#fn-a19)</sup>
 
 <a id="a20"></a>
-**A20 — On a journal of two or more languages, a remembered language it does not offer is expected to open the primary language, not the browser's** · ❓ · minor.
+**A20 — On a journal of two or more languages, a remembered language it does not offer opens the primary language, not the browser's** · ❓ · minor.
 A visitor whose browser remembers a language chosen on another journal
 opens a journal with two or more interface languages that does not offer
 that language. Taken as no choice, the remembered language would leave
 the browser's preferred language to decide next, when the journal offers
-it (Rule 18); as built, the page is expected to open in the journal's
-primary language at once. The two differ only when the browser prefers
-one of the journal's languages that is not its primary, and that has not
-been seen on screen.
+it (Rule 18); as built, the page opens in the journal's primary
+language at once. The two differ only when the browser prefers
+one of the journal's languages that is not its primary: a French browser
+that remembered Spanish opened a journal in English and French, English
+its primary, in English.
 Question: should the browser's preferred language decide here, before
 the journal's primary language? Lean: yes, as Rule 18's order reads and
-as the fix proposed upstream would make it; one reading on a site with a
-third language would show what the page does now.
-Basis: code, 2026-12-21. <sup>[f-a20](#fn-a20)</sup>
+as the fix proposed for [A19](#a19) makes it.
+Basis: probe, 2026-12-22. <sup>[f-a20](#fn-a20)</sup>
 
 ### OMP
 
@@ -1583,9 +1595,10 @@ Issue report: [pkp-e2e#1139](https://github.com/pkp/e2e/issues/1139) ([docs/issu
 
 <a id="fn-a19"></a>
 **f-a19** — `Locale::getLocale()` passes the session's `currentLocale` to `setLocale()`, which `error_log`s `InvalidArgumentException: Invalid/unsupported locale "<code>", default locale restored` with its trace for an unsupported one and falls back to the primary language; `PKPPageRouter::_setLocale()` returns early on a one-language journal's well-formed address, so the remembered value is never replaced (note m). The first call comes from `DefaultThemePlugin::init()` → `__()` → `Locale::translate()` → `getLocale()` → `setLocale()`. Live-probed 2026-12-21 on OJS (`66a863333d`, lib/pkp `9ad78fb9db`), OMP (`085e01ca7`) and OPS (`58e50592eb`, both lib/pkp `9c2fa5dd11`) `main`, two runs each: one exception per request, in both directions (`fr_CA` remembered on an English-only journal, `en` on a French-only one), signed out and signed in, and kept across signing out and in; a page with its two style sheet requests logged 3, an OAI or sitemap view with its raw read 2, a Dashboard 4–5, Settings › Website 9; every request answered 200 (but the Plugin Gallery's known 500 on Settings › Website). None on a fresh browser, after French and then English on the two-language journal, on a journal offering the remembered language, or after the one-language journal's `/en/about`. Reported upstream as pkp/pkp-lib#13839, "Unsupported session/cookie locale logs an exception on every request in single-language contexts" (open, read on GitHub 2026-12-21). On the test installs each server writes its log to `apps/<app>/playwright/.server-logs/server-<port>.log`; on a production install the line goes to PHP's error log.
+Issue report: [docs/issues/U57-A19-remembered-language-logs-error-every-request.md](../issues/U57-A19-remembered-language-logs-error-every-request.md).
 
 <a id="fn-a20"></a>
-**f-a20** — `Locale::getLocale()` stops at the session's `currentLocale` when one is set, and `setLocale()` replaces an unsupported one with `getPrimaryLocale()`, never `getPreferredLocale()` (note m). pkp/pkp-lib#13839's analysis reads the same, and its proposed fix would let the browser's language decide. Code read 2026-12-21 at OJS `66a863333d`. At the one-language end both readings give the same page (note m). Not driven: a journal offering English and a third language, the third its primary, opened by a browser preferring English that remembers French (Canada); it needs a third language installed on the site.
+**f-a20** — `Locale::getLocale()` stops at the session's `currentLocale` when one is set, and `setLocale()` replaces an unsupported one with `getPrimaryLocale()`, never `getPreferredLocale()` (note m). pkp/pkp-lib#13839's analysis reads the same, and its proposed fix would let the browser's language decide. Code read 2026-12-21 at OJS `66a863333d`. At the one-language end both readings give the same page (note m). Driven 2026-12-22 on the three apps' `main` with PKP's default dataset and Spanish installed on the site: `shared/playwright/checks/issues/remembered-language-logs-error-every-request/walk.js neighbour`.
 
 <a id="fn-omp1"></a>
 **f-omp1** — `admin.locale.maybeIncomplete`: `omp/locale/en/admin.po` "* Marked locales may be incomplete.", `ojs/locale/en/admin.po` and `ops/locale/en/admin.po` "Marked locales may be incomplete.". Code read 2026-09-27. Live-probed 2026-09-27: the lines as quoted under the site's list, the asterisks beside the languages the same; OMP's French line also opens with one ("*Les paramètres marqués pourraient être incomplets.").

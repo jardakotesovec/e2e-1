@@ -1,0 +1,36 @@
+--- a/lib/pkp/classes/i18n/Locale.php
++++ b/lib/pkp/classes/i18n/Locale.php
+@@ -144,8 +144,7 @@
+         // and loop forever against PKPPageRouter::_setLocale() (see pkp/pkp-lib#12375).
+         $locale = (PKPSessionGuard::isSessionDisable() ? $request->getUserVar('setLocale') : null)
+             ?: $this->_getUrlLocale()
+-            ?: $request->getSession()->get('currentLocale')
+-            ?: $request->getCookieVar('currentLocale')
++            ?: $this->_getRememberedLocale()
+             ?: $this->getPreferredLocale();
+ 
+         $this->setLocale($locale);
+@@ -170,6 +169,23 @@
+     }
+ 
+     /**
++     * Get the locale the user last chose on this site (session, then cookie), if the current context supports it.
++     *
++     * The choice is shared by all contexts, so one that this context doesn't support is not an error. It is
++     * passed over and left stored, for the contexts that do support it.
++     */
++    private function _getRememberedLocale(): ?string
++    {
++        $request = $this->_getRequest();
++        foreach ([$request->getSession()->get('currentLocale'), $request->getCookieVar('currentLocale')] as $locale) {
++            if ($locale && $this->isSupported($locale)) {
++                return $locale;
++            }
++        }
++        return null;
++    }
++
++    /**
+      * @copy \Illuminate\Contracts\Translation\Translator::setLocale()
+      */
+     public function setLocale($locale): void
