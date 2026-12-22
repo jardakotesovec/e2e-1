@@ -1,0 +1,61 @@
+--- a/lib/pkp/classes/scheduledTask/PKPScheduler.php
++++ b/lib/pkp/classes/scheduledTask/PKPScheduler.php
+@@ -19,6 +19,7 @@
+ use PKP\core\PKPContainer;
+ use PKP\plugins\interfaces\HasTaskScheduler;
+ use PKP\plugins\PluginRegistry;
++use PKP\task\DepositDois;
+ use PKP\task\ProcessQueueJobs;
+ use PKP\task\RemoveExpiredInvitations;
+ use PKP\task\RemoveFailedJobs;
+@@ -114,6 +115,13 @@
+             ->name(UpdateRorRegistryDataset::class)
+             ->withoutOverlapping();
+ 
++        $this
++            ->schedule
++            ->call(fn () => (new DepositDois())->execute())
++            ->daily()
++            ->name(DepositDois::class)
++            ->withoutOverlapping();
++
+         // We only load all plugins and register their scheduled tasks when running under the CLI
+         // On the web based task runner the scheduled tasks must be registered before it starts running
+         if (PKPContainer::getInstance()->runningInConsole()) {
+--- a/lib/pkp/tests/classes/scheduledTask/SchedulerTest.php
++++ b/lib/pkp/tests/classes/scheduledTask/SchedulerTest.php
+@@ -48,6 +48,7 @@
+ use PKP\scheduledTask\PKPScheduler;
+ use PKP\scheduledTask\ScheduledTask;
+ use PKP\scheduledTask\ScheduleTaskRunner;
++use PKP\task\DepositDois;
+ use PKP\tests\PKPTestCase;
+ use ReflectionMethod;
+ use Symfony\Component\Console\Input\ArrayInput;
+@@ -125,6 +126,26 @@
+         $this->assertCount($countBefore + 1, $schedule->events());
+     }
+ 
++    /**
++     * "Enable automatic depositing" is offered in every app, so every app's
++     * schedule must hold the daily DOI deposit, once.
++     */
++    public function testDailyDoiDepositIsScheduledOnce(): void
++    {
++        $this->mockRequest();
++
++        $schedule = new Schedule();
++        (new Scheduler($schedule))->registerSchedules();
++
++        $deposits = array_filter(
++            $schedule->events(),
++            fn (Event $event) => $event->getSummaryForDisplay() === DepositDois::class
++        );
++
++        $this->assertCount(1, $deposits);
++        $this->assertSame('0 0 * * *', reset($deposits)->getExpression());
++    }
++
+     //
+     // Group B: ScheduleTaskRunner::runEvent() failure isolation + lifecycle
+     //

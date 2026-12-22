@@ -3115,6 +3115,7 @@ journal choosing Crossref, with galleys before "Peer Review" or before
 before a kept kind (seen once in the spec's footnote, not reproduced
 here).
 Basis: probe, 2026-10-01. <sup>f-a19</sup>
+Report: refresh owed — the report's Impact and Evidence say automatic deposit goes on for preprint servers as for journals, but no preprint server runs one (OPS2, pkp-lib-14036, walked 2026-12-22): on OPS a manager with "Automatic Deposit" on is as stuck as one without (2026-12-22)
 
 <a id="a20"></a>
 **A20 — The Crossref and DataCite pages under Tools open with an empty heading and an unnamed browser tab** · 🐞 · low.
@@ -7189,6 +7190,7 @@ offers `automaticDoiDeposit` (`PKPDoiRegistrationSettingsForm`).
 Live-probed 2026-09-26 (see v): the box and its help on OPS, saved and
 read back ticked; the preprint-server install's task list holds no
 deposit task.
+Issue report: [docs/issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md](../issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md).
 
 <a id="fn-f-ops3"></a>
 **f-ops3** — Live-probed 2026-09-26, OPS (both reads of the tab),
