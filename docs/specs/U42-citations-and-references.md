@@ -1041,22 +1041,26 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      and then "Dataset C", each with "Supporting data without specifying
      whether they were generated or analyzed (supporting)." as
      "Relationship type" and nothing else: the table lists "Ocean
-     temperature records, revised", "Dataset B" and "Dataset C". Press
-     "Order": each row's "…" menu gives
-     way to up and down arrows ([A19](#a19)), and the button reads "Save
-     Order"; press the up arrow on "Dataset C" until it is the first row
-     and press "Save Order": the menus come back and the table lists
-     "Dataset C" first, then the other two in the order they stood
-     before; reload the page: the same order (Rule 23).
+     temperature records, revised", "Dataset B" and "Dataset C", in that
+     order. Press "Order": each row's "…" menu gives way to up and down
+     arrows ([A19](#a19)), and the button reads "Save Order"; press the
+     up arrow on "Dataset C" until it is the first row and press "Save
+     Order": the menus come back and the table lists "Dataset C" first,
+     then the other two in the order they stood before; reload the page:
+     the same order (Rule 23).
+   - **One added after "Save Order"**: add "Dataset D" the same way as
+     "Dataset B": the table lists "Dataset C", "Ocean temperature
+     records, revised", "Dataset B" and "Dataset D", in that order;
+     reload the page: "Dataset D" is still last (Rule 23).
    - **Delete**: choose "…" › "Delete" on "Dataset B": a confirmation
      headed "Delete" asks "Are you sure you wish to delete this item?
      This action cannot be undone."; press "Cancel": the row stays;
      delete it again and press "OK": it is gone (Rule 22).
    - **The Author's view** (journal, press): the submission's Author:
      open the same "Data" page of their own submission: the table lists
-     "Dataset C" and "Ocean temperature records, revised" with no line
-     under its heading, no "Order" and no "Add Data Citation", and each
-     row's "…" menu offers "View" alone (Rule 20).
+     "Dataset C", "Ocean temperature records, revised" and "Dataset D"
+     with no line under its heading, no "Order" and no "Add Data
+     Citation", and each row's "…" menu offers "View" alone (Rule 20).
    - **Nothing else happens**: the submission's Activity Log gained no
      line from these adds, edits, moves and deletes, and no email about
      them reached the mail catcher (Side effects).
@@ -1157,11 +1161,6 @@ Left out of the scenarios above, by reason:
   - the guard for A10 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a data citation added in the submission wizard's "Data" section shows in its table and on "Review" at once, without a reload [report 2026-10-04]
   - the guard for A2 (issue report `docs/issues/U42-A2-pasted-repeat-reference-dropped-saved.md`): "Add" with a paste that repeats a listed reference keeps the repeated line in the box and says it was skipped, while the new lines are added [report 2026-10-04]
   - the guard for A3 (issue report `docs/issues/U42-A3-reference-search-keeps-rows-without-word.md`): "Search references here" with a word or a digit no row shows (such as "false", or "5" on a list of five references without a 5) keeps no row, and a word a row shows keeps that row [report 2026-10-04]
-  - Rule 23, the order of new data citations (A8 retired): scenario 6's
-    three data citations listed in the order they were added, and one
-    added after "Save Order" listed last, also after a reload;
-    waits for the apps' `main` to take the merged fix with their next `lib/pkp` update
-    [upstream 2026-12-21]
   - the guard for A15 (issue report `docs/issues/U42-A15-data-citation-identifier-cannot-be-removed.md`): on "Edit Data Citation", choosing the empty "Identifier type" and clearing "Identifier" removes the identifier, and a cleared "Repository", "Year" or "URL" is gone on the next "Edit" [report 2026-10-04]
 - **Rarely met**:
   - a DOI written with its angle-bracket part as it is, as in
@@ -2225,15 +2224,14 @@ starts it, rows render `TableCellOrder` (up/down) instead of the menu,
 `PKPDataCitationController::add()` gives a new data citation the next
 `seq` (`Repo::dataCitation()->getNextSeq()`: 0 for the first, otherwise
 the highest + 1), and `DataCitation::scopeOrderBySeq()` sorts by `seq`,
-then the row id. Driven at the PR head `a7a785c623` (pkp/pkp-lib#13917,
-for pkp/pkp-lib#13436), before its merge, 2026-12-21, on OJS through the
-API (`checks/sync/pkp-lib-13917/walk-order.js`): A, B, C added list A, B,
-C with `seq` 0, 1, 2; saved as C, A, B (0, 1, 2); D and E added after
-list C, A, B, D, E (3, 4), where the base listed D, E, C, A, B (both at
-0). Live-probed 2026-09-24 (Rule 23), all three apps, before that
-change: "Order" swapped each row's menu for two icon-only buttons with no
-name and the button read "Save Order"; C moved up twice and saved read C,
-A1, B, also after a reload.
+then the row id (pkp/pkp-lib#13917, for pkp/pkp-lib#13436). Test run
+2026-12-22 (Rule 23; scenario 6), all three apps with `lib/pkp` at
+`5b605986df`: three data citations added in turn were listed in that
+order; "Dataset D", added after "Save Order", was listed last, at once
+and after a reload. Live-probed 2026-09-24 (Rule 23), all three apps,
+before pkp/pkp-lib#13917: "Order" swapped each row's menu for two
+icon-only buttons with no name and the button read "Save Order"; C moved
+up twice and saved read C, A1, B, also after a reload.
 
 <a id="fn-n"></a>
 **n** — Reviewer. `ReviewerViewMetadataLinkAction` passes

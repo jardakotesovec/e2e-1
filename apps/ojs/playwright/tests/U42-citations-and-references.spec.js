@@ -38,7 +38,6 @@
  * parallel `ojs` project.
  */
 const {test, expect} = require('../support/fixtures.js');
-const {unordered} = require('../../../../shared/playwright/support/order.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
 const {
@@ -1029,41 +1028,37 @@ test.describe('citations and references', () => {
             ]);
         }
 
-        // Ordering: two more; the table lists the three (their order is
-        // not read: the spec's Planned item); "Order" swaps the menus for arrows
-        // and reads "Save Order"; the up arrow on C until it is first (none
-        // when it already is), each press moving it one place; saved: the
-        // menus are back, C first and the other two as they stood; a reload
-        // keeps that order (Rule 23).
+        // Ordering: two more; the table lists the three in the order they
+        // were added; "Order" swaps the menus for arrows and reads "Save
+        // Order"; the up arrow on C until it is first, each press moving it
+        // one place; saved: the menus are back, C first and the other two
+        // as they stood; a reload keeps that order (Rule 23).
         await data.add({title: 'Dataset B', relationshipType: 'supporting'});
         await data.add({title: 'Dataset C', relationshipType: 'supporting'});
-        const titles = ['Ocean temperature records, revised', 'Dataset B', 'Dataset C'];
-        const shownTitles = async () =>
-            (await data.rowCells().allTextContents()).map((text) => titles.find((title) => text.trim().endsWith(title)) || text.trim());
-        const endsWith = (list) => list.map((title) => new RegExp(`${title}$`));
-        await expect(data.rowCells()).toHaveCount(3, {timeout: 30_000});
-        await expect.poll(async () => unordered(await shownTitles()), {timeout: 30_000}).toEqual(unordered(titles));
+        const ordered = (...titles) => titles.map((title) => new RegExp(`${title}$`));
+        const OCEAN = 'Ocean temperature records, revised';
+        await expect(data.rowCells()).toHaveText(ordered(OCEAN, 'Dataset B', 'Dataset C'), {timeout: 30_000});
         await expect(data.menuButtons()).toHaveCount(3);
         await data.orderButton().click();
         await expect(data.saveOrderButton()).toBeVisible({timeout: 30_000});
         await expect(data.menuButtons()).toHaveCount(0);
         await expect(data.rowArrows('Dataset C')).toHaveCount(2);
-        const before = await shownTitles();
-        let order = [...before];
-        while (order[0] !== 'Dataset C') {
-            const at = order.indexOf('Dataset C');
-            order = [...order.slice(0, at - 1), 'Dataset C', order[at - 1], ...order.slice(at + 1)];
-            await data.moveUp('Dataset C');
-            await expect(data.rowCells()).toHaveText(endsWith(order));
-        }
-        const saved = ['Dataset C', ...before.filter((title) => title !== 'Dataset C')];
+        await data.moveUp('Dataset C');
+        await expect(data.rowCells()).toHaveText(ordered(OCEAN, 'Dataset C', 'Dataset B'));
+        await data.moveUp('Dataset C');
+        await expect(data.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset B'));
         await data.saveOrder();
         await expect(data.menuButtons()).toHaveCount(3, {timeout: 30_000});
-        await expect(data.rowCells()).toHaveText(endsWith(saved));
+        await expect(data.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset B'));
         data = await openData(mgr, submissionId);
-        await expect(data.rowCells()).toHaveText(endsWith(saved), {
-            timeout: 30_000,
-        });
+        await expect(data.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset B'), {timeout: 30_000});
+
+        // One added after "Save Order": D goes last, below the ordered
+        // rows, at once and after a reload (Rule 23).
+        await data.add({title: 'Dataset D', relationshipType: 'supporting'});
+        await expect(data.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset B', 'Dataset D'), {timeout: 30_000});
+        data = await openData(mgr, submissionId);
+        await expect(data.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset B', 'Dataset D'), {timeout: 30_000});
 
         // Delete: the confirmation; Cancel keeps the row; OK removes it
         // (Rule 22).
@@ -1075,22 +1070,22 @@ test.describe('citations and references', () => {
         await expect(deleteDialog).toHaveCount(0, {timeout: 30_000});
         await expect(data.row('Dataset B')).toHaveCount(1);
         await data.deleteRow('Dataset B');
-        await expect(data.rowCells()).toHaveText([/Dataset C$/, /Ocean temperature records, revised$/]);
+        await expect(data.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset D'));
 
-        // The Author's view: the two rows; no line, no "Order", no "Add
-        // Data Citation"; "View" alone in the menu (Rule 20). The manager's
+        // The Author's view: the three rows; no line, no "Order", no "Add
+        // Data Citation"; "View" alone in each menu (Rule 20). The manager's
         // controls above are the positive control, read the same way.
         const authorView = await pageAs(asUser, author, tag);
         const authorData = await openData(authorView, submissionId, {author: true});
-        await expect(authorData.rowCells()).toHaveText([/Dataset C$/, /Ocean temperature records, revised$/], {
-            timeout: 30_000,
-        });
+        await expect(authorData.rowCells()).toHaveText(ordered('Dataset C', OCEAN, 'Dataset D'), {timeout: 30_000});
         await expect(authorData.line()).toHaveCount(0);
         await expect(authorData.orderButton()).toHaveCount(0);
         await expect(authorData.addButton()).toHaveCount(0);
-        items = await authorData.openRowMenu('Dataset C');
-        await expect(items).toHaveText(['View']);
-        await authorData.closeRowMenu('Dataset C');
+        for (const title of ['Dataset C', OCEAN, 'Dataset D']) {
+            items = await authorData.openRowMenu(title);
+            await expect(items, title).toHaveText(['View']);
+            await authorData.closeRowMenu(title);
+        }
         await authorView.page.close();
 
         // Nothing else happens: no new Activity Log line, then the positive
