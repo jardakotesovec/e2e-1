@@ -7190,7 +7190,7 @@ offers `automaticDoiDeposit` (`PKPDoiRegistrationSettingsForm`).
 Live-probed 2026-09-26 (see v): the box and its help on OPS, saved and
 read back ticked; the preprint-server install's task list holds no
 deposit task.
-Issue report: [docs/issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md](../issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md).
+Issue report: [pkp-e2e#1272](https://github.com/pkp/e2e/issues/1272) ([docs/issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md](../issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md)).
 
 <a id="fn-f-ops3"></a>
 **f-ops3** — Live-probed 2026-09-26, OPS (both reads of the tab),
