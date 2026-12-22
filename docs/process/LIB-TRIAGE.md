@@ -106,7 +106,8 @@ a long day's context. More work is more runs, never a longer one.
    reports filed (each with its severity and effort, the critical and
    high first), bugs linked to an existing issue, new close candidates
    with the reason in a few words, anything routed to the private
-   security repo (a count only), and what the queue still holds.
+   security repo (a count only) and whether each has its companion issue
+   there, and what the queue still holds.
 
 ## Is it a bug?
 
@@ -185,7 +186,8 @@ team rules on is added here.
   pluralisation yet.
 - *Security.* An issue that could plausibly be a security weakness
   follows `../pkp-e2e-sec/security_policy.md`. Its row says only that
-  it was routed.
+  it was routed. When it is a bug it still gets a companion issue, on
+  the private tracker ("What a bug gets").
 - *Cannot tell.* When the intended behaviour is stated nowhere, is
   not evident from what the feature is for, and reasonable developers
   would disagree, the issue goes to "For a
@@ -263,6 +265,18 @@ A version's cell reads `open` (the tip of the branch has the fault),
 `gone` (the code that had the fault is no longer there), `never` (the
 version never had it) or `?`. A version is **resolved** when it reads
 fixed, gone or never.
+
+**Every bug has a companion** (maintainer, 2026-12-22): an open pkp-lib
+issue that is a bug has an issue of ours beside it, on pkp-e2e or, when
+the fault is security-shaped, on the private tracker of
+`../pkp-e2e-sec`. The close candidates and `cannot verify` rows of the
+table below are the only bugs without one. For a routed issue the
+session, once the security review has named the finding, posts that
+finding's issue in the same run, however low it is rated, and says in
+the summary how many it posted (`../pkp-e2e-sec/security_policy.md`
+section 6, "A companion for every pkp-lib bug", which also names the list
+of older routed issues still owed one). An issue the review finds to be
+no weakness comes back here and is judged like any other.
 
 A version is judged by what a person meets there, not by which line
 of code fails. When the issue's steps end in the same failure on a
