@@ -28,7 +28,7 @@
  */
 const {expect} = require('../support/fixtures.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
-const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled, legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
 /** Round status sentences (lib/pkp locale, editor wording — Rule 5). */
@@ -153,7 +153,8 @@ function roundStatusBox(modal, round) {
 /**
  * The "Round {N} Status" box's lines under its heading, in order: the
  * optional minimum line first, then the round's own sentence
- * (`WorkflowSubmissionStatus.vue` prints each in its own paragraph).
+ * (`WorkflowSubmissionStatus.vue` prints one line as a paragraph, two or
+ * more as list items; the rendered text puts each on its own line).
  * Waits for the heading first, so the read is settled.
  */
 async function roundStatusLines(modal, round) {
@@ -334,6 +335,74 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
     await commentsBody.click();
     await commentsBody.fill(comment);
     await expect(commentsBody).toContainText(comment);
+    await page.getByRole('heading', {name: /^Review:/}).first().click();
+    await page.getByRole('button', {name: 'Submit Review'}).click();
+    await expect(
+        page.getByText('Are you sure you want to submit this review?')
+    ).toBeVisible({timeout: 10_000});
+    await page.getByRole('button', {name: 'OK'}).click();
+    await expect(page.getByText('Review Submitted')).toBeVisible({
+        timeout: 30_000,
+    });
+}
+
+/**
+ * The legacy form section (`.section`) of one review-form question: the
+ * innermost section holding a response control
+ * (`[name^="reviewFormResponses"]`) whose text holds `question`. Works on
+ * the reviewer's step 3 form and on the author's "Read Review" window
+ * (`form#readReviewForm`), where the answer boxes have no accessible name
+ * (U26 A15), so an answer is found through its question's section, never
+ * by label (screen-notes ccI1220).
+ */
+function formQuestionSection(scope, question) {
+    return scope
+        .locator('.section')
+        .filter({has: scope.page().locator('[name^="reviewFormResponses"]')})
+        .filter({hasNot: scope.page().locator('.section')})
+        .filter({hasText: question});
+}
+
+/**
+ * Complete a review on a review form of single-line questions as the
+ * signed-in reviewer: accept if still invited (or "Save and continue" if
+ * seeded accepted), walk to step 3, type each answer into its question's
+ * box, submit, confirm. Each answer is typed key by key and the cursor
+ * then leaves the boxes (a click on the page heading): an answer set
+ * without a keystroke can make the next "Submit Review" press do nothing,
+ * the page moving under the pointer as the box loses the cursor (U28
+ * A23). `answers` is a list of `{question, answer}`.
+ */
+async function completeFormReviewAsReviewer(page, contextPath, submissionId, answers) {
+    await page.goto(
+        `/index.php/${contextPath}/en/reviewer/submission/${submissionId}`
+    );
+    const acceptButton = page.getByRole('button', {
+        name: /Accept Review, Continue to Step #2/,
+    });
+    const saveContinue = page.getByRole('button', {name: 'Save and continue'});
+    await expect(acceptButton.or(saveContinue).first()).toBeVisible({
+        timeout: 20_000,
+    });
+    if (await acceptButton.count()) {
+        const consent = page.locator('input[type="checkbox"][name="privacyConsent"]');
+        if (await consent.count()) {
+            await consent.check();
+        }
+        await acceptButton.click();
+    } else {
+        await saveContinue.click();
+    }
+    await page.getByRole('button', {name: 'Continue to Step #3'}).click();
+    const form = page.locator('#reviewStep3Form');
+    await expect(form).toBeVisible({timeout: 30_000});
+    for (const {question, answer} of answers) {
+        const box = formQuestionSection(form, question).locator('input[type="text"]');
+        await expect(box).toHaveCount(1, {timeout: 20_000});
+        await box.click();
+        await box.pressSequentially(answer);
+        await expect(box).toHaveValue(answer);
+    }
     await page.getByRole('heading', {name: /^Review:/}).first().click();
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(
@@ -553,9 +622,10 @@ async function uploadRoundReviewFile(page, modal, fileName) {
     });
     await expect(wizard.getByRole('button', {name: /Change File/})).toBeVisible({timeout: 20_000});
     await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
-    await expect(wizard.getByRole('tab', {name: '2. Review Details'})).toHaveAttribute('aria-selected', 'true', {timeout: 20_000});
+    // A step's panel pushes the footer button down when it lands (legacyTabLoaded).
+    await legacyTabLoaded(wizard, '2. Review Details');
     await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
-    await expect(wizard.getByRole('tab', {name: '3. Confirm'})).toHaveAttribute('aria-selected', 'true', {timeout: 20_000});
+    await legacyTabLoaded(wizard, '3. Confirm');
     await wizard.getByRole('button', {name: 'Complete', exact: true}).click();
     await expect(wizard.getByRole('tab', {name: '3. Confirm'})).toBeHidden({timeout: 20_000});
     const box = selectWindow
@@ -614,12 +684,14 @@ async function completeStandaloneUploadWizard(page, fileName) {
  * the Copyediting stage, U32); choosing one fetches the template's body
  * into the message box, so the save waits for the editor to hold it (an
  * empty box after a fetch posts no message). Without it the box is left
- * as it arrives, empty.
+ * as it arrives, empty. `settled` waits for the people grid's reload after
+ * "Search" and picks the named person's row (U26 S4; opt-in while the U28
+ * flake diagnosis runs on the old path).
  */
 async function assignParticipant(
     page,
     modal,
-    {group, query, resultName, recommendOnly = false, template = null}
+    {group, query, resultName, recommendOnly = false, template = null, settled = false}
 ) {
     await modal
         .locator('[data-cy="participant-manager"]')
@@ -646,8 +718,14 @@ async function assignParticipant(
         await dlg.locator('#recommendOnly').check();
     }
     if (template) {
-        await dlg.locator('select[name="template"]').selectOption({label: template});
+        // The app puts the template's body in with `setContent`, and an
+        // editor still starting loads its textarea's empty value over it
+        // when its content stylesheets arrive, so the choice waits for the
+        // editor to be `initialized` first
+        // (`.reports/flake-1209/ops-u35s6/diagnosis.md`).
         const messageId = await dlg.locator('textarea[name="message"]').getAttribute('id');
+        await waitForEditorReady(page, messageId);
+        await dlg.locator('select[name="template"]').selectOption({label: template});
         await expect
             .poll(
                 () =>
@@ -681,6 +759,46 @@ async function openTasksPanel(page) {
 }
 
 /**
+ * The author's revisions task as a press words it after an in-round
+ * "Request Revisions" for a sole author (Side effects; OMP3).
+ */
+const REVISIONS_TASK = 'Revisions to consider in External Review.';
+
+/**
+ * The Tasks panel's row(s) carrying `text` (a task sentence, a submission
+ * title or both), read in the panel `openTasksPanel` resolved.
+ */
+function tasksRow(panel, text) {
+    return panel.locator('tr.gridRow').filter({hasText: text});
+}
+
+/**
+ * Assert the "Round {N} Status" box reads exactly `lines` under its
+ * heading (one sentence, or the minimum line and its sentence), and
+ * nothing else: a settled read that retries until the box agrees.
+ */
+async function expectRoundStatusLines(modal, round, lines) {
+    await expect(roundStatusBox(modal, round).getByText(lines[lines.length - 1], {exact: true})).toBeVisible({
+        timeout: 15_000,
+    });
+    await expect(async () => {
+        expect(await roundStatusLines(modal, round)).toEqual(lines);
+    }).toPass({timeout: 15_000});
+}
+
+/**
+ * A recommending editor's recommendation (Rule 13): press `label`
+ * ("Recommend Accept", …) among the round's buttons and walk the wizard
+ * to its completion panel (the wizard belongs to Editorial decision
+ * recording).
+ */
+async function recordRecommendation(page, modal, label) {
+    await actionsRegion(modal).getByRole('button', {name: label, exact: true}).click();
+    await expect(page.getByRole('heading', {level: 1, name: new RegExp(label)})).toBeVisible({timeout: 15_000});
+    await walkDecisionWizard(page);
+}
+
+/**
  * Close the top side window (the Tasks panel, a window over the workflow)
  * through its own header "Close", never Escape (patterns.md pitfall 7;
  * .reports/flake-s26/esc/diagnosis.md H4), and wait until it is gone: one
@@ -691,6 +809,29 @@ async function closeTopModal(page) {
     const open = await headers.count();
     await topModal(page).getByRole('button', {name: 'Close', exact: true}).first().click();
     await expect(headers).toHaveCount(open - 1, {timeout: 20_000});
+}
+
+/**
+ * Open a Reviewers-panel row's "More Actions" › "Review Details" (the
+ * entry an editor has before the review is submitted, where "Read Review"
+ * is not offered yet) and resolve the "Review Details: {title}" window once
+ * its "Reviewer Files" table shows (U28 S6). Anchored by the dialog's
+ * title, never by [data-cy="active-modal"], whose wrapper computes
+ * visibility:hidden for this window. While it is open the workflow
+ * modal's rows are unmounted: read the window, then reopen the workflow.
+ */
+async function openReviewDetailsFromMenu(page, row) {
+    await row.getByRole('button', {name: 'More Actions'}).click();
+    await page.getByRole('menuitem', {name: 'Review Details', exact: true}).click();
+    const window = page.getByRole('dialog', {name: /^Review Details:/});
+    await expect(window).toBeVisible({timeout: 20_000});
+    await expect(reviewDetailsFilesTable(window)).toBeVisible({timeout: 20_000});
+    return window;
+}
+
+/** The "Reviewer Files" table of a "Review Details" window (U28 S6). */
+function reviewDetailsFilesTable(window) {
+    return window.getByRole('table', {name: 'Reviewer Files'});
 }
 
 /**
@@ -773,9 +914,10 @@ async function uploadReviewFileInDialog(page, dialog, fileName) {
     });
     await expect(wizard.getByRole('button', {name: /Change File/})).toBeVisible({timeout: 20_000});
     await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
-    await expect(wizard.getByRole('tab', {name: '2. Review Details'})).toHaveAttribute('aria-selected', 'true', {timeout: 20_000});
+    // A step's panel pushes the footer button down when it lands (legacyTabLoaded).
+    await legacyTabLoaded(wizard, '2. Review Details');
     await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
-    await expect(wizard.getByRole('tab', {name: '3. Confirm'})).toHaveAttribute('aria-selected', 'true', {timeout: 20_000});
+    await legacyTabLoaded(wizard, '3. Confirm');
     await wizard.getByRole('button', {name: 'Complete', exact: true}).click();
     await expect(wizard.getByRole('tab', {name: '3. Confirm'})).toBeHidden({timeout: 20_000});
     await expect(reviewFileCheckbox(dialog, fileName)).toBeVisible({timeout: 20_000});
@@ -1074,9 +1216,13 @@ class DecisionWorkflow {
         return this.frame.secondaryColumn().getByRole('listitem').filter({hasText: name});
     }
 
-    /** The lines of a status box ("Round 1 Status"), one `p` each. */
+    /**
+     * The lines of a status box ("Round 1 Status"): one line is a `p`, two
+     * or more a bulleted list, one `li` each (`WorkflowSubmissionStatus.vue`,
+     * pkp-lib#13525), so both shapes are read.
+     */
     statusLines(heading) {
-        return this.frame.statusBox(heading).locator('p');
+        return this.frame.statusBox(heading).locator('li, p');
     }
 
     /** The action region's buttons are exactly these, left to right (auto-waited). */
@@ -1317,6 +1463,8 @@ module.exports = {
     readReviewWindow,
     openReadReview,
     confirmReview,
+    formQuestionSection,
+    completeFormReviewAsReviewer,
     confirmReviewAsEditor,
     addReviewer,
     acceptReviewRequest,
@@ -1330,7 +1478,13 @@ module.exports = {
     completeStandaloneUploadWizard,
     assignParticipant,
     openTasksPanel,
+    REVISIONS_TASK,
+    tasksRow,
+    expectRoundStatusLines,
+    recordRecommendation,
     closeTopModal,
+    openReviewDetailsFromMenu,
+    reviewDetailsFilesTable,
     openReviewFilesDialog,
     showAllStageFiles,
     reviewFileCheckbox,

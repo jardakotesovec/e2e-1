@@ -168,7 +168,6 @@ jobs:
             tag="-php$PHP_VERSION-$DATABASE"
             echo "- configuration: PHP $PHP_VERSION, $DATABASE" >> "$GITHUB_STEP_SUMMARY"
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           ref="$FALLBACK"
           line="$LINE"
           # An e2e_ref that names a version with a folder on main is that
@@ -186,6 +185,10 @@ jobs:
             config="lines/$line/$APP.config.js"
           fi
           echo "line=$line" >> "$GITHUB_OUTPUT"
+          # A version's artifacts carry its name too: the nightly runs it
+          # beside main's suite, and its times never feed main's split.
+          if [ -n "$line" ]; then tag="$tag-$line"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "suite=$suite" >> "$GITHUB_OUTPUT"
           echo "config=$config" >> "$GITHUB_OUTPUT"
           # A push to the version's own branch names that branch as the

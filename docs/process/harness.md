@@ -142,7 +142,9 @@ copies the folder's seeding code into the line's checkouts,
 `PKP_E2E_LINE=stable-3_5_0 npm run test:<app>` (and `test:final`) runs
 the folder's suite, and one file runs with
 `npx playwright test -c lines/stable-3_5_0/<app>.config.js`.
-`node bin/line-cut.js` fills the folder. No suite runs on 3.4 or 3.3.
+`node bin/line-cut.js` fills the folder and, with `--feature` or
+`--refresh`, merges `main`'s later library changes into it
+(`VERSIONS.md` step 3). No suite runs on 3.4 or 3.3.
 
 `ore` (pkp/ojs `ore`, OJS only, MAINTENANCE "The ore version") is a line
 the same way, with the folder `lines/ore/`:
@@ -1328,7 +1330,9 @@ other slots run beside it).
 ## CI
 
 - `.github/workflows/e2e.yml` runs the three-app matrix on every push and
-  PR of this repo, and nightly against the apps' `main`. Its
+  PR of this repo, and nightly against the apps' `main`; the nightly also
+  runs the folders `lines/ore/` and `lines/stable-3_5_0/` against their
+  branches. Its
   `workflow_dispatch` form takes `ojs_ref`, `omp_ref` and `ops_ref`, so a
   branch of this repo can be run against a pinned app commit:
   `gh workflow run e2e.yml --ref <branch> -f ojs_ref=<sha>`; a PR head on
@@ -1418,7 +1422,8 @@ other slots run beside it).
   the three latest green `main` runs) writes their median back into
   `timings/`. `PKP_E2E_TIMED_SHARDS=0` restores Playwright's split. A
   CLI `--reporter` drops the reporter, and with it both halves.
-  Failure artifacts are per shard (`playwright-artifacts-<app>-<n>`) and
+  Failure artifacts are per shard (`playwright-artifacts-<app>-<n>`, with
+  `-<branch>` after it on a stable version's jobs) and
   include `.server-logs/`; each pass writes `test-results/{app,serial,solo}/`,
   and a green shard with a flaky test uploads them too, so a flake's failed
   attempt leaves its `error-context.md`, beside an `asUser-page-<n>.aria.yml`

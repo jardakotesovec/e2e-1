@@ -120,8 +120,17 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
 
     protected function beforePublish(Context $context, PKPSubmission $submission, PKPPublication $publication, array $overlayPlan): void
     {
-        if (!empty($overlayPlan['issueId'])) {
-            Repo::publication()->edit($publication, ['issueId' => $overlayPlan['issueId']]);
+        // 3.5 publishes an article only in an issue (validatePublish's
+        // "issueId"): one seeded with no `issue` goes into the journal's
+        // current issue, and a journal without one gets "Vol. 1 No. 1" of
+        // this year, created and published as an editor has to first.
+        $issueId = $overlayPlan['issueId'] ?? null;
+        if (!$issueId && !$publication->getData('issueId')) {
+            $issueId = Repo::issue()->getCurrent($context->getId())?->getId()
+                ?? BootstrapSeeder::addIssues($context, [['volume' => 1, 'number' => '1', 'year' => (int) date('Y'), 'published' => true]], asTheForm: true)[0]['id'];
+        }
+        if ($issueId) {
+            Repo::publication()->edit($publication, ['issueId' => $issueId]);
         }
     }
 

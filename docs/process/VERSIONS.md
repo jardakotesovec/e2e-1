@@ -91,7 +91,20 @@ order.
    and nothing mixes with a session working the same feature on `main`.
 3. **Copy and draft.** `node bin/line-cut.js <branch> --feature U<nn>`
    copies `main`'s spec, tests and page objects for the feature; a file
-   the folder already holds is kept. The spec's links to what exists
+   the folder already holds is kept. It first brings the folder's test
+   library, seeding code and page objects up to `main`'s: what `main`
+   changed since the commit in the folder's `.main-commit` is merged in,
+   the version's own changes staying, because the copied tests are
+   written against `main`'s library of today. Specs and tests are never
+   merged. A file both sides changed in the same place is left with
+   conflict markers and the run ends red: settle it, keeping the
+   version's screens and adding `main`'s new functions. The built
+   features' tests run on the refreshed library before the claim check
+   starts (`PKP_E2E_LINE=<branch> npm run test:<app>`, or a CI run from
+   the build's branch), so a red is the refresh's and not the new
+   feature's. The folder's `NOTES.md` lists the differences every
+   feature meets: read it first, and add one a second feature would
+   meet too. The spec's links to what exists
    once (issue reports) are pointed at the root; its links to the
    glossary and to other specs stay beside it, and the latter resolve
    as those features are built. The copy's frontmatter goes to
@@ -246,6 +259,13 @@ long-standing behavior, and the hunt for bugs.
   looks for the fix in every version with a folder and names a version
   without it to the team as a backport candidate (MAINTENANCE "A
   report's life").
+- **A test-only fix on `main`** (a flake, a page object, the test
+  library) is not carried over as it lands. Library and page objects
+  reach the version with the next build-out's refresh (step 3), or with
+  `node bin/line-cut.js <branch> --refresh`. A fix inside a test file is
+  carried by hand when the version's own run shows the flake, and by the
+  session that fixed it when the version's copy of the test has the same
+  lines and the fix is for a wrong read, not for speed.
 - **New coverage for long-standing behavior** (the rest of `main`'s
   Planned items) is `main`'s alone: a version's specs carry no Planned
   list.

@@ -17,6 +17,10 @@
  * "Error" dialog over the empty shell (Rule 3), the publication page's
  * "Status:" line, the "Activity Log" window's rows, the version-node labels,
  * the public page's preview notice, and the Cancel legs of the dialogs.
+ * The revision of 2026-11-19 added the status box read above the panels
+ * and the entry after the newest version node. U50 S6 (2026-12-19) added
+ * the page of a named version node (`selectVersionPage`), so the status
+ * line reads one version among several.
  * Feature spec: docs/specs/U24-workflow-screen-and-stage-access.md.
  *
  * What lives elsewhere: what each stage entry shows once open (decision
@@ -99,6 +103,16 @@ const DIALOGS = {
 /** Version-node labels are Publish, schedule & versions' (U49); match any shape. */
 const VERSION_NODE_PATTERN = /^(Unassigned version|Version of Record|Author(?:'s)? Original)\b/;
 
+/**
+ * 3.5 names a publication page in the address without the version
+ * (`publication_metadata`; `main` has `publication_{id}_metadata`), and the
+ * address always opens the latest version: an older one is chosen on the
+ * page. A key written the way `main` writes it is taken here too.
+ */
+function pageKey(menuKey) {
+    return menuKey.replace(/^publication_\d+_/, 'publication_');
+}
+
 exports.WorkflowPage = class WorkflowPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -125,7 +139,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** The editorial dashboard address that opens the panel (Rule 2c). */
     editorialUrl(submissionId, menuKey = null) {
-        const key = menuKey ? `&workflowMenuKey=${menuKey}` : '';
+        const key = menuKey ? `&workflowMenuKey=${pageKey(menuKey)}` : '';
         return this.contextUrl(
             this.contextPath,
             `/dashboard/editorial?workflowSubmissionId=${submissionId}${key}`
@@ -134,7 +148,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** The My Submissions address that opens the author's view. */
     authorUrl(submissionId, menuKey = null) {
-        const key = menuKey ? `&workflowMenuKey=${menuKey}` : '';
+        const key = menuKey ? `&workflowMenuKey=${pageKey(menuKey)}` : '';
         return this.contextUrl(
             this.contextPath,
             `/dashboard/mySubmissions?workflowSubmissionId=${submissionId}${key}`
@@ -424,9 +438,15 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.menuLink(this.labels.reviewStage);
     }
 
-    /** A review-round sub-entry ("Review Round N"). */
-    roundLink(round) {
-        return this.menuLink(`Review Round ${round}`);
+    /**
+     * A review-round sub-entry ("Review Round N"). A press lists rounds under
+     * both "Internal Review" and "External Review": pass the stage's label to
+     * scope it, since the bare call takes whichever stage's rounds are listed.
+     */
+    roundLink(round, stage) {
+        const name = `Review Round ${round}`;
+        if (!stage) return this.menuLink(name);
+        return this.menu().getByRole('treeitem', {name: stage, exact: true}).getByRole('link', {name, exact: true});
     }
 
     /** The version nodes under the publication group (newest last). */
@@ -512,31 +532,42 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return out;
     }
 
-    /** The pages listed under the newest version node, in order (unfolds it first). */
+    /**
+     * The pages listed under the publication group, in order (unfolds it
+     * first). 3.5 lists them once, for whichever version the page shows;
+     * `main` has them under each version's own node.
+     */
     async pagesUnderLatestVersion() {
         await this.expandLatestVersionNode();
         const entries = await this.menuEntries();
-        const nodes = entries
-            .map((e, i) => ({...e, i}))
-            .filter((e) => e.level === 2 && VERSION_NODE_PATTERN.test(e.label));
-        if (!nodes.length) return [];
-        const start = nodes[nodes.length - 1].i;
+        const start = entries.findIndex((e) => e.level === 1 && e.label === this.labels.publicationGroup);
         const out = [];
         for (const e of entries.slice(start + 1)) {
-            if (e.level <= 2) break;
+            if (e.level === 1) break;
             out.push(e.label);
         }
         return out;
     }
 
-    /** Unfold the newest version node when its pages are hidden. */
+    /**
+     * The label of the menu entry that follows the newest version node and
+     * its pages ("Create New Version" where offered), or null when the node
+     * ends the menu (unfolds the node first; Rule 9).
+     */
+    async entryAfterLatestVersion() {
+        await this.expandLatestVersionNode();
+        const entries = await this.menuEntries();
+        const nodes = entries
+            .map((e, i) => ({...e, i}))
+            .filter((e) => e.level === 2 && VERSION_NODE_PATTERN.test(e.label));
+        if (!nodes.length) return null;
+        const after = entries.slice(nodes[nodes.length - 1].i + 1).find((e) => e.level <= 2);
+        return after ? after.label : null;
+    }
+
+    /** Unfold the publication group when its pages are hidden (3.5 has no version nodes). */
     async expandLatestVersionNode() {
-        const node = this.latestVersionNode();
-        await expect(node).toBeVisible({timeout: 30_000});
-        if ((await this.pageLink('Title & Abstract').count()) === 0) {
-            await node.click();
-        }
-        await expect(this.pageLink('Title & Abstract')).toBeVisible({timeout: 30_000});
+        await this.revealPublicationEntry('Title & Abstract');
     }
 
     /** The version nodes' labels, in menu order (newest last; Rule 9). */
@@ -544,6 +575,36 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return (await this.menuEntries())
             .filter((e) => e.level === 2 && VERSION_NODE_PATTERN.test(e.label))
             .map((e) => e.label);
+    }
+
+    /**
+     * A version node's tree item ("Version of Record 1.0"): the node's link
+     * and, unfolded, its pages (the PanelMenu's `treeitem` with its
+     * `group`; U50 S6 probe, 2026-12-19).
+     */
+    versionItem(label) {
+        return this.menu().getByRole('treeitem', {name: label, exact: true});
+    }
+
+    /**
+     * Open the page `pageLabel` under the version node `label`, unfolding
+     * the publication group and the node when they are folded, and return
+     * once that entry is the selected one and the page's heading shows; the
+     * publication status line then reads that version's state
+     * (`expectPublicationStatus`). Pressing a node only folds or unfolds
+     * it: the selected page, and with it the status line, stays another
+     * version's until one of the node's own pages is pressed.
+     */
+    async selectVersionPage(label, pageLabel = 'Title & Abstract') {
+        await this.revealPublicationEntry(label);
+        const item = this.versionItem(label);
+        const entry = item.getByRole('link', {name: pageLabel, exact: true});
+        if (!(await entry.isVisible())) {
+            await item.getByRole('link', {name: label, exact: true}).click();
+        }
+        await entry.click();
+        await expect(entry).toHaveClass(/bg-selection-dark/, {timeout: 30_000});
+        await this.expectHeading(`${this.labels.publicationHeading}: ${pageLabel}`);
     }
 
     /** The round sub-entries listed under the review stage entry, in order (Rule 8). */
@@ -732,6 +793,18 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         });
     }
 
+    /**
+     * The status box headed `heading` shows and sits directly above the
+     * stage's panels: its next sibling in the main column holds a panel
+     * table (the round's "Revisions Uploaded" first, U24 S3), whatever the
+     * box's sentence.
+     */
+    async expectStatusAbovePanels(heading = 'Status') {
+        await expect(this.statusBox(heading)).toBeVisible({timeout: 30_000});
+        const next = this.statusBox(heading).locator('xpath=following-sibling::*[1]');
+        await expect(next.getByRole('table').first()).toBeVisible({timeout: 30_000});
+    }
+
     /** Every level-3 heading of the open panel, top to bottom: the status box's "Status", the main-column panels, then the right-hand column's ("Participants", "Reviewers Suggested by Author"). Read as text content, so a CSS uppercase leaves it alone. */
     async panelHeadingLabels() {
         const texts = await this.dialog().locator('h3').allTextContents();
@@ -821,26 +894,43 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /**
      * Press a header button that opens one of the frame's dialogs and answer
-     * it. Resolves once the dialog has closed.
+     * it. Resolves once the dialog has closed: with the POST its "Confirm"
+     * sent (`responsePath`, matched against the request URL), or null on
+     * "Cancel".
      */
-    async _answerHeaderDialog(buttonLabel, kind, confirm) {
+    async _answerHeaderDialog(buttonLabel, kind, confirm, responsePath) {
         await this.headerButton(buttonLabel).click();
         const dialog = this.confirmDialog(kind);
         await expect(dialog).toBeVisible({timeout: 30_000});
+        const response = confirm
+            ? this.page.waitForResponse(
+                (r) => r.request().method() === 'POST' && responsePath.test(new URL(r.url()).pathname),
+                {timeout: 30_000}
+            )
+            : null;
         await dialog
             .getByRole('button', {name: confirm ? 'Confirm' : 'Cancel', exact: true})
             .click();
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        return response ? await response : null;
     }
 
-    /** "Return to Workflow" (Rule 18a): open the dialog and confirm or cancel it. */
+    /**
+     * "Return to Workflow" (Rule 18a): open the dialog and confirm or cancel
+     * it. On "Confirm" resolves with the decision POST's response (a refusal
+     * raises the "Error" dialog, `errorDialog()`).
+     */
     async returnToWorkflow({confirm = true} = {}) {
-        await this._answerHeaderDialog('Return to Workflow', 'returnToWorkflow', confirm);
+        return await this._answerHeaderDialog(
+            'Return to Workflow', 'returnToWorkflow', confirm, /\/submissions\/\d+\/decisions$/
+        );
     }
 
-    /** "Return to Done" (Rule 18b). */
+    /** "Return to Done" (Rule 18b); on "Confirm" resolves with its POST's response. */
     async returnToDone({confirm = true} = {}) {
-        await this._answerHeaderDialog('Return to Done', 'returnToDone', confirm);
+        return await this._answerHeaderDialog(
+            'Return to Done', 'returnToDone', confirm, /\/submissions\/\d+\/returnToDone$/
+        );
     }
 
     /** The stage's "Delete" button and its dialog (Rule 19). */

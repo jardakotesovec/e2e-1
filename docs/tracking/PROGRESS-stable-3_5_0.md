@@ -9,15 +9,12 @@ sessions may build at once. Status is pending / in_progress / done
 until the feature is built. Finding detail lives in each spec's
 register, never here.
 
-**Preparation in progress since 2026-12-22 (branch `prep-3_5`): no
-feature is started before it is done.** It brings the folder's test
-library up to `main`'s, fixes the differences many features' tests meet
-(seeding a published item, the submission wizard, the public menu, the
-workflow's panel headings), and adds a nightly run.
+Before the first feature, `lines/stable-3_5_0/NOTES.md`: what every
+feature meets on 3.5.
 
-The 3.5 suite runs in CI on request, with no nightly and no hook on
-the app repos: a feature's second green is that run (`VERSIONS.md` step
-8).
+The 3.5 suite runs in CI every night and on request, with no hook on the
+app repos: a feature's second green is a run on request (`VERSIONS.md`
+step 8).
 
 | Row | Feature | Apps | Scenarios | Status | Note |
 |---|---|---|---|---|---|

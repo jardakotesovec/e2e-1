@@ -36,6 +36,10 @@
  *   the reviewReady event-log row are the app's own. 'accepted' keeps the
  *   bare confirmReview (step stays 1 — a documented deviation the U28
  *   suites walk from).
+ * - reviewers[].confirmed (with status 'completed') — U30: the editor's
+ *   "Mark as Complete" in "Read Review", the assignment edit of
+ *   ReviewAssignmentController::markReviewConsidered() (considered 3, the
+ *   confirmation date); its event-log row is not written.
  * - participants[] {username*, role*, recommendOnly?, canChangeMetadata?} —
  *   non-submitter stage assignments (U21: an assigned Section Editor opening
  *   another author's draft), the same Repo::stageAssignment()->build() row
@@ -176,6 +180,13 @@
  *   blank lines skipped, and with the context's citationsMetadataLookup
  *   on the lookup job chain queued per row), before the submit and as the
  *   submitter. A list is joined with newlines, one line per entry.
+ * - citationsLookup ('failed') — every reference citationsRaw queued for
+ *   the metadata lookup ends with its lookup failed for good, the row's
+ *   "Metadata lookup failed" (U42; CitationLookupSeeder, after the
+ *   commit: the chain's own steps through the app's queue worker, its
+ *   service step failed by its own spent retry budget). Needs
+ *   citationsRaw with a reference and the context's
+ *   citationsMetadataLookup on; any other value is a 400.
  * - dataCitations[] {title*, relationshipType*, identifierType?,
  *   identifier?, repository?, year?, authors? [{givenName?, familyName?,
  *   orcid?}], url?} — the Data Citations table's "Add Data Citation" ›
@@ -319,6 +330,34 @@ abstract class PKPSubmissionScenarioBuilder
     use HasReviewDueDate;
 
     public const REVIEWER_STATUSES = ['invited', 'accepted', 'declined', 'completed'];
+
+    /** The `citationsLookup` state to build once the build has committed (U42), or null. */
+    private ?CitationLookupSeeder $citationLookupSeeder = null;
+
+    /**
+     * The part of a build that runs after its transaction commits: the
+     * failed lookups of `citationsLookup` (U42), whose job chains the
+     * database queue inserts only at the commit. On failure the committed
+     * submission is deleted (Repo::submission()->delete, the app's own
+     * delete) before the error goes back.
+     */
+    public function afterCommit(array $response): array
+    {
+        if ($this->citationLookupSeeder === null) {
+            return $response;
+        }
+        $seeder = $this->citationLookupSeeder;
+        $this->citationLookupSeeder = null;
+        try {
+            return $response + ['citationsLookup' => $seeder->failQueuedLookups()];
+        } catch (\Throwable $e) {
+            $submission = Repo::submission()->get((int) $response['submissionId']);
+            if ($submission) {
+                Repo::submission()->delete($submission);
+            }
+            throw $e;
+        }
+    }
 
     /** Default "For author and editor" text of a completed seeded review. */
     public const DEFAULT_REVIEW_COMMENTS = 'Seeded review comments for {tag}.';
@@ -551,6 +590,20 @@ abstract class PKPSubmissionScenarioBuilder
         foreach ($decisionNames as $i => $name) {
             $decisionTypes[] = [$name, $this->resolveDecisionType((string) $name, "decisions.{$i}")];
         }
+        // 3.5 publishes nothing that has not passed the review stage
+        // (validatePublish's "reviewStage"), so a published item seeded with
+        // no decisions and no rounds gets the one an editor would record on
+        // the Submission stage: "Accept and Skip Review". A spec that names
+        // decisions or rounds of its own is left as it is, and refused by the
+        // publish when they stop short of Copyediting.
+        if ($published && $decisionTypes === [] && !$root->has('reviewRounds')) {
+            foreach (Repo::decision()->getDecisionTypes() as $type) {
+                if ($type instanceof \PKP\decision\types\SkipExternalReview) {
+                    $decisionTypes[] = ['skipExternalReview', $type];
+                    break;
+                }
+            }
+        }
 
         if ($root->has('reviewRounds')) {
             $this->assertReviewRoundsSupported($root);
@@ -575,13 +628,13 @@ abstract class PKPSubmissionScenarioBuilder
                 // list (OJS only — a press's step 3 has no such field) and
                 // the "For author and editor" box. Meaningless on any other
                 // status, so a 400 rather than a silently dropped key.
-                foreach (['recommendation', 'comments', 'dateCompleted'] as $step3Key) {
+                foreach (['recommendation', 'comments', 'dateCompleted', 'confirmed'] as $step3Key) {
                     if ($reviewerSpec->has($step3Key) && $status !== 'completed') {
                         throw new SpecException("{$reviewerSpec->path}.{$step3Key}", "\"{$step3Key}\" applies to status \"completed\" only");
                     }
                 }
                 $recommendationId = null;
-                if ($status === 'completed' && method_exists(Application::get(), 'hasCustomizableReviewerRecommendation') && Application::get()->hasCustomizableReviewerRecommendation()) { // the method is not on stable-3_5_0
+                if ($status === 'completed' && Application::get()->getName() === 'ojs2') { // 3.5: a fixed list, on a journal's step 3 only
                     $recommendationId = $this->resolveRecommendationId($context, (string) $reviewerSpec->get('recommendation', 'accept'), "{$reviewerSpec->path}.recommendation");
                 } elseif ($reviewerSpec->has('recommendation')) {
                     throw new SpecException("{$reviewerSpec->path}.recommendation", 'This app\'s reviewer wizard has no "Recommendation" field');
@@ -603,6 +656,8 @@ abstract class PKPSubmissionScenarioBuilder
                     'recommendationId' => $recommendationId,
                     'comments' => $comments,
                     'dateCompleted' => $status === 'completed' ? $this->parseDateCompleted($reviewerSpec) : null,
+                    // The editor's "Mark as Complete" in "Read Review" (parity-ledger 2026-12-07)
+                    'confirmed' => $status === 'completed' && (bool) $reviewerSpec->get('confirmed', false),
                 ];
             }
             $roundFiles = [];
@@ -693,6 +748,7 @@ abstract class PKPSubmissionScenarioBuilder
         $filePlans = $this->parseFiles($context, $root, $submitter, $submitted, $participantPlans);
         $taskPlans = $this->parseTasks($root, $submitted, $tag);
         $citationsRaw = $this->parseCitationsRaw($root);
+        $citationsLookup = CitationLookupSeeder::parse($root, $context, $citationsRaw);
         $dataCitationPlans = $this->parseDataCitations($root);
         $mediaFilePlans = $this->parseMediaFiles($context, $root, $submitted, $locale);
         $formatPlans = $this->parsePublicationFormats($context, $root, $locale, $submitted);
@@ -726,6 +782,12 @@ abstract class PKPSubmissionScenarioBuilder
 
         // ---- Execute phase.
         $request = Application::get()->getRequest();
+        // citationsLookup (U42): the lookup chains the build queues are
+        // recorded now and failed after the commit (afterCommit()).
+        if ($citationsLookup !== null) {
+            $this->citationLookupSeeder = new CitationLookupSeeder();
+            $this->citationLookupSeeder->watch();
+        }
 
         // The seeding request is site-wide, but the services and listeners the
         // build invokes (notification managers, mailables) read
@@ -835,7 +897,11 @@ abstract class PKPSubmissionScenarioBuilder
                     // As the submissions API does on 3.5: without it the contributor form's Save is refused ("userGroupId").
                     $author->setUserGroupId($submitAsUserGroup->id);
                 }
-                $authorId = Repo::author()->add($author);
+                // Every author write of a build runs outside its
+                // transaction (authorWrite()): the CRediT delete it starts
+                // with would otherwise hold another contributor's CRediT
+                // row to the build's commit.
+                $authorId = self::authorWrite(fn () => Repo::author()->add($author));
                 Repo::publication()->edit($publication, ['primaryContactId' => $authorId]);
 
                 if ($authorPlan !== null) {
@@ -843,10 +909,10 @@ abstract class PKPSubmissionScenarioBuilder
                     // stores (orcid, orcidIsVerified, and for a verified iD
                     // the access token, scope, refresh token and expiry),
                     // written through the real author repository.
-                    Repo::author()->edit(
+                    self::authorWrite(fn () => Repo::author()->edit(
                         Repo::author()->get($authorId),
                         UserSeeder::orcidOAuthData($context, $authorPlan['orcid'], $authorPlan['orcidIsVerified'], $tag)
-                    );
+                    ));
                     $authorPlan = null;
                 }
             }
@@ -1252,6 +1318,35 @@ abstract class PKPSubmissionScenarioBuilder
     }
 
     /**
+     * Runs one author write of the build (Repo::author()->add or ->edit,
+     * directly or through the contributors API) outside the build's
+     * transaction, each statement committing on its own as a request under
+     * test does (SeedTransaction::outside()). An author write starts with
+     * addCreditRoles()'s delete of the author's CRediT rows, which MariaDB
+     * serves from `credit_role_id_foreign` while the install holds at most
+     * one CRediT row (a plan tie): that scan X-locks the first CRediT row of
+     * the install, someone else's, and inside the build's transaction keeps
+     * the lock to the commit, read-committed or not. A request under test
+     * running the same delete (a contributor save, "Save Order", a new
+     * version's copy of its authors) then waits on that row with a next-key
+     * lock, the build's next statement inserts the author's contributor-role
+     * row (no CRediT role, so it sorts just before that row) into the gap the
+     * waiting request covers, and InnoDB rolls the request back: a 500 on the
+     * screen (ci-triage "Flake watch", the U41 deadlock;
+     * .reports/flake-1214/u41-deadlock/diagnosis.md).
+     *
+     * @template T
+     *
+     * @param callable(): T $write
+     *
+     * @return T
+     */
+    protected static function authorWrite(callable $write): mixed
+    {
+        return SeedTransaction::outside($write);
+    }
+
+    /**
      * The wizard's "Contributors" step, "Add Contributor", a person with
      * "Given Name", "Family Name", "Email", "Country" and the "Author" box
      * of "Contributor Roles" ticked, "Save", as the submitter, before the
@@ -1313,7 +1408,7 @@ abstract class PKPSubmissionScenarioBuilder
                 $plan['path'],
                 'The contributor window\'s "Save" would be refused'
             );
-            $answer = ApiCall::answer($controller->addContributor($request), $plan['path'], 'The contributor window\'s "Save" was refused');
+            $answer = ApiCall::answer(self::authorWrite(fn () => $controller->addContributor($request)), $plan['path'], 'The contributor window\'s "Save" was refused');
             $seeded[] = ['id' => (int) $answer['id'], 'email' => $plan['email']];
         }
         return $seeded;
@@ -1491,13 +1586,24 @@ abstract class PKPSubmissionScenarioBuilder
                 continue;
             }
             $value = $root->get($key);
-            $map = is_array($value) && !array_is_list($value) ? $value : [$locale => $value];
+            $isMap = is_array($value) && !array_is_list($value);
+            $map = $isMap ? $value : [$locale => $value];
             foreach ($map as $mapLocale => $terms) {
-                if (!is_array($terms) || !array_is_list($terms) || array_filter($terms, fn ($term) => !is_string($term) || trim($term) === '') !== []) {
+                if (!is_array($terms) || !array_is_list($terms)) {
                     throw new SpecException("{$key}", "{$key} must be a list of terms (non-empty strings), or a locale map of such lists");
                 }
-                // One chip per term, posted as {name}.
-                $body[$key][$mapLocale] = array_map(fn (string $term) => ['name' => $term], $terms);
+                $body[$key][$mapLocale] = [];
+                foreach ($terms as $i => $term) {
+                    if (is_string($term) && trim($term) !== '') {
+                        // One chip per term, posted as {name}.
+                        $body[$key][$mapLocale][] = ['name' => $term];
+                        continue;
+                    }
+                    // A chip picked from the field's suggestions, where the
+                    // app offers such (an app overlay); else a 400.
+                    $body[$key][$mapLocale][] = $this->publicationTermEntry($context, $key, (string) $mapLocale, $term, $isMap ? "{$key}.{$mapLocale}.{$i}" : "{$key}.{$i}")
+                        ?? throw new SpecException($isMap ? "{$key}.{$mapLocale}.{$i}" : "{$key}.{$i}", "{$key} must be a list of terms (non-empty strings), or a locale map of such lists");
+                }
             }
         }
         if ($root->has('articleNumber') && isset($schema->properties->articleNumber)) {
@@ -1558,6 +1664,18 @@ abstract class PKPSubmissionScenarioBuilder
             $coverImage = ['fixture' => $fixture, 'altText' => $altText, 'locale' => $locale];
         }
         return ['specKey' => $keys[0], 'body' => $body, 'coverImage' => $coverImage];
+    }
+
+    /**
+     * A term-list entry that is not a typed term (a non-empty string): a
+     * chip picked from the field's suggestions, as the "Metadata" page posts
+     * it. The core takes none (null: the caller's 400); an app overlay whose
+     * field offers suggested entries (OMP's Thema subject categories)
+     * returns the entry the page posts. Parse phase: no writes.
+     */
+    protected function publicationTermEntry(Context $context, string $key, string $locale, mixed $term, string $specPath): ?array
+    {
+        return null;
     }
 
     /**
@@ -2829,6 +2947,16 @@ abstract class PKPSubmissionScenarioBuilder
                         if ($plan['dateCompleted'] !== null) {
                             $this->backdateCompletedReview($assignment->getId(), $plan['dateCompleted']);
                         }
+                        if ($plan['confirmed'] ?? false) {
+                            // ReviewAssignmentController::markReviewConsidered() on a review no
+                            // editor has opened yet: considered NEW -> CONSIDERED, dateConsidered now.
+                            // Not written: its SUBMISSION_LOG_REVIEW_CONFIRMED event-log row, which
+                            // names the signed-in editor (parity-ledger 2026-12-07).
+                            Repo::reviewAssignment()->edit(Repo::reviewAssignment()->get($assignment->getId()), [
+                                'considered' => ReviewAssignment::REVIEW_ASSIGNMENT_CONSIDERED,
+                                'dateConsidered' => Core::getCurrentDate(),
+                            ]);
+                        }
                     } else {
                         // accepted / declined: the bare ReviewerAction call,
                         // as before. A seeded acceptance therefore leaves
@@ -2896,7 +3024,9 @@ abstract class PKPSubmissionScenarioBuilder
             'reviewFormResponses' => null,
             'comments' => $comments,
             'commentsPrivate' => '',
-            'reviewerRecommendationId' => $recommendationId,
+            // 3.5 stores the choice as `recommendation`, one of
+            // ReviewAssignment's constants (`main`: reviewerRecommendationId).
+            'recommendation' => $recommendationId,
         ]);
     }
 
@@ -3025,30 +3155,25 @@ abstract class PKPSubmissionScenarioBuilder
     }
 
     /**
-     * Resolve a recommendation name (the tail of the app's default
-     * recommendation translation key: accept, pendingRevisions, resubmitHere,
-     * resubmitElsewhere, decline, seeComments) against the context's ACTIVE
-     * recommendations — the ones step 3's "Recommendation" list offers.
+     * Resolve a recommendation name (the tail of the option's translation
+     * key: accept, pendingRevisions, resubmitHere, resubmitElsewhere,
+     * decline, seeComments) against step 3's "Recommendation" list. On 3.5
+     * the list is fixed, the same for every journal.
      */
     protected function resolveRecommendationId(Context $context, string $name, string $specKey): int
     {
         $prefix = 'reviewer.article.decision.';
-        $recommendations = \PKP\submission\reviewer\recommendation\ReviewerRecommendation::query()
-            ->withContextId($context->getId())
-            ->withActive()
-            ->get();
         $names = [];
-        foreach ($recommendations as $recommendation) {
-            $key = (string) $recommendation->getAttribute(\PKP\submission\reviewer\recommendation\ReviewerRecommendation::DEFAULT_RECOMMENDATION_TRANSLATION_KEY);
+        foreach (ReviewAssignment::getReviewerRecommendationOptions() as $id => $key) {
             if ($key === $prefix . $name) {
-                return (int) $recommendation->getAttribute('reviewerRecommendationId');
+                return (int) $id;
             }
             if (str_starts_with($key, $prefix)) {
                 $names[] = substr($key, strlen($prefix));
             }
         }
         $available = $names ? implode(', ', $names) : '(none)';
-        throw new SpecException($specKey, "Unknown recommendation \"{$name}\". Active recommendations in context \"{$context->getPath()}\": {$available}");
+        throw new SpecException($specKey, "Unknown recommendation \"{$name}\". Recommendations: {$available}");
     }
 
     /**

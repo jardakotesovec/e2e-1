@@ -27,17 +27,29 @@
  *
  * A file the folder already holds is never overwritten: it may have been
  * adapted to the version. The run lists what it copied and what it kept.
+ *
+ * The refresh. `main`'s test library and page objects move on after the
+ * folder was cut, and a feature copied later is written against them. The
+ * folder's `.main-commit` names the commit of `main` its library was last
+ * brought up to; a run with `--feature` (or `--refresh` alone) first merges
+ * what `main` changed since into the library files and page objects the
+ * folder holds, the version's own changes kept, and moves the commit. Specs
+ * and tests are never merged: they say what the version does. Where both
+ * sides changed the same lines the file is left with conflict markers and
+ * the run ends red. A folder without the file (`ore`, whose ports carry the
+ * library over) is not refreshed.
  */
 const fs = require('fs');
 const path = require('path');
 const {REPO_ROOT, APPS, LINES} = require('./apps.js');
 
-const {execFileSync} = require('child_process');
-const USAGE = 'usage: node bin/line-cut.js <branch> [--feature U<nn>]… [--all] [--from <git ref>] [--apps ojs,omp,ops]';
+const {execFileSync, spawnSync} = require('child_process');
+const USAGE = 'usage: node bin/line-cut.js <branch> [--feature U<nn>]… [--refresh] [--all] [--from <git ref>] [--apps ojs,omp,ops]';
 const args = process.argv.slice(2);
 const branch = args.shift();
 const features = [];
 let all = false;
+let refreshOnly = false;
 let from = null;
 let onlyApps = null;
 for (let i = 0; i < args.length; i++) {
@@ -45,6 +57,8 @@ for (let i = 0; i < args.length; i++) {
         features.push(args[++i]);
     } else if (args[i] === '--all') {
         all = true;
+    } else if (args[i] === '--refresh') {
+        refreshOnly = true;
     } else if (args[i] === '--from' && args[i + 1]) {
         from = args[++i];
     } else if (args[i] === '--apps' && args[i + 1]) {
@@ -60,6 +74,7 @@ if (!branch || !LINES[branch]) {
 }
 
 const lineDir = path.join(REPO_ROOT, 'lines', branch);
+const commitFile = path.join(lineDir, '.main-commit');
 const appNames = Object.keys(APPS).filter((name) => !onlyApps || onlyApps.includes(name));
 const git = (...gitArgs) => execFileSync('git', gitArgs, {cwd: REPO_ROOT, maxBuffer: 1 << 28});
 /** A source file's bytes: from the working tree, or from the tree of --from. */
@@ -164,6 +179,60 @@ function link(file) {
     fs.symlinkSync(path.relative(path.dirname(target), path.join(REPO_ROOT, file)), target);
 }
 
+/** The directories of the test library and the seeding code: every version's base. */
+function libraryDirs() {
+    const dirs = ['shared/playwright/support', 'shared/playwright/data', 'shared/playwright/tests', 'shared/php'];
+    for (const app of appNames) {
+        dirs.push(`apps/${app}/playwright/support`, `apps/${app}/playwright/fixtures`, `apps/${app}/php`);
+    }
+    return dirs;
+}
+
+/** Merge what `main` changed since the folder's commit into the library files and page objects it holds. */
+function refresh() {
+    const since = fs.readFileSync(commitFile, 'utf8').trim();
+    const dirs = [...libraryDirs(), 'shared/playwright/pages', ...appNames.map((app) => `apps/${app}/playwright/pages`)];
+    if (git('status', '--porcelain', '--', ...dirs).toString().trim()) {
+        console.error("line-cut: main's test library has uncommitted changes; commit or restore them first");
+        process.exit(1);
+    }
+    const changed = git('diff', '--name-only', '--no-renames', since, 'HEAD', '--', ...dirs).toString().split('\n').filter(Boolean);
+    const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'line-cut-'));
+    const result = {merged: [], gone: [], conflicts: []};
+    for (const file of changed) {
+        const target = path.join(lineDir, file);
+        if (!fs.existsSync(target)) {
+            continue; // new on main: base() or the feature's copy brings it
+        }
+        if (!exists(file)) {
+            result.gone.push(file);
+            continue;
+        }
+        const old = spawnSync('git', ['show', `${since}:${file}`], {cwd: REPO_ROOT, maxBuffer: 1 << 28});
+        const held = fs.readFileSync(target);
+        const now = read(file);
+        if (held.equals(now)) {
+            continue;
+        }
+        if (old.status === 0 && held.equals(old.stdout)) {
+            fs.writeFileSync(target, now);
+            result.merged.push(file);
+            continue;
+        }
+        fs.writeFileSync(path.join(tmp, 'old'), old.status === 0 ? old.stdout : '');
+        const merge = spawnSync('git', ['merge-file', '-L', branch, '-L', since, '-L', 'main', target, path.join(tmp, 'old'), path.join(REPO_ROOT, file)], {cwd: REPO_ROOT});
+        (merge.status === 0 ? result.merged : result.conflicts).push(file);
+    }
+    fs.rmSync(tmp, {recursive: true, force: true});
+    console.log(`line-cut ${branch}: library refreshed from ${since.slice(0, 9)}: ${result.merged.length} merged, ${result.conflicts.length} in conflict`);
+    result.merged.forEach((file) => console.log(`  ~ ${file}`));
+    result.gone.forEach((file) => console.log(`  ? ${file} (gone on main; delete it here when no test of the folder needs it)`));
+    result.conflicts.forEach((file) => console.log(`  ! ${file} (conflict markers: settle them, the version's screens decide)`));
+    if (result.conflicts.length) {
+        process.exitCode = 1;
+    }
+}
+
 function base() {
     link('bin');
     // The probe kit, so a kept check under the folder's checks/ imports it
@@ -176,11 +245,7 @@ function base() {
     }
     // The glossary is product vocabulary: the version has its own.
     copy('docs/specs/GLOSSARY.md');
-    const dirs = ['shared/playwright/support', 'shared/playwright/data', 'shared/playwright/tests', 'shared/php'];
-    for (const app of appNames) {
-        dirs.push(`apps/${app}/playwright/support`, `apps/${app}/playwright/fixtures`, `apps/${app}/php`);
-    }
-    dirs.flatMap(filesUnder).forEach(copy);
+    libraryDirs().flatMap(filesUnder).forEach(copy);
     for (const app of appNames) {
         const config = path.join(lineDir, `${app}.config.js`);
         if (!fs.existsSync(config)) {
@@ -228,7 +293,19 @@ function feature(id) {
     [...specs, ...tests, ...pages].forEach(copy);
 }
 
+const fresh = !fs.existsSync(lineDir);
+if (!from && fs.existsSync(commitFile) && (features.length || refreshOnly)) {
+    refresh();
+} else if (refreshOnly) {
+    console.error(`line-cut: ${rel(commitFile)} is missing, so there is no commit to refresh from`);
+    process.exit(1);
+}
 base();
+if (!from && (fresh || (fs.existsSync(commitFile) && (features.length || refreshOnly)))) {
+    // A commit of origin/main: a build branch's own commits are rebased away.
+    const pushed = spawnSync('git', ['merge-base', 'HEAD', 'origin/main'], {cwd: REPO_ROOT, encoding: 'utf8'});
+    fs.writeFileSync(commitFile, `${pushed.status === 0 ? pushed.stdout.trim() : git('rev-parse', 'HEAD').toString().trim()}\n`);
+}
 if (all) {
     filesUnder('docs/specs')
         .filter((file) => /^docs\/specs\/U\d+-[^/]+\.md$/.test(file))

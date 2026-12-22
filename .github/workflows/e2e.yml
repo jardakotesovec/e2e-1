@@ -145,3 +145,19 @@ jobs:
       app_ref: ore
       e2e_ref: ${{ github.sha }}
       line: ore
+  # The 3.5 version (docs/process/VERSIONS.md): the features built so far,
+  # from lines/stable-3_5_0/, nightly against the three apps' stable branch.
+  # A session that changes the folder dispatches it as its gate.
+  stable-3_5_0:
+    if: github.event_name == 'schedule' && github.repository == 'pkp/e2e'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [ojs, omp, ops]
+    uses: ./.github/workflows/run-app.yml
+    with:
+      app: ${{ matrix.app }}
+      app_repo: pkp/${{ matrix.app }}
+      app_ref: stable-3_5_0
+      e2e_ref: ${{ github.sha }}
+      line: stable-3_5_0

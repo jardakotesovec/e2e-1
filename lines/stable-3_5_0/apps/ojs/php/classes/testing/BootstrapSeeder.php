@@ -110,6 +110,13 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 if (($plan['hideTitle'] ?? null) !== null) {
                     $params['hideTitle'] = $plan['hideTitle'];
                 }
+                // U23: the window's "Mark this section as inactive…" and
+                // editors-only boxes, written only when the entry names them.
+                foreach (['isInactive', 'editorRestricted'] as $box) {
+                    if (($plan[$box] ?? null) !== null) {
+                        $params[$box] = $plan[$box];
+                    }
+                }
                 $defaultSection = $existing->first();
                 Repo::section()->edit($defaultSection, $params);
                 return $defaultSection->getId();
@@ -119,7 +126,10 @@ class BootstrapSeeder extends PKPBootstrapSeeder
         $section = Repo::section()->newDataObject();
         $section->setData('contextId', $context->getId());
         $section->setData('sequence', $sequence);
-        $section->setData('editorRestricted', false);
+        $section->setData('editorRestricted', $plan['editorRestricted'] ?? false);
+        if (($plan['isInactive'] ?? null) !== null) {
+            $section->setData('isInactive', $plan['isInactive']);
+        }
         $section->setData('metaIndexed', true);
         $section->setData('metaReviewed', true);
         $section->setData('abstractsNotRequired', $plan['abstractsNotRequired'] ?? false);
@@ -224,6 +234,29 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 }
                 $coverImage = ['fixture' => $fixture, 'altText' => $altText];
             }
+            // `description` (U76, the context scenario only): the "Create
+            // Issue" form's "Description" box, a rich-text box per form
+            // language, so typed text is stored as its editor holds it,
+            // wrapped in a paragraph ("<p>…</p>"); a value starting with
+            // "<" is stored as given. A string is the primary locale's.
+            $description = null;
+            if ($withCover && $spec->has('description')) {
+                $raw = $spec->get('description');
+                $map = is_array($raw) ? $raw : [($formLocales[0] ?? 'en') => $raw];
+                if ($map === [] || array_is_list($map)) {
+                    throw new SpecException("{$spec->path}.description", 'description must be a string (the primary locale\'s box) or a locale map');
+                }
+                foreach ($map as $locale => $text) {
+                    if (!is_string($text) || trim($text) === '') {
+                        throw new SpecException("{$spec->path}.description.{$locale}", 'description must be non-empty text (an empty box is the key left out)');
+                    }
+                    if (!in_array($locale, (array) $formLocales, true)) {
+                        throw new SpecException("{$spec->path}.description.{$locale}", "description carries \"{$locale}\", which is not among the journal's form languages (" . implode(', ', (array) $formLocales) . ')');
+                    }
+                    $map[$locale] = str_starts_with(ltrim($text), '<') ? $text : "<p>{$text}</p>";
+                }
+                $description = $map;
+            }
             // `datePublished` (U50, the context scenario only): the form's
             // "Date Published" box, typed as its date picker fills it
             // (YYYY-MM-DD; IssueForm::validate's date_format:Y-m-d). Kept by
@@ -295,6 +328,7 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 'published' => $published,
                 'coverImage' => $coverImage,
                 'datePublished' => $datePublished,
+                'description' => $description,
                 'galleys' => $galleys,
                 'access' => $access,
                 'usage' => $usage,
@@ -352,7 +386,7 @@ class BootstrapSeeder extends PKPBootstrapSeeder
                 // form's per-locale boxes, posted empty ("Title" unticked).
                 foreach ($context->getSupportedFormLocales() ?: [$context->getPrimaryLocale()] as $locale) {
                     $issue->setData('title', '', $locale);
-                    $issue->setData('description', '', $locale);
+                    $issue->setData('description', $plan['description'][$locale] ?? '', $locale);
                 }
             }
             Repo::issue()->add($issue);

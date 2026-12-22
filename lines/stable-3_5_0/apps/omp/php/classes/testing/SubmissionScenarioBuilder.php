@@ -26,6 +26,8 @@
  * "Marketing" › "Audience" and "Representatives" pages, and per format its
  * "Metadata" tab's `salesRights[]` and `markets[]`, built with them after
  * the formats (a market names the book's representatives).
+ * `subjects` (U18) takes Thema subject categories beside free text,
+ * `{thema: <code>}` (pkp/pkp-lib#9906; publicationTermEntry).
  */
 
 namespace APP\testing;
@@ -50,6 +52,7 @@ use PKP\security\Role;
 use PKP\testing\ApiCall;
 use PKP\testing\FormPost;
 use PKP\testing\PKPSubmissionScenarioBuilder;
+use PKP\testing\SeedTransaction;
 use PKP\testing\Spec;
 use PKP\testing\SpecException;
 
@@ -113,7 +116,8 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
      * one; `file` a fixture basename, the format row's "Change File";
      * `genre` (U64, needs `file`) the upload wizard's component for it;
      * `approved` / `available` (U45, booleans, default true) whether the
-     * row's "Awaiting Approval" / "Not Available" link is pressed.
+     * row's "Awaiting Approval" / "Not Available" link is pressed;
+     * `urlPath` (U20) the window's "URL Path" box as typed.
      *
      * @return array<int, array{path: string, name: array<string, string>, fixture: ?array}>
      */
@@ -175,6 +179,21 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
                     }
                 }
             }
+            // `urlPath` (U20): the window's "URL Path" box as typed. The
+            // window hides the box once "This format will be available at a
+            // separate website." is ticked, so a remote format takes none;
+            // its pattern is the window's own check, run on the form at
+            // seedPublicationFormats.
+            $urlPath = null;
+            if ($spec->has('urlPath')) {
+                $urlPath = $spec->get('urlPath');
+                if (!is_string($urlPath) || trim($urlPath) === '') {
+                    throw new SpecException("{$spec->path}.urlPath", 'urlPath is the "URL Path" box as typed, a non-empty string (an empty box is the key left out)');
+                }
+                if ($urlRemote !== null) {
+                    throw new SpecException("{$spec->path}.urlPath", 'urlPath does not apply to a remote format (urlRemote): the window hides "URL Path" once "This format will be available at a separate website." is ticked');
+                }
+            }
             // `price` (U69): the file row's "Set Terms", "Direct Sales" with
             // the price typed, instead of "Open Access". Checked by the
             // window's own form at execute (ApprovedProofForm's pattern).
@@ -212,6 +231,7 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
                 'genreId' => $spec->has('genre') ? $this->resolveUploadGenreId($context, $spec) : null,
                 'physical' => $physical,
                 'urlRemote' => $urlRemote,
+                'urlPath' => $urlPath,
                 'price' => $price,
             ] + $this->parseFormatCatalogData($context, $spec) + $this->parseFormatTrade($spec);
         }
@@ -466,7 +486,14 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
                 $form->setData('isbn10', '');
                 $form->setData('isbn13', '');
                 $form->setData('remoteURL', $plan['urlRemote'] ?? '');
-                $form->setData('urlPath', '');
+                $form->setData('urlPath', $plan['urlPath'] ?? '');
+                // The window's own "URL Path" check (U20), its message the
+                // refusal; the form's other checks are the parse phase's.
+                foreach ($form->_checks as $check) {
+                    if ($check->getField() === 'urlPath' && !$check->isValid()) {
+                        throw new SpecException("{$plan['path']}.urlPath", 'The "Add publication format" window would refuse this "URL Path": ' . $check->getMessage());
+                    }
+                }
                 $formatId = (int) $form->execute();
 
                 // The format's "Edit" › "Metadata" tab (U69): each code and
@@ -512,7 +539,14 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
                 // window sections read.) Left unpressed with `approved:
                 // false` (U45): the row stays "Awaiting Approval".
                 if ($plan['approved']) {
-                    \APP\template\TemplateManager::getManager(Application::get()->getRequest())->assign('currentContext', $context);
+                    $templateMgr = \APP\template\TemplateManager::getManager(Application::get()->getRequest());
+                    $templateMgr->assign('currentContext', $context);
+                    // 3.5 names a plugin's templates after the request's
+                    // press; the plugins loaded with the seeding request, on
+                    // the site, are registered under the site's name only.
+                    foreach (\PKP\plugins\PluginRegistry::loadCategory('pubIds', true, $context->getId()) as $plugin) {
+                        $templateMgr->registerResource($plugin->getTemplateResource(), new \PKP\template\PKPTemplateResource($plugin->getTemplatePath()));
+                    }
                     $window = $this->runFormatGridAction($submission, $publication, $formatId, 'setApproved', ['newApprovedState' => '1'], $plan['path'], 'The format\'s "Awaiting Approval" window did not open');
                     $ticked = $this->tickedBoxes((string) $window->getContent());
                     $this->runFormatGridAction($submission, $publication, $formatId, 'setApproved', ['newApprovedState' => '1', 'confirmed' => '1'] + $ticked, $plan['path'], 'The format\'s "Awaiting Approval" › "OK" was refused');
@@ -695,7 +729,8 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
      * publication, the core's third page), so `categories` is accepted, and
      * so is its "Date Published" box (U17, `datePublished`, the same PUT),
      * its "URL Path" (U70) and, on the shared lib/pkp pages, "Subtitle",
-     * "Plain Language Summary" and "Keywords" (U69, driven equal).
+     * "Plain Language Summary" and "Keywords" (U69, driven equal), and the
+     * "Metadata" page's "Subjects" and "Disciplines" (U18, driven equal).
      * The rest have no parity drive on a press and are refused, never
      * dropped (PRINCIPLES D4).
      */
@@ -712,9 +747,47 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
      * `categories` (U16), `datePublished` (U17), `urlPath` (U70), and
      * (U69) the "Title & Abstract" page's `subtitle` and
      * `plainLanguageSummary` and the "Metadata" page's `keywords`, the same
-     * lib/pkp pages and PUT as on a journal.
+     * lib/pkp pages and PUT as on a journal; (U18) the same page's
+     * `subjects` and `disciplines`.
      */
-    public const OMP_PUBLICATION_PAGE_KEYS = ['categories', 'datePublished', 'urlPath', 'subtitle', 'plainLanguageSummary', 'keywords'];
+    public const OMP_PUBLICATION_PAGE_KEYS = ['categories', 'datePublished', 'urlPath', 'subtitle', 'plainLanguageSummary', 'keywords', 'subjects', 'disciplines'];
+
+    /**
+     * A Thema subject category in `subjects` (pkp/pkp-lib#9906, U58/U40/
+     * U74): `{thema: 'FJH'}`, the chip the "Metadata" page's "Subjects"
+     * field keeps when a Thema suggestion is picked, posted as
+     * `{name, identifier, source: 'thema'}` with `name` the Thema list's
+     * heading for the code in the list's locale (the suggestions the field
+     * asks `vocabs?vocab=submissionSubject&locale=…` for: Thema::search over
+     * Thema::getEntries of that locale, en where the locale has no list).
+     * A code the list lacks (an unknown or a qualifier code, a lower-case
+     * one) is never offered, so it is a 400 here. The press's `thema`
+     * setting is not read: the save itself (Repo::publication()->validate,
+     * through the controller) applies its rules as the page's "Save"
+     * meets them (a category beside its parent, free text under
+     * `require`), and with the setting off it stores the entries as given.
+     * Every other entry shape, and any entry in another list, stays the
+     * core's 400.
+     */
+    protected function publicationTermEntry(Context $context, string $key, string $locale, mixed $term, string $specPath): ?array
+    {
+        if ($key !== 'subjects' || !is_array($term) || array_is_list($term) || !array_key_exists('thema', $term) || !class_exists(\APP\codelist\Thema::class)) {
+            return null;
+        }
+        $extra = array_diff(array_keys($term), ['thema']);
+        if ($extra !== []) {
+            throw new SpecException("{$specPath}." . reset($extra), 'A Thema category entry is {thema: <code>} alone: its name is the Thema list\'s heading for the code');
+        }
+        $code = $term['thema'];
+        if (!is_string($code) || $code === '') {
+            throw new SpecException("{$specPath}.thema", 'thema must be a Thema subject category code (e.g. "FJH")');
+        }
+        $entries = (new \APP\codelist\Thema())->getEntries($locale);
+        if (!array_key_exists($code, $entries)) {
+            throw new SpecException("{$specPath}.thema", "{$code} is not a Thema subject category (the field's suggestions offer only the subject categories of the Thema list, code as written there)");
+        }
+        return ['name' => (string) $entries[$code], 'identifier' => $code, 'source' => \APP\codelist\Thema::SOURCE];
+    }
 
     /** The Catalog page's lists a flag lives in, by the place word of `featured[]` / `newRelease[]`. */
     private const CATALOG_PLACES = ['catalog', 'category', 'series'];
@@ -1213,7 +1286,12 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
                 if ($fileIds !== []) {
                     $vars['files'] = $fileIds;
                 }
-                FormPost::run($form, $vars, $chapter['path'], 'The chapter window\'s "Save" would be refused');
+                // The window's "Save" runs DAO::updateChapterFiles, whose
+                // chapterId delete no index serves: outside the build's
+                // transaction, as the request runs it, so the build never
+                // holds its new file rows across that scan (SeedTransaction::
+                // outside, the U72 chapter-save deadlock).
+                SeedTransaction::outside(fn () => FormPost::run($form, $vars, $chapter['path'], 'The chapter window\'s "Save" would be refused'));
                 $seeded[] = [
                     'id' => (int) $form->getChapter()->getId(),
                     'title' => (string) $form->getChapter()->getLocalizedTitle(),

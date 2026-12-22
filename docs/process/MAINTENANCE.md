@@ -829,7 +829,11 @@ The features built for 3.5 have specs and suites of their own in
 changes what one of those specs or suites states, the daily session
 accommodates it there, as `main`'s accommodation was (`VERSIONS.md`
 "After a feature is built"). For every other feature the line has no
-spec and no suite. No CI backs the line yet.
+spec and no suite. The nightly run of `e2e.yml` runs the folder's suite
+on the three apps' `stable-3_5_0` (its `stable-3_5_0` jobs). A push to
+pkp-e2e `main` does not run it: a session that changed the folder
+dispatches it as its gate,
+`node bin/ci.js dispatch --line stable-3_5_0 --apps ojs,omp,ops`.
 
 The line has its own checkouts beside the `main` ones, so both can be
 read and driven side by side (harness.md "The fleets"):
@@ -837,6 +841,13 @@ read and driven side by side (harness.md "The fleets"):
 `<app>_test_3_5`. `PKP_E2E_LINE=stable-3_5_0` in front of a harness
 command points it at the line; without it every command means `main`.
 
+0. **Read the night's run**: the `stable-3_5_0` jobs of the latest
+   nightly (`node bin/ci.js summary <run-id>`). A red is triaged against
+   `ci-triage.md` as `main`'s is (upstream session step 4) and named in
+   the day's summary with its link: a regression is a finding, below; a
+   backport that changed behavior the folder's suite asserts is
+   accommodated there; a flake `main` has already fixed is carried over
+   (`VERSIONS.md` "After a feature is built").
 1. **Pull.** `npm run fetch-apps -- --line stable-3_5_0 --update`, then
    `PKP_E2E_LINE=stable-3_5_0 npm run mount`.
 2. **List the range and how it relates to `main`.** Per repo, from the
