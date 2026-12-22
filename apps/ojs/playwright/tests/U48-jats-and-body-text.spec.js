@@ -210,7 +210,10 @@ test.describe('JATS & Body Text', () => {
         test.setTimeout(300_000);
         const tag = makeTag('s1', testInfo);
         const spare = `${tag}x`;
-        const {manager, author} = await seedJournal(ojsApi, tag, {extra: [user(spare, 'Xena', 'Spare', ['author'])]});
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            extra: [user(spare, 'Xena', 'Spare', ['author'])],
+            enableArticleNumber: true,
+        });
         const [submission, control] = await Promise.all([
             ojsApi.createSubmission({
                 tag,
@@ -220,6 +223,7 @@ test.describe('JATS & Body Text', () => {
                 // The sentence as the rich-text box stores a typed "<" (note h).
                 abstract: `<p>Two points:</p><ul><li>First point</li><li>Second point</li></ul>${TYPED_TAG_STORED}`,
                 citationsRaw: [REF_ALPHA, REF_BETA],
+                articleNumber: 'e42',
                 decisions: PRODUCTION,
                 galleys: [{label: 'HTML', file: 'article.html'}],
             }),
@@ -257,6 +261,11 @@ test.describe('JATS & Body Text', () => {
         expect(xml).toMatch(/<ref-list>[\s\S]*Alpha, A\. \(2020\)\. First reference\.[\s\S]*Beta, B\. \(2021\)\. Second reference\.[\s\S]*<\/ref-list>\s*<\/back>/);
         expect(xml).toMatch(/<body>[\s\S]*A small HTML file[\s\S]*<\/body>/);
 
+        // The article number, with "Pages" empty: no first page, last page
+        // or page count (Rule 2b).
+        expect(xml).toMatch(/<elocation-id[^>]*>e42<\/elocation-id>/);
+        expect(xml).not.toMatch(/<fpage|<lpage|<page-count/);
+
         // A metadata change shows the next time the page opens (Rule 1).
         await frame.selectPage('Title & Abstract');
         const metadata = new PublicationScreen(page, tag);
@@ -264,6 +273,19 @@ test.describe('JATS & Body Text', () => {
         await metadata.save();
         await jats.openFromMenu();
         await expect(jats.xml()).toContainText('Revised JATS article');
+
+        // The page numbers: "99-120" saved in "Pages" gives the first page,
+        // the last page and the page count, and the article number goes
+        // (Rule 2b).
+        await frame.selectPage('Publication Settings');
+        await page.locator('input[name="pages"]:visible').fill('99-120');
+        await metadata.save();
+        await jats.openFromMenu();
+        await expect(jats.xml()).toContainText('<fpage>99</fpage>');
+        xml = await jats.xmlText();
+        expect(xml).toContain('<lpage>120</lpage>');
+        expect(xml).toMatch(/<page-count count="22"\s*\/>/);
+        expect(xml).not.toMatch(/<elocation-id/);
 
         // A reference with a DOI, added on "References": in the XML's
         // reference list with its text as typed and its doi.org address

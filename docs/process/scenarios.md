@@ -204,10 +204,6 @@ a key built later is deleted from this list.
 - Context: a category's picture, `categories[].image` `{file, altText?}`
   (the "Add Category" window's "Image" upload; U76's category page shows
   it; uploaded on screen, `CategoriesPages.js` `uploadCover`).
-- Context passthrough: `enableArticleNumber` (Settings › Workflow › Submission
-  › "Metadata", "Enable article number metadata"): the "Metadata" publication
-  page offers "Article Number" only with it ticked; the submission key
-  `articleNumber` does not read it.
 - Section: `sections[].hideAuthor` (OJS), the section form's "Omit author
   names for section items from issues' table of contents."; it is ticked on
   screen.
@@ -836,6 +832,17 @@ unticks every box and saves. The list is stored in the order given (the screen
 stores the order the boxes were ticked; nothing reads the order). The screen's
 "Save" also writes every other item of the form; the key writes this row alone
 (three apps).
+
+### `enableArticleNumber`
+
+`enableArticleNumber` (OJS only, boolean): the same screen's "Article Number"
+box, "Enable article number metadata", saved as that form saves (stored as
+`1` / `0`). A fresh journal has no row, which reads as unticked. With it on,
+an article's "Metadata" publication page offers "Article Number"; the
+submission key `articleNumber` stores its value whether or not the box is
+ticked. The screen's "Save" also writes every other item of the form; the key
+writes this row alone. A non-boolean is a 400; OMP and OPS answer 400 on the
+key, their screens having no such box.
 
 ### `submissionAcknowledgement`
 

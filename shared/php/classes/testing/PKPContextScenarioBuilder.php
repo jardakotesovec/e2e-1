@@ -91,6 +91,10 @@
  *   representation / file, a preprint server publication / galley). An
  *   empty list is every box unticked, which the form posts as '' and the
  *   save turns into [].
+ * - enableArticleNumber (bool) — the same "Metadata" screen's "Article
+ *   Number" box, "Enable article number metadata" (U48; the OJS
+ *   MetadataSettingsForm's). The journal's context schema alone carries
+ *   it: OMP and OPS answer 400.
  * - submissionAcknowledgement (off / submittingAuthor / allAuthors),
  *   copySubmissionAckPrimaryContact (bool), copySubmissionAckAddress
  *   (string, comma-separated) — Settings › Workflow › Emails "Submission
@@ -2726,8 +2730,8 @@ abstract class PKPContextScenarioBuilder
      * The optional submission-intake passthroughs → the context-settings
      * rows their Settings › Workflow forms save (U21): `copyrightNotice`
      * (Submission › Author Guidelines), `metadata` and
-     * `citationsMetadataLookup` (U42) and `enablePublisherId` (U44)
-     * (Submission › Metadata)
+     * `citationsMetadataLookup` (U42), `enablePublisherId` (U44) and the
+     * journal's `enableArticleNumber` (U48) (Submission › Metadata)
      * and the Emails tab's `submissionAcknowledgement`,
      * `copySubmissionAckPrimaryContact`, `copySubmissionAckAddress` and, on
      * the preprint server only, `postedAcknowledgement` (U49); and the
@@ -2859,6 +2863,21 @@ abstract class PKPContextScenarioBuilder
             }
             $settings['enablePublisherId'] = $value;
             $specKeys['enablePublisherId'] = 'enablePublisherId';
+        }
+
+        if ($root->has('enableArticleNumber')) {
+            // The Metadata screen's "Article Number" box "Enable article
+            // number metadata" (U48; the OJS MetadataSettingsForm's
+            // FieldOptions over the schema's boolean). Only the journal's
+            // context schema carries it, so a press or preprint server
+            // answers 400.
+            $hasProperty('enableArticleNumber') || throw new SpecException('enableArticleNumber', 'enableArticleNumber is not a setting of this app\'s context schema (the "Article Number" box exists on a journal only)');
+            $value = $root->get('enableArticleNumber');
+            if (!is_bool($value)) {
+                throw new SpecException('enableArticleNumber', 'enableArticleNumber must be a boolean (true: "Enable article number metadata" ticked, false: unticked)');
+            }
+            $settings['enableArticleNumber'] = $value;
+            $specKeys['enableArticleNumber'] = 'enableArticleNumber';
         }
 
         if ($root->has('submissionAcknowledgement')) {
