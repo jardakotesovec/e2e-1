@@ -1,0 +1,152 @@
+--- a/lib/pkp/classes/doi/Repository.php
++++ b/lib/pkp/classes/doi/Repository.php
+@@ -124,6 +124,29 @@
+     }
+ 
+     /**
++     * Check whether a DOI, or a part of one, holds characters a DOI may not hold
++     *
++     * @hook Doi::suffixValidation [[&$validRegexPattern]]
++     */
++    public function hasInvalidCharacters(string $doi): bool
++    {
++        $validRegexPattern = '/[^-._;()\/A-Za-z0-9]/';
++
++        Hook::call('Doi::suffixValidation', [&$validRegexPattern]);
++
++        return (bool) preg_match($validRegexPattern, $doi);
++    }
++
++    /**
++     * Check whether a custom suffix pattern, its symbols (%j, %a, ...) left out, holds
++     * characters a DOI may not hold
++     */
++    public function patternHasInvalidCharacters(?string $pattern): bool
++    {
++        return $this->hasInvalidCharacters(preg_replace('/%[A-Za-z]/', '', $pattern ?? ''));
++    }
++
++    /**
+      * Validate properties for a Doi
+      *
+      * Perform validation checks on data used to add or edit a Doi
+@@ -132,7 +155,6 @@
+      *
+      * @return array A key/value array with validation errors. Empty if no errors
+      *
+-     * @hook Doi::suffixValidation [[&$validRegexPattern]]
+      * @hook Doi::validate [[&$errors, $object, $props]]
+      */
+     public function validate(?Doi $object, array $props): array
+@@ -173,12 +195,7 @@
+         $validator->after(function ($validator) use ($object, $props) {
+             $doi = $props['doi'] ?? null;
+             if ($doi !== null && !$validator->errors()->get('doi')) {
+-                $validRegexPattern = '/[^-._;()\/A-Za-z0-9]/';
+-
+-                Hook::call('Doi::suffixValidation', [&$validRegexPattern]);
+-
+-                $hasInvalidCharacters = preg_match($validRegexPattern, $doi);
+-                if ($hasInvalidCharacters) {
++                if ($this->hasInvalidCharacters($doi)) {
+                     $validator->errors()->add('doi', __('doi.editor.doiSuffixInvalidCharacters'));
+                 }
+             }
+@@ -475,9 +492,11 @@
+     /**
+      * Compose final DOI and save to database
+      *
++     * @param string|null $itemTitle Title of the item the DOI is for, named when the DOI is refused
++     *
+      * @throws DoiException
+      */
+-    protected function mintAndStoreDoi(Context $context, string $doiSuffix): int
++    protected function mintAndStoreDoi(Context $context, string $doiSuffix, ?string $itemTitle = null): int
+     {
+         $doiPrefix = $context->getData(Context::SETTING_DOI_PREFIX);
+         if (empty($doiPrefix)) {
+@@ -485,6 +504,11 @@
+         }
+ 
+         $completedDoi = $doiPrefix . '/' . $doiSuffix;
++
++        // A value the pattern fills in (page numbers, issue number, publisher ID) can hold any character
++        if ($this->hasInvalidCharacters($doiSuffix)) {
++            throw new DoiException(DoiException::INVALID_CHARACTERS, $itemTitle, null, $completedDoi);
++        }
+ 
+         $doiDataParams = [
+             'doi' => $completedDoi,
+--- a/lib/pkp/classes/doi/exceptions/DoiException.php
++++ b/lib/pkp/classes/doi/exceptions/DoiException.php
+@@ -22,15 +22,17 @@
+     public const INCORRECT_STALE_STATUS = 'doi.incorrectStaleStatus';
+     public const SUBMISSION_NOT_PUBLISHED = 'doi.submission.notPublished';
+     public const ISSUE_NOT_PUBLISHED = 'doi.issue.notPublished';
++    public const INVALID_CHARACTERS = 'doi.exceptions.invalidCharacters';
+ 
+     /**
+      * @param string $errorKey Locale key for message to send in exception
+      * @param string|null $itemTitle Top-level object title (submission or issue)
+      * @param string|null $pubObjectTitle Publication object title (publication, galley, chapter, etc.)
++     * @param string|null $doi The DOI that was refused
+      */
+-    public function __construct(string $errorKey, ?string $itemTitle = null, ?string $pubObjectTitle = null)
++    public function __construct(string $errorKey, ?string $itemTitle = null, ?string $pubObjectTitle = null, ?string $doi = null)
+     {
+-        $errorMessage = __($errorKey, ['itemTitle' => $itemTitle, 'pubObjectTitle' => $pubObjectTitle]);
++        $errorMessage = __($errorKey, ['itemTitle' => $itemTitle, 'pubObjectTitle' => $pubObjectTitle, 'doi' => $doi]);
+         parent::__construct($errorMessage);
+     }
+ }
+--- a/lib/pkp/locale/en/manager.po
++++ b/lib/pkp/locale/en/manager.po
+@@ -349,6 +349,9 @@
+ msgid "doi.exceptions.missingPrefix"
+ msgstr "Tried to create a DOI, but a DOI prefix is required for the context to create one."
+ 
++msgid "doi.exceptions.invalidCharacters"
++msgstr "Could not create a DOI for the following item: {$itemTitle}. The DOI would be \"{$doi}\", but a DOI may hold only letters, digits and -._;()/"
++
+ msgid "manager.genres.alertDelete"
+ msgstr ""
+ "Before this component can be deleted, you must associate all related "
+--- a/lib/pkp/classes/services/PKPContextService.php
++++ b/lib/pkp/classes/services/PKPContextService.php
+@@ -499,6 +499,16 @@
+                         __('doi.manager.settings.doiSuffixPattern.required')
+                     );
+                 }
++
++                // Disallow characters that a DOI may not hold
++                foreach ([
++                    Repo::doi()::TYPE_PUBLICATION => Repo::doi()::CUSTOM_PUBLICATION_PATTERN,
++                    Repo::doi()::TYPE_REPRESENTATION => Repo::doi()::CUSTOM_REPRESENTATION_PATTERN,
++                ] as $type => $pattern) {
++                    if (in_array($type, $enabledTypes) && Repo::doi()->patternHasInvalidCharacters($props[$pattern] ?? null)) {
++                        $validator->errors()->add($pattern, __('doi.editor.doiSuffixInvalidCharacters'));
++                    }
++                }
+             });
+         }
+ 
+--- a/classes/doi/Repository.php
++++ b/classes/doi/Repository.php
+@@ -54,7 +54,7 @@
+             $doiSuffix = $this->generateSuffixPattern($publication, $context, $context->getData(Context::SETTING_DOI_SUFFIX_TYPE), $submission);
+         }
+ 
+-        return $this->mintAndStoreDoi($context, $doiSuffix);
++        return $this->mintAndStoreDoi($context, $doiSuffix, $publication->getLocalizedFullTitle());
+     }
+ 
+     /**
+@@ -68,7 +68,7 @@
+             $doiSuffix = $this->generateSuffixPattern($galley, $context, $context->getData(Context::SETTING_DOI_SUFFIX_TYPE), $submission, $galley);
+         }
+ 
+-        return $this->mintAndStoreDoi($context, $doiSuffix);
++        return $this->mintAndStoreDoi($context, $doiSuffix, $publication->getLocalizedFullTitle() . ' / ' . $galley->getLabel());
+     }
+ 
+     /**

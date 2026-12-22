@@ -2717,6 +2717,12 @@ Left out of the scenarios above, by reason:
   - a preprint server's unlisted "%b" in "Submissions" giving the
     version's own ID number (Rule 6c) {OPS}, which waits for the body to
     say where a tester reads a version's ID number [incidental 2026-12-04]
+  - the guard for A32 (Fields, "Custom DOI Suffix Pattern"; issue report
+    `docs/issues/U45-A32-custom-doi-pattern-saves-any-character.md`): on
+    the "Setup" tab a "Submissions" pattern `%j no. %a` refused with "The
+    DOI contains invalid characters." under its box, and "Assign DOIs"
+    on a work whose "Pages" holds "12–34" under a correct pattern
+    listing it in "DOI Updates Failed" [report 2026-12-22]
 - **Rarely met**:
   - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
   - under "Upon reaching the copyediting stage", a new version of a work whose earlier version was published as a "Published Manuscript Under Review": made while the work is at Copyediting or Production, it gets the DOIs it lacks at once; made at Review, none until its own publication {OJS OMP} (Rules 5, 12)
@@ -2822,7 +2828,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A22](#a22) | The DOIs page's "Bulk Actions" menu stays open over the list when an action is confirmed at once | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A24](#a24) | The DOIs page's rows show a title's italic word as `<i>…</i>` and "&" as `&amp;` | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A29](#a29) | An upgrade from 3.3 can replace a journal's DOI prefix with an old leftover value, silently | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
-| [A32](#a32) | A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not | 🐞 | minor | — |
+| [A32](#a32) | The custom DOI pattern boxes accept spaces and "&", and every DOI made from them is invalid | 🐞 | medium | issues (claude), 2026-12-22 — re-verified |
 | [OJS3](#ojs3) | A journal's publish window lists the missing-ISSN warning for Crossref twice | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | "Deposit DOIs" on the "Issues" tab queues the issues' deposits but they still read "Unregistered" | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [OJS5](#ojs5) | DataCite deposits leave a galley DOI "Submitted" and unsent when its article has no DOI | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
@@ -3215,21 +3221,25 @@ hold one with a different value.
 Since: 2026-10-09 (pkp/pkp-lib#13481; on 3.5 pkp/pkp-lib#12082) · Basis: probe, 2026-12-09. <sup>f-a29</sup>
 
 <a id="a32"></a>
-**A32 — A "Custom DOI Suffix Pattern" box saves any character, and the DOIs made from it hold characters a typed DOI may not** · 🐞 · minor.
-A manager expects a pattern box to refuse what a DOI may not hold, as
-the DOIs page does for a typed DOI (letters, digits and `-._;()/`
-only). Instead "Save" on Settings › Distribution › "DOIs" › "Setup"
-stores any character in a "Custom DOI Suffix Pattern" box with "Saved"
-and no message, and the box still holds it after a reload: "&", "<",
-'"', "'" and spaces. "Assign DOIs" and "Publish Issue" then make DOIs
-holding them, such as `10.99999/jpk.v1i2.2026.a178.p12-34.xpidr1<x"q'`
-for an article or `10.99999/jpk.m21.c11&c` for a chapter. The DOIs
-page lists them "Unregistered" after "Items successfully assigned new
-DOIs", and readers' pages print them (Rule 43a); on a journal's issue
-page a DOI holding "&" or "'" links to another address
-([→ Issues, A24](U50-issues.md#a24)). The same DOI typed into a DOI
-box on the DOIs page is refused.
-Basis: probe, 2026-12-04. <sup>f-a32</sup>
+**A32 — The custom DOI pattern boxes accept spaces and "&", and every DOI made from them is invalid** · 🐞 · medium.
+A manager who chooses "Custom pattern" as the "DOI Format" can type any
+character in the pattern boxes, and "Save" accepts it. "Assign DOIs"
+then reports success and gives every work a DOI holding those
+characters, such as `10.1234/jpkjpk no. 17`. The DOIs page refuses the
+same DOI when it is typed by hand, because a DOI may hold only letters,
+digits and `-._;()/`.
+
+Nobody is told, and the work's public page shows the DOI to readers.
+Those letters, digits and signs are also the only ones Crossref lists
+for new DOIs. The manager can correct the pattern, but must then type
+over each DOI already made.
+
+The same happens under a correct pattern when a value it fills in holds
+such a character, for example page numbers typed with a long dash
+("12–34").
+On a journal's issue page a DOI holding "&" or "'" links to another address
+([→ Issues, A24](U50-issues.md#a24)).
+Basis: issue report walk, 2026-12-22. <sup>f-a32</sup>
 
 ### OJS
 
@@ -6501,6 +6511,7 @@ through `add()` and skips `Repository::validate()`, whose character rule
 runs only for the DOIs page's edit (n). First seen 2026-12-02 on a
 journal's "Issues" box by the issues spec's drive
 ([Issues](U50-issues.md), its note f-a24).
+Issue report: [docs/issues/U45-A32-custom-doi-pattern-saves-any-character.md](../issues/U45-A32-custom-doi-pattern-saves-any-character.md).
 
 <a id="fn-f-a31"></a>
 **f-a31** — Rule 33a, driven 2026-11-26 at the PR heads of
