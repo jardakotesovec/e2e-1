@@ -1,0 +1,253 @@
+--- a/locale/an/locale.po
++++ b/locale/an/locale.po
+@@ -2049,7 +2049,7 @@
+ "<p>Gracias per descargar <strong>Open Journal Systems</strong> de Public "
+ "Knowledge Project. Per favor, antes de continar leiga los documentos <a href="
+ "\"{$baseUrl}/README.md\">README</a> y la <a href=\"https://docs.pkp.sfu.ca/"
+-"dev/upgrade-guide)\">guía d'actualización</a>. Pa obtener mas información "
++"dev/upgrade-guide\">guía d'actualización</a>. Pa obtener mas información "
+ "sobre Public Knowledge Project y los suyos prochectos de software, visite lo "
+ "<a href=\"https://pkp.sfu.ca/\" target=\"_blank\">puesto web de PKP</a>. Si "
+ "tiene informes d'errors u consultas de suporte tecnico sobre Open Journal "
+--- a/locale/bg/locale.po
++++ b/locale/bg/locale.po
+@@ -2052,7 +2052,7 @@
+ "<p>Благодарим ви, че изтеглихте Public Knowledge Project's <strong>Open "
+ "Journal Systems</strong>. Преди да продължите, моля, прочетете <a href=\""
+ "{$baseUrl}/README.md\">README</a> файлът и <a href=\"https://docs.pkp.sfu.ca/"
+-"dev/upgrade-guide)\">ръководството за ъпгрейд</a>.. За повече информация "
++"dev/upgrade-guide\">ръководството за ъпгрейд</a>.. За повече информация "
+ "относно Public Knowledge Project и неговите софтуерни проекти, моля, "
+ "посетете <a href=\"http://pkp.sfu.ca/\" target=\"_blank\">сайта на PKP</a>. "
+ "Ако имате отчети за грешки (bugs) или запитвания за техническа поддръжка "
+--- a/locale/da/locale.po
++++ b/locale/da/locale.po
+@@ -2026,7 +2026,7 @@
+ "\n"
+ "<p>Tak, fordi du har downloadet Public Knowledge Projects <strong>Open "
+ "Journal Systems</strong>. Læs filerne <a href=\"{$baseUrl}/README.md\""
+-">README</a> og <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\""
++">README</a> og <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\""
+ ">Upgrade Guide</a>, der følger med denne software, inden du fortsætter. Du "
+ "kan finde flere oplysninger om Public Knowledge Project og dets "
+ "softwareprojekter på <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP's "
+--- a/locale/de/locale.po
++++ b/locale/de/locale.po
+@@ -2086,7 +2086,7 @@
+ "<p>Danke für das Herunterladen von <strong>Open Journal Systems </strong>des "
+ "Public Knowledge Project. Bevor Sie fortfahren, lesen Sie bitte die zum "
+ "Programm gehörenden Dateien <a href=\"{$baseUrl}/README.md\">README</a> und "
+-"<a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">den Upgrade Guide</"
++"<a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">den Upgrade Guide</"
+ "a>. Näheres über das Public Knowledge Project und seine "
+ "Programmentwicklungen finden Sie auf der <a href=\"https://pkp.sfu.ca/\" "
+ "target=\"_blank\">Webseite des PKP</a>. Wenn Sie Programmfehler melden "
+--- a/locale/en/locale.po
++++ b/locale/en/locale.po
+@@ -1892,7 +1892,7 @@
+ "\n"
+ "<p>Thank you for downloading the Public Knowledge Project's <strong>Open "
+ "Journal Systems</strong>. Before proceeding, please read the <a href=\""
+-"{$baseUrl}/README.md\">README</a> and <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">the Upgrade Guide</a>. "
++"{$baseUrl}/README.md\">README</a> and <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">the Upgrade Guide</a>. "
+ "For more information about the Public Knowledge Project and its software projects, please visit "
+ "the <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP web site</a>. If "
+ "you have bug reports or technical support inquiries about Open Journal "
+--- a/locale/es/locale.po
++++ b/locale/es/locale.po
+@@ -2047,7 +2047,7 @@
+ "<p>Gracias por descargar <strong>Open Journal Systems</strong> de Public "
+ "Knowledge Project. Por favor, antes de continuar lea los documentos <a href="
+ "\"{$baseUrl}/README.md\">README</a> y la <a href=\"https://docs.pkp.sfu.ca/"
+-"dev/upgrade-guide)\">guía de actualización</a>. Para obtener más información "
++"dev/upgrade-guide\">guía de actualización</a>. Para obtener más información "
+ "sobre Public Knowledge Project y sus proyectos de software, visite el <a "
+ "href=\"https://pkp.sfu.ca/\" target=\"_blank\">sitio web de PKP</a>. Si "
+ "tiene informes de errores o consultas de soporte técnico sobre Open Journal "
+--- a/locale/et/locale.po
++++ b/locale/et/locale.po
+@@ -2040,7 +2040,7 @@
+ "\n"
+ "<p>Täname, et laadisite alla Public Knowledge Project'i <strong>Open Journal "
+ "Systems</strong>. Enne jätkamist lugege palun <a href=\"{$baseUrl}/README."
+-"md\">README</a> ja <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\""
++"md\">README</a> ja <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\""
+ ">the Upgrade Guide</a> faile, mis on selle tarkvaraga kaasas. Rohkem teavet "
+ "Public Knowledge Project'i ja selle tarkvaraprojektide kohta leiate <a href="
+ "\"https://pkp.sfu.ca/\" target=\"_blank\">PKP veebilehelt</a>. Kui teil on "
+--- a/locale/eu/locale.po
++++ b/locale/eu/locale.po
+@@ -2041,7 +2041,7 @@
+ "<p>Eskerrik asko Public Knowledge Project-en <strong>Open Journal Systems</"
+ "strong> jaisteagatik. Aurrera egin aurretik, irakur itzazu mesedez software "
+ "honekin batera ematen diren <a href=\"{$baseUrl}/README.md\">README</a> eta "
+-"<a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">UPGRADE</a> "
++"<a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">UPGRADE</a> "
+ "fitxategiak. Public Knowledge Project-i eta lantzen dituen software-"
+ "proiektuei buruzko informazio gehiago nahi izanez gero, jo <a href=\"https"
+ "://pkp.sfu.ca/\" target=\"_blank\">PKP webgunera</a>. Open Journal Systems-"
+--- a/locale/fr_CA/locale.po
++++ b/locale/fr_CA/locale.po
+@@ -2067,7 +2067,7 @@
+ "<p>Merci d'avoir téléchargé <strong>Open Journal Systems</strong> du Public "
+ "Knowledge Project. Avant de continuer, veuillez lire les fichiers <a href=\""
+ "{$baseUrl}/docs/README\">README</a> et <a href=\"https://docs.pkp.sfu.ca/dev/"
+-"upgrade-guide)\">inclus avec ce logiciel. Pour en savoir plus sur le Public "
++"upgrade-guide\">UPGRADE</a> inclus avec ce logiciel. Pour en savoir plus sur le Public "
+ "Knowledge Project et ses projets logiciels, veuillez visiter le site Web <a "
+ "href=\"http://pkp.sfu.ca/\" target=\"_blank\">PKP</a>. Si vous avez des "
+ "rapports de bogues ou des demandes de soutien technique concernant Open "
+--- a/locale/he/locale.po
++++ b/locale/he/locale.po
+@@ -1798,7 +1798,7 @@
+ "\n"
+ "<p>תודה שהורדת את <strong>מערכות היומן הפתוח</strong> של פרויקט הידע "
+ "הציבורי. לפני שתמשיך, אנא קרא את <a href=\"{$baseUrl}/README.md\">README</a> "
+-"ו-<a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">מדריך השדרוג</a>. "
++"ו-<a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">מדריך השדרוג</a>. "
+ "לקבלת מידע נוסף אודות פרוייקט הידע הציבורי ופרוייקטי התוכנה שלו, בקר באתר "
+ "האינטרנט <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP</a>. אם יש לך "
+ "דיווחי באגים או שאלות תמיכה טכנית לגבי מערכות יומן פתוחות, עיין בפורום <a "
+--- a/locale/id/locale.po
++++ b/locale/id/locale.po
+@@ -1988,7 +1988,7 @@
+ "<p>Terima kasih telah mengunduh <strong>Open Journal Systems</strong> dari "
+ "Public Knowledge Project. Sebelum melanjutkan, harap baca <a href=\""
+ "{$baseUrl}/README.md\">README</a> dan <a href=\"https://docs.pkp.sfu.ca/dev/"
+-"upgrade-guide)\">Panduan Pemutakhiran</a>. Untuk informasi lebih lanjut "
++"upgrade-guide\">Panduan Pemutakhiran</a>. Untuk informasi lebih lanjut "
+ "tentang Public Knowledge Project dan proyek perangkat lunaknya, silakan "
+ "kunjungi <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">situs web PKP</"
+ "a>. Jika Anda memiliki laporan bug atau pertanyaan dukungan teknis tentang "
+--- a/locale/is/locale.po
++++ b/locale/is/locale.po
+@@ -2003,7 +2003,7 @@
+ "<p>Takk fyrir að sækja <strong>Open Journal Systems</strong> frá Public "
+ "Knowledge Project. Áður en haldið er áfram skaltu lesa <a href=\""
+ "{$baseUrl}/README.md\">README</a>-skrána og <a href=\"https://docs.pkp.sfu."
+-"ca/dev/upgrade-guide)\">uppfærsluleiðbeiningarnar</a>. Nánari upplýsingar um "
++"ca/dev/upgrade-guide\">uppfærsluleiðbeiningarnar</a>. Nánari upplýsingar um "
+ "Public Knowledge Project og hugbúnaðarverkefni þess má finna á <a href="
+ "\"https://pkp.sfu.ca/\" target=\"_blank\">vefsvæði PKP</a>. Ef þú vilt senda "
+ "inn villutilkynningar eða þarft tæknilega aðstoð vegna Open Journal Systems "
+--- a/locale/ky/locale.po
++++ b/locale/ky/locale.po
+@@ -1981,7 +1981,7 @@
+ "<p>Public Knowledge Project'тин <strong>Open Journal Systems</strong> "
+ "программасын жүктөгөнүңүз үчүн рахмат. Улантуудан мурун бул программалык "
+ "камсыздоого кошулган <a href=\"{$baseUrl}/README.md\">README</a> жана <a "
+-"href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">Жаңыртуу колдонмосун</a> "
++"href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">Жаңыртуу колдонмосун</a> "
+ "окуңуз. Public Knowledge Project жана анын программалары жөнүндө көбүрөөк "
+ "маалымат алуу үчүн <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP "
+ "веб-сайтына</a> кириңиз. Эгер Open Journal Systems боюнча техникалык колдоо "
+--- a/locale/lt/locale.po
++++ b/locale/lt/locale.po
+@@ -2017,7 +2017,7 @@
+ "\n"
+ "<p>Ačiū, kad atsisiuntėte Public Knowledge Project <strong>Open Journal "
+ "Systems</strong>. Prieš tęsdami, perskaitykite <a href=\"{$baseUrl}/README."
+-"md\">README</a> ir <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\""
++"md\">README</a> ir <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\""
+ ">atnaujinimo vadovą</a>. Daugiau informacijos apie Public Knowledge Project "
+ "ir jo programinės įrangos projektus rasite <a href=\"https://pkp.sfu.ca/\" "
+ "target=\"_blank\">PKP svetainėje</a>. Jei turite klaidų pranešimų ar "
+--- a/locale/mn/locale.po
++++ b/locale/mn/locale.po
+@@ -1702,7 +1702,7 @@
+ "\n"
+ "<p>Public Knowledge Project-ийн <strong>Open Journal Systems</strong>-ийг "
+ "татан авсанд баярлалаа. Үргэлжлүүлэхийн өмнө <a href=\"{$baseUrl}/README.md\""
+-">README</a> болон <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\""
++">README</a> болон <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\""
+ ">Шинэчлэх зааварчилгааг</a> уншина уу. PKP болон түүний төслүүдийн талаарх "
+ "дэлгэрэнгүй мэдээллийг <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP "
+ "вэб сайтаас</a> авна уу. Хэрэв танд алдааны тайлан эсвэл техникийн тусламж "
+--- a/locale/pt_BR/locale.po
++++ b/locale/pt_BR/locale.po
+@@ -2041,7 +2041,7 @@
+ "<p>Obrigada por fazer o download do <strong>Open Journal Systems</strong>, "
+ "desenvolvido pelo Public Knowledge Project (PKP). Antes de seguir, por favor "
+ "leia o arquivo <a href=\"{$baseUrl}/README.md\">README</a> e <a href=\"https"
+-"://docs.pkp.sfu.ca/dev/upgrade-guide)\">o Guia de atualização</a>. Para mais "
++"://docs.pkp.sfu.ca/dev/upgrade-guide\">o Guia de atualização</a>. Para mais "
+ "informações sobre o Public Knowledge Project e seus projetos, por favor "
+ "visite o <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">site do PKP</a>. "
+ "Se você gostaria de informar sobre um bug ou solicitar apoio técnico sobre o "
+--- a/locale/rue/locale.po
++++ b/locale/rue/locale.po
+@@ -2090,7 +2090,7 @@
+ "<p>Дякуєме за стягніня системы <strong>Open Journal Systems</strong> "
+ "авторства Public Knowledge Project. Перед початком просиме запознати ся з "
+ "файльом <a href=\"{$baseUrl}/README.md\">README</a> і <a href=\"https://docs."
+-"pkp.sfu.ca/dev/upgrade-guide)\">провідником по актуалізациі</a>. Жебы "
++"pkp.sfu.ca/dev/upgrade-guide\">провідником по актуалізациі</a>. Жебы "
+ "достати більше інформаций о Public Knowledge Project і його проєктах "
+ "проґрамного забезпечыня, войд на <a href=\"https://pkp.sfu.ca/\" target="
+ "\"_blank\">інтернетову страну PKP</a>. Кєд хочеш зголосити хыбу або "
+--- a/locale/ru/locale.po
++++ b/locale/ru/locale.po
+@@ -2045,7 +2045,7 @@
+ "<p>Благодарим вас за загрузку <strong>Open Journal Systems</strong> проекта "
+ "Public Knowledge Project. Перед продолжением, пожалуйста, ознакомьтесь с <a "
+ "href=\"{$baseUrl}/README.md\">README</a> и <a href=\"https://docs.pkp.sfu.ca/"
+-"dev/upgrade-guide)\">Руководством по обновлению</a>. Для получения "
++"dev/upgrade-guide\">Руководством по обновлению</a>. Для получения "
+ "дополнительной информации о Public Knowledge Project и его программных "
+ "продуктах посетите <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">веб-"
+ "сайт PKP</a>. Если у вас есть сообщения об ошибках или вопросы по "
+--- a/locale/sr_Latn/locale.po
++++ b/locale/sr_Latn/locale.po
+@@ -2013,7 +2013,7 @@
+ "<p>Hvala vam što ste preuzeli <strong>Open Journal Systems</strong> projekta "
+ "Public Knowledge Project. Pre nego što nastavite, pročitajte datoteku <a "
+ "href=\"{$baseUrl}/README.md\">README</a> i <a href=\"https://docs.pkp.sfu.ca/"
+-"dev/upgrade-guide)\">Vodič za nadogradnju</a>. Za više informacija o "
++"dev/upgrade-guide\">Vodič za nadogradnju</a>. Za više informacija o "
+ "projektu Public Knowledge Project i njegovim softverskim projektima posetite "
+ "<a href=\"https://pkp.sfu.ca/\" target=\"_blank\">veb-sajt PKP-a</a>. Ako "
+ "imate prijavu greške ili pitanja u vezi sa tehničkom podrškom za Open "
+--- a/locale/sv/locale.po
++++ b/locale/sv/locale.po
+@@ -2021,7 +2021,7 @@
+ "\n"
+ "<p>Tack för att du laddar ner Public Knowledge Projects <strong>Open Journal "
+ "Systems</strong>. Innan du fortsätter, läs <a href=\"{$baseUrl}/README.md\""
+-">README-filen</a> och <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\""
++">README-filen</a> och <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\""
+ ">uppgraderingsguiden</a>. För mer information om Public Knowledge Project "
+ "och dess mjukvaruprojekt, besök <a href=\"https://pkp.sfu.ca/\" target="
+ "\"_blank\">PKP:s webbplats</a>. Om du har felrapporter eller tekniska "
+--- a/locale/tr/locale.po
++++ b/locale/tr/locale.po
+@@ -2009,7 +2009,7 @@
+ "<p>Kamu Bilgilendirme Projelerinden (PKP) <strong>Açık Dergi Sistemleri</"
+ "strong>ni yüklediğiniz için teşekkür ederiz. İlerlemeden önce lütfen bu "
+ "yazılımın içindeki <a href=\"{$baseUrl}/README.md\">BENİ OKU </a> ve <a href="
+-"\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">Güncelleme Rehberi </a> "
++"\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">Güncelleme Rehberi </a> "
+ "dosyalarını okuyun. Kamu Bilgilendirme Projesi ve onun içindeki yazılım "
+ "projeleri için lütfen <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP "
+ "internet sitesini</a> ziyaret edin. Açık Dergi Sistemleri hakkında virüs "
+--- a/locale/uk/locale.po
++++ b/locale/uk/locale.po
+@@ -2038,7 +2038,7 @@
+ "<p>Дякуємо, що завантажили <strong>Open Journal Systems</strong> виробництва "
+ "Public Knowledge Project. Перед тим, як продовжити, будь ласка, прочитайте "
+ "файли <a href=\"{$baseUrl}/README.md\">README</a> та <a href=\"https://docs."
+-"pkp.sfu.ca/dev/upgrade-guide)\">Керівництва з оновлення</a>. Для того, щоб "
++"pkp.sfu.ca/dev/upgrade-guide\">Керівництва з оновлення</a>. Для того, щоб "
+ "дізнатися більше про Public Knowledge Project та розроблені ним програмні "
+ "пакети, будь ласка, завітайте на <a href=\"https://pkp.sfu.ca/\" target="
+ "\"_blank\">вебсайт PKP</a>. Якщо ви маєте звіти про помилки або запити до "
+--- a/locale/zh_Hans/locale.po
++++ b/locale/zh_Hans/locale.po
+@@ -1863,7 +1863,7 @@
+ msgstr ""
+ "感谢您下载公共知识项目的 Open Journal Systems。在继续之前，请阅读 <a href=\""
+ "{$baseUrl}/README.md\">README</a> 和 <a href=\"https://docs.pkp.sfu.ca/dev/"
+-"upgrade-guide)\">升级指南</a>。欲了解有关公共知识项目及其软件项目的更多信息，"
++"upgrade-guide\">升级指南</a>。欲了解有关公共知识项目及其软件项目的更多信息，"
+ "请访问 <a href=\"https://pkp.sfu.ca/\" target=\"_blank\">PKP 网站</a>。"
+ "如果您有关于 Open Journal Systems 的错误报告或技术支持问题，请访问 <a href="
+ "\"https://forum.pkp.sfu.ca\" target=\"_blank\">支持论坛</a> 或访问 PKP "

@@ -1,0 +1,77 @@
+--- a/locale/bg/locale.po
++++ b/locale/bg/locale.po
+@@ -538,7 +538,7 @@
+ "<p>Благодарим ви, че изтеглихте <strong>Open Preprint Systems</strong> на "
+ "Public Knowledge Project. Преди да продължите, моля, прочетете <a href=\""
+ "{$baseUrl}/README.md\">README</a> и <a href=\"https://docs.pkp.sfu.ca/dev/"
+-"upgrade-guide)\">ръководство за ъпгрейд</a>. За повече информация относно "
++"upgrade-guide\">ръководство за ъпгрейд</a>. За повече информация относно "
+ "проекта Public Knowledge и неговите софтуерни проекти, моля, посетете <a "
+ "href=\"https://pkp.sfu.ca\" target=\"_blank\">уеб сайта на PKP</a>. Ако "
+ "имате доклади за грешки или запитвания за техническа поддръжка относно Open "
+--- a/locale/de/locale.po
++++ b/locale/de/locale.po
+@@ -366,7 +366,7 @@
+ "<p>Vielen Dank, dass Sie <strong>Open Preprint Systems</strong> des Public "
+ "Knowledge Project heruntergeladen haben. Bevor Sie fortfahren, empfehlen wir "
+ "Ihnen, die <a href=\"{$baseUrl}/README.md\">README-</a> und <a href=\"https"
+-"://docs.pkp.sfu.ca/dev/upgrade-guide)\">Upgrade-</a>Dateien zu lesen. "
++"://docs.pkp.sfu.ca/dev/upgrade-guide\">Upgrade-</a>Dateien zu lesen. "
+ "Weitere Informationen über das Public Knowledge Project und seine "
+ "Softwareprojekte finden Sie auf der <a href=\"https://pkp.sfu.ca\" target="
+ "\"_blank\">PKP-Website</a>. Wenn Sie einen Bug melden möchten oder "
+--- a/locale/en/locale.po
++++ b/locale/en/locale.po
+@@ -362,7 +362,7 @@
+ "<h4>OPS Version {$version}</h4>\n"
+ "<p>Thank you for downloading the Public Knowledge Project's <strong>Open "
+ "Preprint Systems</strong>. Before proceeding, please read the <a href=\""
+-"{$baseUrl}/README.md\">README</a> and <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide)\">the Upgrade Guide</a>. "
++"{$baseUrl}/README.md\">README</a> and <a href=\"https://docs.pkp.sfu.ca/dev/upgrade-guide\">the Upgrade Guide</a>. "
+ "For more information about the Public Knowledge Project and its software projects, please visit "
+ "the <a href=\"https://pkp.sfu.ca\" target=\"_blank\">PKP web site</a>. If "
+ "you have bug reports or technical support inquiries about Open Preprint "
+--- a/locale/ky/locale.po
++++ b/locale/ky/locale.po
+@@ -369,7 +369,7 @@
+ "<p>Public Knowledge Project'тин <strong>Open Preprint Systems</strong> "
+ "программасын жүктөп алганыңыз үчүн рахмат. Улантуудан мурун <a href=\""
+ "{$baseUrl}/README.md\">README</a> файлын жана <a href=\"https://docs.pkp.sfu."
+-"ca/dev/upgrade-guide)\">Жаңыртуу колдонмосун</a> окуңуз. Public Knowledge "
++"ca/dev/upgrade-guide\">Жаңыртуу колдонмосун</a> окуңуз. Public Knowledge "
+ "Project жана анын программалык долбоорлору тууралуу кененирээк маалымат алуу "
+ "үчүн <a href=\"https://pkp.sfu.ca\" target=\"_blank\">PKP сайтына</a> "
+ "кириңиз. Open Preprint Systems боюнча ката тууралуу билдирүүлөрүңүз же "
+--- a/locale/pt_BR/locale.po
++++ b/locale/pt_BR/locale.po
+@@ -375,7 +375,7 @@
+ "<p>Obrigado por baixar os <strong>Open Preprint Systems</strong> do Public "
+ "Knowledge Project. Antes de continuar, leia o arquivo <a href=\""
+ "{$baseUrl}/README.md\">README</a> e o <a href=\"https://docs.pkp.sfu.ca/dev/"
+-"upgrade-guide)\">Guia de atualização</a>. Para obter mais informações sobre "
++"upgrade-guide\">Guia de atualização</a>. Para obter mais informações sobre "
+ "o Public Knowledge Project e seus projetos de software, visite o <a href="
+ "\"https://pkp.sfu.ca\" target=\"_blank\">site do PKP</a>. Se você tiver "
+ "relatórios de bugs ou perguntas de suporte técnico sobre o Open Preprint "
+--- a/locale/tr/locale.po
++++ b/locale/tr/locale.po
+@@ -369,7 +369,7 @@
+ "<p>Public Knowledge Project'in <strong>Open Preprint Systems</strong> "
+ "yazılımını indirdiğiniz için teşekkür ederiz. Devam etmeden önce lütfen <a "
+ "href=\"{$baseUrl}/README.md\">README</a> dosyasını ve <a href=\"https://docs."
+-"pkp.sfu.ca/dev/upgrade-guide)\">Yükseltme Kılavuzu</a>'nu okuyun. Public "
++"pkp.sfu.ca/dev/upgrade-guide\">Yükseltme Kılavuzu</a>'nu okuyun. Public "
+ "Knowledge Project ve yazılım projeleri hakkında daha fazla bilgi için lütfen "
+ "<a href=\"https://pkp.sfu.ca\" target=\"_blank\">PKP web sitesini</a> "
+ "ziyaret edin. Open Preprint Systems ile ilgili hata raporlarınız veya teknik "
+--- a/locale/uk/locale.po
++++ b/locale/uk/locale.po
+@@ -480,7 +480,7 @@
+ "<p>Дякуємо за скачування Public Knowledge Project <strong>Open Preprint "
+ "Systems</strong>. Перед продовженням, будь ласка, прочитайте <a href=\""
+ "{$baseUrl}/README.md\">README</a> та <a href=\"https://docs.pkp.sfu.ca/dev/"
+-"upgrade-guide)\">Керівництво з оновлення</a>. Для додаткової інформації про "
++"upgrade-guide\">Керівництво з оновлення</a>. Для додаткової інформації про "
+ "Public Knowledge Project та його програмні продукти, будь ласка звертайтесь "
+ "на <a href=\"https://pkp.sfu.ca\" target=\"_blank\">веб-сайт PKP</a>. Якщо у "
+ "Вас є баг репорти або треба технічна підтримка Open Preprint System, "
