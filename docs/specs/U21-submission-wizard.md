@@ -3802,11 +3802,9 @@ Issue report: [pkp-e2e#1019](https://github.com/pkp/e2e/issues/1019) ([docs/issu
 **fn-ops12** — OPS12. lib/pkp's `PKPSubmissionController::add()`
 answers an inactive section with `__('api.submission.400.inactiveSection')`,
 a key OJS and OMP define in their own `locale/en/api.po` and OPS does
-not; the same cause as OPS7 (note c). Two issue reports elsewhere list
+not; the same cause as OPS7 (note c). An issue report elsewhere lists
 the key from a code search without a screen:
-[docs/issues/U59-OPS1-preprint-server-path-zero-raw-code.md](../issues/U59-OPS1-preprint-server-path-zero-raw-code.md)
-and
-[docs/issues/U17-A9-sections-interface-refusals-raw-codes.md](../issues/U17-A9-sections-interface-refusals-raw-codes.md).
+[docs/issues/U59-OPS1-preprint-server-path-zero-raw-code.md](../issues/U59-OPS1-preprint-server-path-zero-raw-code.md).
 Live-probed 2026-11-27, two runs on OPS `main` (note e's refusal
 drive): the 400 body read
 `{"sectionId":["##api.submission.400.inactiveSection##"]}`, and the

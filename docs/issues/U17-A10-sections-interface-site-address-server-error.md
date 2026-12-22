@@ -21,8 +21,8 @@ The application fails on the server when the site administrator asks
 the REST API's sections endpoint for the list of a journal's sections
 at the site's own address, with no journal in it. The answer is a
 server error reading "Call to a member function getId() on null". The
-other endpoints that need a journal answer "The requested resource was
-not found." there.
+other endpoints that need a journal refuse the request there, most with
+a sentence such as "No journal was found that matched your request."
 
 No screen of the application sends this request, so only a program
 signed in as the site administrator meets it, when it leaves the
@@ -57,12 +57,15 @@ Steps:
 2. Open `/index.php/index/api/v1/sections`, the list at the site's
    address.
 
-**Expected**: the answer the other endpoints that need a journal give at
-that address:
+**Expected**: a refusal, as the other endpoints that need a journal give
+at that address, for example `/index.php/index/api/v1/genres`:
 
 ```
-404 {"error":"The requested resource was not found."}
+401 {"error":"user.authorization.noContext","errorMessage":"No journal was found that matched your request."}
 ```
+
+The fix proposed below refuses with another answer, 404 "The requested
+resource was not found."
 
 **Observed**:
 
@@ -79,8 +82,8 @@ production.ERROR: Call to a member function getId() on null {"exception":"[objec
 
 The journal's own address, `/index.php/publicknowledge/api/v1/sections`,
 answers 200 with "Articles" and "Reviews". One section at the site's
-address, `/index.php/index/api/v1/sections/1`, answers 400 with
-`##api.sections.400.contextsNotMatched##` (no server error). At the
+address, `/index.php/index/api/v1/sections/1`, answers 400 "The section
+you requested does not belong to this context." (no server error). At the
 list's site address `rvaca` and `ccorino` get 401 "The current role does
 not have access to this operation.", and a signed-out visitor gets 401.
 
@@ -97,8 +100,22 @@ fails. Laravel's routing pipeline catches the error, and
 The fault is that the controller never says its routes need a journal.
 Most API controllers say so with the `has.context` middleware
 (`PKP\middleware\HasContext`, 404 "The requested resource was not
-found."); 42 controller files in pkp-lib and OJS list it. Some add
-`ContextAccessPolicy` instead. `SectionController` lists `has.user`
+found."); 42 controller files in pkp-lib and OJS list it. Many also add
+`ContextAccessPolicy` or `ContextRequiredPolicy` in `authorize()`, which
+runs before the route's own middleware, so at the site's address the
+policy answers first, with 401. Of 15 other endpoints asked there as the
+site administrator, none gave the middleware's 404:
+
+- `userGroups`, `genres`, `categories`, `contributorRoles`, `users`,
+  `submissions`, `_submissions`, `stats/publications` and `stats/users`:
+  401 "No journal was found that matched your request."
+- `issues`, `emailTemplates`, `institutions` and `mailables`: 401 "You
+  cannot call this operation without a context (press, journal,
+  conference, etc)."
+- `comments` and `dois`: 401 "You are not authorized to access the
+  requested resource."
+
+`SectionController` lists `has.user`
 and the role authorizer, and its `authorize()` adds
 `UserRolesRequiredPolicy` and the role policies. The controller came
 without a journal check in `pkp/pkp-lib#9939`, which added the
@@ -166,8 +183,9 @@ other journal-only controllers do
 the role authorizer), so a signed-out visitor is still refused with 401
 before the journal is checked. The fix covers both routes: at the
 site's address the list and one section both answer 404 "The requested
-resource was not found.". A refusal that names the missing journal
-would need a new message. The endpoint still serves what
+resource was not found.". That sentence does not name the missing
+journal, as most of the other endpoints' refusals do; a policy in
+`authorize()` would (Alternatives). The endpoint still serves what
 `pkp/pkp-lib#9938` asked for, a journal's sections read by a program.
 
 Tried on `main`. With the fix, the list and the single section at the
@@ -189,10 +207,10 @@ This is a proposal; the team decides.
   404). It fixes the list alone and leaves `get()` reading sections at
   an address that names no journal.
 - `ContextRequiredPolicy` in `authorize()`. Every controller that uses
-  it also lists `has.context`. A refusal from the policy alone answers
-  401 (from `PolicyAuthorizer`) with the key
-  `user.authorization.contextRequired`, whose English text is empty, so
-  the program would get no sentence (read in the code).
+  it also lists `has.context`. The policy refuses with 401 (from
+  `PolicyAuthorizer`) and "You cannot call this operation without a
+  context (press, journal, conference, etc).", as `issues` and three
+  other endpoints do at that address (not tried on this one).
 - A null-safe guard in `HasRoles` (`$context?->getId()`). This endpoint
   does not need it: the site administrator passes on the site-level
   role and still meets the null in `getMany()`. It is the fix for the
@@ -230,6 +248,15 @@ Small: one line in one controller, and a test.
   mode on OJS), on PostgreSQL and PHP 8.4.11. The fault does not touch
   the database. OMP and OPS have no sections endpoint; the script reads
   their address once. Datasets: pkp/datasets c657990 (2026-10-01).
+- The other endpoints' answers at the site's address, and that of
+  `sections/1`, were read on 2026-12-22 on OJS `main` (dee1cf2291, lib/pkp
+  5e06408cbf), two runs, as the site administrator:
+  [sw.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/U17/SW1222/sw.js)
+  and
+  [k7.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/U17/K7/k7.js).
+  The sentence `sections/1` gives came with `pkp/pkp-lib#13862`
+  (2026-11-26); before it the answer was the raw key
+  `##api.sections.400.contextsNotMatched##`.
 - Code reads. `main`:
   - `SectionController`: lines 52–60, the middleware; line 147, the
     context read; line 108, `get()`'s null-safe compare.

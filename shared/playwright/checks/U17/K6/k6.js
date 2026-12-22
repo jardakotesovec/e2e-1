@@ -17,7 +17,7 @@
 // No assertions: the script records, the reader judges.
 const fs = require('fs');
 const path = require('path');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, drainJobs} = require('../../../probe');
 
 const REPO = path.resolve(__dirname, '../../../../..');
 const T = 30_000;
@@ -453,16 +453,7 @@ forEachApp(async (app) => {
     // ================================================================== cat (OMP, line 472): the category ticked on the series, after the background jobs
     if (on('cat') && isOMP) await sect('cat', async () => {
         const out = {};
-        const {runJobs} = require('../../../support/jobs');
-        process.env.PKP_CONFIG_FILE = app.configFile || path.join(app.root, 'config.test.inc.php');
-        if (!process.env.TEST_API_KEY) {
-            const envFile = path.join(REPO, app.root || `checkouts/${app.name}`, '.env.playwright');
-            const m = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8').match(/^TEST_API_KEY=(.*)$/m) : null;
-            process.env.TEST_API_KEY = app.testApiKey || (m ? m[1].trim().replace(/^['"]|['"]$/g, '') : '');
-        }
-        const keep = process.env.PLAYWRIGHT_BASE_PORT;
-        process.env.PLAYWRIGHT_BASE_PORT = String(app.port);
-        try { out.drain = runJobs({appRoot: app.root}).split('\n').filter((l) => l.trim()).slice(-4).join(' | '); } catch (e) { out.drain = `error: ${String(e.message).slice(0, 300)}`; } finally { process.env.PLAYWRIGHT_BASE_PORT = keep; }
+        try { const d = await drainJobs(app); out.drain = `${JSON.stringify(d.counts)} | ${d.output.split('\n').filter((l) => l.trim()).slice(-4).join(' | ')}`; } catch (e) { out.drain = `error: ${String(e.message).slice(0, 300)}`; }
         await visitor();
         await go(cu(A, '/catalog/category/k6cat')); await sleep(500);
         out.category = await page.evaluate(() => {

@@ -183,8 +183,11 @@ a journal. Fields in screen order: <sup>m</sup>
      the policies on the "Submissions" page (Rule 12) and the default order
      of the headings in an issue's table of contents
      ([→ the table of contents](U50-issues.md#issue-toc)). On a press it is
-     the order of the wizard's "Series" choice and of a book's "Catalog
-     Entry" list.
+     the order of the wizard's "Series" choice, of a book's "Catalog
+     Entry" list and, for readers, of the links after "Series:" on the
+     catalog page and of those under "Series" in the "Browse" block
+     ([Catalog browse](U68-catalog-browse.md), its Rules 6 and 12, which
+     say when each list shows).
 <a id="inactive"></a>
 5. **Active and inactive.** A section is active or inactive. Pressing the
    "Inactive" box of an active row asks "Are you sure you wish to
@@ -209,7 +212,10 @@ a journal. Fields in screen order: <sup>m</sup>
    A press's inactive series is likewise left out of the "Series" choice
    of the submission wizard ([Submission wizard](U21-submission-wizard.md),
    Settings bullet "Sections") and shown as "{series} (Inactive)" in the
-   "Series" list of a book's "Catalog Entry" page (*Catalog management*).
+   "Series" list of a book's "Catalog Entry" page
+   ([Catalog management](U70-catalog-management.md)). For readers it
+   leaves the "Browse" block and stays among the catalog page's "Series:"
+   links ⚠ [→ Catalog browse A5](U68-catalog-browse.md#a5).
 <a id="last-active"></a>
 6. **At least one active section.** A journal and a preprint server keep
    at least one active section. Each way of closing the last active one is
@@ -268,13 +274,15 @@ a journal. Fields in screen order: <sup>m</sup>
     follows it after a colon in the submission wizard's "Series" choice
     and on its books' pages. <sup>m</sup> <sup>td5</sup>
     - 10a. Its "Path" sets the address of the series' public page, the
-      press's address followed by "catalog/series/{path}" (the page is
-      *Catalog browse*'s, which this spec does not cover). A visitor
-      reaches that page from the series' name, a link under the heading
-      "Series" on the page of any of its books. After the path is
-      changed, the page answers at the new address, and the old address
-      opens the Catalog with no message. None of this holds for a path
-      with "/" in it (Rule 10c). <sup>td5</sup>
+      press's address followed by "catalog/series/{path}"
+      ([Catalog browse](U68-catalog-browse.md) describes the page). A
+      visitor reaches it from the series' name, a link under the heading
+      "Series" on the page of any of its books
+      ([Monograph landing page](U69-monograph-landing-page.md)), and from
+      the catalog page's "Series:" links and the "Browse" block (Rule
+      4c). After the path is changed, the page answers at the new
+      address, and the old address opens the Catalog with no message.
+      None of this holds for a path with "/" in it (Rule 10c). <sup>td5</sup>
     - 10b. The page lists the series' published books ("3 Titles") and
       shows the series' cover image. The series' name, description and
       ISSNs are meant to show there too, and its "Order of monographs" to
@@ -299,8 +307,9 @@ a journal. Fields in screen order: <sup>m</sup>
     series policy. <sup>e</sup>
 <a id="about-submissions"></a>
 12. **The "Submissions" page's section policies** {OJS OPS}. About ›
-    "Submissions" (the rest of the page is *Submission intake
-    configuration*'s) lists, after the journal's submission checklist, one
+    "Submissions" (the rest of the page is
+    [Submission intake configuration](U58-submission-intake-configuration.md)'s)
+    lists, after the journal's submission checklist, one
     block per section that has a policy, in the section order: the
     section's title as a heading, then its policy. <sup>e</sup> <sup>td11</sup>
     - 12a. A visitor, a Reader, an Author, a Reviewer and the assistant
@@ -334,8 +343,9 @@ a journal. Fields in screen order: <sup>m</sup>
       "Make a new submission or view your pending submissions." and the
       policy blocks.
     - 13b. With "Disable Submissions" ticked (Settings › Workflow ›
-      "Submission"; *Submission intake configuration*), everyone reads the
-      notice, the editorial roles included.
+      "Submission";
+      [Submission intake configuration](U58-submission-intake-configuration.md)),
+      everyone reads the notice, the editorial roles included.
     - 13c. A press's page never shows the notice for its series: with its
       only series marked "Don't allow authors to submit directly to this
       series.", a visitor still reads "Login or Register to make a
@@ -353,7 +363,7 @@ a journal. Fields in screen order: <sup>m</sup>
       category of the server, each opening that category's page
       ([Categories](U16-categories.md)); a server with no category shows no
       links.
-    - 14b. The trail and the page links are
+    - 14b. The trail ("Home / Archives") and the page links are
       [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)'
       (Rules 23, 24 there). A page past the last one, opened by typing its
       address, shows its heading ("Archives - Page 4"), the archive header,
@@ -405,11 +415,12 @@ a journal. Fields in screen order: <sup>m</sup>
     - 17b. The list fails with a server error on two filters it
       advertises, a search phrase and a type ⚠ [A4](#a4).
     - 17c. One section is asked for by its number. A number the journal
-      has no section under, and another journal's section, are refused
-      with a message code instead of a sentence ⚠ [A9](#a9). A section
-      asked for by a word instead of a number, and the list asked for by
-      the Site Administrator at the site's address, with no journal in it,
-      fail with a server error ⚠ [A10](#a10).
+      has no section under is refused with "The section you requested was
+      not found.", and another journal's section with "The section you
+      requested does not belong to this context.". A section asked for by
+      a word instead of a number, and the list asked for by the Site
+      Administrator at the site's address, with no journal in it, fail
+      with a server error ⚠ [A10](#a10).
     - 17d. A press and a preprint server have no such address: it answers
       "The requested URL was not recognized." to everyone ⚠ [A5](#a5).
 
@@ -502,13 +513,18 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
 11. **"Identify items published in this section as a(n)"** {OJS OPS}.
     Empty by default; "Review Article" on the seeded journal's "Reviews".
     Filled, on a journal: the words become the type of the section's
-    articles in the records the journal hands to harvesters (*OAI-PMH*);
-    no page of the journal shows them. On a preprint server the box
+    articles in the records the journal hands to harvesters
+    ([OAI-PMH](U19-oai-pmh.md)); no page of the journal shows them. Left
+    empty, on a journal: the articles of a section that came with the
+    journal, or was imported, are given there as "Peer-reviewed Article"
+    until the section's window is first saved
+    ⚠ [→ OAI-PMH A7](U19-oai-pmh.md#a7). On a preprint server the box
     changes nothing: no page shows the words, and the harvested records
     call every preprint a preprint whatever the box holds [OPS2](#ops2).
     <sup>k</sup>
 12. **"Abbreviation"** {OJS OPS}. Required. Names the section as a set in
-    the records handed to harvesters (*OAI-PMH*); no page shows it.
+    the records handed to harvesters ([OAI-PMH](U19-oai-pmh.md)); no page
+    shows it.
     <sup>k</sup>
 13. **"Editorial Assignments"**. Nobody ticked by default; on the seeded
     journal the "Articles" row lists the Editor and two Section Editors and
@@ -554,7 +570,8 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
   there (OMP1 in each).
 - **[Publish, schedule & versions](U49-publish-schedule-and-versions.md)**:
   the publication pages' "Section" list where an article's section is
-  changed; *Catalog management* holds a book's "Series" list.
+  changed; [Catalog management](U70-catalog-management.md) holds a
+  book's "Series" list.
 - **[Publication metadata](U40-publication-metadata.md)**: the abstract
   requirement and word limit on "Title & Abstract".
 - **[Review setup & review forms](U29-review-setup-and-review-forms.md#forms)**
@@ -573,11 +590,15 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
   the "Archives" menu item, trails and page links.
 - **[Appearance & theming](U10-appearance-and-theming.md)**: the preprint
   server's home page around the archive header.
-- ***Submission intake configuration***: the rest of the "Submissions"
-  page. ***Catalog browse***: a press's series pages, the series in
-  its "Browse" block, and the "Series" heading of a book's page.
-  ***Catalog management***: a book's "Series" and
-  "Series Position". ***OAI-PMH***: the abbreviation and type in harvested
+- **[Submission intake configuration](U58-submission-intake-configuration.md)**:
+  the rest of the "Submissions" page.
+- **[Catalog browse](U68-catalog-browse.md)**: a press's series pages, and
+  the series on its catalog page and in its "Browse" block.
+- **[Monograph landing page](U69-monograph-landing-page.md)**: the
+  "Series" heading of a book's page.
+- **[Catalog management](U70-catalog-management.md)**: a book's "Series"
+  and "Series Position".
+- **[OAI-PMH](U19-oai-pmh.md)**: the abbreviation and type in harvested
   records.
 
 ## Canonical scenarios
@@ -675,8 +696,7 @@ are in the footnote. <sup>s</sup>
 
    - **"Order"**: open Settings › Journal › "Sections" (Settings › Server
      › "Sections" on a preprint server) and press "Order": the rows turn
-     into drag handles, and "Done" and "Cancel ordering" show under the
-     table (Rule 4a).
+     into drag handles, and "Done" and "Cancel ordering" show (Rule 4a).
    - **"Cancel ordering"**: drag "Essays" above "Articles" and press
      "Cancel ordering": the rows stand as before, "Articles", "Reviews",
      "Essays" (Rule 4a).
@@ -987,6 +1007,9 @@ Left out of the scenarios above, by reason:
   - the sections endpoint asked for its list at the site's address by
     the Site Administrator answering a refusal (404), not a server error
     ([A10](#a10)): the guard the issue report proposes [report 2026-10-02]
+  - a section's or series' "Save" after it was deleted in another tab
+    answered with a notice, the window closed and nothing stored
+    ([A12](#a12)): the guard the issue report proposes [report 2026-12-22]
   - {OMP} a series' "Path" refused with a message that names the
     characters a saved path may hold ([OMP2](#omp2)): the guard the
     issue report proposes [report 2026-10-02]
@@ -998,6 +1021,9 @@ Left out of the scenarios above, by reason:
     invalid image was uploaded. Accepted formats are .png, .gif, or
     .jpg.", nothing stored and an existing cover kept ([OMP10](#omp10)):
     the guard the issue report proposes [report 2026-10-13]
+  - {OMP} a series cover's "Delete", pressed after the cover was deleted
+    in another tab, answered with a sentence, not a raw code
+    ([OMP11](#omp11)): the guard the issue report proposes [report 2026-12-22]
   - {OMP} the help under a saved series' "Path" showing the series' own
     address ([OMP8](#omp8)): the guard the issue report proposes [report 2026-10-02]
   - {OPS} "Archives" on a server with nothing posted showing a sentence
@@ -1012,6 +1038,17 @@ Left out of the scenarios above, by reason:
     of 25, as walked), paged with "Next" to the end: each preprint on
     exactly one page (Rule 14d, [OPS7](#ops7)): the guard the issue
     report proposes [incidental 2026-10-05]
+  - {OMP} the order kept with "Order" and "Done" read by a visitor in the
+    catalog page's "Series:" links and in the "Browse" block's "Series"
+    links (Rule 4c) [sweep 2026-12-22]
+  - {OMP} a series' "Online ISSN" and "Print ISSN" under "Series" on the
+    page of one of its books (Settings bullet 15) [sweep 2026-12-22]
+  - {OPS} the trail of "Archives", "Home / Archives" (Rule 14b)
+    [sweep 2026-12-22]
+  - {OPS} a section's page with more preprints than "Items per page": its
+    page links, its second page, and a page typed past the last one
+    answering "404 Not Found" (Rule 16a; Settings bullet 17)
+    [sweep 2026-12-22]
 - **Rarely met**:
   - {OJS} "Omit author names for section items from issues' table of
     contents." ticked, the issue's table of contents without the section's
@@ -1041,8 +1078,9 @@ Left out of the scenarios above, by reason:
   - while ordering, "Create Section" and "Order" doing nothing, and the
     dragged order surviving a tab switch but not a reload (Rule 4b)
   - {OJS} the sections read through the programming interface, by a
-    Journal Manager and by the roles it refuses, a page at a time (Actors
-    row 6; Rule 17a): the apps' own screens never call it
+    Journal Manager and by the roles it refuses, a page at a time, and
+    its refusals of a section the journal does not have (Actors row 6;
+    Rules 17a, 17c): the apps' own screens never call it
   - the Editor, the Production Editor and the Site Administrator on the
     same tab (Actors row 1): scenario 1's Journal Manager meets the same
     screen
@@ -1073,10 +1111,10 @@ Left out of the scenarios above, by reason:
     tab, never answering; Fields, the section window)
   - A3 ("Will not be included in the indexing of the journal" ticked,
     with no effect; Settings bullet 8)
-  - A4, A9, A10 and A5 (the programming interface's two failing filters,
-    its refusals given as message codes, its server errors on a section
-    asked for by a word and on the site's address, and its absence on a
-    press and a preprint server; Rules 17b–17d)
+  - A4, A10 and A5 (the programming interface's two failing filters, its
+    server errors on a section asked for by a word and on the site's
+    address, and its absence on a press and a preprint server; Rules
+    17b–17d)
   - OMP6 (a new series' place in the table; Rule 2a)
   - OMP2 (the series path message; Fields, "Path"; scenario 7 passes it)
   - OMP3 (an SVG cover dropped without a message; Fields, "Cover Image")
@@ -1101,6 +1139,9 @@ Left out of the scenarios above, by reason:
     a(n)"; Settings bullet 11)
   - OPS7 (same-day preprints repeated and skipped across the "Archives"
     pages; Rule 14d)
+- **No seed**:
+  - {OMP} a series' "Cover Image" on the series' page (Rule 10b; Settings
+    bullet 15)
 - **Owned by another feature**:
   - the roles without the Settings pages refused the "Sections" tab
     (Actors preamble; *[Journal identity & about
@@ -1133,19 +1174,30 @@ Left out of the scenarios above, by reason:
   - {OJS} "Will not be peer-reviewed" ticked, with no Publication Facts
     Label either way (Settings bullet 7; *[Article landing page &
     reading](U13-article-landing-page-and-reading.md)*, its OJS5)
-  - "Abbreviation", and on a journal "Identify items published in this
-    section as a(n)", in the records handed to harvesters (Settings
-    bullets 11, 12; *OAI-PMH*)
-  - {OMP} a series' "Path" as its page's address, the old address opening
-    the Catalog once the path is changed, its cover on that page, and its
-    name and ISSNs under "Series" on its books' pages (Rules 10, 10a, 10b;
-    Settings bullet 15; *Catalog browse*)
+  - {OJS OPS} "Abbreviation" as the section's set in the records handed to
+    harvesters (Settings bullet 12; *[OAI-PMH](U19-oai-pmh.md)*,
+    scenario 5)
+  - {OJS} "Identify items published in this section as a(n)" as the type
+    of the section's articles in those records (Settings bullet 11;
+    *[OAI-PMH](U19-oai-pmh.md)*, scenario 8; left empty, its A7)
+  - {OMP} a series' "Path" as its page's address, with the series' books
+    on the page, and the "Series:" and "Browse" links that lead there
+    (Rules 10a, 10b; *[Catalog browse](U68-catalog-browse.md)*,
+    scenarios 3 and 5)
+  - {OMP} an address no series has, as the old one is once the path is
+    changed, opening the Catalog (Rule 10a; *[Catalog
+    browse](U68-catalog-browse.md)*, scenario 3)
+  - {OMP} an inactive series out of the "Browse" block and still among the
+    "Series:" links (Rule 5; *[Catalog browse](U68-catalog-browse.md)*,
+    its A5)
+  - {OMP} a series' name as a link to its page on its books' pages (Rule
+    10a; *[Monograph landing page](U69-monograph-landing-page.md)*,
+    scenario 1)
   - {OMP} a series' "Path" holding "/", its address and its books'
     "Series" link opening another series' page or the Catalog (Rule 10c;
     *[Categories](U16-categories.md)*, its A8)
-  - {OPS} the trail and page links of "Archives" and a section's page, and
-    "Items per page" at another value (Rules 14b, 16a; Settings bullet 17;
-    *[Navigation menus & site
+  - {OPS} the page links of "Archives", with "Items per page" at another
+    value (Rule 14b; Settings bullet 17; *[Navigation menus & site
     chrome](U08-navigation-menus-and-site-chrome.md)*, scenario 10)
 
 ## Findings register
@@ -1159,7 +1211,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A6](#a6) | A title of spaces only is refused with a notice that shows a raw code instead of a sentence | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A7](#a7) | Under an inactive section's policy, the editorial roles get a submission link to a section the start form does not offer | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | With "Disable Submissions" ticked, the "Submissions" page keeps its per-section submission links | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A9](#a9) | The REST API's sections endpoint refuses a missing or another journal's section with a raw message code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A10](#a10) | The sections interface fails with a server error on a section asked for by a word, and on the site's address | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | Saving a journal section while its review form is inactive silently clears the section's review form | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A12](#a12) | Saving a section's or series' window after it was deleted in another tab hangs without a message | 🐞 | low · crash: server | issues (claude), 2026-11-03 — re-verified |
@@ -1291,17 +1342,6 @@ workflow settings to allow submissions." The page invites a submission
 it has just said it does not accept.
 Basis: probe, 2026-10-02. <sup>f-a8</sup>
 
-<a id="a9"></a>
-**A9 — The REST API's sections endpoint refuses a missing or another journal's section with a raw message code** · 🐞 · low.
-When a program reads one section through the REST API's sections
-endpoint and the journal has no section with that number, the refusal
-reads "##api.sections.404.sectionNotFound##" instead of a sentence. When
-it asks for a section that belongs to another journal, the refusal reads
-"##api.sections.400.contextsNotMatched##". Neither message has any text
-in the install. No screen of the application sends this request, so only
-the authors of programs that call the endpoint meet it.
-Basis: probe, 2026-10-02. <sup>f-a9</sup>
-
 <a id="a10"></a>
 **A10 — The sections interface fails where it should refuse** · 🐞 · low · crash: server.
 No screen of the application sends these requests; a program reading a
@@ -1309,13 +1349,16 @@ journal's sections through the REST API's sections endpoint meets them.
 Two requests make the application fail with a server error where a
 refusal is due. A section asked for by a word instead of a number
 ("abc") fails with "The route … could not be found.", where a number the
-journal has no section under is refused as not found ([A9](#a9)); this
+journal has no section under is refused as not found (Rule 17c); this
 is the same fault as every API address that matches no route. The list
 asked for by the Site Administrator at the site's own address, with no
 journal in it, fails with "Call to a member function getId() on null",
-where the other endpoints that need a journal answer "The requested
-resource was not found."; other roles there are refused by role.
-Basis: probe, 2026-10-02. <sup>f-a10</sup>
+where the other endpoints that need a journal refuse, most of them with
+a sentence that names the missing journal: "No journal was found that
+matched your request." or "You cannot call this operation without a
+context (press, journal, conference, etc).". Other roles there are
+refused by role.
+Basis: probe, 2026-10-02; probe, 2026-12-22 (the other endpoints). <sup>f-a10</sup>
 
 <a id="a11"></a>
 **A11 — Saving a journal section while its review form is inactive silently clears the section's review form** · 🐞 · medium.
@@ -1441,9 +1484,9 @@ The series itself is intact: the series window still saves and shows
 every field, and each book's page still names the series with its
 ISSNs. But no setting a press manager can change puts the page right,
 and nothing tells them it is broken.
-The page is *Catalog browse*'s; the fields that should fill it are this
-spec's. It broke in an August 2026 change to how a press loads its
-series: a regression, not a choice.
+The page is [Catalog browse](U68-catalog-browse.md)'s; the fields that
+should fill it are this spec's. It broke in an August 2026 change to how
+a press loads its series: a regression, not a choice.
 Since: 2026-08-26 · Basis: probe, 2026-12-07; its start, commit. <sup>f-omp9</sup>
 
 <a id="omp10"></a>
@@ -1575,6 +1618,9 @@ Basis: probe, 2026-10-04. <sup>f-ops7</sup>
 
 ### Retired
 
+<a id="a9"></a>
+**A9 — The REST API's sections endpoint refuses a missing or another journal's section with a raw message code** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13862, for pkp/pkp-lib#13527).
+
 <a id="ops6"></a>
 **OPS6 — A preprint without an abstract broke the server's harvesting** · ✅ · retired. Fixed upstream (pkp/ops#1430, for pkp/pkp-lib#13445).
 
@@ -1594,7 +1640,7 @@ Code read 2026-09-25 at the checkouts' tips: ojs `d9b567efec`, omp
 with a screen was driven on 2026-09-25 on OJS, OMP and OPS, on scratch
 journals, presses and preprint servers with throwaway accounts (the seeded
 `publicknowledge` only read), as the notes below record. Rule 17, Actors
-row 6, A4, A5, A9 and A10, which the apps' own screens never reach, were
+row 6, A4, A5, A10 and the retired A9, which the apps' own screens never reach, were
 checked by requests typed into a signed-in browser, as each role
 (note g).
 
@@ -1621,11 +1667,13 @@ checked by requests typed into a signed-in browser, as each role
 - OJS, the list and one section: 200 to `admin`, `manager.maya`, `editor.diana`, and on a scratch journal to its Journal manager, Journal editor and a Production editor whose role had "Permit changes to Settings" unticked (Settings sent that Production editor to "The current role does not have access to this operation."); 401 to `sectioneditor.ana`, `copyeditor.carla`, `assistant.rita`, `reviewer.julia`, `author.alex`, `reader.rosa`, the scratch Section editor, Guest editor, Funding coordinator, Copyeditor, Reviewer, Author and Reader, a visitor, another journal's manager on this journal's address and this journal's manager on the other's. A refused role reads `"error":"user.authorization.roleBasedAccessDenied"` with "The current role does not have access to this operation.", a visitor "You are not authorized to access the requested resource.".
 - OJS, the list: `{itemsMax, items}` in `seq` order, the same 16 fields per item as a single section; an inactive section (made so in the section window, its "Inactive" box ticked after a reload) and an editor-only one included with `isInactive` / `editorRestricted` true. On 102 sections as manager: the plain list gave the first 30 with `itemsMax` 102; `count=100`, `101` and `150` gave 100; `offset=30` gave 31–60; `count=100&offset=100` gave the last two. On 4 sections: `count=0` and `count=abc` gave `[]`; `count=-1` and `offset=-2` gave all four; `offset=99` gave `[]`; unknown parameters were ignored.
 - OJS, the filters (A4): `?searchPhrase=Beta`, an empty `?searchPhrase=`, `?typeIds=1`, `?typeIds=1,2` and `?typeIds[]=1&typeIds[]=2` answered 500, as manager, editor and admin, with `Call to undefined method PKP\section\Collector::searchPhrase()` / `::filterByTypeIds()`; a refused role and a visitor got 401 first; the same parameters on a single section were ignored (200).
-- OJS, one section: an unknown id and id 0 answered 404 `##api.sections.404.sectionNotFound##`, another journal's section 400 `##api.sections.400.contextsNotMatched##` (A9); `/sections/abc` 500 "The route {journal}/api/v1/sections/abc could not be found." (A10).
+- OJS, one section: an unknown id and id 0 answered 404 `##api.sections.404.sectionNotFound##`, another journal's section 400 `##api.sections.400.contextsNotMatched##` (A9, retired; the sentences since 2026-11-26 are in this note's last paragraph); `/sections/abc` 500 "The route {journal}/api/v1/sections/abc could not be found." (A10).
 - OJS, the site's address (A10): `index/api/v1/sections` answered the admin 500 "Call to a member function getId() on null" and a visitor 401; `index/api/v1/sections/1` answered the admin 400 `##api.sections.400.contextsNotMatched##`.
 - OMP and OPS (A5): the address and `/1` answered 404 `{"error":"api.404.endpointNotFound","errorMessage":"The requested URL was not recognized."}` on `publicknowledge` to every roster account (OMP: admin, maya, diana, ana, carla, rita, julia, alex, rosa; OPS: admin, maya, ana, rita, alex, rosa) and a visitor, and on a scratch press and server to the manager, an Author, the OPS Moderator, admin and a visitor, with `?searchPhrase=a` too, and at the site's address.
 
-A section's record, in the list and on its own, carries no `_href`: OJS `schemas/section.json` has no `_href` property, so the `_href` branch of `PKP\section\maps\Schema` (which would name the site's address, as the announcements' and institutions' maps do) is never reached. Live-probed 2026-10-15 (Rules 17, 17a, 17c), OJS `main` and `stable-3_5_0`, two runs each on a fresh scratch journal, GET only: its list named the one section "Articles" with no `_href`; that section's own address answered the Journal Manager and `admin` 200 with the same 16 fields and no `_href`, the Author and a visitor 401, and an unknown id 404 `##api.sections.404.sectionNotFound##` (A9); on `publicknowledge`, read as `rvaca`, the list held two sections, neither with an `_href`. OMP and OPS answered 404 "The requested URL was not recognized." on a scratch press and server and on `publicknowledge`, both lines (A5). Settings › Journal › "Sections" on the scratch journal showed "Create Section" and one row "Articles", Editors "None", and asked the interface for no list.
+A section's record, in the list and on its own, carries no `_href`: OJS `schemas/section.json` has no `_href` property, so the `_href` branch of `PKP\section\maps\Schema` (which would name the site's address, as the announcements' and institutions' maps do) is never reached. Live-probed 2026-10-15 (Rules 17, 17a, 17c), OJS `main` and `stable-3_5_0`, two runs each on a fresh scratch journal, GET only: its list named the one section "Articles" with no `_href`; that section's own address answered the Journal Manager and `admin` 200 with the same 16 fields and no `_href`, the Author and a visitor 401, and an unknown id 404 `##api.sections.404.sectionNotFound##` (A9, before its fix); on `publicknowledge`, read as `rvaca`, the list held two sections, neither with an `_href`. OMP and OPS answered 404 "The requested URL was not recognized." on a scratch press and server and on `publicknowledge`, both lines (A5). Settings › Journal › "Sections" on the scratch journal showed "Create Section" and one row "Articles", Editors "None", and asked the interface for no list.
+
+Live-probed 2026-12-22 (Rule 17c; A9 retired), OJS `main` (ojs `dee1cf2291`, lib/pkp `5e06408cbf`), two runs: as the scratch journal's manager an unknown id and id 0 answered 404 "The section you requested was not found." and another journal's section 400 "The section you requested does not belong to this context.", which `index/api/v1/sections/1` answered the admin too. lib/pkp `550cfa5133` "pkp/pkp-lib#13527 Add the English text of locale keys used by the code (#13862)" (2026-11-26) added `api.sections.404.sectionNotFound` and `api.sections.400.contextsNotMatched` to `locale/en/api.po`; no other language has them yet, and with the interface in French (Canada) the unknown id still read `##api.sections.404.sectionNotFound##`. Kept scripts: `shared/playwright/checks/U17/K7/k7.js`, `shared/playwright/checks/U17/SW1222/sw.js`.
 
 <a id="fn-h"></a>
 **h** — OJS/OPS `SectionGridHandler::initialize()`: title `section.sections` "Sections"; grid action `addSection` `manager.sections.create` "Create Section" (an `AjaxModal` of the same title); columns `common.title` "Title", `user.role.editors` "Editors" (full names from `SubEditorsDAO::getBySubmissionGroupIds()`, joined by `common.commaListSeparator`, or `common.none` "None"), `common.inactive` "Inactive" (`controllers/grid/common/cell/selectStatusCell.tpl`, a checkbox whose click runs the cell action); rows sorted by `seq`. OMP `SeriesGridHandler::initialize()`: title `catalog.manage.series` "Series", action `grid.action.addSeries` "Add Series", columns "Title" (`getLocalizedTitle()` with the prefix), `grid.category.categories` "Categories" (`Repo::section()->getAssignedCategories()`), "Editors", "Inactive". Rows: `SectionGridRow` / `SeriesGridRow` add `grid.action.edit` "Edit" and `grid.action.delete` "Delete". `OrderGridItemsFeature` adds `grid.action.order` "Order" (finish controls `common.done` "Done" and `grid.action.cancelOrdering` "Cancel ordering"). Empty table `grid.noItems` "No Items".
@@ -1682,7 +1730,7 @@ A section's record, in the list and on its own, carries no `_href`: OJS `schemas
 **o** — Order: `OrderGridItemsFeature::saveSequence()` calls `setDataElementSequence()`, which saves `seq` per row (`Repo::section()->edit()`); every section list reads `PKP\section\Collector` ordered by `s.seq`. An issue's table of contents orders by `COALESCE(custom_section_orders.seq, sections.seq)` (`APP\section\DAO::getByIssueId()`).
 
 <a id="fn-td8"></a>
-**td8** — Live-probed 2026-09-25 (Rule 4; Side effects; Settings bullet 16), all three apps, two runs: "Order" turned the arrows into drag handles and added "Done" and "Cancel ordering"; a drag and "Done" kept the order after a reload, with no notice (six presses); "Cancel ordering" put the rows back and saved nothing. The saved order was the order of the start form, the dashboard filter, "Publication Settings", the "Submissions" page and the issue's table of contents (OJS, OPS), and of the wizard's "Series" choice and the "Catalog Entry" list (OMP); "Archives" keeps date order. While ordering, a second "Order" and "Create Section" ("Add Series") opened nothing, a row's "Inactive" box still asked to deactivate, and back from the "Masthead" tab the table was still ordering with the dragged rows; a reload showed the kept order.
+**td8** — Live-probed 2026-09-25 (Rule 4; Side effects; Settings bullet 16), all three apps, two runs: "Order" turned the arrows into drag handles and added "Done" and "Cancel ordering"; a drag and "Done" kept the order after a reload, with no notice (six presses); "Cancel ordering" put the rows back and saved nothing. The saved order was the order of the start form, the dashboard filter, "Publication Settings", the "Submissions" page and the issue's table of contents (OJS, OPS), and of the wizard's "Series" choice and the "Catalog Entry" list (OMP); "Archives" keeps date order. While ordering, a second "Order" and "Create Section" ("Add Series") opened nothing, a row's "Inactive" box still asked to deactivate, and back from the "Masthead" tab the table was still ordering with the dragged rows; a reload showed the kept order. Live-probed 2026-12-22 (Rules 4c, 5), OMP `main` (omp `23029face`, lib/pkp `5e06408cbf`), two runs, signed out on a scratch press with "Show Series" ticked, the "Browse" block placed and a published book in each of the series "One", "Two" and "Three": the catalog page's "Series:" links and the block's "Series" links read "One", "Two", "Three"; after the manager dragged "Three" to the top and pressed "Done", both read "Three", "One", "Two"; with "One" made inactive, "Series:" still read "Three", "One", "Two" and the block "Three", "Two". Kept script: `shared/playwright/checks/U17/SW1222/sw.js`.
 
 <a id="fn-p"></a>
 **p** — OJS/OPS `SectionGridRow` `deleteSection` in a `RemoteActionConfirmationModal` with `manager.sections.confirmDelete` "Are you sure you want to permanently delete this section?" and title `grid.action.delete` "Delete", buttons "OK"/"Cancel"; OMP `SeriesGridRow` uses `common.confirmDelete`. `SectionGridHandler::deleteSection()`: `Repo::section()->isEmpty()` (any submission of the context whose publications carry the section, drafts included) else error notification `manager.sections.alertDelete`; then the active count excluding the row if active, error `manager.sections.confirmDeactivateSection.error` when below 1. OMP `deleteSeries()` has the emptiness check and no active-count check. `alertDelete`: OJS "Before this section can be deleted, you must move articles submitted to it into other sections.", OPS "…move preprints posted within it into other section.", OMP "Before this series can be deleted, you must move associated submissions with this series to other series." `Repo::section()->delete()` → the section DAO removes its settings and sub-editor rows. Live-probed 2026-09-25: note td10.
@@ -1784,12 +1832,8 @@ Issue report: [pkp-e2e#481](https://github.com/pkp/e2e/issues/481) ([docs/issues
 **f-a8** — The per-section line prints for any signed-in reader (`{if $isUserLoggedIn}`, fn e), whatever the journal's `disableSubmissions`; the notice comes from the core template on that setting. The start form's message is the Submission wizard's A3. Live-probed 2026-09-25 (OJS and OPS, two runs): note td12.
 Issue report: [pkp-e2e#481](https://github.com/pkp/e2e/issues/481) ([docs/issues/U17-A7-A8-section-links-offer-closed-submissions.md](../issues/U17-A7-A8-section-links-offer-closed-submissions.md)).
 
-<a id="fn-f-a9"></a>
-**f-a9** — fn g: `SectionController::get()` passes `api.sections.404.sectionNotFound` and `api.sections.400.contextsNotMatched` to `__()`, and neither key is defined in any locale file of the OJS checkout or its `lib/pkp` (no `api.sections.*` msgid), so the translator returns the key between `##`. Live-probed 2026-09-25, two runs: note g, one section and the site's address.
-Issue report: [pkp-e2e#482](https://github.com/pkp/e2e/issues/482) ([docs/issues/U17-A9-sections-interface-refusals-raw-codes.md](../issues/U17-A9-sections-interface-refusals-raw-codes.md)).
-
 <a id="fn-f-a10"></a>
-**f-a10** — fn g. A word as the id misses the route's `whereNumber('sectionId')`; `APIHandler` maps only a `NotFoundHttpException` to 404 `api.404.endpointNotFound`, and this route miss arrives as another exception, so it answers 500 with the exception's message (handler-wide by the code; no other interface was driven). At the site's address `getRequest()->getContext()` is null and `getMany()` calls `getId()` on it. Live-probed 2026-09-25, two runs: note g, one section and the site's address; OMP and OPS answered 404 at the same site address.
+**f-a10** — fn g. A word as the id misses the route's `whereNumber('sectionId')`; `APIHandler` maps only a `NotFoundHttpException` to 404 `api.404.endpointNotFound`, and this route miss arrives as another exception, so it answers 500 with the exception's message (handler-wide by the code; no other interface was driven). At the site's address `getRequest()->getContext()` is null and `getMany()` calls `getId()` on it. Live-probed 2026-09-25, two runs: note g, one section and the site's address; OMP and OPS answered 404 at the same site address. Live-probed 2026-12-22, OJS `main` (ojs `dee1cf2291`, lib/pkp `5e06408cbf`), two runs, as the admin at `index/api/v1/…`: `sections` 500 as before; 15 other endpoints 401: `userGroups`, `genres`, `categories`, `contributorRoles`, `users`, `submissions`, `_submissions`, `stats/publications` and `stats/users` "No journal was found that matched your request." (`user.authorization.noContext`), `issues`, `emailTemplates`, `institutions` and `mailables` "You cannot call this operation without a context (press, journal, conference, etc)." (`user.authorization.contextRequired`), `comments` and `dois` "You are not authorized to access the requested resource.". None answered the `has.context` middleware's 404 "The requested resource was not found.", which the issue report's fix would give here. Kept script: `shared/playwright/checks/U17/SW1222/sw.js`.
 Issue report for the site's address: [pkp-e2e#479](https://github.com/pkp/e2e/issues/479) ([docs/issues/U17-A10-sections-interface-site-address-server-error.md](../issues/U17-A10-sections-interface-site-address-server-error.md)).
 Issue report for the word as id, joined to the API-wide unknown-route fault: [pkp-e2e#373](https://github.com/pkp/e2e/issues/373) ([docs/issues/U09-A18-picture-over-request-limit-server-error.md](../issues/U09-A18-picture-over-request-limit-server-error.md)).
 
@@ -1865,7 +1909,7 @@ Issue report: [pkp-e2e#919](https://github.com/pkp/e2e/issues/919) ([docs/issues
 |-------|------|------|
 | Sections tab: the table, "Create Section", row "Edit" and "Delete", the "Inactive" box, "Order" {OJS OPS} | Settings › Journal (Server) › "Sections" | AFFM-003, 004, 005, 006, 007 · GRID-079 (OJS) · GRID-106 (OPS) |
 | Series tab: "Add Series", row "Edit" (cover "Delete" inside), "Delete", the "Inactive" box, "Order" {OMP} | Settings › Press › "Series" | AFFM-008, 009, 010, 011, 012 · GRID-096 |
-| Setup grid base (cover upload) | the series window's uploader | GRID-049 (owned by *Submission intake configuration*, cited) |
+| Setup grid base (cover upload) | the series window's uploader | GRID-049 (owned by [Submission intake configuration](U58-submission-intake-configuration.md), cited) |
 | Section / series data (window fields and their stored values) | the section and series windows | SET-023 · SET-033 (OJS) · SET-038 (OMP) · SET-044 (OPS) |
 | Per-section policies on the "Submissions" page {OJS OPS} | About › "Submissions" | AFFR-037 |
 | "Archives" page {OPS} | main menu "Archives" (`preprints`) | ROUTE-081 · AFFR-079 |

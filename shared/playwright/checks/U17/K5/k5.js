@@ -131,7 +131,7 @@ forEachApp(async (app) => {
         S.P.subs.push(await sub(S.P, 'p3', 'K5 Posted third (Mar 3)', 'PRE', '2024-03-03', {published: true}));
         S.P.subs.push(await sub(S.P, 'o2', 'K5 Old section item (Mar 2)', 'OLD', '2024-03-02', {published: true}));
         S.P.subs.push(await sub(S.P, 'un', 'K5 Submitted not posted', 'PRE', null, {}));
-        S.P.subs.push(await sub(S.P, 'sc', 'K5 Scheduled (Dec 1 2026)', 'PRE', '2026-12-01', {published: true}));
+        S.P.subs.push(await sub(S.P, 'sc', 'K5 Scheduled (Dec 1 2099)', 'PRE', '2099-12-01', {published: true}));
         save();
         // M: 26 posted preprints, one a day
         S.M.subs = [];

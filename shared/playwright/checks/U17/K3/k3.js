@@ -29,7 +29,7 @@
 // No assertions: the script records, the reader judges.
 const fs = require('fs');
 const path = require('path');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, drainJobs} = require('../../../probe');
 
 const REPO = path.resolve(__dirname, '../../../../..');
 const T = 30_000;
@@ -1078,15 +1078,10 @@ forEachApp(async (app) => {
         fact('pksearch', out);
     });
 
-    // ================================================================== jobs: the site's background jobs run (support/jobs.js), then the reader's search
+    // ================================================================== jobs: the site's background jobs run (the kit's drainJobs()), then the reader's search
     // for the ticked ("K3 NotIndexed") and unticked sections' items (Settings 8, A3); OMP as the control (a press has no such box)
-    const drain = () => {
-        const {runJobs} = require('../../../support/jobs');
-        process.env.PKP_CONFIG_FILE = app.configFile || path.join(app.root, 'config.test.inc.php');
-        process.env.TEST_API_KEY = app.testApiKey || process.env.TEST_API_KEY || '';
-        const keep = process.env.PLAYWRIGHT_BASE_PORT;
-        process.env.PLAYWRIGHT_BASE_PORT = String(app.port);
-        try { return runJobs({appRoot: app.root}).split('\n').filter((l) => l.trim()).slice(-6).join(' | '); } catch (e) { return `error: ${String(e.message).slice(0, 300)}`; } finally { process.env.PLAYWRIGHT_BASE_PORT = keep; }
+    const drain = async () => {
+        try { const d = await drainJobs(app); return `${JSON.stringify(d.counts)} | ${d.output.split('\n').filter((l) => l.trim()).slice(-6).join(' | ')}`; } catch (e) { return `error: ${String(e.message).slice(0, 300)}`; }
     };
     const searchFor = async (q, label) => {
         await go(cu(A, '/search/search'));
@@ -1100,7 +1095,7 @@ forEachApp(async (app) => {
     };
     if (on('jobs')) await sect('jobs', async () => {
         const out = {};
-        out.drain = drain();
+        out.drain = await drain();
         log('drain', out.drain);
         await visitor();
         const qs = isOJS ? ['K3 Not Indexed Paper', 'K3 Control Paper', 'K3 Identify Paper', 'Seeded']
@@ -1135,10 +1130,10 @@ forEachApp(async (app) => {
             return {post: r.post, grid: (await readGrid()).rows.map((x) => x.cells.slice(0, 3))};
         };
         out.withTick = {state: await setCat(true, '10-ticked')};
-        out.withTick.drain = drain();
+        out.withTick.drain = await drain();
         out.withTick.pages = await readCats('11-ticked-after-jobs');
         out.without = {state: await setCat(false, '12-unticked')};
-        out.without.drain = drain();
+        out.without.drain = await drain();
         out.without.pages = await readCats('13-unticked-after-jobs');
         fact('omp4jobs', out);
     });

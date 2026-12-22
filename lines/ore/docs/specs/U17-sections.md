@@ -1632,7 +1632,7 @@ Issue report: [pkp-e2e#481](https://github.com/pkp/e2e/issues/481) ([docs/issues
 
 <a id="fn-f-a9"></a>
 **f-a9** — fn g: `SectionController::get()` passes `api.sections.404.sectionNotFound` and `api.sections.400.contextsNotMatched` to `__()`, and neither key is defined in any locale file of the OJS checkout or its `lib/pkp` (no `api.sections.*` msgid), so the translator returns the key between `##`. Live-probed 2026-09-25, two runs: note g, one section and the site's address.
-Issue report: [pkp-e2e#482](https://github.com/pkp/e2e/issues/482) ([docs/issues/U17-A9-sections-interface-refusals-raw-codes.md](../../../../docs/issues/U17-A9-sections-interface-refusals-raw-codes.md)).
+Issue report: [pkp-e2e#482](https://github.com/pkp/e2e/issues/482), closed: fixed on `main` and `stable-3_5_0` by `pkp/pkp-lib#13862` and `pkp/pkp-lib#13861`, which `ore` had not taken on 2026-12-22.
 
 <a id="fn-f-a10"></a>
 **f-a10** — fn g. A word as the id misses the route's `whereNumber('sectionId')`; `APIHandler` maps only a `NotFoundHttpException` to 404 `api.404.endpointNotFound`, and this route miss arrives as another exception, so it answers 500 with the exception's message (handler-wide by the code; no other interface was driven). At the site's address `getRequest()->getContext()` is null and `getMany()` calls `getId()` on it. Live-probed 2026-09-25, two runs: note g, one section and the site's address; OMP and OPS answered 404 at the same site address.

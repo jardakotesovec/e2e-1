@@ -1219,6 +1219,36 @@ forEachApp(async (app) => {
             fact('move2', out);
         });
 
+        // ================================================================== assign: side effects on a submission arriving in a section with "Editorial Assignments"
+        if (on('assign')) await sect('assign', async () => {
+            const out = {};
+            const ctxKey = isOMP ? 'p' : 'c';
+            const C = isOMP ? S.P.path : S.C.path;
+            const secKey = isOMP ? {series: 'second'} : {section: 'CR2'};
+            if (!S.aa) {
+                const r = await app.api.createSubmission({tag: `${t}aa`, context: C, submitter: U(ctxKey, 'au'), title: 'K2 Arriving in an assigned section', submitted: false, ...secKey});
+                S.aa = {id: r.submissionId}; save();
+            }
+            const se = U(ctxKey, 'se');
+            out.inboxBefore = await inbox(se);
+            await as(U(ctxKey, 'au'), C);
+            if (!S.aaSubmitted) {
+                out.review = await wizardSubmitDraft(C, S.aa.id, `${t}aa`, 'a-01-submit');
+                S.aaSubmitted = true; save();
+            }
+            await sleep(3000);
+            out.inboxAfter = await inbox(se);
+            await as(U(ctxKey, 'mg'), C);
+            out.participants = await readParticipants(C, S.aa.id, 'a-02-participants');
+            await as(se, C);
+            await go(cu(C, '/dashboard/editorial?currentViewId=assigned-to-me'));
+            await sleep(1500);
+            out.seAssignedToMe = flat(await page.locator('main, #app-main').first().innerText().catch(() => ''), 800);
+            await snap('a-03-section-editor-assigned-to-me', {text: out.seAssignedToMe});
+            await visitor();
+            fact('assign', out);
+        });
+
         // ================================================================== ompmove {OMP}: books moved on their "Catalog Entry" page's "Series" list, then the series deleted (7a)
         if (on('ompmove') && isOMP) await sect('ompmove', async () => {
             const out = {};
@@ -1332,55 +1362,6 @@ forEachApp(async (app) => {
             fact('ompreach', out);
         });
 
-        // ================================================================== assign: side effects on a submission arriving in a section with "Editorial Assignments"
-        if (on('assign')) await sect('assign', async () => {
-            const out = {};
-            const ctxKey = isOMP ? 'p' : 'c';
-            const C = isOMP ? S.P.path : S.C.path;
-            const secKey = isOMP ? {series: 'second'} : {section: 'CR2'};
-            if (!S.aa) {
-                const r = await app.api.createSubmission({tag: `${t}aa`, context: C, submitter: U(ctxKey, 'au'), title: 'K2 Arriving in an assigned section', submitted: false, ...secKey});
-                S.aa = {id: r.submissionId}; save();
-            }
-            const se = U(ctxKey, 'se');
-            out.inboxBefore = await inbox(se);
-            await as(U(ctxKey, 'au'), C);
-            if (!S.aaSubmitted) {
-                out.review = await wizardSubmitDraft(C, S.aa.id, `${t}aa`, 'a-01-submit');
-                S.aaSubmitted = true; save();
-            }
-            await sleep(3000);
-            out.inboxAfter = await inbox(se);
-            await as(U(ctxKey, 'mg'), C);
-            out.participants = await readParticipants(C, S.aa.id, 'a-02-participants');
-            await as(se, C);
-            await go(cu(C, '/dashboard/editorial?currentViewId=assigned-to-me'));
-            await sleep(1500);
-            out.seAssignedToMe = flat(await page.locator('main, #app-main').first().innerText().catch(() => ''), 800);
-            await snap('a-03-section-editor-assigned-to-me', {text: out.seAssignedToMe});
-            await visitor();
-            fact('assign', out);
-        });
-
-        // ================================================================== twinorder {OPS}: the shared path's page under either order (OPS3, both ends)
-        if (on('twinorder') && isOPS) await sect('twinorder', async () => {
-            const out = {};
-            const TT = S.T.path;
-            await as(U('t', 'mg'), TT);
-            await openTab(TT);
-            const g = titles(await readGrid());
-            out.orderBefore = g;
-            out.swap = await reorder(TT, 'Twin', 'Preprints', 'Done', 't-01-twin-first');
-            await visitor();
-            out.pageTwinFirst = await reader(cu(TT, '/preprints/section/preprints'), 't-02-shared-path-twin-first');
-            await as(U('t', 'mg'), TT);
-            await openTab(TT);
-            out.restore = await reorder(TT, 'Preprints', 'Twin', 'Done', 't-03-preprints-first-again');
-            await visitor();
-            out.pagePreprintsFirst = await reader(cu(TT, '/preprints/section/preprints'), 't-04-shared-path-preprints-first');
-            fact('twinorder', out);
-        });
-
         // ================================================================== paths: OPS3 (a shared and an odd section path) and the press's refusals
         if (on('paths')) await sect('paths', async () => {
             const out = {};
@@ -1432,6 +1413,25 @@ forEachApp(async (app) => {
             }
             await visitor();
             fact('paths', out);
+        });
+
+        // ================================================================== twinorder {OPS}: the shared path's page under either order (OPS3, both ends)
+        if (on('twinorder') && isOPS) await sect('twinorder', async () => {
+            const out = {};
+            const TT = S.T.path;
+            await as(U('t', 'mg'), TT);
+            await openTab(TT);
+            const g = titles(await readGrid());
+            out.orderBefore = g;
+            out.swap = await reorder(TT, 'Twin', 'Preprints', 'Done', 't-01-twin-first');
+            await visitor();
+            out.pageTwinFirst = await reader(cu(TT, '/preprints/section/preprints'), 't-02-shared-path-twin-first');
+            await as(U('t', 'mg'), TT);
+            await openTab(TT);
+            out.restore = await reorder(TT, 'Preprints', 'Twin', 'Done', 't-03-preprints-first-again');
+            await visitor();
+            out.pagePreprintsFirst = await reader(cu(TT, '/preprints/section/preprints'), 't-04-shared-path-preprints-first');
+            fact('twinorder', out);
         });
     } finally {
         await close();
