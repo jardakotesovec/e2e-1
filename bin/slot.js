@@ -285,8 +285,10 @@ function fastForward(dir) {
 
 /**
  * Brings this clone to its remote tip before the session reads it, so the session starts on the
- * instructions and docs `main` has now (CLAUDE.md and the agent definitions are read right after
- * this hook). One line saying what it found; null on a branch with no remote branch to follow.
+ * instructions and docs `main` has now. Claude Code has read the agent definitions
+ * (.claude/agents/) by the time this hook runs, so `acquire` pulls first, before the bot starts
+ * Claude; when this pull still changes one, the line says that the session holds the old one.
+ * One line saying what it found; null on a branch with no remote branch to follow.
  */
 function syncClone(dir) {
     if (!git(dir, ['symbolic-ref', '--short', '-q', 'HEAD']) || git(dir, ['rev-parse', '--abbrev-ref', '@{u}']) === null) return null;
@@ -295,7 +297,15 @@ function syncClone(dir) {
         return 'This clone could not be fast-forwarded to its remote tip, so its CLAUDE.md, docs and agent definitions may be behind `main`: run `git pull --ff-only` and read why before anything else, and read those files again once it is through.';
     }
     const after = git(dir, ['rev-parse', '--short', 'HEAD']);
-    return before === after ? `This clone is at its remote tip, ${after}.` : `This clone was pulled, from ${before} to ${after}.`;
+    if (before === after) return `This clone is at its remote tip, ${after}.`;
+    return `This clone was pulled, from ${before} to ${after}.${staleAgents(dir, before, after)}`;
+}
+
+/** The warning for agent definitions a pull changed after Claude Code had read them; '' when it changed none. */
+function staleAgents(dir, before, after) {
+    const files = (git(dir, ['diff', '--name-only', before, after, '--', '.claude/agents']) || '').split('\n').filter(Boolean);
+    if (!files.length) return '';
+    return ` WARNING: the pull changed agent definitions this session had already loaded (${files.join(', ')}): it still holds the old ones, their model included. Start none of these agents before you have read RUNBOOK "Model discipline", "Before a pinned agent works".`;
 }
 
 /** Brings the security repo to its remote tip, beside another session's open files when it has some; one line saying what it found. */
@@ -386,7 +396,16 @@ function portsLine(n) {
 // ---------------------------------------------------------------------------
 // Bot-facing commands
 
-function acquire({thread, session, resume, dir, title, 'fresh-session': freshSession}) {
+function acquire(flags) {
+    const out = lease(flags);
+    // Before the bot starts Claude, which reads the agent definitions ahead of the SessionStart
+    // hook's own pull. A pull that fails changes nothing here; the hook tries again and reports it.
+    if (out.ok) fastForward(out.dir);
+    return out;
+}
+
+/** Takes a slot for the thread in the registry. */
+function lease({thread, session, resume, dir, title, 'fresh-session': freshSession}) {
     if (!thread || !session) throw new Error('acquire needs --thread and --session');
     const slots = slotList();
     return withRegistry((reg) => {
@@ -882,6 +901,6 @@ function main() {
     }
 }
 
-module.exports = {acquire, release, reconcile, freeSlot, stopSlotServers, claim, unclaim, listClaims, status, hook, checkClean, checkSlotClean, syncClone, syncSecRepo, snapshot, diffSnapshots};
+module.exports = {staleAgents, acquire, release, reconcile, freeSlot, stopSlotServers, claim, unclaim, listClaims, status, hook, checkClean, checkSlotClean, syncClone, syncSecRepo, snapshot, diffSnapshots};
 
 if (require.main === module) main();

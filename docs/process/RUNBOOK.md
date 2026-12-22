@@ -222,6 +222,22 @@ Test files cite these by number, so the numbers are stable.
   check of its fix, also get the blind second check of the
   `sec-challenge` agent, which pins Mythos 5.2.
   `npm run check-models` allows each on its model.
+- **Before a pinned agent works, check its model twice** (`sec-report`,
+  `sec-challenge`). A session holds the agent definitions it loaded at
+  its start, and a definition changed since then still runs on its old
+  model:
+  1. Before the start: the model its description names in the session's
+     agent list is the one on the `model:` line of
+     `.claude/agents/<name>.md`, after a `git pull`. When they differ,
+     or the agent is not in the list, the session's list is out of
+     date: start nothing. Put the piece last, look again after a
+     compaction (which reloads the list), and otherwise leave it to the
+     next session, saying so in the thread.
+  2. At its first reply, within about a minute of the start:
+     `npm run check-models`, which prints the model that served each
+     pinned agent and reads agents that are still running. On a
+     `BLOCKED` line stop the agent at once; the safety-stop rule above
+     applies. Run it again before the agent's work is committed.
 - The orchestrator never probes, verifies or edits a spec inline (the
   `status:` flip excepted); agents that drive screens are always fresh, one
   or two at a time, cut for about 40 browser calls each (an agent still

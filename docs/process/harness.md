@@ -901,8 +901,12 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
   tells every session its slot, ports and checkout state, and a resumed one
   what moved since its pause. It first pulls the slot's clone
   (`git pull --ff-only`), so every session, one started by a plain
-  question included, reads the `CLAUDE.md`, docs and agent definitions
-  `main` has now. Uncommitted files stay as they are, and a pull that
+  question included, reads the `CLAUDE.md` and docs `main` has now.
+  Claude Code loads the agent definitions (`.claude/agents/`) before the
+  hook runs, so `acquire` pulls the clone too, before the bot starts
+  Claude; when the hook's pull still changes a definition (a manual
+  `claude`), it warns that the session holds the old one (RUNBOOK "Model
+  discipline"). Uncommitted files stay as they are, and a pull that
   cannot fast-forward changes nothing: the hook says so, and the session
   looks at why before anything else. It pulls nothing after a
   compaction, on a branch with no remote branch, or in a slot another

@@ -5,7 +5,8 @@
 // on Opus 5.6, sec-challenge.md on Mythos 5.2) or, for Claude Code's built-in web page
 // reader, the one it was started on (Haiku); else the session's. Any stop and any
 // other model blocks, security work included: the maintainer wants to know each time
-// (RUNBOOK "Model discipline"). Prints one line per such agent, then a verdict; exit 1
+// (RUNBOOK "Model discipline"). Prints one line per such agent and per security agent
+// (running ones too: run it at their first reply), then a verdict; exit 1
 // means pause that work, tell the maintainer, and commit it only on their answer.
 // run: node bin/check-models.mjs [--session <id or session.jsonl>]
 // (default: $CLAUDE_CODE_SESSION_ID, the session running the command)
@@ -59,7 +60,9 @@ let blocked = 0;
 for (const a of agents) {
     const other = [...a.models].filter(([m]) => m !== (a.pinned || sessionModel));
     if (!other.length && !a.stops) {
-        if (a.pinned && a.pinned !== sessionModel && a.models.size) console.log(`allowed  ${a.name}: served ${a.pinned} (the ${a.type} agent, on its own model)`);
+        // Always a line for a pinned agent, so a check at its first reply shows its model, not silence.
+        if (PINNED[a.type] && !a.models.size) console.log(`waiting  ${a.name}: no reply yet (the ${a.type} agent, pinned to ${a.pinned}); run this again`);
+        else if (a.pinned && (PINNED[a.type] || a.pinned !== sessionModel)) console.log(`allowed  ${a.name}: served ${a.pinned} (the ${a.type} agent, on its own model)`);
         continue;
     }
     const what = [a.stops && `${a.stops} classifier stop(s)`, other.length && `served ${other.map(([m, n]) => `${m} ×${n}`).join(', ')}`].filter(Boolean).join('; ');
