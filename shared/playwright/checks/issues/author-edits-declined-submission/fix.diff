@@ -1,0 +1,27 @@
+--- a/lib/pkp/classes/submission/Repository.php
++++ b/lib/pkp/classes/submission/Repository.php
+@@ -561,16 +561,19 @@
+ 
+         $lockedPublication = in_array($publication->getData('status'), [PKPPublication::STATUS_PUBLISHED, PKPPublication::STATUS_SCHEDULED]);
+ 
++        $userIsOnlyAuthor = !$assignments->contains(fn (StageAssignment $sa) => $sa->userGroup && $sa->userGroup->roleId != Role::ROLE_ID_AUTHOR);
++
+         // Don't allow authors to change metadata of published publications
+-        if ($lockedPublication && !$assignments->contains(fn (StageAssignment $sa) => $sa->userGroup && $sa->userGroup->roleId != Role::ROLE_ID_AUTHOR)) {
++        if ($lockedPublication && $userIsOnlyAuthor) {
+             return false;
+         }
+ 
+-        if ($assignments->contains(fn ($sa) => $sa->canChangeMetadata)) {
+-            return true;
++        if (!$assignments->contains(fn ($sa) => $sa->canChangeMetadata)) {
++            return false;
+         }
+-        // Else deny access
+-        return false;
++
++        // Don't allow authors to change a submission that has been declined
++        return !$userIsOnlyAuthor || $this->get($submissionId)?->getData('status') != Submission::STATUS_DECLINED;
+     }
+ 
+     /**
