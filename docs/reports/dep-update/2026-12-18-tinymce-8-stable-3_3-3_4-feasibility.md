@@ -31,6 +31,15 @@ configuration on the old editor and on 8.12.0:
   empty paragraph from `<p><p>` typos are accepted (the translations get
   fixed in a separate commit). Everything else keeps the behaviour 3.3
   and 3.4 have today, the Vue field's link conversion included.
+- **8, not 7 (the maintainer's ruling, 2026-12-22).** 7 would ask for
+  slightly older browsers, but it does not run in Cypress 5.6's Electron
+  85 either: 6.8.6, 7.9.3 and 8.12.0 all fail there on complex `:not()`
+  selectors (Chrome 88, Firefox 84, Safari 9). 8 adds
+  `crypto.randomUUID()` in a secure context (Chrome 92, Firefox 95, Safari
+  15.4), called while the script loads, so a polyfill would have to come
+  before it; none is added. 7.9.3 is the last free 7: the fix of
+  GHSA-mf2p-h6hf-fcwm (7.9.4) is commercial-only, and 7's support ended in
+  November 2026.
 - **The real pages on 3.4 (2026-12-21):** a port walked before and after,
   with screenshots, in
   [2026-12-21-tinymce-8-3_4-real-pages.md](2026-12-21-tinymce-8-3_4-real-pages.md).
