@@ -1,0 +1,3502 @@
+--- a/lib/pkp/locale/an/submission.po
++++ b/lib/pkp/locale/an/submission.po
+@@ -108,10 +108,10 @@
+ msgstr "Maquetación"
+ 
+ msgid "submission.page.summary"
+-msgstr "#{$iz} Resumen"
++msgstr "#{$id} Resumen"
+ 
+ msgid "submission.page.citations"
+-msgstr "#{$iz} Citas"
++msgstr "#{$id} Citas"
+ 
+ msgid "submission.peerReview"
+ msgstr "Revisión per pars"
+@@ -1157,13 +1157,13 @@
+ msgstr "Fichero orichinal"
+ 
+ msgid "submission.page.editing"
+-msgstr "#{$iz} Editar"
++msgstr "#{$id} Editar"
+ 
+ msgid "submission.page.history"
+-msgstr "#{$iz} Historial"
++msgstr "#{$id} Historial"
+ 
+ msgid "submission.page.review"
+-msgstr "#{$iz} Revisión"
++msgstr "#{$id} Revisión"
+ 
+ msgid "submission.production"
+ msgstr "Producción"
+@@ -2179,7 +2179,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Reninviar la solicitut de revisión en a ronda {$round} a {$reviewerName} pa "
+-"lo ninvio {$submissionid}."
++"lo ninvio {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/an/user.po
++++ b/lib/pkp/locale/an/user.po
+@@ -855,7 +855,7 @@
+ "una error, contacte con l'administrador/a."
+ 
+ msgid "user.disabledModal.description"
+-msgstr "Rols actuals: {$rols}"
++msgstr "Rols actuals: {$roles}"
+ 
+ msgid "user.disabledModal.title"
+ msgstr "Deshabilitar {$fullName}"
+--- a/lib/pkp/locale/ar/admin.po
++++ b/lib/pkp/locale/ar/admin.po
+@@ -284,7 +284,7 @@
+ 
+ msgid "admin.error.gzDecompressFile.gzread"
+ msgstr ""
+-"تعذر فك ضغط الملف. تعذرت الملف المصدري الذي بصيغة gz {$filePath} باستعمال "
++"تعذر فك ضغط الملف. تعذرت الملف المصدري الذي بصيغة gz {$file} باستعمال "
+ "gzread."
+ 
+ msgid "admin.error.gzDecompressFile.fclose"
+--- a/lib/pkp/locale/ar/submission.po
++++ b/lib/pkp/locale/ar/submission.po
+@@ -1980,7 +1980,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "إعادة إرسال إلتماس التحكيم في الجولة {$round} إلى {$reviewerName} لطلب "
+-"التقديم {$submissionid}."
++"التقديم {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+@@ -2375,8 +2375,8 @@
+ 
+ msgid "submission.wizard.confirmSubmit"
+ msgstr ""
+-"سيتم إرسال طلب النشر ، <strong> {$ title} </strong> ، إلى <strong> {$ "
+-"Context} </strong> لمراجعته من قبل المحرر. هل أنت متأكد أنك تريد إكمال هذا "
++"سيتم إرسال طلب النشر ، <strong> {$title} </strong> ، إلى <strong> {$context}"
++" </strong> لمراجعته من قبل المحرر. هل أنت متأكد أنك تريد إكمال هذا "
+ "الطلب؟"
+ 
+ msgid "submission.wizard.errors"
+@@ -2404,7 +2404,7 @@
+ msgstr "لم تتم إضافة مساهمين لطلب النشر هذا."
+ 
+ msgid "submission.wizard.missingContributorLanguage"
+-msgstr "الاسم المعطى مفقود في {$ language} لواحد أو أكثر من المساهمين."
++msgstr "الاسم المعطى مفقود في {$language} لواحد أو أكثر من المساهمين."
+ 
+ msgid "submission.wizard.notAllowed"
+ msgstr "غير مسموح"
+@@ -2585,10 +2585,10 @@
+ "فأين وكيف يمكن الوصول إليه"
+ 
+ msgid "submission.files.required.genre"
+-msgstr "يجب عليك تحميل ملف {$ genre} واحد على الأقل."
++msgstr "يجب عليك تحميل ملف {$genre} واحد على الأقل."
+ 
+ msgid "submission.files.required.genres"
+-msgstr "يجب تحميل واحد على الأقل من أنواع الملفات التالية: {$ genres}."
++msgstr "يجب تحميل واحد على الأقل من أنواع الملفات التالية: {$genres}."
+ 
+ msgid "publication.version"
+ msgstr "إصدار {$version}"
+--- a/lib/pkp/locale/az/admin.po
++++ b/lib/pkp/locale/az/admin.po
+@@ -425,7 +425,7 @@
+ #, fuzzy
+ msgid "admin.job.processLogFile.insertError"
+ msgstr ""
+-"Giriş faylını {$file} -də {$linenumber} -də emal edərkən səhv baş verdi: "
++"Giriş faylını {$file} -də {$lineNumber} -də emal edərkən səhv baş verdi: "
+ "{$msg}"
+ 
+ #, fuzzy
+@@ -588,7 +588,7 @@
+ #, fuzzy
+ msgid "admin.error.gzDecompressFile.gzopen"
+ msgstr ""
+-"Fayl dekompressiya edilə bilməzdi. Mənbə GZ-File {$Filepath} gzopen ilə "
++"Fayl dekompressiya edilə bilməzdi. Mənbə GZ-File {$filePath} gzopen ilə "
+ "açıla bilmədi."
+ 
+ #, fuzzy
+@@ -645,7 +645,7 @@
+ 
+ #, fuzzy
+ msgid "admin.error.gzCompressFile.gzopen"
+-msgstr "Fayl sıxılmırdı. Gzopen ilə birlikdə GZ-File {filePath} açıla bilmədi."
++msgstr "Fayl sıxılmırdı. Gzopen ilə birlikdə GZ-File {$filePath} açıla bilmədi."
+ 
+ #, fuzzy
+ msgid "admin.cli.tool.jobs.maintenance.message"
+@@ -684,11 +684,11 @@
+ 
+ #, fuzzy
+ msgid "admin.cli.tool.jobs.available.options.run.completed.description"
+-msgstr "{$Jobcount} tapşırıqları {$queueName} adı ilə növbəyə tamamlandı."
++msgstr "{$jobCount} tapşırıqları {$queueName} adı ilə növbəyə tamamlandı."
+ 
+ #, fuzzy
+ msgid "admin.cli.tool.jobs.available.options.run.empty.description"
+-msgstr "{$QueueName} adlı növbəyə başlamaq üçün heç bir iş yoxdur."
++msgstr "{$queueName} adlı növbəyə başlamaq üçün heç bir iş yoxdur."
+ 
+ #, fuzzy
+ msgid "admin.cli.tool.jobs.queued.jobs.failed.title"
+--- a/lib/pkp/locale/az/common.po
++++ b/lib/pkp/locale/az/common.po
+@@ -996,7 +996,7 @@
+ msgstr "Əlavə səhifələri sadalayın"
+ 
+ msgid "common.pagination.goToPage"
+-msgstr "{$page-ci səhifəyə gedin"
++msgstr "{$page}-ci səhifəyə gedin"
+ 
+ msgid "common.pagination.next"
+ msgstr "Növbəti səhifə"
+@@ -1147,7 +1147,7 @@
+ 
+ #, fuzzy
+ msgid "common.switchToNamedItem"
+-msgstr "{$Name} - ə keçin"
++msgstr "{$name} - ə keçin"
+ 
+ msgid "common.title"
+ msgstr "Başlıq"
+--- a/lib/pkp/locale/az/editor.po
++++ b/lib/pkp/locale/az/editor.po
+@@ -82,7 +82,7 @@
+ msgstr "Rəyçini təkrar təyin edin"
+ 
+ msgid "editor.submissionReview.sendEmail.editors"
+-msgstr "{$authorName} adlı redaktor(lar)a bir email bildirişi göndər"
++msgstr "{$editorNames} adlı redaktor(lar)a bir email bildirişi göndər"
+ 
+ msgid "editor.submissionReview.skipEmail"
+ msgstr "Email bildirişi göndərməyin"
+@@ -591,7 +591,7 @@
+ "bilər."
+ 
+ msgid "editor.submission.workflowDecision.invalidRecipients"
+-msgstr "Aşağıdakı alıcılara bir e-poçt göndərə bilməzsiniz: {$adlar}."
++msgstr "Aşağıdakı alıcılara bir e-poçt göndərə bilməzsiniz: {$names}."
+ 
+ #, fuzzy
+ msgid "editor.submission.workflowDecision.invalidReviewRound"
+--- a/lib/pkp/locale/az/manager.po
++++ b/lib/pkp/locale/az/manager.po
+@@ -2422,7 +2422,7 @@
+ #, fuzzy
+ msgid "doi.manager.settings.doiSuffixManual"
+ msgstr ""
+-"Heç biri - şəkilçiləri <a href=\"{$doimanagementurl}\"> Doi Management Page "
++"Heç biri - şəkilçiləri <a href=\"{$doiManagementUrl}\"> Doi Management Page "
+ "</a> və avtomatik olaraq yaradılmayacaq"
+ 
+ #, fuzzy
+--- a/lib/pkp/locale/az/submission.po
++++ b/lib/pkp/locale/az/submission.po
+@@ -1058,23 +1058,23 @@
+ 
+ msgid "submission.event.fileAuditorAdded"
+ msgstr ""
+-"\"{$name}\" ({$username}), \"{$file}\" faylı üçün müfəttiş kimi əlavə edildi."
++"\"{$userFullName}\" ({$username}), \"{$filename}\" faylı üçün müfəttiş kimi əlavə edildi."
+ 
+ msgid "submission.event.fileAuditorCleared"
+ msgstr ""
+-"\"{$name}\" ({$username}), \"{$file}\" faylının müfəttişliyindən çıxarıldı."
++"\"{$userFullName}\" ({$username}), \"{$filename}\" faylının müfəttişliyindən çıxarıldı."
+ 
+ msgid "submission.event.fileAuditUploaded"
+ msgstr ""
+-"\"{$name}\" ({$username}) bir nəzarəti başa çatdırdı və \"{$file}\" adlı "
++"\"{$userFullName}\" ({$username}) bir nəzarəti başa çatdırdı və \"{$filename}\" adlı "
+ "faylı yüklədi."
+ 
+ msgid "submission.event.signoffSignoff"
+-msgstr "{$name}\" ({$username}), \"{$file}\" üçün imzaladı."
++msgstr "{$userFullName}\" ({$username}), \"{$filename}\" üçün imzaladı."
+ 
+ msgid "submission.event.proofsApproved"
+ msgstr ""
+-"\"{$name}\" ({$username}), \"{$formatName}.\" üçün düzəlişləri təsdiq etdi."
++"\"{$userFullName}\" ({$username}), \"{$publicationFormatName}.\" üçün düzəlişləri təsdiq etdi."
+ 
+ msgid "submission.overview"
+ msgstr "Məqaləyə ümumi baxış"
+@@ -2048,7 +2048,7 @@
+ msgstr "\"{$title}\" adlı məqaləyə redaktor olaraq təyin edildiniz"
+ 
+ msgid "notification.type.copyeditorRequest"
+-msgstr "\"{$file}\" üçün səhifə tərtibatını gözdən keçirməniz tələb edildi"
++msgstr "\"{$title}\" üçün səhifə tərtibatını gözdən keçirməniz tələb edildi"
+ 
+ msgid "notification.type.editorDecisionTitle"
+ msgstr "Axırıncı redaktor qərarı"
+@@ -2107,7 +2107,7 @@
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"{$round} Yoxlama sorğusunu {$reviewerName} göndərmək üçün {$submissionid} - "
++"{$round} Yoxlama sorğusunu {$reviewerName} göndərmək üçün {$submissionId} - "
+ "A yenidən göndərin."
+ 
+ msgid "log.review.reviewConfirmed"
+@@ -2406,7 +2406,7 @@
+ 
+ msgid "submission.event.participantRemoved"
+ msgstr ""
+-"\"{$name}\" ({$username}) bu Məqalə üçün {$userGroupName}'dan çıxarıldı."
++"\"{$userFullName}\" ({$username}) bu Məqalə üçün {$userGroupName}'dan çıxarıldı."
+ 
+ msgid "submission.event.decisionReviewerEmailSent"
+ msgstr ""
+@@ -2416,12 +2416,12 @@
+ 
+ msgid "submission.event.copyrightAgreed"
+ msgstr ""
+-"{$name} ({$username}) təqdim etmək üçün müəllif hüququ şərtlərinə razılıq "
++"{$filename} ({$username}) təqdim etmək üçün müəllif hüququ şərtlərinə razılıq "
+ "verdi."
+ 
+ msgid "submission.event.fileRevised"
+ msgstr ""
+-"\"{$name}\" adlı yenidən baxış (Fayl ID {$submissionFileId}) kimi yükləndi."
++"\"{$filename}\" adlı yenidən baxış (Fayl ID {$submissionFileId}) kimi yükləndi."
+ 
+ msgid "submission.event.reviewer.reviewerReminded"
+ msgstr ""
+--- a/lib/pkp/locale/az/user.po
++++ b/lib/pkp/locale/az/user.po
+@@ -506,7 +506,7 @@
+ 
+ msgid "user.privacyLink"
+ msgstr ""
+-"Məlumatlarınız <a href=\"{$privacyurl} - hədəf=\"_blank\"> Məxfilik Bəyanatı "
++"Məlumatlarınız <a href=\"{$privacyUrl} - hədəf=\"_blank\"> Məxfilik Bəyanatı "
+ "</a> -ə uyğun olaraq saxlanılır."
+ 
+ msgid "user.login.lostPassword.invalidUser"
+--- a/lib/pkp/locale/bg/emails.po
++++ b/lib/pkp/locale/bg/emails.po
+@@ -103,7 +103,7 @@
+ "да приемем материала за публикуване. Може да бъдете помолен/а да направите "
+ "ревизии и да отговорите на коментарите на рецензентите, преди да бъде взето "
+ "окончателно решение.</p><p>Ако имате въпроси, моля, свържете се с мен от "
+-"таблото за управление на подадените материали.</p><p>{ $подпис</p>"
++"таблото за управление на подадените материали.</p><p>{$signature}</p>"
+ 
+ msgid "emails.editorDecisionSendToProduction.subject"
+ msgstr "Следващи стъпки за публикуване на вашия материал"
+--- a/lib/pkp/locale/bg/submission.po
++++ b/lib/pkp/locale/bg/submission.po
+@@ -2069,7 +2069,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Изпратете повторно заявката за рецензия в кръг {$round} до {$reviewerName} "
+-"за подадени материали {$submissionid}."
++"за подадени материали {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/bs_Latn/manager.po
++++ b/lib/pkp/locale/bs_Latn/manager.po
+@@ -611,6 +611,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Spoji korisnika"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Jeste li sigurni da želite spojiti račun korisnika \"{$oldUsername}\" s "
+--- a/lib/pkp/locale/bs_Latn/user.po
++++ b/lib/pkp/locale/bs_Latn/user.po
+@@ -127,7 +127,7 @@
+ "gif, .jpg ili .png, a slika ne smije biti veća od 150x150 piksela."
+ 
+ msgid "user.login.accountDisabledWithReason"
+-msgstr "Vaš korisnički račun je onemogućen zbog sljedećeg razloga: {$razlog}"
++msgstr "Vaš korisnički račun je onemogućen zbog sljedećeg razloga: {$reason}"
+ 
+ msgid "user.login.accountDisabled"
+ msgstr ""
+@@ -210,7 +210,7 @@
+ msgstr "Odjava"
+ 
+ msgid "user.logOutAs"
+-msgstr "Odjavite se kao {$korisničko ime}"
++msgstr "Odjavite se kao {$username}"
+ 
+ msgid "user.hello"
+ msgstr "Zdravo, "
+--- a/lib/pkp/locale/cnr/common.po
++++ b/lib/pkp/locale/cnr/common.po
+@@ -973,7 +973,7 @@
+ "obavijest e-poštom."
+ 
+ msgid "common.withParenthesis"
+-msgstr "{$stavka} ({$inParenthesis})"
++msgstr "{$item} ({$inParenthesis})"
+ 
+ msgid "notification.reviewerResendRequest"
+ msgstr "Poslan je zahtjev za preispitivanje zadatka."
+@@ -2244,10 +2244,10 @@
+ msgstr "Nepoznata naredba {$command}"
+ 
+ msgid "common.withForwardSlash"
+-msgstr "{$stavka}/{$afterSlash}"
++msgstr "{$item}/{$afterSlash}"
+ 
+ msgid "common.categorySeparator"
+-msgstr "{$roditelj} > {$dijete}"
++msgstr "{$parent} > {$child}"
+ 
+ msgid "notification.addedAuthor"
+ msgstr "Dodan autor."
+--- a/lib/pkp/locale/cnr/user.po
++++ b/lib/pkp/locale/cnr/user.po
+@@ -144,7 +144,7 @@
+ msgstr "Korisnička grupa"
+ 
+ msgid "user.login.accountDisabledWithReason"
+-msgstr "Vaš korisnički račun je onemogućen zbog sljedećeg razloga: {$razlog}"
++msgstr "Vaš korisnički račun je onemogućen zbog sljedećeg razloga: {$reason}"
+ 
+ msgid "user.login.accountDisabled"
+ msgstr ""
+@@ -355,7 +355,7 @@
+ msgstr "Odjava"
+ 
+ msgid "user.logOutAs"
+-msgstr "Odjavite se kao {$korisničko ime}"
++msgstr "Odjavite se kao {$username}"
+ 
+ msgid "user.hello"
+ msgstr "Zdravo, "
+--- a/lib/pkp/locale/cs/submission.po
++++ b/lib/pkp/locale/cs/submission.po
+@@ -2024,7 +2024,7 @@
+ 
+ msgid "log.review.reviewUnconsidered"
+ msgstr ""
+-"{$editorName} označil kolo {$round} hodnocení k příspěvku {$submitId} za "
++"{$editorName} označil kolo {$round} hodnocení k příspěvku {$submissionId} za "
+ "nezohledněné."
+ 
+ msgid "log.review.reviewReinstated"
+@@ -2035,7 +2035,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Opětovné odeslání žádosti o recenzi v kole {$round} na adresu "
+-"{$reviewerName} pro příspěvek {$submissionid}."
++"{$reviewerName} pro příspěvek {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/cs/user.po
++++ b/lib/pkp/locale/cs/user.po
+@@ -509,7 +509,7 @@
+ msgstr "Žádný uživatel se zadanou e-mailovou adresou neexistuje."
+ 
+ msgid "user.login.lostPassword.confirmationSentFailedWithReason"
+-msgstr "Nelze dokončit požadavek na obnovení hesla, protože {$důvod}."
++msgstr "Nelze dokončit požadavek na obnovení hesla, protože {$reason}."
+ 
+ msgid "user.login.passwordResetProcessInstructions"
+ msgstr "Pro aktualizaci přihlašovacího hesla zadejte nové heslo."
+--- a/lib/pkp/locale/da/admin.po
++++ b/lib/pkp/locale/da/admin.po
+@@ -447,7 +447,7 @@
+ 
+ msgid "admin.error.gzDecompressFile.gzread"
+ msgstr ""
+-"Filen kunne ikke dekomprimeres. Kilde-gz-filen {$filePath} kunne ikke læses "
++"Filen kunne ikke dekomprimeres. Kilde-gz-filen {$file} kunne ikke læses "
+ "af gzopen."
+ 
+ msgid "admin.error.gzDecompressFile.fwrite"
+@@ -746,7 +746,7 @@
+ msgstr "Handlinger"
+ 
+ msgid "admin.jobs.failedAt"
+-msgstr "Skabt den {$createdAt}"
++msgstr "Skabt den {$failedAt}"
+ 
+ msgid "admin.jobs.createdAt"
+ msgstr "Skabt den {$createdAt}"
+--- a/lib/pkp/locale/da/api.po
++++ b/lib/pkp/locale/da/api.po
+@@ -28,7 +28,7 @@
+ "eller at API-token ikke længere er gyldigt."
+ 
+ msgid "api.400.tokenCouldNotBeDecoded"
+-msgstr "ApiToken kunne ikke afkodes på grund af følgende fejl: {$ error}"
++msgstr "ApiToken kunne ikke afkodes på grund af følgende fejl: {$error}"
+ 
+ msgid "api.400.requireEmailSubjectBody"
+ msgstr "Du skal angive et emne og en beskedtekst i e-mailen."
+--- a/lib/pkp/locale/da/common.po
++++ b/lib/pkp/locale/da/common.po
+@@ -2082,7 +2082,7 @@
+ msgstr "Dette matcher ikke formatet {$format}."
+ 
+ msgid "validator.different"
+-msgstr "$attribute} og {$other} skal være forskellige."
++msgstr "{$attribute} og {$other} skal være forskellige."
+ 
+ msgid "validator.digits"
+ msgstr "Dette skal være {$digits} cifre langt."
+--- a/lib/pkp/locale/da/manager.po
++++ b/lib/pkp/locale/da/manager.po
+@@ -707,7 +707,7 @@
+ msgstr "Gem og opret en ny"
+ 
+ msgid "manager.people.signedInAs"
+-msgstr "Du er i øjeblikket logget ind som {$brugernavn}"
++msgstr "Du er i øjeblikket logget ind som {$username}"
+ 
+ msgid "manager.people.signInAs"
+ msgstr "Log på som"
+@@ -1122,14 +1122,14 @@
+ msgstr "Vælg de brugere, der skal modtage din e-mail-notifikation."
+ 
+ msgid "manager.setup.notifyUsers.copyDetails"
+-msgstr "Send en kopi af denne e-mail til mig på {$ email}."
++msgstr "Send en kopi af denne e-mail til mig på {$email}."
+ 
+ msgid "manager.setup.notifyUsers.send"
+ msgstr "Send e-mail"
+ 
+ msgid "manager.setup.notifyUsers.confirm"
+ msgstr ""
+-"Du er ved at sende en e-mail til {$ total} brugere. Er du sikker på, at du "
++"Du er ved at sende en e-mail til {$total} brugere. Er du sikker på, at du "
+ "vil sende denne e-mail?"
+ 
+ msgid "manager.setup.notifyUsers.sending"
+--- a/lib/pkp/locale/da/submission.po
++++ b/lib/pkp/locale/da/submission.po
+@@ -2071,7 +2071,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Sendte anmodningen om at bedømme i bedømmelsesrunde {$round} til "
+-"{$reviewerName} for indsendelsen {$submissionid} igen."
++"{$reviewerName} for indsendelsen {$submissionId} igen."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/de/admin.po
++++ b/lib/pkp/locale/de/admin.po
+@@ -255,7 +255,7 @@
+ msgid "admin.job.processLogFile.invalidLogEntry"
+ msgstr ""
+ "Ungültiger Protokolleintrag in Zeile {$lineNumber} in der Protokolldatei "
+-"{$file}: {$Fehler}"
++"{$file}: {$error}"
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry.time"
+ msgstr "Die Zeit ist kein gültiges Datum."
+@@ -1020,7 +1020,7 @@
+ msgid "admin.cli.tool.appKey.error.InvalidAppKey"
+ msgstr ""
+ "Ungültiger App-Schlüsselsatz, nicht unterstützte Chiffre oder falsche "
+-"Schlüssellänge. Unterstützte Chiffren sind: {$chiffren}."
++"Schlüssellänge. Unterstützte Chiffren sind: {$ciphers}."
+ 
+ msgid "admin.cli.tool.appKey.success.writtenToConfig"
+ msgstr "App-Key erfolgreich in der Config-Datei gesetzt."
+--- a/lib/pkp/locale/de/common.po
++++ b/lib/pkp/locale/de/common.po
+@@ -2234,7 +2234,7 @@
+ msgstr "Dies muss {$size} Zeichen enthalten."
+ 
+ msgid "validator.size.array"
+-msgstr "Dies muss {$min} Elemente enthalten."
++msgstr "Dies muss {$size} Elemente enthalten."
+ 
+ msgid "validator.string"
+ msgstr "Dies ist keine gültige Zeichenkette."
+--- a/lib/pkp/locale/de/submission.po
++++ b/lib/pkp/locale/de/submission.po
+@@ -2125,7 +2125,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Anfrage zu einem Gutachten in Runde {$round} an {$reviewerName} für die "
+-"Einreichung {$submissionid} wurde erneut verschickt."
++"Einreichung {$submissionId} wurde erneut verschickt."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/el/api.po
++++ b/lib/pkp/locale/el/api.po
+@@ -170,7 +170,7 @@
+ msgid "api.publicFiles.413.noDirSpace"
+ msgstr ""
+ "Δεν έχετε αρκετό χώρο στον κατάλογο αρχείων σας. Το αρχείο που ανεβάζετε "
+-"είναι {$ fileUploadSize} kb, ενώ σας απομένουν {$ dirSizeLeft} kb."
++"είναι {$fileUploadSize} kb, ενώ σας απομένουν {$dirSizeLeft} kb."
+ 
+ msgid "api.publicFiles.500.badFilesDir"
+ msgstr ""
+--- a/lib/pkp/locale/el/common.po
++++ b/lib/pkp/locale/el/common.po
+@@ -1185,7 +1185,7 @@
+ "περίπτωση;"
+ 
+ msgid "form.disallowedLocales"
+-msgstr "Επιτρέπονται μόνο οι ακόλουθες γλώσσες: {$Languages}."
++msgstr "Επιτρέπονται μόνο οι ακόλουθες γλώσσες: {$languages}."
+ 
+ msgid "form.disallowedProp"
+ msgstr "Αυτή η ιδιότητα δεν επιτρέπεται."
+@@ -2079,7 +2079,7 @@
+ msgstr "Πρέπει να κυμαίνεται μεταξύ {$min} και {$max} χαρακτήρες."
+ 
+ msgid "validator.between.array"
+-msgstr "Αυτό πρέπει να έχει από {$ min} ως {$ max} στοιχεί."
++msgstr "Αυτό πρέπει να έχει από {$min} ως {$max} στοιχεί."
+ 
+ msgid "validator.boolean"
+ msgstr "Αυτό το πεδίο πρέπει να ισχύει ή όχι."
+@@ -2168,7 +2168,7 @@
+ msgstr "Δεν επιτρέπεται να υπάρχουν περισσότερα από {$max} στοιχεία."
+ 
+ msgid "validator.mimes"
+-msgstr "Πρέπει να είναι αρχείο τύπου {$Values}."
++msgstr "Πρέπει να είναι αρχείο τύπου {$values}."
+ 
+ msgid "validator.min.numeric"
+ msgstr "Πρέπει να είναι τουλάχιστον {$min}."
+@@ -2180,7 +2180,7 @@
+ msgstr "Πρέπει να περιέχει τουλάχιστον {$min} χαρακτήρες."
+ 
+ msgid "validator.min.array"
+-msgstr "Πρέπει να υπάρχουν τουλάχιστον {$max} στοιχεία."
++msgstr "Πρέπει να υπάρχουν τουλάχιστον {$min} στοιχεία."
+ 
+ msgid "validator.not_in"
+ msgstr "Το επιλεγμένο χαρακτηριστικό {$attribute} δεν είναι έγκυρο."
+@@ -2224,7 +2224,7 @@
+ "Αυτό το πεδίο απαιτείται όταν δεν υπάρχει καμία από τις τιμές {$values}."
+ 
+ msgid "validator.same"
+-msgstr "Τα χαρακτηριστικά {$attribute} και {$ other} πρέπει να ταιριάζουν."
++msgstr "Τα χαρακτηριστικά {$attribute} και {$other} πρέπει να ταιριάζουν."
+ 
+ msgid "validator.size.numeric"
+ msgstr "Πρέπει να έχει μέγεθος {$size}."
+--- a/lib/pkp/locale/el/emails.po
++++ b/lib/pkp/locale/el/emails.po
+@@ -349,7 +349,7 @@
+ "\n"
+ "Παρακαλώ επικοινωνήστε μαζί μας εάν χρειάζεστε πρόσθετες διευκρινίσεις.\n"
+ "\n"
+-"{$editorialContactSignature}\n"
++"{$contextSignature}\n"
+ "\n"
+ "\n"
+ ""
+--- a/lib/pkp/locale/el/manager.po
++++ b/lib/pkp/locale/el/manager.po
+@@ -687,6 +687,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Συγχώνευση χρήστη"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Είστε βέβαιοι ότι επιθυμείτε να συγχωνεύσετε τον λογαριασμό με το όνομα "
+@@ -2715,7 +2716,7 @@
+ msgstr "Η ημερομηνία λήξης δεν μπορεί να είναι μετά από {$date}."
+ 
+ msgid "stats.dateRange.invalidStartDateMin"
+-msgstr "Η ημερομηνία έναρξης δεν μπορεί να είναι νωρίτερα από {$ date}."
++msgstr "Η ημερομηνία έναρξης δεν μπορεί να είναι νωρίτερα από {$date}."
+ 
+ msgid "stats.dateRange.last12Months"
+ msgstr "Τελευταίοι 12 μήνες"
+--- a/lib/pkp/locale/el/submission.po
++++ b/lib/pkp/locale/el/submission.po
+@@ -2113,7 +2113,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Το αίτημα για αξιολόγηση από τον γύρο {$round} για την υποβολή "
+-"{$submissionid} ξαναπήγε στον/στην {$reviewerName}."
++"{$submissionId} ξαναπήγε στον/στην {$reviewerName}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/en/submission.po
++++ b/lib/pkp/locale/en/submission.po
+@@ -2329,7 +2329,7 @@
+ msgstr "The round {$round} review by {$reviewerName} for submission {$submissionId} has been reinitiated."
+ 
+ msgid "log.review.reviewerResendRequest"
+-msgstr "Resent the request to review in round {$round} to {$reviewerName} for submission {$submissionid}."
++msgstr "Resent the request to review in round {$round} to {$reviewerName} for submission {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr "Editor {$editorName} has confirmed a review for the round {$round} review for submission {$submissionId}."
+--- a/lib/pkp/locale/es/submission.po
++++ b/lib/pkp/locale/es/submission.po
+@@ -2062,7 +2062,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Reenviar la solicitud de revisión en la ronda {$round} a {$reviewerName} "
+-"para el envío {$submissionid}."
++"para el envío {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/eu/admin.po
++++ b/lib/pkp/locale/eu/admin.po
+@@ -966,7 +966,7 @@
+ msgid "admin.job.archiveLogFile.error"
+ msgstr ""
+ "Ezin izan da eraman {$file} fitxategia {$dispatchFilePath}(e)tik "
+-"{$archFilePath}(e)ra."
++"{$archivedFilePath}(e)ra."
+ 
+ msgid "admin.job.processLogFile.fileNotFound"
+ msgstr "{$file} fitxategia ez da existitzen."
+--- a/lib/pkp/locale/eu/manager.po
++++ b/lib/pkp/locale/eu/manager.po
+@@ -672,6 +672,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Batu erabiltzailea"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Ziur zaude \"{$oldUsername}\" erabiltzaile-izena duen kontua ezabatu eta "
+--- a/lib/pkp/locale/eu/submission.po
++++ b/lib/pkp/locale/eu/submission.po
+@@ -2044,7 +2044,7 @@
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"{$reviewerName}-ri  {$submissionid} bidalketako {$round} errondako ebaluazio-"
++"{$reviewerName}-ri  {$submissionId} bidalketako {$round} errondako ebaluazio-"
+ "eskaera birbidali."
+ 
+ msgid "log.review.reviewConfirmed"
+--- a/lib/pkp/locale/eu/user.po
++++ b/lib/pkp/locale/eu/user.po
+@@ -807,7 +807,7 @@
+ 
+ msgid "user.pendingEmailChange"
+ msgstr ""
+-"Zure posta elektronikoa aldatzeko eskatu duzu: \"{$kontsumitzailearEmail}\". "
++"Zure posta elektronikoa aldatzeko eskatu duzu: \"{$pendingEmail}\". "
+ "Mezu elektroniko bat bidali dizugu, aldatutako helbide elektronikoa "
+ "baliozkotzeko jarraibideak dituena."
+ 
+--- a/lib/pkp/locale/fa/common.po
++++ b/lib/pkp/locale/fa/common.po
+@@ -426,6 +426,7 @@
+ msgid "common.file.namingPattern"
+ msgstr "{$username}، {$userGroup}، {$originalFilename}"
+ 
++#, fuzzy
+ msgid "common.file.anonymousNamingPattern"
+ msgstr "{$userGroup}،  {$originalFilename}"
+ 
+--- a/lib/pkp/locale/fi/submission.po
++++ b/lib/pkp/locale/fi/submission.po
+@@ -1948,7 +1948,7 @@
+ 
+ msgid "submission.event.fileAuditorCleared"
+ msgstr ""
+-"\"{$userFullname}\" ({$username}) on poistettiin tiedoston \"{$filename}\" tarkastajan "
++"\"{$userFullName}\" ({$username}) on poistettiin tiedoston \"{$filename}\" tarkastajan "
+ "roolista."
+ 
+ msgid "submission.event.fileAuditUploaded"
+@@ -2064,7 +2064,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Arviointipyyntö lähetettiin uudelleen kierroksella {$round} arvioijalle "
+-"{$reviewerName} käsikirjoituksessa {$submissionid}."
++"{$reviewerName} käsikirjoituksessa {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/fr/admin.po
++++ b/lib/pkp/locale/fr/admin.po
+@@ -682,7 +682,7 @@
+ "échec."
+ 
+ msgid "admin.cli.tool.jobs.failed.redispatch.successful"
+-msgstr "$jobsCount} tâches réintégrées avec succès à la file d'attente."
++msgstr "{$jobsCount} tâches réintégrées avec succès à la file d'attente."
+ 
+ msgid "admin.cli.tool.jobs.total.failed.jobs"
+ msgstr "Il y a {$total} tâches en échec"
+--- a/lib/pkp/locale/fr/api.po
++++ b/lib/pkp/locale/fr/api.po
+@@ -178,7 +178,7 @@
+ 
+ msgid "api.publicFiles.400.extensionNotSupported"
+ msgstr ""
+-"Vous ne pouvez envoyer que les types de fichiers suivants : {$ fileTypes}."
++"Vous ne pouvez envoyer que les types de fichiers suivants : {$fileTypes}."
+ 
+ msgid "api.publicFiles.400.invalidImage"
+ msgstr "L'image que vous avez chargée n'est pas valide."
+@@ -195,8 +195,8 @@
+ msgid "api.publicFiles.413.noDirSpace"
+ msgstr ""
+ "Vous n'avez pas assez de place dans votre espace de travail. Le fichier que "
+-"vous essayez de charger {$ fileUploadSize} ko alors qu'il ne vous reste que "
+-"{$ dirSizeLeft} ko."
++"vous essayez de charger {$fileUploadSize} ko alors qu'il ne vous reste que "
++"{$dirSizeLeft} ko."
+ 
+ msgid "api.publicFiles.500.badFilesDir"
+ msgstr ""
+--- a/lib/pkp/locale/fr/manager.po
++++ b/lib/pkp/locale/fr/manager.po
+@@ -2813,7 +2813,7 @@
+ msgstr "Chronologie"
+ 
+ msgid "stats.timeline.downloadReport.description"
+-msgstr "Nombre de {$type} pour chaque {$intervalle}."
++msgstr "Nombre de {$type} pour chaque {$interval}."
+ 
+ msgid "stats.timeline.downloadReport.downloadTimeline"
+ msgstr "Télécharger la chronologie"
+--- a/lib/pkp/locale/fr/submission.po
++++ b/lib/pkp/locale/fr/submission.po
+@@ -2110,7 +2110,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Envoyer à nouveau la demande d'évaluation dans le cycle {$round} à "
+-"{$reviewerName} pour la soumission {$submissionid}."
++"{$reviewerName} pour la soumission {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+@@ -2560,7 +2560,7 @@
+ 
+ msgid "submission.wizard.missingContributorLanguage"
+ msgstr ""
+-"Le prénom est manquant en {$langue} pour un ou plusieurs des contributeur/"
++"Le prénom est manquant en {$language} pour un ou plusieurs des contributeur/"
+ "ice."
+ 
+ msgid "submission.wizard.notAllowed"
+--- a/lib/pkp/locale/fr_CA/api.po
++++ b/lib/pkp/locale/fr_CA/api.po
+@@ -177,7 +177,7 @@
+ 
+ msgid "api.publicFiles.400.extensionNotSupported"
+ msgstr ""
+-"Vous ne pouvez téléverser que les types de fichiers suivants : {$ fileTypes}."
++"Vous ne pouvez téléverser que les types de fichiers suivants : {$fileTypes}."
+ 
+ msgid "api.publicFiles.400.invalidImage"
+ msgstr "L'image que vous avez téléversée n'est pas valide."
+@@ -194,8 +194,8 @@
+ msgid "api.publicFiles.413.noDirSpace"
+ msgstr ""
+ "Vous n'avez pas assez d'espace dans votre répertoire utilisateur. Le fichier "
+-"que vous téléversez est de {$ fileUploadSize} ko alors qu'il ne vous reste "
+-"que {$ dirSizeLeft} ko."
++"que vous téléversez est de {$fileUploadSize} ko alors qu'il ne vous reste "
++"que {$dirSizeLeft} ko."
+ 
+ msgid "api.publicFiles.500.badFilesDir"
+ msgstr ""
+--- a/lib/pkp/locale/fr_CA/common.po
++++ b/lib/pkp/locale/fr_CA/common.po
+@@ -1254,7 +1254,7 @@
+ 
+ msgid "form.errors"
+ msgstr ""
+-"Le formulaire n'a pas été enregistré car {$ count} erreurs ont été "
++"Le formulaire n'a pas été enregistré car {$count} erreurs ont été "
+ "rencontrées. Veuillez corriger ces erreurs et réessayer."
+ 
+ msgid "form.errorsOccurred"
+@@ -1292,7 +1292,7 @@
+ msgstr "(* Obligatoire)"
+ 
+ msgid "form.requirePrimaryLocale"
+-msgstr "Vous devez remplir ce champ en {$ language}."
++msgstr "Vous devez remplir ce champ en {$language}."
+ 
+ msgid "form.requireId"
+ msgstr "Vous devez fournir un identifiant (ID) valide."
+@@ -2207,7 +2207,7 @@
+ msgstr "Cela doit compter au moins {$min} éléments."
+ 
+ msgid "validator.not_in"
+-msgstr "Le,La {$attribut} sélectionné-e n'est pas valide."
++msgstr "Le,La {$attribute} sélectionné-e n'est pas valide."
+ 
+ msgid "validator.numeric"
+ msgstr "Ce n'est pas un nombre valide."
+@@ -2216,7 +2216,7 @@
+ msgstr "Ceci n'est pas un ORCID valide."
+ 
+ msgid "validator.present"
+-msgstr "Le champ {$attribut} doit être présent."
++msgstr "Le champ {$attribute} doit être présent."
+ 
+ msgid "validator.regex"
+ msgstr "Ceci n'est pas formaté correctement."
+@@ -2264,7 +2264,7 @@
+ msgstr "Ce n'est pas un fuseau horaire valide."
+ 
+ msgid "validator.unique"
+-msgstr "Le,La {$ attribut} est déjà pris-e."
++msgstr "Le,La {$attribute} est déjà pris-e."
+ 
+ msgid "validator.url"
+ msgstr "Ceci n'est pas un URL valide."
+--- a/lib/pkp/locale/fr_CA/emails.po
++++ b/lib/pkp/locale/fr_CA/emails.po
+@@ -267,7 +267,7 @@
+ msgstr ""
+ "<p>{$recipientName}, </p><p>Vous êtes présentement assigné-e à "
+ "{$numberOfSubmissions} soumissions dans <a href=\"{$contextUrl}\""
+-">{$journalName}</a>. Des actions sont <b>attendues de votre part pour ces "
++">{$contextName}</a>. Des actions sont <b>attendues de votre part pour ces "
+ "soumissions</b>.</p>{$outstandingTasks}<p>Vous pouvez consulter toutes vos "
+ "soumissions dans votre <a href=\"{$submissionsUrl}\">tableau de bord des "
+ "soumissions</a>.</p><p>Si vous avez des questions, contactez {$contactName} "
+--- a/lib/pkp/locale/fr_CA/submission.po
++++ b/lib/pkp/locale/fr_CA/submission.po
+@@ -2137,7 +2137,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Renvoyer la demande d'évaluation au cycle {$round} à {$reviewerName} pour la "
+-"soumission {$submissionid}."
++"soumission {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/gl/common.po
++++ b/lib/pkp/locale/gl/common.po
+@@ -1211,7 +1211,7 @@
+ 
+ msgid "form.errors"
+ msgstr ""
+-"O formulario non se gardou porque se atoparon {$ count} erros. Corrixe estes "
++"O formulario non se gardou porque se atoparon {$count} erros. Corrixe estes "
+ "erros e téntao de novo."
+ 
+ msgid "form.errorsOccurred"
+@@ -2069,7 +2069,7 @@
+ msgstr "{$attribute} e {$other} deben ser diferentes."
+ 
+ msgid "validator.digits"
+-msgstr "Isto debe ter {$díxitos} díxitos."
++msgstr "Isto debe ter {$digits} díxitos."
+ 
+ msgid "validator.digits_between"
+ msgstr "Isto debe ter entre {$min} e {$max} díxitos."
+@@ -2142,7 +2142,7 @@
+ msgstr "Isto debe ter polo menos {$min} elementos."
+ 
+ msgid "validator.not_in"
+-msgstr "O {$atributo} seleccionado non é válido."
++msgstr "O {$attribute} seleccionado non é válido."
+ 
+ msgid "validator.numeric"
+ msgstr "Este número non é válido."
+--- a/lib/pkp/locale/gl/manager.po
++++ b/lib/pkp/locale/gl/manager.po
+@@ -628,7 +628,7 @@
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Estás seguro de que desexas combinar a conta {$oldAccountCount} coa conta "
+-"\"{$newUsername}\"? A conta {$ oldAccountCount} eliminarase. Esta acción non "
++"\"{$newUsername}\"? A conta {$oldAccountCount} eliminarase. Esta acción non "
+ "é reversible."
+ 
+ msgid "manager.people.mergeUsers"
+--- a/lib/pkp/locale/gl/submission.po
++++ b/lib/pkp/locale/gl/submission.po
+@@ -2280,7 +2280,7 @@
+ msgstr ""
+ "Asignaronlle varias funcións para este envío. Queres acceder ao <a href="
+ "\"{$urlAuthorWorkflow}\">fluxo de traballo do autor</a> ou ao <a href="
+-"\"$urlEditorialWorkflow}\"> fluxo de traballo editorial </a>?"
++"\"{$urlEditorialWorkflow}\"> fluxo de traballo editorial </a>?"
+ 
+ msgid "submission.list.reviewerWorkflowLink"
+ msgstr ""
+--- a/lib/pkp/locale/he/emails.po
++++ b/lib/pkp/locale/he/emails.po
+@@ -241,7 +241,7 @@
+ msgstr ""
+ "שלום,<br />\n"
+ "<br />\n"
+-"{$submitterName} הגיש כתב יד {$sumbissionTitle} ל{$contextName}.<br />\n"
++"{$submitterName} הגיש כתב יד {$submissionTitle} ל{$contextName}.<br />\n"
+ "<br />\n"
+ "בכל שאלה ניתן לפנות אלי. תודה על פנייתך לכתב עת זה.<br />\n"
+ "<br />\n"
+--- a/lib/pkp/locale/hr/admin.po
++++ b/lib/pkp/locale/hr/admin.po
+@@ -175,7 +175,7 @@
+ msgid "admin.scheduledTask.editorialReminder.logEnd"
+ msgstr ""
+ "Poslano {$count} poslova za slanje podsjetnika uredničke e-pošte korisnicima "
+-"{$users} u kontekstu {$contextId}"
++"{$userIds} u kontekstu {$contextId}"
+ 
+ msgid "admin.scheduledTask.confirmClearLogs"
+ msgstr ""
+--- a/lib/pkp/locale/hr/api.po
++++ b/lib/pkp/locale/hr/api.po
+@@ -59,7 +59,7 @@
+ msgstr "Institucija koju ste tražili nije pronađena."
+ 
+ msgid "api.contexts.400.localesNotSupported"
+-msgstr "Sljedeće oznake jezika nisu podržane: {$locale}."
++msgstr "Sljedeće oznake jezika nisu podržane: {$locales}."
+ 
+ msgid "api.dois.403.editItemOutOfContext"
+ msgstr "Ne možete uređivati DOI stavke koja nije u ovom kontekstu."
+--- a/lib/pkp/locale/hr/common.po
++++ b/lib/pkp/locale/hr/common.po
+@@ -2197,7 +2197,7 @@
+ msgstr "Ovo mora sadržavati {$size} znakova."
+ 
+ msgid "validator.size.array"
+-msgstr "Ovo mora sadržavati {$min} elemenata."
++msgstr "Ovo mora sadržavati {$size} elemenata."
+ 
+ msgid "validator.string"
+ msgstr "Ovo nije važeći niz."
+--- a/lib/pkp/locale/hr/manager.po
++++ b/lib/pkp/locale/hr/manager.po
+@@ -236,7 +236,7 @@
+ msgstr "Status publikacije"
+ 
+ msgid "manager.dois.registration.submittedDescription"
+-msgstr "Metapodaci za ovu stavku predani su {$registration Agency}."
++msgstr "Metapodaci za ovu stavku predani su {$registrationAgency}."
+ 
+ msgid "manager.dois.registration.manuallyMarkedRegistered"
+ msgstr "Ova stavka ručno je registrirana kod agencije za registraciju."
+@@ -669,6 +669,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Spoji korisnika"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Jeste li sigurni da želite spojiti račun korisnika \"{$oldUsername}\" s "
+@@ -1339,7 +1340,7 @@
+ "svim novim prijavama u ovom odjeljku."
+ 
+ msgid "manager.sections.form.assignEditorAs"
+-msgstr "Dodijeli {$ime} kao {$uloga}"
++msgstr "Dodijeli {$name} kao {$role}"
+ 
+ msgid "manager.categories.form.assignEditors.description"
+ msgstr ""
+--- a/lib/pkp/locale/hr/submission.po
++++ b/lib/pkp/locale/hr/submission.po
+@@ -1634,7 +1634,7 @@
+ 
+ msgid "editor.submission.decision.sendToProduction.completed.description"
+ msgstr ""
+-"Rad, {$ title}, je poslan u fazu proizvodnje. Autor je obaviješten, osim ako "
++"Rad, {$title}, je poslan u fazu proizvodnje. Autor je obaviješten, osim ako "
+ "niste odlučili preskočiti tu e-poruku."
+ 
+ msgid "editor.submission.decision.sendToProduction.notifyAuthorsDescription"
+@@ -2014,7 +2014,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Ponovno pošaljite zahtjev za recenziju u krugu {$round} za {$reviewerName} "
+-"za predaju {$submissionid}."
++"za predaju {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+@@ -2315,7 +2315,7 @@
+ "\"{$submissionTitle}\"."
+ 
+ msgid "submission.query.participantTitle"
+-msgstr "{$fullName}, {$usergrupa}"
++msgstr "{$fullName}, {$userGroup}"
+ 
+ msgid "submission.query.noParticipantOptions"
+ msgstr ""
+--- a/lib/pkp/locale/hr/user.po
++++ b/lib/pkp/locale/hr/user.po
+@@ -132,7 +132,7 @@
+ "su .gif, .jpg ili .png, a slika ne smije biti veća od 150x150 piksela."
+ 
+ msgid "user.login.accountDisabledWithReason"
+-msgstr "Vaš korisnički račun je onemogućen zbog sljedećeg razloga: {$razlog}"
++msgstr "Vaš korisnički račun je onemogućen zbog sljedećeg razloga: {$reason}"
+ 
+ msgid "user.login.accountDisabled"
+ msgstr ""
+--- a/lib/pkp/locale/hu/submission.po
++++ b/lib/pkp/locale/hu/submission.po
+@@ -2081,7 +2081,7 @@
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"A(z) {$submissionid} azonosítójú kézirat {$round}. lektorálási fordulójára "
++"A(z) {$submissionId} azonosítójú kézirat {$round}. lektorálási fordulójára "
+ "szóló felkérést újra elküldtük {$reviewerName} részére."
+ 
+ msgid "log.review.reviewConfirmed"
+--- a/lib/pkp/locale/hy/admin.po
++++ b/lib/pkp/locale/hy/admin.po
+@@ -140,8 +140,8 @@
+ 
+ msgid "admin.scheduledTask.downloadLog"
+ msgstr ""
+-"Ձեր {$ softwareName} տեղադրումը ավտոմատ կերպով կատարվեց և ավարտեց այս "
+-"առաջադրանքը, և գրանցամատյանի ֆայլը կարող եք ներբեռնել այստեղ ՝ {$ url}"
++"Ձեր {$softwareName} տեղադրումը ավտոմատ կերպով կատարվեց և ավարտեց այս "
++"առաջադրանքը, և գրանցամատյանի ֆայլը կարող եք ներբեռնել այստեղ ՝ {$url}"
+ 
+ msgid "admin.scheduledTask.editorialReminder"
+ msgstr ""
+@@ -263,7 +263,7 @@
+ 
+ msgid "admin.job.processLogFile.insertError"
+ msgstr ""
+-"Սխալ է տեղի ունեցել {$file} մատյան նիշքը {$line Number} տողում մշակելիս՝ "
++"Սխալ է տեղի ունեցել {$file} մատյան նիշքը {$lineNumber} տողում մշակելիս՝ "
+ "{$msg}"
+ 
+ msgid "admin.scheduledTask.usageStatsLoader.jobDispatched"
+@@ -405,10 +405,10 @@
+ msgstr "Տարբերակ"
+ 
+ msgid "admin.fileLoader.wrongBasePathLocation"
+-msgstr "{$ Path} հիմնական ուղին պետք է լինի հանրային ֆայլերի ուղեցույցում:"
++msgstr "{$path} հիմնական ուղին պետք է լինի հանրային ֆայլերի ուղեցույցում:"
+ 
+ msgid "admin.fileLoader.pathNotAccessible"
+-msgstr "{$ Path} պանակը ուղեցույց չէ կամ ընթերցելի չէ:"
++msgstr "{$path} պանակը ուղեցույց չէ կամ ընթերցելի չէ:"
+ 
+ msgid "admin.fileLoader.moveFileFailed"
+ msgstr ""
+--- a/lib/pkp/locale/hy/common.po
++++ b/lib/pkp/locale/hy/common.po
+@@ -1092,7 +1092,7 @@
+ 
+ msgid "email.confirmSwitchLocale"
+ msgstr ""
+-"Վստա՞հ եք, որ ցանկանում եք փոխել {$localeName }-ին այս նամակը գրելու համար: "
++"Վստա՞հ եք, որ ցանկանում եք փոխել {$localeName}-ին այս նամակը գրելու համար: "
+ "Նամակի խորագրի և հիմնական տեքստի մեջ ձեր կատարած ցանկացած փոփոխություն "
+ "կկորչի:"
+ 
+--- a/lib/pkp/locale/hy/editor.po
++++ b/lib/pkp/locale/hy/editor.po
+@@ -517,7 +517,7 @@
+ msgstr "Հանրային ցուցիչը՝ '{$publicIdentifier}' չպետք է լինի թիվ:"
+ 
+ msgid "editor.publicIdentificationPatternNotAllowed"
+-msgstr "{$ Pattern} օրինակը չի թույլատրվում հանրային նույնացուցիչի համար:"
++msgstr "{$pattern} օրինակը չի թույլատրվում հանրային նույնացուցիչի համար:"
+ 
+ msgid "reviewer.list.filterRating"
+ msgstr "Գնահատված՝ նվազագույն"
+--- a/lib/pkp/locale/hy/emails.po
++++ b/lib/pkp/locale/hy/emails.po
+@@ -543,7 +543,7 @@
+ 
+ msgid "emails.orcidCollectAuthorId.body"
+ msgstr ""
+-"Հարգելի {$authorName},<br/>\n"
++"Հարգելի {$recipientName},<br/>\n"
+ "<br/>\n"
+ "Դուք նշվել եք որպես հեղինակ {$contextName} -ի նյութի ներկայացման մեջ.<br/>\n"
+ "Ձեր հեղինակային իրավունքը հաստատելու համար խնդրում ենք ավելացնել ձեր ORCID "
+--- a/lib/pkp/locale/hy/manager.po
++++ b/lib/pkp/locale/hy/manager.po
+@@ -3748,7 +3748,7 @@
+ msgid "manager.statistics.counterR5Report.settings.date.startDate.description"
+ msgstr ""
+ "Ամսաթիվը պետք է լինի ՏՏՏՏ-ԱԱ-ՕՕ կամ ՏՏՏՏ-ԱԱ ձևաչափով: Ամենավաղ հնարավոր "
+-"ամսաթիվն է {$earliest Date}."
++"ամսաթիվն է {$earliestDate}."
+ 
+ msgid "manager.statistics.counterR5Report.settings.customerId"
+ msgstr "Հաճախորդի ID"
+--- a/lib/pkp/locale/hy/submission.po
++++ b/lib/pkp/locale/hy/submission.po
+@@ -2042,7 +2042,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Նորից ուղարկեք {$round} փուլում գրախոսման հարցումը {$reviewerName}-ին "
+-"{$submissionid} ներկայացնելու համար:"
++"{$submissionId} ներկայացնելու համար:"
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/id/common.po
++++ b/lib/pkp/locale/id/common.po
+@@ -2172,19 +2172,19 @@
+ msgstr "Field wajib diisi jika {$other} bernilai {$value}."
+ 
+ msgid "validator.required_unless"
+-msgstr "Field wajib diisi jika {$other} sama dengan {$value}."
++msgstr "Field wajib diisi jika {$other} sama dengan {$values}."
+ 
+ msgid "validator.required_with"
+-msgstr "Field wajib diisi jika nilai {$value} ada."
++msgstr "Field wajib diisi jika nilai {$values} ada."
+ 
+ msgid "validator.required_with_all"
+-msgstr "Field wajib diisi jika nilai {$value} ada."
++msgstr "Field wajib diisi jika nilai {$values} ada."
+ 
+ msgid "validator.required_without"
+-msgstr "Field wajib diisi jika nilai {$value} tidak ada."
++msgstr "Field wajib diisi jika nilai {$values} tidak ada."
+ 
+ msgid "validator.required_without_all"
+-msgstr "Field wajib diisi jika tidak ada nilai {$value}."
++msgstr "Field wajib diisi jika tidak ada nilai {$values}."
+ 
+ msgid "validator.same"
+ msgstr "{$attribute} dan {$other} harus cocok."
+--- a/lib/pkp/locale/id/manager.po
++++ b/lib/pkp/locale/id/manager.po
+@@ -2292,7 +2292,7 @@
+ msgid "plugins.importexport.common.error.filesizeMismatch"
+ msgstr ""
+ "Ukuran file yang disediakan \"{$expected}\" dan ukuran file yang aktual "
+-"\"{$aktual}\" tidak cocok"
++"\"{$actual}\" tidak cocok"
+ 
+ msgid "plugins.importexport.common.error.duplicateRevisionForSubmission"
+ msgstr ""
+--- a/lib/pkp/locale/id/submission.po
++++ b/lib/pkp/locale/id/submission.po
+@@ -2030,7 +2030,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Mengirimkan kembali permintaan pada tahap {$round} kepada {$reviewerName} "
+-"untuk naskah {$submissionid}."
++"untuk naskah {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+@@ -2461,7 +2461,7 @@
+ 
+ msgid "submission.wizard.missingContributorLanguage"
+ msgstr ""
+-"Nama yang diberikan hilang dalam {$language) pada satu kontributor atau "
++"Nama yang diberikan hilang dalam {$language} pada satu kontributor atau "
+ "lebih."
+ 
+ msgid "submission.wizard.notAllowed"
+@@ -3102,7 +3102,7 @@
+ msgid "dashboard.reviewAssignment.statusResponseOverdue.description"
+ msgstr ""
+ "Reviewer ini tidak merespon permintaan review. Respon akan berakhir pada "
+-"<b>{$days} </b>"
++"<b>{$date} </b>"
+ 
+ msgid "publication.jats.confirmDeleteFileMessage"
+ msgstr ""
+@@ -3143,7 +3143,7 @@
+ msgstr "Hanya diperbolehkan untuk merekomendasikan keputusan editorial"
+ 
+ msgid "workflow.stageNotStarted"
+-msgstr "Tahap {$stage belum dimulai."
++msgstr "Tahap {$stage} belum dimulai."
+ 
+ msgid "workflow.submissionInFutureStage"
+ msgstr "Saat ini naskah ada pada tahap {$stage}."
+--- a/lib/pkp/locale/is/submission.po
++++ b/lib/pkp/locale/is/submission.po
+@@ -2025,7 +2025,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Resent the request to review in round {$round} to {$reviewerName} for "
+-"submission {$submissionid}."
++"submission {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/ja/common.po
++++ b/lib/pkp/locale/ja/common.po
+@@ -2074,7 +2074,7 @@
+ msgstr "有効なメールアドレスではありません。"
+ 
+ msgid "validator.exists"
+-msgstr "選択された{$attributeは無効です。"
++msgstr "選択された{$attribute}は無効です。"
+ 
+ msgid "validator.filled"
+ msgstr "このフィールドは必須です。"
+@@ -2083,7 +2083,7 @@
+ msgstr "画像ファイルである必要があります。"
+ 
+ msgid "validator.in"
+-msgstr "選択された{$attributeは無効です。"
++msgstr "選択された{$attribute}は無効です。"
+ 
+ msgid "validator.integer"
+ msgstr "有効な整数ではありません。"
+@@ -2138,7 +2138,7 @@
+ msgstr "少なくとも{$min}個の項目が必要です。"
+ 
+ msgid "validator.not_in"
+-msgstr "選択された{$attributeは無効です。"
++msgstr "選択された{$attribute}は無効です。"
+ 
+ msgid "validator.numeric"
+ msgstr "有効な数値ではありません。"
+--- a/lib/pkp/locale/ja/editor.po
++++ b/lib/pkp/locale/ja/editor.po
+@@ -166,7 +166,7 @@
+ msgstr "著者（ら）に通知メールを送る: {$authorName}"
+ 
+ msgid "editor.submissionReview.sendEmail.editors"
+-msgstr "編集者（ら）に通知メールを送る: {$authorName}"
++msgstr "編集者（ら）に通知メールを送る: {$editorNames}"
+ 
+ msgid "editor.submissionReview.skipEmail"
+ msgstr "通知メールを送信しない"
+--- a/lib/pkp/locale/ja/emails.po
++++ b/lib/pkp/locale/ja/emails.po
+@@ -443,7 +443,7 @@
+ msgstr ""
+ "<p>{$recipientName} "
+ "様</p><p>貴方は、『{$contextName}』への投稿の共著者として登録されていました。"
+-"投稿者 {$submitterName} は、下記の詳細を提供しました:</p><p>{$submissionTitle"
++"投稿者 {$submitterName} は、下記の詳細を提供しました:</p><p>{$submissionTitle}"
+ "'',{$authorsWithAffiliation}</p><p>これらの詳細のいずれかが間違っている場合、"
+ "またはこの投稿に名前を載せたくない場合は、私に連絡してください。</p><p>貴方の"
+ "研究の場として『{$contextName}』をご検討いただきありがとうございます。</p><p>"
+--- a/lib/pkp/locale/ja/submission.po
++++ b/lib/pkp/locale/ja/submission.po
+@@ -1777,7 +1777,7 @@
+ msgstr "査読結果: {$recommendation}"
+ 
+ msgid "editor.submission.allRecommendations.display"
+-msgstr "査読結果: {$recommendation}"
++msgstr "査読結果: {$recommendations}"
+ 
+ msgid "editor.submission.recommendation.noDecidingEditors"
+ msgstr "決定を記録する権限を持つ編集者が指定されるまで、推奨を行うことはできません。"
+@@ -1842,7 +1842,7 @@
+ 
+ msgid "submission.event.fileAuditorAdded"
+ msgstr ""
+-"\"{$userFullName}\" ({$username})がファイル「{$file}」の監査役として追加されました。"
++"\"{$userFullName}\" ({$username})がファイル「{$filename}」の監査役として追加されました。"
+ 
+ msgid "submission.event.fileAuditorCleared"
+ msgstr ""
+@@ -1955,7 +1955,7 @@
+ "た。"
+ 
+ msgid "log.review.reviewerResendRequest"
+-msgstr "投稿 {$submissionid} について、ラウンド {$round} の査読依頼を {$reviewerName}"
++msgstr "投稿 {$submissionId} について、ラウンド {$round} の査読依頼を {$reviewerName}"
+ " に再送信します。"
+ 
+ msgid "log.review.reviewConfirmed"
+--- a/lib/pkp/locale/ka/manager.po
++++ b/lib/pkp/locale/ka/manager.po
+@@ -1604,7 +1604,7 @@
+ msgstr "{$locale} ენა წაიშალა."
+ 
+ msgid "notification.localeReloaded"
+-msgstr "{$locale} ენა ჩატვირთულია {$textName}-ისთვის."
++msgstr "{$locale} ენა ჩატვირთულია {$contextName}-ისთვის."
+ 
+ msgid "notification.localeSettingsSaved"
+ msgstr "ენის პარამეტრები შენახულია."
+@@ -2547,7 +2547,7 @@
+ msgstr "გასულ წელს"
+ 
+ msgid "stats.dateRange.sinceDate"
+-msgstr "{$ Date}-დან"
++msgstr "{$date}-დან"
+ 
+ msgid "stats.dateRange.thisYear"
+ msgstr "დღემდე თარიღი"
+--- a/lib/pkp/locale/ka/submission.po
++++ b/lib/pkp/locale/ka/submission.po
+@@ -582,7 +582,7 @@
+ msgstr "{$userFullName} ({$username}) ამ წარდგენას მიენიჭა, როგორც {$userGroupName}."
+ 
+ msgid "submission.event.participantRemoved"
+-msgstr "\"{$userFullName}\" ({$\\username}) წაიშალა, როგორც {$userGroupName}."
++msgstr "\"{$userFullName}\" ({$username}) წაიშალა, როგორც {$userGroupName}."
+ 
+ msgid "submission.event.backToEventLog"
+ msgstr "ღონისძიების ჟურნალში დაბრუნება"
+--- a/lib/pkp/locale/kk/common.po
++++ b/lib/pkp/locale/kk/common.po
+@@ -1007,7 +1007,7 @@
+ msgstr "XMLден \"{$localeList}\" тіл тізімі жүктелді"
+ 
+ msgid "debug.notes.localeLoad"
+-msgstr "XMLден \"{$localeList}\" тіл тізімі жүктелді"
++msgstr "XMLден \"{$localeFile}\" тіл тізімі жүктелді"
+ 
+ msgid "debug.notes.missingLocaleKey"
+ msgstr "\"{$key}\" тіл кілті жоқ."
+--- a/lib/pkp/locale/kk/emails.po
++++ b/lib/pkp/locale/kk/emails.po
+@@ -143,7 +143,7 @@
+ #, fuzzy
+ msgid "emails.editorDecisionResubmit.body"
+ msgstr ""
+-"Сәлеметсіз бе {$authorName}! <br />\n"
++"Сәлеметсіз бе {$recipientName}! <br />\n"
+ "\n"
+ "<br />\n"
+ "\n"
+@@ -182,7 +182,7 @@
+ "\n"
+ "<br />\n"
+ "\n"
+-"«{$submitTitle}» «{$contextName}» ұсынысына мен келесіні ұсынамын: "
++"«{$submissionTitle}» «{$contextName}» ұсынысына мен келесіні ұсынамын: "
+ "{$recommendation}"
+ 
+ #, fuzzy
+--- a/lib/pkp/locale/ky/submission.po
++++ b/lib/pkp/locale/ky/submission.po
+@@ -2369,7 +2369,7 @@
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"{$submissionid} материалы үчүн {$reviewerName} дарегине {$round}-айлампа "
++"{$submissionId} материалы үчүн {$reviewerName} дарегине {$round}-айлампа "
+ "рецензия өтүнүчү кайра жөнөтүлдү."
+ 
+ msgid "log.review.reviewConfirmed"
+--- a/lib/pkp/locale/lt/admin.po
++++ b/lib/pkp/locale/lt/admin.po
+@@ -523,10 +523,10 @@
+ msgstr "Ar turėjote omenyje vieną iš šių?"
+ 
+ msgid "admin.jobs.totalCount"
+-msgstr "Eilėje iš viso yra <strong>{$total</strong> užduotis(-ų)"
++msgstr "Eilėje iš viso yra <strong>{$total}</strong> užduotis(-ų)"
+ 
+ msgid "admin.jobs.failed.totalCount"
+-msgstr "Iš viso yra <strong>{$total</strong> nepavykusių užduočių."
++msgstr "Iš viso yra <strong>{$total}</strong> nepavykusių užduočių."
+ 
+ msgid "admin.jobs.viewQueuedJobs"
+ msgstr "Peržiūrėti eilėje laukiančius darbus"
+@@ -923,7 +923,7 @@
+ msgid "admin.settings.statistics.compressStatsLogs.description"
+ msgstr ""
+ "Statistika generuojama iš prieigos žurnalo failų, kurie apdoroti perkeliami "
+-"į <code>{$path</code>. Ar apdoroti žurnalo failai turėtų būti suspausti į "
++"į <code>{$path}</code>. Ar apdoroti žurnalo failai turėtų būti suspausti į "
+ "<code>.gz</code> failus? Žurnalo failų glaudinimas gali sutaupyti vietos "
+ "serveryje."
+ 
+--- a/lib/pkp/locale/lt/common.po
++++ b/lib/pkp/locale/lt/common.po
+@@ -150,7 +150,7 @@
+ msgstr "Paskelbta"
+ 
+ msgid "announcement.postedOn"
+-msgstr "Paskelbta {$postData}"
++msgstr "Paskelbta {$postDate}"
+ 
+ msgid "announcement.view"
+ msgstr "Žiūrėti pranešimą"
+--- a/lib/pkp/locale/lt/default.po
++++ b/lib/pkp/locale/lt/default.po
+@@ -169,7 +169,7 @@
+ msgid "default.contextSettings.emailSignature"
+ msgstr ""
+ "<br><br>—<br><p>Tai automatinis pranešimas iš <a href=\"{$contextUrl}\""
+-">{$contextName</a>.</p>"
++">{$contextName}</a>.</p>"
+ 
+ msgid "default.submission.step.beforeYouBegin"
+ msgstr ""
+--- a/lib/pkp/locale/lt/emails.po
++++ b/lib/pkp/locale/lt/emails.po
+@@ -141,7 +141,7 @@
+ " <p>Buvo malonu dirbti su jumis kaip {$contextName} recenzentu ir tikimės, "
+ "kad turėsiu galimybę ateityje vėl su jumis dirbti.</p>\n"
+ " <p>Pagarbiai,</p>\n"
+-" <p>{$parašas}</p>"
++" <p>{$signature}</p>"
+ 
+ msgid "emails.decision.notifyOtherAuthors.body"
+ msgstr ""
+--- a/lib/pkp/locale/lt/grid.po
++++ b/lib/pkp/locale/lt/grid.po
+@@ -701,7 +701,7 @@
+ 
+ msgid "grid.userGroup.cantRemoveUserGroup"
+ msgstr ""
+-"Negalima pašalinti funkcijos „{$userGroupName}“. Šiuo metu {$userCount} "
++"Negalima pašalinti funkcijos „{$userGroupName}“. Šiuo metu {$usersCount} "
+ "vartotojas (-ai) atlieka šią funkciją."
+ 
+ msgid "grid.userGroup.removed"
+--- a/lib/pkp/locale/lt/manager.po
++++ b/lib/pkp/locale/lt/manager.po
+@@ -1348,7 +1348,7 @@
+ msgstr "Svetainės prieigos nustatymai"
+ 
+ msgid "manager.statistics.statistics.count.value"
+-msgstr "{$count ({$percentage}%)"
++msgstr "{$count} ({$percentage}%)"
+ 
+ msgid "manager.statistics.statistics.totalNewValue"
+ msgstr "{$numTotal} ({$numNew} nauji)"
+@@ -1452,7 +1452,7 @@
+ 
+ msgid "manager.plugins.deleteError"
+ msgstr ""
+-"Įskiepio „{$plunginName}“ nepavyko ištrinti iš failų sistemos, galimai dėl "
++"Įskiepio „{$pluginName}“ nepavyko ištrinti iš failų sistemos, galimai dėl "
+ "leidimų. Įsitikinkite, kad serveris leidžia tiesiogiai rašyti į įskiepio "
+ "katalogus ir pakatalogius. Neužmirškite vėliau jį vėl apsaugoti."
+ 
+@@ -3441,14 +3441,14 @@
+ msgstr "Pašalinti šabloną"
+ 
+ msgid "manager.mailables.removeTemplate.confirm"
+-msgstr "Ar tikrai norite ištrinti šabloną <strong>{$template</strong>?"
++msgstr "Ar tikrai norite ištrinti šabloną <strong>{$template}</strong>?"
+ 
+ msgid "manager.mailables.resetTemplate"
+ msgstr "Atstatyti šabloną"
+ 
+ msgid "manager.mailables.resetTemplate.confirm"
+ msgstr ""
+-"Ar tikrai norite atkurti šablono <strong>{$template</strong> temos ir "
++"Ar tikrai norite atkurti šablono <strong>{$template}</strong> temos ir "
+ "turinio numatytąsias reikšmes?"
+ 
+ msgid "manager.mailables.search"
+--- a/lib/pkp/locale/lt/submission.po
++++ b/lib/pkp/locale/lt/submission.po
+@@ -110,7 +110,7 @@
+ 
+ msgid "submission.wizard.confirmSubmit"
+ msgstr ""
+-"Pateiktas darbas, <strong>{$title</strong>, bus pateiktas <strong>{$context</"
++"Pateiktas darbas, <strong>{$title}</strong>, bus pateiktas <strong>{$context}</"
+ "strong> redakcinei peržiūrai. Ar tikrai norite užbaigti šį pateikimą?"
+ 
+ msgid "submission.wizard.validating"
+@@ -707,10 +707,10 @@
+ 
+ msgid "submission.event.participantAdded"
+ msgstr ""
+-"{$name} ({$username}) paskirtas prie šio straipsnio kaip „{$userGroupName}“."
++"{$userFullName} ({$username}) paskirtas prie šio straipsnio kaip „{$userGroupName}“."
+ 
+ msgid "submission.event.participantRemoved"
+-msgstr "{$name} ({$username}) pašalintas iš grupės „{$userGroupName}“."
++msgstr "{$userFullName} ({$username}) pašalintas iš grupės „{$userGroupName}“."
+ 
+ msgid "submission.event.backToEventLog"
+ msgstr "Grįžti į įvykių žurnalą"
+@@ -736,7 +736,7 @@
+ msgstr "{$filename} ({$username}) sutiko su pateikimo autorių teisių sąlygomis."
+ 
+ msgid "submission.event.fileRevised"
+-msgstr "Įkeltas pataisytas „{$name}“ (failo ID {$fileId}-{$fileRevision})."
++msgstr "Įkeltas pataisytas „{$filename}“ (failo ID {$submissionFileId})."
+ 
+ msgid "submission.event.general.metadataUpdated"
+ msgstr "Straipsnio metaduomenys atnaujinti"
+@@ -867,7 +867,7 @@
+ msgstr "Versijos"
+ 
+ msgid "submission.versionIdentity"
+-msgstr "{$datePublication} ({$version})"
++msgstr "{$datePublished} ({$version})"
+ 
+ msgid "submission.outdatedVersion"
+ msgstr ""
+@@ -1944,7 +1944,7 @@
+ msgstr "Pasiūlymas: {$recommendation}"
+ 
+ msgid "editor.submission.allRecommendations.display"
+-msgstr "Pasiūlymai: {$recommendation}"
++msgstr "Pasiūlymai: {$recommendations}"
+ 
+ msgid "editor.submission.recommendation.noDecidingEditors"
+ msgstr ""
+@@ -1986,24 +1986,24 @@
+ 
+ msgid "submission.event.fileUploaded"
+ msgstr ""
+-"{$username} įkėlė straipsnio „{$submissionId}“ failą „{$originalFileName}“."
++"{$username} įkėlė straipsnio „{$submissionId}“ failą „{$filename}“."
+ 
+ msgid "submission.event.fileDeleted"
+ msgstr ""
+-"{$username} ištrynė straipsnio „{$submissionId}“ failą „{$originalFileName}“."
++"{$username} ištrynė straipsnio „{$submissionId}“ failą „{$filename}“."
+ 
+ msgid "submission.event.revisionUploaded"
+ msgstr ""
+ "{$username} įkėlė pataisytą straipsnio „{$submissionId}“ failą "
+-"„{$originalFileName}“."
++"„{$filename}“."
+ 
+ msgid "submission.event.revisionDeleted"
+ msgstr ""
+ "{$username} ištrynė pataisytą straipsnio „{$submissionId}“ failą "
+-"„{$originalFileName}“."
++"„{$filename}“."
+ 
+ msgid "submission.event.lastRevisionDeleted"
+-msgstr "{$username} ištrynė paskutinius failo „{$title}“ pataisymus."
++msgstr "{$username} ištrynė paskutinius failo „{$filename}“ pataisymus."
+ 
+ msgid "submission.event.fileAuditorCleared"
+ msgstr ""
+@@ -2011,13 +2011,13 @@
+ "auditorius"
+ 
+ msgid "submission.event.fileAuditUploaded"
+-msgstr "„{$name}“ ({$username}) patikrino ir įkėlė failą „{$file}“"
++msgstr "„{$userFullName}“ ({$username}) patikrino ir įkėlė failą „{$filename}“"
+ 
+ msgid "submission.event.signoffSignoff"
+-msgstr "„{$name}“ ({$username}) atsijungė nuo failo „{$file}“"
++msgstr "„{$userFullName}“ ({$username}) atsijungė nuo failo „{$filename}“"
+ 
+ msgid "submission.event.proofsApproved"
+-msgstr "„{$name}“ ({$username}) patvirtino formato „{$formatName}“ korektūrą"
++msgstr "„{$userFullName}“ ({$username}) patvirtino formato „{$publicationFormatName}“ korektūrą"
+ 
+ msgid "submission.overview"
+ msgstr "Straipsnio apžvalga"
+@@ -2116,7 +2116,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Pakartotinai išsiųskite {$reviewerName} užklausą peržiūrėti {$round} etape "
+-"dėl pateikto darbo {$submissionid}."
++"dėl pateikto darbo {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+@@ -2702,14 +2702,14 @@
+ msgstr "Patvirtinimas"
+ 
+ msgid "submission.wizard.submittingInLanguage"
+-msgstr "Pateikiama <strong>{$language</strong> kalba."
++msgstr "Pateikiama <strong>{$language}</strong> kalba."
+ 
+ msgid "submission.wizard.submittingToSection"
+-msgstr "Pateikiama į <strong>{$section</strong> skyrių."
++msgstr "Pateikiama į <strong>{$section}</strong> skyrių."
+ 
+ msgid "submission.wizard.submittingToSectionInLanguage"
+ msgstr ""
+-"Pateikiama <strong>{$section</strong> skiltyje <strong>{$language</strong> "
++"Pateikiama <strong>{$section}</strong> skiltyje <strong>{$language}</strong> "
+ "kalba."
+ 
+ msgid "submission.type.tip"
+@@ -2972,7 +2972,7 @@
+ msgstr "Peržiūros užklausa atmesta {$date}"
+ 
+ msgid "dashboard.reviewAssignment.statusDeclined.description"
+-msgstr "Recenzentas atmetė peržiūros užklausą <b>{$date</b>"
++msgstr "Recenzentas atmetė peržiūros užklausą <b>{$date}</b>"
+ 
+ msgid "dashboard.reviewAssignment.statusResponseOverdue.title"
+ msgstr "Peržiūros užklausa vėluoja {$days} dienas"
+@@ -2980,7 +2980,7 @@
+ msgid "dashboard.reviewAssignment.statusResponseOverdue.description"
+ msgstr ""
+ "Šis recenzentas neatsakė į peržiūros užklausą. Atsakyti reikėjo iki "
+-"<b>{$date</b>"
++"<b>{$date}</b>"
+ 
+ msgid "dashboard.reviewAssignment.statusAccepted.title"
+ msgstr "Vykdoma peržiūra – prašymas priimtas"
+@@ -3004,7 +3004,7 @@
+ 
+ msgid "dashboard.reviewAssignment.statusReceived.description"
+ msgstr ""
+-"Peržiūra buvo baigta {$date} su šia rekomendacija: <b>{$recommendation</b>"
++"Peržiūra buvo baigta {$date} su šia rekomendacija: <b>{$recommendation}</b>"
+ 
+ msgid "dashboard.reviewAssignment.statusReceived.withoutRecommendation.description"
+ msgstr "Peržiūra baigta {$date}"
+@@ -3013,7 +3013,7 @@
+ msgstr "Atsiliepimą patvirtino redaktorius"
+ 
+ msgid "dashboard.reviewAssignment.statusComplete.description"
+-msgstr "Recenziją redaktorius patvirtino <b>{$date</b>."
++msgstr "Recenziją redaktorius patvirtino <b>{$date}</b>."
+ 
+ #, fuzzy
+ msgid "dashboard.reviewAssignment.statusCancelled.title"
+--- a/lib/pkp/locale/lt/user.po
++++ b/lib/pkp/locale/lt/user.po
+@@ -102,7 +102,7 @@
+ msgstr "Ar tikrai?"
+ 
+ msgid "user.affiliations.deleteModal.message"
+-msgstr "Priskyrimas <strong>{$affiliation</strong> bus ištrintas."
++msgstr "Priskyrimas <strong>{$affiliation}</strong> bus ištrintas."
+ 
+ #, fuzzy
+ msgid "user.affiliations.searchPhraseLabel"
+--- a/lib/pkp/locale/lv/manager.po
++++ b/lib/pkp/locale/lv/manager.po
+@@ -3665,7 +3665,7 @@
+ msgid "manager.statistics.counterR5Report.settings.date.endDate.description"
+ msgstr ""
+ "Datumam jābūt formātā GGGG-MM-DD vai GGGG-MM. Pēdējais iespējamais datums ir "
+-"{$earliestDate}."
++"{$lastDate}."
+ 
+ msgid "manager.statistics.counterR5Reports.description"
+ msgstr ""
+--- a/lib/pkp/locale/lv/submission.po
++++ b/lib/pkp/locale/lv/submission.po
+@@ -2235,7 +2235,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Atkārtoti nosūtīt {$round}. kārtas recenzēšanas pieprasījumu recenzentam "
+-"{$reviewwerName} par materiālu {$submissionid}."
++"{$reviewerName} par materiālu {$submissionId}."
+ 
+ msgid "submission.event.fileDeleted"
+ msgstr "Datni \"{$filename}\" materiālam {$submissionId} izdzēsa {$username}."
+--- a/lib/pkp/locale/lv/user.po
++++ b/lib/pkp/locale/lv/user.po
+@@ -353,7 +353,7 @@
+ msgstr "Izvēlēto lietotājvārdu jau izmanto cits lietotājs."
+ 
+ msgid "user.register.form.passwordLengthRestriction"
+-msgstr "Parolei jāsatur vismaz {$lenght} rakstzīmes."
++msgstr "Parolei jāsatur vismaz {$length} rakstzīmes."
+ 
+ msgid "user.register.registerAs"
+ msgstr "Reģistrēties {$contextName} kā..."
+--- a/lib/pkp/locale/mk/admin.po
++++ b/lib/pkp/locale/mk/admin.po
+@@ -422,7 +422,7 @@
+ "Основна патека path {$path} мора да биде во директориумот на јавни датотеки."
+ 
+ msgid "admin.fileLoader.pathNotAccessible"
+-msgstr "Фолдерот path{$path не е директориум или не може да се чита."
++msgstr "Фолдерот path{$path} не е директориум или не може да се чита."
+ 
+ msgid "admin.fileLoader.moveFileFailed"
+ msgstr ""
+--- a/lib/pkp/locale/mk/common.po
++++ b/lib/pkp/locale/mk/common.po
+@@ -2083,10 +2083,10 @@
+ msgstr "Ова не се совпаѓа со форматот {$format}."
+ 
+ msgid "validator.different"
+-msgstr "{$attribute}} и {$other} мора да бидат различни."
++msgstr "{$attribute} и {$other} мора да бидат различни."
+ 
+ msgid "validator.digits"
+-msgstr "Ова мора да биде долга { $digits} цифри."
++msgstr "Ова мора да биде долга {$digits} цифри."
+ 
+ msgid "validator.digits_between"
+ msgstr "Ова мора да биде помеѓу {$min} и {$max} цифри."
+@@ -2141,7 +2141,7 @@
+ msgstr "Не може да биде повеќе од {$max} знаци."
+ 
+ msgid "validator.max.array"
+-msgstr "Не може да има повеќе од {$ max} ставки."
++msgstr "Не може да има повеќе од {$max} ставки."
+ 
+ msgid "validator.mimes"
+ msgstr "Ова мора да биде датотека од типот {$values}."
+@@ -2347,7 +2347,7 @@
+ msgstr "Апликацијата работи во режим на песок."
+ 
+ msgid "common.inParenthesis"
+-msgstr "({$текст})"
++msgstr "({$text})"
+ 
+ msgid "form.errorSummaryMany"
+ msgstr ""
+@@ -2363,7 +2363,7 @@
+ msgstr "Условот за повеќејазичност не е исполнет за ова поле."
+ 
+ msgid "common.fromUntil"
+-msgstr "{$од} &ndash; {$до}"
++msgstr "{$from} &ndash; {$until}"
+ 
+ msgid "common.numero"
+ msgstr "Не"
+--- a/lib/pkp/locale/mk/emails.po
++++ b/lib/pkp/locale/mk/emails.po
+@@ -374,7 +374,7 @@
+ msgid "emails.footer.unsubscribe.discussion"
+ msgstr ""
+ "<br><br>—<br>Одговорете на овој коментар на <a href=\"{$submissionUrl}\""
+-">#{$submissionId} {$authorsShort}</a> или <a href=\"{$unsubmissionUrl}\" "
++">#{$submissionId} {$authorsShort}</a> или <a href=\"{$unsubscribeUrl}\" "
+ ">отпишете се</a> од е-пораките испратени од <a href=\"{$contextUrl}\""
+ ">{$contextName}</a>."
+ 
+@@ -557,7 +557,7 @@
+ "вашиот ORCID iD </a> <br />\n"
+ "<br/>\n"
+ "<br>\n"
+-"<a href=\"{$orcidAboutUrl}\"> Повеќе информации за ORCID на {$textName} </a> "
++"<a href=\"{$orcidAboutUrl}\"> Повеќе информации за ORCID на {$contextName} </a> "
+ "<br/>\n"
+ "<br/>\n"
+ "Ако имате какви било прашања, контактирајте ме. <br/>\n"
+--- a/lib/pkp/locale/mk/manager.po
++++ b/lib/pkp/locale/mk/manager.po
+@@ -1374,7 +1374,7 @@
+ msgstr "Опции за пристап до страницата"
+ 
+ msgid "manager.statistics.statistics.count.value"
+-msgstr "{$број} ({$процент}%)"
++msgstr "{$count} ({$percentage}%)"
+ 
+ msgid "manager.statistics.statistics.totalNewValue"
+ msgstr "{$numTotal} ({$numNew} нов)"
+@@ -1629,7 +1629,7 @@
+ "приклучокот е компресиран како датотека .tar.gz."
+ 
+ msgid "manager.plugins.upgradeFailed"
+-msgstr "Ажурирањето не успеа. $errorString}"
++msgstr "Ажурирањето не успеа. {$errorString}"
+ 
+ msgid "manager.plugins.upgradeSuccessful"
+ msgstr "Успешно ажурирано до верзија {$versionString}"
+@@ -1662,7 +1662,7 @@
+ msgstr "Деинсталирано е локално {$locale}."
+ 
+ msgid "notification.localeReloaded"
+-msgstr "{$locale} локацијата е повторно вчитана за {$textName}."
++msgstr "{$locale} локацијата е повторно вчитана за {$contextName}."
+ 
+ msgid "notification.localeSettingsSaved"
+ msgstr "Поставките за локација се зачувани."
+@@ -2582,7 +2582,7 @@
+ msgstr "Вкупно преземања по датум"
+ 
+ msgid "stats.countWithYearlyAverage"
+-msgstr "{$број} ({$средно}/година)"
++msgstr "{$count} ({$average}/година)"
+ 
+ msgid "stats.daily"
+ msgstr "Дневно"
+@@ -2846,7 +2846,7 @@
+ msgstr "Назначената патека на списание, \"{$contextPath}\", не постои."
+ 
+ msgid "plugins.importexport.submission.cli.display"
+-msgstr "\"{$ПоднесокИд}\" - \"{$ПоднесокНаслов}\""
++msgstr "\"{$submissionId}\" - \"{$submissionTitle}\""
+ 
+ msgid "plugins.importexport.author.exportFailed"
+ msgstr "Процесот не успеа да ги парсира авторите"
+--- a/lib/pkp/locale/mk/submission.po
++++ b/lib/pkp/locale/mk/submission.po
+@@ -616,7 +616,7 @@
+ 
+ msgid "submission.event.copyrightAgreed"
+ msgstr ""
+-"{$name} ({$username}) се согласи со условите за авторски права за "
++"{$filename} ({$username}) се согласи со условите за авторски права за "
+ "поднесување."
+ 
+ msgid "submission.event.fileRevised"
+@@ -2054,7 +2054,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Повторно испратете го барањето за рецензија во кругот {$round} до "
+-"{$reviewerName} за поднесување {$submissionid}."
++"{$reviewerName} за поднесување {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/mk/user.po
++++ b/lib/pkp/locale/mk/user.po
+@@ -136,7 +136,7 @@
+ 
+ msgid "user.login.accountNotValidated"
+ msgstr ""
+-"Ви испративме емаил за потврда за вас $email}. Ве молиме следете ги "
++"Ви испративме емаил за потврда за вас {$email}. Ве молиме следете ги "
+ "упатствата во емаилот за да ја активирате вашата нова сметка. Ако не гледате "
+ "во емаил, проверете дали е ставена во папката за спам."
+ 
+--- a/lib/pkp/locale/mr/admin.po
++++ b/lib/pkp/locale/mr/admin.po
+@@ -355,7 +355,7 @@
+ 
+ msgid "admin.job.processLogFile.wrongLoglineFormat"
+ msgstr ""
+-"लॉग फाईल {$file} मधील {$line Number} ही ओळ चुकीच्या स्वरूपात आहे आणि त्यामुळे"
++"लॉग फाईल {$file} मधील {$lineNumber} ही ओळ चुकीच्या स्वरूपात आहे आणि त्यामुळे"
+ " ती वगळली जाईल."
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry.time"
+@@ -712,7 +712,7 @@
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry"
+ msgstr ""
+-"लॉग फाईल {$file} मधील {$line Number} या ओळीवर अशी अवैध लॉग नोंद आहे : "
++"लॉग फाईल {$file} मधील {$lineNumber} या ओळीवर अशी अवैध लॉग नोंद आहे : "
+ "{$error}"
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry.assocType"
+--- a/lib/pkp/locale/mr/manager.po
++++ b/lib/pkp/locale/mr/manager.po
+@@ -1156,7 +1156,7 @@
+ msgstr "संकेतस्थळ प्रवेश (access) पर्याय"
+ 
+ msgid "manager.statistics.statistics.totalNewValue"
+-msgstr "{$numTotal} ({$numBer} नवे)"
++msgstr "{$numTotal} ({$numNew} नवे)"
+ 
+ msgid "manager.statistics.statistics.count.value"
+ msgstr "{$count} ({$percentage} टक्के)"
+--- a/lib/pkp/locale/mr/submission.po
++++ b/lib/pkp/locale/mr/submission.po
+@@ -1553,7 +1553,7 @@
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"{$submissionid} या सादरीकरणासाठी {$reviewerName} ना {$round} फेरीदरम्यान "
++"{$submissionId} या सादरीकरणासाठी {$reviewerName} ना {$round} फेरीदरम्यान "
+ "पुन्हा समीक्षणाची विनंती केली आहे."
+ 
+ msgid "log.review.reviewConfirmed"
+--- a/lib/pkp/locale/ms/admin.po
++++ b/lib/pkp/locale/ms/admin.po
+@@ -235,7 +235,7 @@
+ 
+ msgid "admin.job.processLogFile.wrongLoglineFormat"
+ msgstr ""
+-"Baris {$line Number} dalam fail log {$file} adalah dalam format yang salah "
++"Baris {$lineNumber} dalam fail log {$file} adalah dalam format yang salah "
+ "dan ia akan dilangkau."
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry"
+@@ -271,7 +271,7 @@
+ 
+ msgid "admin.job.processLogFile.insertError"
+ msgstr ""
+-"Ralat berlaku semasa memproses fail log {$file} pada baris {$line Number}: "
++"Ralat berlaku semasa memproses fail log {$file} pada baris {$lineNumber}: "
+ "{$msg}"
+ 
+ msgid "admin.scheduledTask.usageStatsLoader.jobDispatched"
+@@ -440,7 +440,7 @@
+ 
+ msgid "admin.error.gzDecompressFile.gzread"
+ msgstr ""
+-"Fail tidak dapat dinyahmampat. Sumber gz-file {$filePath} tidak dapat dibaca "
++"Fail tidak dapat dinyahmampat. Sumber gz-file {$file} tidak dapat dibaca "
+ "dengan gzread."
+ 
+ msgid "admin.error.gzDecompressFile.fwrite"
+--- a/lib/pkp/locale/ms/emails.po
++++ b/lib/pkp/locale/ms/emails.po
+@@ -141,7 +141,7 @@
+ #, fuzzy
+ msgid "emails.editorRecommendation.body"
+ msgstr ""
+-"{$editor}: <br />\n"
++"{$recipientName}: <br />\n"
+ "<br />\n"
+ "Cadangan mengenai penyerahan kepada {$contextName}, &quot; "
+ "{$submissionTitle} &quot; ialah: {$recommendation}"
+--- a/lib/pkp/locale/ms/manager.po
++++ b/lib/pkp/locale/ms/manager.po
+@@ -1386,7 +1386,7 @@
+ "mengamankannya semula kemudian."
+ 
+ msgid "manager.plugins.deleteSuccess"
+-msgstr "Plugin \"{$ pluginName}\" berjaya dipadamkan"
++msgstr "Plugin \"{$pluginName}\" berjaya dipadamkan"
+ 
+ msgid "manager.plugins.description"
+ msgstr ""
+--- a/lib/pkp/locale/nb_NO/api.po
++++ b/lib/pkp/locale/nb_NO/api.po
+@@ -25,7 +25,7 @@
+ "eller at API-token ikke lengre er gyldig."
+ 
+ msgid "api.400.tokenCouldNotBeDecoded"
+-msgstr "API token kunne ikke dekodes pga følgende feil: {error}"
++msgstr "API token kunne ikke dekodes pga følgende feil: {$error}"
+ 
+ msgid "api.400.requireEmailSubjectBody"
+ msgstr "Du må oppgi emne og brødtekst for e-posten."
+--- a/lib/pkp/locale/nb_NO/common.po
++++ b/lib/pkp/locale/nb_NO/common.po
+@@ -2060,7 +2060,7 @@
+ msgstr "Dette matcher ikke formatet {$format}."
+ 
+ msgid "validator.different"
+-msgstr "$attribute} og {$other} må være forskellige."
++msgstr "{$attribute} og {$other} må være forskellige."
+ 
+ msgid "validator.digits"
+ msgstr "Dette skal være {$digits} siffer langt."
+--- a/lib/pkp/locale/nb_NO/emails.po
++++ b/lib/pkp/locale/nb_NO/emails.po
+@@ -46,7 +46,7 @@
+ msgstr ""
+ "<p>{$recipientName}:</p>\n"
+ "<p>Takk for at du har fullført vurderingen av manuskriptet "
+-"«{$submissionTitle}» for {$journalName}. Vi setter stor pris på at du bidrar "
++"«{$submissionTitle}» for {$contextName}. Vi setter stor pris på at du bidrar "
+ "til å sikre den faglige kvaliteten på artiklene vi publiserer.</p>\n"
+ "<p>Med vennlig hilsen,</p>\n"
+ "<p>{$signature}</p>"
+@@ -58,7 +58,7 @@
+ msgstr ""
+ "<p>Kjære {$recipientName},</p>\n"
+ "<p>Takk for at du fullførte din vurdering av innsendelsen, {$submissionTitle}"
+-", for {$journalName}. Vi setter stor pris på din tid og ekspertise i å bidra "
++", for {$contextName}. Vi setter stor pris på din tid og ekspertise i å bidra "
+ "til kvaliteten på det arbeidet vi publiserer. Vi har delt dine kommentarer "
+ "med forfatterne, sammen med kommentarene fra våre andre fagfeller og "
+ "redaktørens beslutning.</p>\n"
+@@ -69,17 +69,17 @@
+ "kom til en beslutning. Av og til kan redaktørens beslutning avvike fra "
+ "anbefalingen gitt av en eller flere fagfeller. Vi er takknemlige for våre "
+ "fagfellers ekspertise og forslag.</p>\n"
+-"<p>Det har vært en glede å samarbeide med deg som fagfelle for {$journalName}"
++"<p>Det har vært en glede å samarbeide med deg som fagfelle for {$contextName}"
+ ", og vi håper å få muligheten til å arbeide med deg igjen i fremtiden.</p>\n"
+ "<p>Med vennlig hilsen,</p> \n"
+-"<p>{$journalSignature}</p>"
++"<p>{$contextSignature}</p>"
+ 
+ msgid "emails.decision.notifyOtherAuthors.subject"
+ msgstr "En oppdatering angående din innlevering"
+ 
+ msgid "emails.decision.notifyOtherAuthors.body"
+ msgstr ""
+-"<p>Følgende e-post ble sendt til {$submittingAuthorName} fra {$journalName} "
++"<p>Følgende e-post ble sendt til {$submittingAuthorName} fra {$contextName} "
+ "angående {$submissionTitle}.</p>\n"
+ "<p>Du mottar en kopi fordi du er blitt oppgitt som forfatter av denne "
+ "innleveringen. Instruksjonene i e-posten er tiltenkt korresponderende "
+@@ -95,7 +95,7 @@
+ msgstr ""
+ "<p>{$recipientName}:</p>\n"
+ "<p>Vi har tatt en beslutning angående innleveringen din, «{$submissionTitle}»"
+-", som du sendte inn til {$journalName}. </p>\n"
++", som du sendte inn til {$contextName}. </p>\n"
+ "<p>Vår beslutning er: Sendes til fagfellevurdering</p>\n"
+ "<p>Innleveringens URL: {$submissionUrl}</p>"
+ 
+@@ -119,7 +119,7 @@
+ msgstr ""
+ "<p>{$authors}:</p>\n"
+ "<p>Vi har tatt en beslutning angående innleveringen din, «{$submissionTitle}»"
+-", som du sendte inn til {$journalName}.</p>\n"
++", som du sendte inn til {$contextName}.</p>\n"
+ "<p>Vår beslutning er: Omarbeiding kreves</p>"
+ 
+ msgid "emails.editorDecisionResubmit.subject"
+@@ -132,7 +132,7 @@
+ msgstr ""
+ "<p>{$authors}:</p>\n"
+ "<p>Vi har tatt en beslutning angående innleveringen din «{$submissionTitle}»"
+-", som du sendte inn til {$journalName}.</p>\n"
++", som du sendte inn til {$contextName}.</p>\n"
+ "<p>Vår beslutning er: Lever inn til ny fagfellevurdering</p>"
+ 
+ msgid "emails.editorDecisionDecline.subject"
+@@ -168,7 +168,7 @@
+ msgstr ""
+ "<p>{$recipientName}:\n"
+ "<p>Takk for at du har sagt deg villig til å bidra til arbeidet vårt. "
+-"Innleveringen «{$submissionTitle}»; for {$journalName} er klar for "
++"Innleveringen «{$submissionTitle}»; for {$contextName} er klar for "
+ "redigering. Du finner innleveringen på tidsskriftets nettsted, sammen med "
+ "vår «Instruks for språkvask.</p>\n"
+ "<p>1. Klikk på innleveringens URL under</p>\n"
+@@ -177,7 +177,7 @@
+ "<p>3. Lagre de språkvaskede filene og last dem opp.</p>\n"
+ "<p>4. Informer redaktøren at alle filene har blitt bearbeidet og at "
+ "produksjonen kan starte.</p>\n"
+-"<p>{$journalName} URL: <a href=\"{$submissionUrl}\">{$submissionUrl}</a></p>\n"
++"<p>{$contextName} URL: <a href=\"{$submissionUrl}\">{$submissionUrl}</a></p>\n"
+ "<p>Brukernavn: {$recipientUsername}</p>"
+ 
+ msgid "emails.editorDecisionNewReviewRound.subject"
+@@ -244,7 +244,7 @@
+ "annet tidsskrift.</p><p>Med vennlig hilsen,</p>{$signature}"
+ 
+ msgid "emails.editorialReminder.subject"
+-msgstr "Utestående redaksjonelle oppgaver for {$journalName}"
++msgstr "Utestående redaksjonelle oppgaver for {$contextName}"
+ 
+ msgid "emails.editorialReminder.body"
+ msgstr ""
+--- a/lib/pkp/locale/nb_NO/manager.po
++++ b/lib/pkp/locale/nb_NO/manager.po
+@@ -1150,14 +1150,14 @@
+ msgstr "Velg de brukerne som skal motta din e-postbeskjed."
+ 
+ msgid "manager.setup.notifyUsers.copyDetails"
+-msgstr "Send en kopi av denne e-posten til meg på {email}."
++msgstr "Send en kopi av denne e-posten til meg på {$email}."
+ 
+ msgid "manager.setup.notifyUsers.send"
+ msgstr "Send e-post"
+ 
+ msgid "manager.setup.notifyUsers.confirm"
+ msgstr ""
+-"Du skal til å sende en e-post til {total} brukere. Er du sikker på at du vil "
++"Du skal til å sende en e-post til {$total} brukere. Er du sikker på at du vil "
+ "sende denne e-posten?"
+ 
+ msgid "manager.setup.notifyUsers.sending"
+@@ -3950,6 +3950,7 @@
+ msgid "manager.statistics.counterR5Report.settings.endDate"
+ msgstr "Sluttdato"
+ 
++#, fuzzy
+ msgid "manager.statistics.counterR5Report.settings.date.endDate.description"
+ msgstr ""
+ "Datoen skal være i formatet ÅÅÅÅ-MM-DD eller ÅÅÅÅ-MM. Tidligste mulige dato "
+--- a/lib/pkp/locale/nb_NO/submission.po
++++ b/lib/pkp/locale/nb_NO/submission.po
+@@ -615,7 +615,7 @@
+ 
+ msgid "submission.event.fileRevised"
+ msgstr ""
+-"Den reviderte filen \"{$filename}\" (file ID {$fileId}-{$fileRevision}) ble "
++"Den reviderte filen \"{$filename}\" (file ID {$submissionFileId}) ble "
+ "lastet opp."
+ 
+ msgid "submission.event.general.metadataUpdated"
+@@ -1856,7 +1856,7 @@
+ 
+ msgid "editor.submission.recommend.resubmit.log"
+ msgstr ""
+-"$editorName} anbefalte at det bes om omarbeidelser og at disse "
++"{$editorName} anbefalte at det bes om omarbeidelser og at disse "
+ "omarbeidelsene sendes til vurdering."
+ 
+ msgid "editor.submission.recommend.decline"
+@@ -2056,7 +2056,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Forespørselen om gjennomgang i runde {$round} sendt på nytt til "
+-"{$reviewerName} for bidrag {$submissionid}."
++"{$reviewerName} for bidrag {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/nl/admin.po
++++ b/lib/pkp/locale/nl/admin.po
+@@ -242,7 +242,7 @@
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry"
+ msgstr ""
+-"Ongeldige inlog in regel {$lineNumber} in het logbestand {$file}: {error}"
++"Ongeldige inlog in regel {$lineNumber} in het logbestand {$file}: {$error}"
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry.time"
+ msgstr "De aangegeven tijd is geen geldige datum."
+@@ -752,7 +752,7 @@
+ msgstr "Acties"
+ 
+ msgid "admin.jobs.failedAt"
+-msgstr "Aangemaakt onder $failedAt}"
++msgstr "Aangemaakt onder {$failedAt}"
+ 
+ msgid "admin.jobs.createdAt"
+ msgstr "Aangemaakt onder {$createdAt}"
+--- a/lib/pkp/locale/nl/common.po
++++ b/lib/pkp/locale/nl/common.po
+@@ -2166,19 +2166,19 @@
+ msgstr "Dit veld is verplicht."
+ 
+ msgid "validator.required_if"
+-msgstr "Dit veld is verplicht wanneer {$other} {$values} is."
++msgstr "Dit veld is verplicht wanneer {$other} {$value} is."
+ 
+ msgid "validator.required_unless"
+ msgstr "Dit veld is verplicht tenzij {$other} {$values} is."
+ 
+ msgid "validator.required_with"
+-msgstr "Dit veld is verplicht wanneer {$value} is opgegeven."
++msgstr "Dit veld is verplicht wanneer {$values} is opgegeven."
+ 
+ msgid "validator.required_with_all"
+ msgstr "Dit veld is verplicht wanneer {$values} zijn opgegeven."
+ 
+ msgid "validator.required_without"
+-msgstr "Dit veld is verplicht wanneer {$value} niet is opgegeven."
++msgstr "Dit veld is verplicht wanneer {$values} niet is opgegeven."
+ 
+ msgid "validator.required_without_all"
+ msgstr "Dit veld is verplicht wanneer {$values} niet zijn opgegeven."
+@@ -2331,7 +2331,7 @@
+ 
+ msgid "common.editorialMasthead.peerReviewers.description"
+ msgstr ""
+-"De redactie spreekt haar waardering uit voor de reviewers van {$jaar} die "
++"De redactie spreekt haar waardering uit voor de reviewers van {$year} die "
+ "hieronder worden vermeld."
+ 
+ msgid "navigation.mySubmissions"
+--- a/lib/pkp/locale/nl/invitation.po
++++ b/lib/pkp/locale/nl/invitation.po
+@@ -38,7 +38,7 @@
+ msgstr "Deze uitnodigingswerkzaamheid is niet gelukt"
+ 
+ msgid "invitation.userRoleAssignment.validation.error.addUserRoles.userGroupNotExisting"
+-msgstr "De vereiste gebruikersgroep-ID {$userGroupId bestaat niet"
++msgstr "De vereiste gebruikersgroep-ID {$userGroupId} bestaat niet"
+ 
+ msgid "invitation.api.error.invitationCantBeCanceled"
+ msgstr "Deze uitnodiging kan niet worden geannuleerd"
+--- a/lib/pkp/locale/nl/manager.po
++++ b/lib/pkp/locale/nl/manager.po
+@@ -1123,7 +1123,7 @@
+ "Selecteer de gebruikers die een kennisgeving per e-mail behoren te ontvangen."
+ 
+ msgid "manager.setup.notifyUsers.copyDetails"
+-msgstr "Verstuurt u een kopie van deze e-mail aan mij naar $email}."
++msgstr "Verstuurt u een kopie van deze e-mail aan mij naar {$email}."
+ 
+ msgid "manager.setup.notifyUsers.send"
+ msgstr "Verstuur e-mail"
+@@ -2619,7 +2619,7 @@
+ msgstr "Het volledige aantal downloads gesorteerd op datum"
+ 
+ msgid "stats.countWithYearlyAverage"
+-msgstr "{$aantal} ({$gemiddeld}/jaar)"
++msgstr "{$count} ({$average}/jaar)"
+ 
+ msgid "stats.daily"
+ msgstr "Dagelijks"
+--- a/lib/pkp/locale/nl/reviewer.po
++++ b/lib/pkp/locale/nl/reviewer.po
+@@ -153,7 +153,7 @@
+ msgstr "Deze bestanden zijn aan u verzonden voor review"
+ 
+ msgid "reviewer.submission.reviewRound.comments.prefix"
+-msgstr "Opmerking [$index}: "
++msgstr "Opmerking [{$index}: "
+ 
+ msgid "reviewer.submission.reviewRound.comments"
+ msgstr "Opmerkingen van de Reviewer"
+--- a/lib/pkp/locale/nl/submission.po
++++ b/lib/pkp/locale/nl/submission.po
+@@ -421,7 +421,7 @@
+ msgstr "Biografieën auteurs"
+ 
+ msgid "submission.authorWithAffiliation"
+-msgstr "{$name}, {$affiliation)"
++msgstr "{$name}, {$affiliation}"
+ 
+ msgid "submission.shortAuthor"
+ msgstr "{$author} e.a."
+@@ -2071,11 +2071,11 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Stuur het verzoek tot beoordeling in ronde {$round} opnieuw naar "
+-"{$reviewerName} voor inzending {$submissionid}."
++"{$reviewerName} voor inzending {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+-"Redacteur {$userName} heeft een review bevestigd voor reviewronde {$round} "
++"Redacteur {$editorName} heeft een review bevestigd voor reviewronde {$round} "
+ "voor inzending {$submissionId}."
+ 
+ #, fuzzy
+@@ -3124,7 +3124,7 @@
+ msgid "dashboard.reviewAssignment.statusAccepted.description"
+ msgstr ""
+ "Deze recensent heeft het recensieverzoek aanvaard. Hun recensie wordt "
+-"verwacht binnen <b>{$days) dagen op {$date}.</b>"
++"verwacht binnen <b>{$days} dagen op {$date}.</b>"
+ 
+ msgid "dashboard.reviewAssignment.statusReviewOverdue.title"
+ msgstr "De recensie is overschreden met {$days} dagen"
+--- a/lib/pkp/locale/pl/common.po
++++ b/lib/pkp/locale/pl/common.po
+@@ -1215,7 +1215,7 @@
+ msgstr "Proszę poprawić błąd jeden po drugim."
+ 
+ msgid "form.errorMany"
+-msgstr "Proszę poprawić {count} błędów."
++msgstr "Proszę poprawić {$count} błędów."
+ 
+ msgid "form.errors"
+ msgstr ""
+@@ -2139,10 +2139,10 @@
+ msgstr "Pole wymagane kiedy {$other} ma wartość {$value}."
+ 
+ msgid "validator.required_unless"
+-msgstr "Pole wymagane chyba że {$other} ma wartość {$value}."
++msgstr "Pole wymagane chyba że {$other} ma wartość {$values}."
+ 
+ msgid "validator.required_with"
+-msgstr "Pole wymagane kiedy {$value} jest dana."
++msgstr "Pole wymagane kiedy {$values} jest dana."
+ 
+ msgid "validator.required_with_all"
+ msgstr "Pole wymagane kiedy {$values} są dane."
+--- a/lib/pkp/locale/pl/reviewer.po
++++ b/lib/pkp/locale/pl/reviewer.po
+@@ -148,7 +148,7 @@
+ msgstr "Poprzednie recenzje"
+ 
+ msgid "reviewer.submission.reviewRound.info.modal.title"
+-msgstr "Runda {$runda} Recenzja przesłana przez użytkownika dla"
++msgstr "Runda {$round} Recenzja przesłana przez użytkownika dla"
+ 
+ msgid "reviewer.submission.reviewRound.comments.authorAndEditor"
+ msgstr "Dla redaktorów i autorów"
+--- a/lib/pkp/locale/pl/submission.po
++++ b/lib/pkp/locale/pl/submission.po
+@@ -613,7 +613,7 @@
+ 
+ msgid "submission.event.copyrightAgreed"
+ msgstr ""
+-"Osoba, {$name} ({$username}), zaakceptowała ustalenia prawne dla zgłoszenia."
++"Osoba, {$filename} ({$username}), zaakceptowała ustalenia prawne dla zgłoszenia."
+ 
+ msgid "submission.event.fileRevised"
+ msgstr "Wersja \"{$filename}\" {$submissionFileId}) została przesłana."
+@@ -1900,7 +1900,7 @@
+ 
+ msgid "submission.event.fileDeleted"
+ msgstr ""
+-"Plik \"{$fileName}\" został usunięty ze zgłoszenia {$submissionId} "
++"Plik \"{$filename}\" został usunięty ze zgłoszenia {$submissionId} "
+ "przez {$username}."
+ 
+ msgid "submission.event.revisionUploaded"
+@@ -2020,7 +2020,7 @@
+ msgid "log.review.reviewCleared"
+ msgstr ""
+ "{$round} Runda recenzji w której brał udział {$reviewerName} w zgłoszeniu "
+-"{$submissionid} została ukończona."
++"{$submissionId} została ukończona."
+ 
+ msgid "log.review.reviewUnconsidered"
+ msgstr ""
+@@ -2030,17 +2030,17 @@
+ msgid "log.review.reviewReinstated"
+ msgstr ""
+ "{$round} Runda recenzji w której brał udział {$reviewerName} w zgłoszeniu "
+-"{$submissionid} została ponownie rozpoczęta."
++"{$submissionId} została ponownie rozpoczęta."
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Wyślij powtórnie prośbę o recenzję w rundzie {$round} do {$reviewerName} w "
+-"zgłoszeniu {$submissionid}."
++"zgłoszeniu {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+ "Radaktor {$editorName} potwierdził przyjęcie recenzji dla rundy {$round} w "
+-"zgłoszeniu {$submissionid}."
++"zgłoszeniu {$submissionId}."
+ 
+ #, fuzzy
+ msgid "log.review.reviewReady"
+--- a/lib/pkp/locale/pl/user.po
++++ b/lib/pkp/locale/pl/user.po
+@@ -601,7 +601,7 @@
+ 
+ msgid "orcid.author.accessTokenStored"
+ msgstr ""
+-"Dostęp do rekordu ORCID przyznany z zakresem {$ orcidAccessScope}, ważny do"
++"Dostęp do rekordu ORCID przyznany z zakresem {$orcidAccessScope}, ważny do"
+ 
+ msgid "orcid.author.requestAuthorization"
+ msgstr "Wyślij email z prośbą o autoryzację"
+--- a/lib/pkp/locale/pt/admin.po
++++ b/lib/pkp/locale/pt/admin.po
+@@ -220,7 +220,7 @@
+ 
+ msgid "admin.scheduledTask.usageStatsLoader.processingPathNotEmpty"
+ msgstr ""
+-"O directório {$directório} não está vazio. Isto poderá indicar um processo "
++"O directório {$directory} não está vazio. Isto poderá indicar um processo "
+ "anteriormente falhado, ou um processo em curso em simultâneo. Este ficheiro "
+ "será automaticamente reprocessado."
+ 
+@@ -422,7 +422,7 @@
+ 
+ msgid "admin.fileLoader.wrongBasePathLocation"
+ msgstr ""
+-"O caminho base {$caminho} deve estar dentro do diretório de ficheiros "
++"O caminho base {$path} deve estar dentro do diretório de ficheiros "
+ "públicos."
+ 
+ msgid "admin.fileLoader.pathNotAccessible"
+--- a/lib/pkp/locale/pt/invitation.po
++++ b/lib/pkp/locale/pt/invitation.po
+@@ -331,11 +331,11 @@
+ msgstr "Indique pelo menos um critério de pesquisa."
+ 
+ msgid "invitation.wizard.viewPageTitleDescription"
+-msgstr "Está a consultar os detalhes do utilizador {$nome}"
++msgstr "Está a consultar os detalhes do utilizador {$name}"
+ 
+ msgid "invitation.cancelInvite.message"
+ msgstr ""
+-"Ao cancelar o convite enviado para {$given Name} {$family Name} irá "
++"Ao cancelar o convite enviado para {$givenName} {$familyName} irá "
+ "desativar o link de aceitação enviado por e-mail. Eis os detalhes do convite:"
+ " "
+ 
+--- a/lib/pkp/locale/pt/submission.po
++++ b/lib/pkp/locale/pt/submission.po
+@@ -2050,7 +2050,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Reenvie o pedido de revisão da ronda {$round} para {$reviewerName} para a "
+-"submissão {$submissionid}."
++"submissão {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+@@ -2921,7 +2921,7 @@
+ msgid "dashboard.reviewAssignment.statusAccepted.description"
+ msgstr ""
+ "Este revisor aceitou o pedido de avaliação. A avaliação deverá estar "
+-"concluída no prazo de <b>{$dias} dias, no dia {$date}.</b>"
++"concluída no prazo de <b>{$days} dias, no dia {$date}.</b>"
+ 
+ msgid "dashboard.reviewAssignment.statusReceived.description"
+ msgstr ""
+@@ -3129,7 +3129,7 @@
+ msgid "dashboard.reviewAssignment.statusAwaitingResponse.description"
+ msgstr ""
+ "O pedido de revisão foi partilhado com o revisor. Aguarda resposta em "
+-"<b>{$dias} dias, em {$date}</b>"
++"<b>{$days} dias, em {$date}</b>"
+ 
+ msgid "dashboard.reviewAssignment.statusDeclined.title"
+ msgstr "Pedido de revisão recusado em {$date}"
+@@ -3228,7 +3228,7 @@
+ msgstr "Revisão em curso - pedido aceite"
+ 
+ msgid "dashboard.reviewAssignment.statusReviewOverdue.title"
+-msgstr "Revisão em atraso há {$dias} dias"
++msgstr "Revisão em atraso há {$days} dias"
+ 
+ msgid "dashboard.reviewAssignment.statusReviewOverdue.description"
+ msgstr ""
+--- a/lib/pkp/locale/pt_BR/manager.po
++++ b/lib/pkp/locale/pt_BR/manager.po
+@@ -2712,7 +2712,7 @@
+ msgstr "{$startDate} até {$endDate}"
+ 
+ msgid "stats.downloadReport.allFilters"
+-msgstr "Todos {$filtro}"
++msgstr "Todos {$filter}"
+ 
+ msgid "stats.publications.downloadReport.downloadFiles"
+ msgstr "Baixar Arquivos"
+--- a/lib/pkp/locale/pt_BR/submission.po
++++ b/lib/pkp/locale/pt_BR/submission.po
+@@ -2067,7 +2067,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Reenvie a solicitação de avaliação na rodada {$round} para {$reviewerName} "
+-"para submissão {$submissionid}."
++"para submissão {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/ro/grid.po
++++ b/lib/pkp/locale/ro/grid.po
+@@ -674,7 +674,7 @@
+ 
+ msgid "grid.userGroup.cantRemoveUserGroup"
+ msgstr ""
+-"Nu se poate elimina rolul {$userGroupName}. În prezent, {$utilizatoriCount} "
++"Nu se poate elimina rolul {$userGroupName}. În prezent, {$usersCount} "
+ "utilizatori unt asociați acestuia."
+ 
+ msgid "grid.userGroup.removed"
+--- a/lib/pkp/locale/ro/manager.po
++++ b/lib/pkp/locale/ro/manager.po
+@@ -629,9 +629,9 @@
+ 
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+-"Sigur doriți să îmbinați conturile {$ oldAccountCount} selectate în cont cu "
+-"numele de utilizator „{$ newUsername}”? Conturile selectate {$ "
+-"oldAccountCount} nu vor exista ulterior. Această acțiune nu este reversibilă."
++"Sigur doriți să îmbinați conturile {$oldAccountCount} selectate în cont cu "
++"numele de utilizator „{$newUsername}”? Conturile selectate {$oldAccountCount}"
++" nu vor exista ulterior. Această acțiune nu este reversibilă."
+ 
+ msgid "manager.people.mergeUsers"
+ msgstr "Îmbinare utilizatori"
+@@ -976,7 +976,7 @@
+ 
+ msgid "manager.setup.layout.sidebar.invalidBlock"
+ msgstr ""
+-"Blocul {$nume} nu poate fi găsit. Vă rugăm să vă asigurați că pluginul este "
++"Blocul {$name} nu poate fi găsit. Vă rugăm să vă asigurați că pluginul este "
+ "instalat și activat."
+ 
+ msgid "manager.setup.loggingAndAuditing"
+--- a/lib/pkp/locale/ru/invitation.po
++++ b/lib/pkp/locale/ru/invitation.po
+@@ -314,7 +314,7 @@
+ 
+ msgid "invitation.reviewerAccess.validation.error.reviewAssignmentId.notExisting"
+ msgstr ""
+-"Идентификатор {reviewAssignmentId} не соответствует действительному "
++"Идентификатор {$reviewAssignmentId} не соответствует действительному "
+ "назначению на рецензирование"
+ 
+ msgid "invitation.userRoleAssignment.userGroup.startDate.mustBeAfterToday"
+--- a/lib/pkp/locale/ru/submission.po
++++ b/lib/pkp/locale/ru/submission.po
+@@ -2069,7 +2069,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Повторно отправлен запрос на рецензию в раунде {$round} на имя рецензента "
+-"{$reviewerName} для материала {$submissionid}."
++"{$reviewerName} для материала {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/sl/admin.po
++++ b/lib/pkp/locale/sl/admin.po
+@@ -439,7 +439,7 @@
+ 
+ msgid "admin.error.gzDecompressFile.gzread"
+ msgstr ""
+-"Datoteke ni bilo mogoče dekompresirati. Izvorne gz-datoteke {$filePath} ni "
++"Datoteke ni bilo mogoče dekompresirati. Izvorne gz-datoteke {$file} ni "
+ "bilo mogoče odpreti z gzread."
+ 
+ msgid "admin.error.gzDecompressFile.fwrite"
+--- a/lib/pkp/locale/sl/common.po
++++ b/lib/pkp/locale/sl/common.po
+@@ -2143,7 +2143,7 @@
+ msgstr "To polje je obvezno, če ima {$other} vrednost {$value}."
+ 
+ msgid "validator.required_unless"
+-msgstr "To polje je obvezno, razen če ima {$other} eno od vrednosti {$value}."
++msgstr "To polje je obvezno, razen če ima {$other} eno od vrednosti {$values}."
+ 
+ msgid "validator.required_with"
+ msgstr "To polje je obvezno kadar je določeno {$values}."
+@@ -2257,7 +2257,7 @@
+ msgstr "Recenzije v preteklih letih"
+ 
+ msgid "common.editorialMasthead.peerReviewers.description"
+-msgstr "Uredništvo se zahvaljuje spodaj navedenim recenzentom za {$leto}."
++msgstr "Uredništvo se zahvaljuje spodaj navedenim recenzentom za {$year}."
+ 
+ msgid "common.editorialHistory"
+ msgstr "Zgodovina uredništva"
+--- a/lib/pkp/locale/sl/submission.po
++++ b/lib/pkp/locale/sl/submission.po
+@@ -2025,7 +2025,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Recenzentu {$reviewerName} ponovno pošjli prošnjo za opravljanje recenzije v "
+-"recenzijskem krogu {$round} za prispevek {$submissionid}."
++"recenzijskem krogu {$round} za prispevek {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/sr_Cyrl/manager.po
++++ b/lib/pkp/locale/sr_Cyrl/manager.po
+@@ -623,6 +623,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Споји корисника"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Да ли сте сигурни да желите да спојите налог корисника \"{$oldUsername}\" са "
+--- a/lib/pkp/locale/sr_Cyrl/submission.po
++++ b/lib/pkp/locale/sr_Cyrl/submission.po
+@@ -590,7 +590,7 @@
+ 
+ #, fuzzy
+ msgid "submission.event.fileRevised"
+-msgstr "Ревизија \"{$filename}\" (file ID {$fileId}-{$revision}) је достављена."
++msgstr "Ревизија \"{$filename}\" (file ID {$submissionFileId}) је достављена."
+ 
+ msgid "submission.event.general.metadataUpdated"
+ msgstr "Метаподаци предаје су ажурирани"
+--- a/lib/pkp/locale/sr_Latn/common.po
++++ b/lib/pkp/locale/sr_Latn/common.po
+@@ -2200,7 +2200,7 @@
+ msgstr "Ovo nije važeća vremenska zona."
+ 
+ msgid "validator.unique"
+-msgstr "$attribute} je već zauzet."
++msgstr "{$attribute} je već zauzet."
+ 
+ msgid "validator.url"
+ msgstr "Ovo nije validan URL."
+--- a/lib/pkp/locale/sr_Latn/manager.po
++++ b/lib/pkp/locale/sr_Latn/manager.po
+@@ -664,6 +664,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Spoji korisnika"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Da li ste sigurni da želite da spojite nalog korisnika \"{$oldUsername}\" sa "
+@@ -3826,12 +3827,12 @@
+ 
+ msgid "plugins.importexport.user.error.invalidRoleDate"
+ msgstr ""
+-"Uloga „{userGroup}” korisnika „{username}” nije uvezena jer „{$date}” nije "
++"Uloga „{$userGroup}” korisnika „{$username}” nije uvezena jer „{$date}” nije "
+ "važeći datum."
+ 
+ msgid "plugins.importexport.user.error.roleOverlap"
+ msgstr ""
+-"Uloga „{userGroup}” korisnika „{username}” nije uvezena jer korisnik već ima "
++"Uloga „{$userGroup}” korisnika „{$username}” nije uvezena jer korisnik već ima "
+ "ovu ulogu u periodu koji se preklapa."
+ 
+ msgid "manager.setup.enableEnrollmentMasthead.enable"
+@@ -3842,7 +3843,7 @@
+ 
+ msgid "plugins.importexport.user.error.invalidRolePeriod"
+ msgstr ""
+-"Uloga „{userGroup}” korisnika „{username}” nije uvezena jer njen datum "
++"Uloga „{$userGroup}” korisnika „{$username}” nije uvezena jer njen datum "
+ "početka nije pre datuma završetka."
+ 
+ msgid "manager.setup.enableEnrollmentMasthead"
+--- a/lib/pkp/locale/sr_Latn/submission.po
++++ b/lib/pkp/locale/sr_Latn/submission.po
+@@ -410,13 +410,13 @@
+ msgstr "Biografije autora"
+ 
+ msgid "submission.authorWithAffiliation"
+-msgstr "{$ime} {$affilijacija}"
++msgstr "{$name} {$affiliation}"
+ 
+ msgid "submission.shortAuthor"
+ msgstr "{$author} i drugi."
+ 
+ msgid "submission.representationOfTitle"
+-msgstr "{$predstavništvo} {$naslova}"
++msgstr "{$representation} {$title}"
+ 
+ msgid "submission.mySubmissions"
+ msgstr "Moje autorstvo"
+--- a/lib/pkp/locale/sv/common.po
++++ b/lib/pkp/locale/sv/common.po
+@@ -1116,7 +1116,7 @@
+ msgstr "Från"
+ 
+ msgid "email.invalid"
+-msgstr "E-postadressen {$Email} är ogiltig."
++msgstr "E-postadressen {$email} är ogiltig."
+ 
+ msgid "email.multipart"
+ msgstr "Det här är ett multi-part-meddelande i MIME-format."
+--- a/lib/pkp/locale/sv/emails.po
++++ b/lib/pkp/locale/sv/emails.po
+@@ -208,7 +208,7 @@
+ msgstr ""
+ "<p>Hej {$recipientName},</p><p>Ett nytt bidrag är nu klart för "
+ "språkgranskning:</p><p><a href=\"{$submissionUrl}\">{$submissionId} — \""
+-"{$submissionTitle>\"</a><br />{$contextName}</p><p>Följ dessa steg för att "
++"{$submissionTitle}>\"</a><br />{$contextName}</p><p>Följ dessa steg för att "
+ "slutföra uppgiften:</p><ol><li>Klicka på bidragets URL nedan.</li><li>Öppna "
+ "de filer som finns tillgängliga under Utkastfiler och redigera dem. Använd "
+ "Manusredigeringsdiskussioner om du behöver kontakta redaktör(er) eller "
+--- a/lib/pkp/locale/sv/manager.po
++++ b/lib/pkp/locale/sv/manager.po
+@@ -649,6 +649,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "Slå ihop användare"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "Är du säker på att du vill slå ihop kontot för \"{$oldUsername}\" med kontot "
+--- a/lib/pkp/locale/sv/submission.po
++++ b/lib/pkp/locale/sv/submission.po
+@@ -582,7 +582,7 @@
+ "{$userGroupName}."
+ 
+ msgid "submission.event.participantRemoved"
+-msgstr "\"{$name}\" ({$username}) togs bort som {$userGroupName}."
++msgstr "\"{$userFullName}\" ({$username}) togs bort som {$userGroupName}."
+ 
+ msgid "submission.event.backToEventLog"
+ msgstr "Tillbaka till Händelselogg"
+--- a/lib/pkp/locale/th/submission.po
++++ b/lib/pkp/locale/th/submission.po
+@@ -108,11 +108,11 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "ได้ส่งคำขอให้ทบทวนใหม่ในรอบที่ {$round} ถึง {$reviewerName} สำหรับการส่"
+-"งบทความหมายเลข {$submissionid}."
++"งบทความหมายเลข {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+-"บรรณาธิการ {$userName} ได้ยืนยันการทบทวนสำหรับรอบที่ {$round} ของการส่"
++"บรรณาธิการ {$editorName} ได้ยืนยันการทบทวนสำหรับรอบที่ {$round} ของการส่"
+ "งบทความหมายเลข {$submissionId}."
+ 
+ #, fuzzy
+--- a/lib/pkp/locale/tr/admin.po
++++ b/lib/pkp/locale/tr/admin.po
+@@ -235,7 +235,7 @@
+ 
+ msgid "admin.job.processLogFile.wrongLoglineFormat"
+ msgstr ""
+-"{$file} günlük dosyasındaki {$line Number} satırı yanlış formatta ve bu "
++"{$file} günlük dosyasındaki {$lineNumber} satırı yanlış formatta ve bu "
+ "atlanacak."
+ 
+ msgid "admin.job.processLogFile.invalidLogEntry"
+--- a/lib/pkp/locale/tr/api.po
++++ b/lib/pkp/locale/tr/api.po
+@@ -138,7 +138,7 @@
+ msgstr "Bir veya daha fazla dosya yüklenemedi."
+ 
+ msgid "api.files.400.fileSize"
+-msgstr "{$MaxSize} boyutundan daha büyük dosyalar yüklenemez."
++msgstr "{$maxSize} boyutundan daha büyük dosyalar yüklenemez."
+ 
+ msgid "api.files.400.config"
+ msgstr ""
+@@ -177,7 +177,7 @@
+ msgid "api.publicFiles.413.noDirSpace"
+ msgstr ""
+ "Kullanıcı dizininde yeterli alan yok. Yüklediğiniz dosya {$fileUploadSize}kb "
+-"ancak {$ dirSizeLeft}kb boş alana sahipsiniz."
++"ancak {$dirSizeLeft}kb boş alana sahipsiniz."
+ 
+ msgid "api.publicFiles.500.badFilesDir"
+ msgstr ""
+--- a/lib/pkp/locale/tr/common.po
++++ b/lib/pkp/locale/tr/common.po
+@@ -2223,7 +2223,7 @@
+ msgstr "XML Düğümü içe aktarılamadı"
+ 
+ msgid "plugins.importexport.common.error.unknownCommand"
+-msgstr "Bilinmeyen komut {$komut}"
++msgstr "Bilinmeyen komut {$command}"
+ 
+ msgid "common.withForwardSlash"
+ msgstr "{$item}/{$afterSlash}"
+@@ -2324,7 +2324,7 @@
+ 
+ msgid "common.editorialMasthead.peerReviewers.description"
+ msgstr ""
+-"Editörler, aşağıdaki listelenen hakemlere {$yıl} yılında yaptıkları "
++"Editörler, aşağıdaki listelenen hakemlere {$year} yılında yaptıkları "
+ "hakemlikler için teşekkürlerini sunar."
+ 
+ msgid "common.showingXofX"
+--- a/lib/pkp/locale/tr/emails.po
++++ b/lib/pkp/locale/tr/emails.po
+@@ -695,6 +695,7 @@
+ "tarihinden itibaren</p> <p>{$sectionEndingDate}</p> "
+ "<p>{$sectionMastheadAppear}</p> </div></div>"
+ 
++#, fuzzy
+ msgid "emails.userRoleAssignmentInvitationNotify.userGroupSectionWillNotAppear"
+ msgstr "{$dateEnd} tarihinde sona eriyor."
+ 
+--- a/lib/pkp/locale/tr/submission.po
++++ b/lib/pkp/locale/tr/submission.po
+@@ -2011,7 +2011,7 @@
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"{$submissionid} numaralı aday makale için {$reviewerName} isimli hakeme "
++"{$submissionId} numaralı aday makale için {$reviewerName} isimli hakeme "
+ "{$round}. turda yeniden değerlendirme talebi gönderin."
+ 
+ msgid "log.review.reviewConfirmed"
+--- a/lib/pkp/locale/uk/submission.po
++++ b/lib/pkp/locale/uk/submission.po
+@@ -2058,7 +2058,7 @@
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+ "Повторно надіслати запит на розгляд у раунді {$round} до {$reviewerName} для "
+-"подання {$submissionid}."
++"подання {$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+ msgstr ""
+--- a/lib/pkp/locale/vi/submission.po
++++ b/lib/pkp/locale/vi/submission.po
+@@ -410,13 +410,13 @@
+ msgstr "Tiểu sử tác giả"
+ 
+ msgid "submission.authorWithAffiliation"
+-msgstr "{affiliation}"
++msgstr "{$affiliation}"
+ 
+ msgid "submission.shortAuthor"
+ msgstr "{$author} và cộng sự."
+ 
+ msgid "submission.representationOfTitle"
+-msgstr "{title}"
++msgstr "{$title}"
+ 
+ msgid "submission.mySubmissions"
+ msgstr "Đã viết bởi tôi"
+@@ -574,10 +574,10 @@
+ 
+ msgid "submission.event.participantAdded"
+ msgstr ""
+-"{username}) đã được chỉ định cho bài nộp này với vai trò {$userGroupName}."
++"{$username}) đã được chỉ định cho bài nộp này với vai trò {$userGroupName}."
+ 
+ msgid "submission.event.participantRemoved"
+-msgstr "\"{username}) đã bị xóa khỏi vai trò {$userGroupName}."
++msgstr "\"{$username}) đã bị xóa khỏi vai trò {$userGroupName}."
+ 
+ msgid "submission.event.backToEventLog"
+ msgstr "Quay lại Nhật ký Sự kiện"
+@@ -592,16 +592,16 @@
+ msgstr "Xóa mục nhật ký"
+ 
+ msgid "submission.event.decisionReviewerEmailSent"
+-msgstr "Một email về quyết định đã được gửi đến {subject}."
++msgstr "Một email về quyết định đã được gửi đến {$subject}."
+ 
+ msgid "submission.event.submissionSubmitted"
+ msgstr "Hoàn thành nộp bài ban đầu."
+ 
+ msgid "submission.event.copyrightAgreed"
+-msgstr "{username}) đã đồng ý với các điều khoản bản quyền cho bài nộp."
++msgstr "{$username}) đã đồng ý với các điều khoản bản quyền cho bài nộp."
+ 
+ msgid "submission.event.fileRevised"
+-msgstr "Bản sửa đổi \"{submissionFileId}."
++msgstr "Bản sửa đổi \"{$submissionFileId}."
+ 
+ msgid "submission.event.general.metadataUpdated"
+ msgstr "Metadata bài nộp đã cập nhật"
+@@ -649,7 +649,7 @@
+ msgstr "Tệp sửa đổi của người đánh giá đã cập nhật"
+ 
+ msgid "submission.event.reviewer.reviewerReminded"
+-msgstr "{recipientName} về chỉ định đánh giá của họ"
++msgstr "{$recipientName} về chỉ định đánh giá của họ"
+ 
+ msgid "submission.event.reviewer.reviewerRemindedAuto"
+ msgstr ""
+@@ -728,13 +728,13 @@
+ msgstr "Đã bắt đầu"
+ 
+ msgid "submission.updatedOn"
+-msgstr "{dateUpdated}"
++msgstr "{$dateUpdated}"
+ 
+ msgid "submission.versions"
+ msgstr "Phiên bản"
+ 
+ msgid "submission.versionIdentity"
+-msgstr "{version})"
++msgstr "{$version})"
+ 
+ msgid "submission.outdatedVersion"
+ msgstr ""
+@@ -1242,7 +1242,7 @@
+ msgid "submission.upload.possibleRevisionDescription"
+ msgstr ""
+ "Tên của tệp đã tải lên giống với tên của tệp đã tải lên trước đó, \""
+-"{revisedFileName}\" không? Nếu vậy, chọn tệp bên dưới. Nếu không, chọn \"Đây "
++"{$revisedFileName}\" không? Nếu vậy, chọn tệp bên dưới. Nếu không, chọn \"Đây "
+ "không phải là bản sửa đổi của tệp hiện có\" trước khi tiếp tục."
+ 
+ msgid "submission.upload.selectMandatoryFileToRevise"
+@@ -1338,7 +1338,7 @@
+ msgstr "Tất cả các đề xuất đã có và cần có quyết định."
+ 
+ msgid "editor.submission.status.inactiveDaysInStage"
+-msgstr "Không hoạt động hơn {stage}."
++msgstr "Không hoạt động hơn {$stage}."
+ 
+ msgid "editor.submission.status.waitingInitialReview"
+ msgstr "Bài nộp mới đang chờ gửi đi đánh giá hoặc bị từ chối."
+@@ -1872,37 +1872,37 @@
+ msgstr "Đã xảy ra lỗi khi cố gắng chỉ định người kiểm tra. Vui lòng thử lại."
+ 
+ msgid "submission.event.fileEdited"
+-msgstr "Metadata cho tệp {username}."
++msgstr "Metadata cho tệp {$username}."
+ 
+ msgid "submission.event.fileUploaded"
+-msgstr "Một tệp {submissionId} bởi {$username}."
++msgstr "Một tệp {$submissionId} bởi {$username}."
+ 
+ msgid "submission.event.fileDeleted"
+-msgstr "Một tệp {submissionId} bởi {$username}."
++msgstr "Một tệp {$submissionId} bởi {$username}."
+ 
+ msgid "submission.event.revisionUploaded"
+-msgstr "Một bản sửa đổi tệp {submissionId} bởi {$username}."
++msgstr "Một bản sửa đổi tệp {$submissionId} bởi {$username}."
+ 
+ msgid "submission.event.revisionDeleted"
+-msgstr "Một bản sửa đổi tệp {submissionId} bởi {$username}."
++msgstr "Một bản sửa đổi tệp {$submissionId} bởi {$username}."
+ 
+ msgid "submission.event.lastRevisionDeleted"
+-msgstr "Tệp {username}."
++msgstr "Tệp {$username}."
+ 
+ msgid "submission.event.fileAuditorAdded"
+-msgstr "{username} đã được thêm làm người kiểm tra cho tệp \"{$filename}.\""
++msgstr "{$username} đã được thêm làm người kiểm tra cho tệp \"{$filename}.\""
+ 
+ msgid "submission.event.fileAuditorCleared"
+-msgstr "{username} đã bị xóa làm người kiểm tra cho tệp \"{$filename}.\""
++msgstr "{$username} đã bị xóa làm người kiểm tra cho tệp \"{$filename}.\""
+ 
+ msgid "submission.event.fileAuditUploaded"
+-msgstr "{username} đã hoàn thành việc kiểm tra và tải lên \"{$filename}.\""
++msgstr "{$username} đã hoàn thành việc kiểm tra và tải lên \"{$filename}.\""
+ 
+ msgid "submission.event.signoffSignoff"
+-msgstr "{username} đã ký xác nhận cho việc ký xác nhận cho \"{$filename}.\""
++msgstr "{$username} đã ký xác nhận cho việc ký xác nhận cho \"{$filename}.\""
+ 
+ msgid "submission.event.proofsApproved"
+-msgstr "{username} đã phê duyệt bản in thử cho \"{$publicationFormatName}.\""
++msgstr "{$username} đã phê duyệt bản in thử cho \"{$publicationFormatName}.\""
+ 
+ msgid "submission.overview"
+ msgstr "Tổng quan bài nộp"
+@@ -1979,31 +1979,31 @@
+ msgstr "Tải lên tệp đã sửa đổi"
+ 
+ msgid "log.review.reviewerAssigned"
+-msgstr "{submissionId} cho vòng đánh giá {$round}."
++msgstr "{$submissionId} cho vòng đánh giá {$round}."
+ 
+ msgid "log.review.reviewCleared"
+ msgstr ""
+-"Việc đánh giá vòng {reviewerName} cho bài nộp {$submissionId} đã bị hủy."
++"Việc đánh giá vòng {$reviewerName} cho bài nộp {$submissionId} đã bị hủy."
+ 
+ msgid "log.review.reviewUnconsidered"
+-msgstr "{round} cho bài nộp {$submissionId} là không được xem xét."
++msgstr "{$round} cho bài nộp {$submissionId} là không được xem xét."
+ 
+ msgid "log.review.reviewReinstated"
+ msgstr ""
+-"Việc đánh giá vòng {reviewerName} cho bài nộp {$submissionId} đã được bắt "
++"Việc đánh giá vòng {$reviewerName} cho bài nộp {$submissionId} đã được bắt "
+ "đầu lại."
+ 
+ msgid "log.review.reviewerResendRequest"
+ msgstr ""
+-"Đã gửi lại yêu cầu đánh giá ở vòng {reviewerName} cho bài nộp "
+-"{$submissionid}."
++"Đã gửi lại yêu cầu đánh giá ở vòng {$reviewerName} cho bài nộp "
++"{$submissionId}."
+ 
+ msgid "log.review.reviewConfirmed"
+-msgstr "Biên tập viên {round} cho bài nộp {$submissionId}."
++msgstr "Biên tập viên {$round} cho bài nộp {$submissionId}."
+ 
+ #, fuzzy
+ msgid "log.review.reviewReady"
+-msgstr "{round} cho bài nộp {$submissionId}."
++msgstr "{$round} cho bài nộp {$submissionId}."
+ 
+ msgid "submission.review.status.awaitingResponse"
+ msgstr "Đang chờ phản hồi từ người đánh giá."
+@@ -2109,7 +2109,7 @@
+ msgstr "Năm bản quyền"
+ 
+ msgid "submission.copyrightStatement"
+-msgstr "Bản quyền (c) {copyrightHolder}"
++msgstr "Bản quyền (c) {$copyrightHolder}"
+ 
+ msgid "submission.licenseURLValid"
+ msgstr "Vui lòng cung cấp URL từ xa hợp lệ (bao gồm http://)."
+@@ -2286,7 +2286,7 @@
+ msgstr "{$creatorName} bắt đầu một thảo luận: {$noteTitle}: {$noteContents}"
+ 
+ msgid "submission.query.activity.contents"
+-msgstr "Có hoạt động mới trong cuộc thảo luận có tiêu đề \"{submissionTitle}\"."
++msgstr "Có hoạt động mới trong cuộc thảo luận có tiêu đề \"{$submissionTitle}\"."
+ 
+ msgid "submission.query.new.contents"
+ msgstr ""
+@@ -2541,10 +2541,10 @@
+ msgstr "Bạn có chắc chắn muốn tạo phiên bản mới không?"
+ 
+ msgid "publication.abstract.wordCountLong"
+-msgstr "Tóm tắt quá dài. Nó nên có {count} từ."
++msgstr "Tóm tắt quá dài. Nó nên có {$count} từ."
+ 
+ msgid "publication.wordCount"
+-msgstr "Số từ: {limit}"
++msgstr "Số từ: {$limit}"
+ 
+ msgid "doi.incorrectStaleStatus"
+ msgstr ""
+@@ -3170,7 +3170,7 @@
+ msgstr "Đã bị từ chối trong giai đoạn {$stageName}."
+ 
+ msgid "dashboard.reviewAssignment.statusReceived.withoutRecommendation.description"
+-msgstr "Phản biện đã được hoàn thành vào {$ date}"
++msgstr "Phản biện đã được hoàn thành vào {$date}"
+ 
+ msgid "reviewer.competingInterests"
+ msgstr "Xung đột lợi ích"
+--- a/lib/pkp/locale/zh_Hans/common.po
++++ b/lib/pkp/locale/zh_Hans/common.po
+@@ -999,7 +999,7 @@
+ msgstr "从XML里载入语言环境列表 \"{$localeList}\""
+ 
+ msgid "debug.notes.localeLoad"
+-msgstr "从XML里载入语言环境列表 \"{$localeList}\""
++msgstr "从XML里载入语言环境列表 \"{$localeFile}\""
+ 
+ msgid "debug.notes.missingLocaleKey"
+ msgstr "缺少语言环境键值 \"{$key}\"."
+@@ -2042,7 +2042,7 @@
+ msgstr "必须使用语言环境代码指定语言。 例如：en_US，fr_CA，sr_RS@cyrillic。"
+ 
+ msgid "validator.max.numeric"
+-msgstr "此项不得大于{$ max}。"
++msgstr "此项不得大于{$max}。"
+ 
+ msgid "validator.max.file"
+ msgstr "此项不得超过 {$max} 千字节。"
+@@ -2090,7 +2090,7 @@
+ msgstr "当 {$other} 为 {$value} 时，此字段是必填项。"
+ 
+ msgid "validator.required_unless"
+-msgstr "除非 {$others} 位于 {$values} 中，否则此字段是必填项。"
++msgstr "除非 {$other} 位于 {$values} 中，否则此字段是必填项。"
+ 
+ msgid "validator.required_with"
+ msgstr "如果存在 {$values}，则此字段为必填项。"
+--- a/lib/pkp/locale/zh_Hans/editor.po
++++ b/lib/pkp/locale/zh_Hans/editor.po
+@@ -163,7 +163,7 @@
+ msgstr "发送电子邮件通知给作者：{$authorName}"
+ 
+ msgid "editor.submissionReview.sendEmail.editors"
+-msgstr "发送电子邮件通知给编辑：{$authorName}"
++msgstr "发送电子邮件通知给编辑：{$editorNames}"
+ 
+ msgid "editor.submissionReview.skipEmail"
+ msgstr "不发送电子邮件通知"
+--- a/lib/pkp/locale/zh_Hans/manager.po
++++ b/lib/pkp/locale/zh_Hans/manager.po
+@@ -607,6 +607,7 @@
+ msgid "manager.people.mergeUser"
+ msgstr "合并用户"
+ 
++#, fuzzy
+ msgid "manager.people.mergeUsers.confirm"
+ msgstr ""
+ "您确认合并帐户名为 \"{$oldUsername}\" 到帐户名为 \"{$newUsername}\"? 帐户名"
+--- a/locale/bg/default.po
++++ b/locale/bg/default.po
+@@ -42,7 +42,7 @@
+ msgstr ""
+ "Интересувате ли се от изпращане на метериал към този сървър? Препоръчваме ви "
+ "да прегледате страницата <a href=\"{$indexUrl}/{$contextPath}/about\""
+-">Информация</a> за правилата, както и <a href=\"{$indexUrl}/{$ contextPath}/"
++">Информация</a> за правилата, както и <a href=\"{$indexUrl}/{$contextPath}/"
+ "about/submissions#authorGuidelines\">Указания за автор</a>. Авторите трябва "
+ "да <a href=\"{$indexUrl}/{$contextPath}/user/register\">се регистрират</a> "
+ "преди да изпратят или, ако вече са регистрирани, могат просто да <a href=\""
+--- a/locale/cs/locale.po
++++ b/locale/cs/locale.po
+@@ -436,7 +436,7 @@
+ 
+ msgid "about.aboutOPSServer"
+ msgstr ""
+-"Tento server používá Open Preprint Systems {$ojsVersion}, což je open source "
++"Tento server používá Open Preprint Systems {$opsVersion}, což je open source "
+ "preprintový server pro správu a publikování preprintů vyvinutý, podporovaný "
+ "a volně šířený v rámci projektu Public Knowledge Project pod GNU General "
+ "Public licencí. Navštivte webové stránky <a href=\"https://pkp.sfu.ca/\""
+@@ -468,7 +468,7 @@
+ 
+ msgid "about.aboutOPSSite"
+ msgstr ""
+-"Tento web používá Open Preprint Systems {$ojsVersion}, což je open source "
++"Tento web používá Open Preprint Systems {$opsVersion}, což je open source "
+ "preprintový server pro správu a publikování preprintů vyvinutý, podporovaný "
+ "a volně šířený v rámci projektu Public Knowledge Project pod GNU General "
+ "Public licencí. Navštivte webové stránky <a href=\"https://pkp.sfu.ca/\""
+--- a/locale/de/locale.po
++++ b/locale/de/locale.po
+@@ -89,7 +89,7 @@
+ msgstr "Versionen: {$numberOfVersions}"
+ 
+ msgid "submission.dates"
+-msgstr "Eingereicht {$eingereicht} - Veröffentlicht {$veröffentlicht}"
++msgstr "Eingereicht {$submitted} - Veröffentlicht {$published}"
+ 
+ msgid "publication.galley.downloads"
+ msgstr "Downloads: {$downloads}"
+--- a/locale/de/submission.po
++++ b/locale/de/submission.po
+@@ -73,7 +73,7 @@
+ msgstr "Der Abschnitt für diese Version konnte nicht gefunden werden."
+ 
+ msgid "publication.inactiveSection"
+-msgstr "{$abschnitt} (inaktiv)"
++msgstr "{$section} (inaktiv)"
+ 
+ msgid "preprint.entry"
+ msgstr "Preprint-Eintrag"
+--- a/locale/es/default.po
++++ b/locale/es/default.po
+@@ -51,8 +51,8 @@
+ "políticas, así como la <a href=\"{$indexUrl}/{$contextPath}/about/"
+ "submissions#authorGuidelines\">Directrices del autor</a>. Los autores deben "
+ "<a href=\"{$indexUrl}/{$contextPath}/user/register\"> registrarse</a> antes "
+-"de enviar o, si ya está registrado, pueden simplemente <a href=\"{$ "
+-"indexUrl}/index/log in\">iniciar sesión </a> y comenzar el proceso."
++"de enviar o, si ya está registrado, pueden simplemente <a href=\"{$indexUrl}"
++"/index/log in\">iniciar sesión </a> y comenzar el proceso."
+ 
+ #, fuzzy
+ msgid "default.contextSettings.forLibrarians"
+--- a/locale/pt_BR/emails.po
++++ b/locale/pt_BR/emails.po
+@@ -169,7 +169,7 @@
+ "{$editorialContactSignature}"
+ 
+ msgid "emails.statisticsReportNotification.subject"
+-msgstr "Atividade do servidor de pré-impressão para {$mês}, {$ano}"
++msgstr "Atividade do servidor de pré-impressão para {$month}, {$year}"
+ 
+ msgid "emails.statisticsReportNotification.body"
+ msgstr ""
+@@ -267,4 +267,4 @@
+ "<p>Se você tiver alguma dúvida, entre em contato comigo em seu <a href=\""
+ "{$authorSubmissionUrl}\">painel de submissão</a>.</p>\n"
+ "<p>Atenciosamente,</p>\n"
+-"<p>{$assinatura}</p>\n"
++"<p>{$signature}</p>\n"
+--- a/plugins/generic/tinymce/locale/id/locale.po
++++ b/plugins/generic/tinymce/locale/id/locale.po
+@@ -35,10 +35,10 @@
+ msgstr "Plugin TinyMCE"
+ 
+ msgid "plugins.generic.tinymce.variables.supportContactPhone"
+-msgstr "Nomor Narahubung Pendukung (\"{$value\"})"
++msgstr "Nomor Narahubung Pendukung (\"{$value}\")"
+ 
+ msgid "plugins.generic.tinymce.variables.supportContactEmail"
+-msgstr "Surel Narahubung Pendukung (\"{$value\"})"
++msgstr "Surel Narahubung Pendukung (\"{$value}\")"
+ 
+ msgid "plugins.generic.tinymce.variables.supportContactName"
+ msgstr "Nama Narahubung Pendukung (\"{$value}\")"
+--- a/plugins/generic/tinymce/locale/ms/locale.po
++++ b/plugins/generic/tinymce/locale/ms/locale.po
+@@ -16,7 +16,7 @@
+ msgstr "Sokongan Telefon Hubungan (\"{$value}\")"
+ 
+ msgid "plugins.generic.tinymce.variables.supportContactEmail"
+-msgstr "E-mel Kenalan Sokongan (\"{$ value}\")"
++msgstr "E-mel Kenalan Sokongan (\"{$value}\")"
+ 
+ msgid "plugins.generic.tinymce.variables.supportContactName"
+ msgstr "Nama Kenalan Sokongan (\"{$value}\")"
+--- a/plugins/importexport/native/locale/fr/locale.po
++++ b/plugins/importexport/native/locale/fr/locale.po
+@@ -73,4 +73,4 @@
+ "\tissue_id [issueId] section_abbrev [abbrev]\n"
+ 
+ msgid "plugins.importexport.native.error.unknownUser"
+-msgstr "L'utilisatrice ou utilisateur spécifié, « {$userName] », n'existe pas."
++msgstr "L'utilisatrice ou utilisateur spécifié, « {$userName}] », n'existe pas."
+--- /dev/null
++++ b/lib/pkp/classes/migration/upgrade/v3_5_0/I00000_RepairEmailPlaceholders.php
+@@ -0,0 +1,110 @@
++<?php
++
++/**
++ * @file classes/migration/upgrade/v3_5_0/I00000_RepairEmailPlaceholders.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class I00000_RepairEmailPlaceholders
++ *
++ * @brief Correct the email template variables that a translation renamed or mistyped.
++ *
++ * The default email templates are stored when a language is installed, so a corrected locale file does
++ * not reach a site that already has the language.
++ */
++
++namespace PKP\migration\upgrade\v3_5_0;
++
++use Illuminate\Database\Query\Builder;
++use Illuminate\Support\Facades\DB;
++use PKP\migration\Migration;
++
++class I00000_RepairEmailPlaceholders extends Migration
++{
++    /**
++     * The corrections, each [email key, locale, wrong text, right text]
++     *
++     * @return string[][]
++     */
++    protected function getCorrections(): array
++    {
++        return [
++            ['COPYEDIT_REQUEST', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['COPYEDIT_REQUEST', 'sv', '{$submissionTitle', '{$submissionTitle}'],
++            ['EDITORIAL_REMINDER', 'fr_CA', '{$journalName}', '{$contextName}'],
++            ['EDITORIAL_REMINDER', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['EDITOR_DECISION_NOTIFY_OTHER_AUTHORS', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['EDITOR_DECISION_NOTIFY_REVIEWERS', 'lt', '{$parašas}', '{$signature}'],
++            ['EDITOR_DECISION_NOTIFY_REVIEWERS', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['EDITOR_DECISION_NOTIFY_REVIEWERS', 'nb_NO', '{$journalSignature}', '{$contextSignature}'],
++            ['EDITOR_DECISION_RESUBMIT', 'kk', '{$authorName}', '{$recipientName}'],
++            ['EDITOR_DECISION_RESUBMIT', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['EDITOR_DECISION_REVISIONS', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['EDITOR_DECISION_SEND_TO_EXTERNAL', 'bg', '{ $подпис', '{$signature}'],
++            ['EDITOR_DECISION_SEND_TO_EXTERNAL', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['EDITOR_RECOMMENDATION', 'kk', '{$submitTitle}', '{$submissionTitle}'],
++            ['EDITOR_RECOMMENDATION', 'ms', '{$editor}', '{$recipientName}'],
++            ['ORCID_COLLECT_AUTHOR_ID', 'el', '{$editorialContactSignature}', '{$contextSignature}'],
++            ['ORCID_COLLECT_AUTHOR_ID', 'hy', '{$authorName}', '{$recipientName}'],
++            ['ORCID_COLLECT_AUTHOR_ID', 'mk', '{$textName}', '{$contextName}'],
++            ['REVIEW_ACK', 'nb_NO', '{$journalName}', '{$contextName}'],
++            ['SUBMISSION_ACK_NOT_USER', 'he', '{$sumbissionTitle}', '{$submissionTitle}'],
++            ['SUBMISSION_ACK_NOT_USER', 'ja', '{$submissionTitle', '{$submissionTitle}'],
++        ];
++    }
++
++    public function up(): void
++    {
++        foreach ($this->getCorrections() as [$emailKey, $locale, $wrong, $right]) {
++            foreach (['subject', 'body'] as $field) {
++                DB::table('email_templates_default_data')
++                    ->where('email_key', $emailKey)
++                    ->where('locale', $locale)
++                    ->get()
++                    ->each(function (object $row) use ($emailKey, $locale, $field, $wrong, $right): void {
++                        $text = (string) $row->{$field};
++                        if (($corrected = $this->correct($text, $wrong, $right)) !== $text) {
++                            DB::table('email_templates_default_data')
++                                ->where('email_key', $emailKey)
++                                ->where('locale', $locale)
++                                ->update([$field => $corrected]);
++                        }
++                    });
++
++                DB::table('email_templates_settings')
++                    ->whereIn('email_id', fn (Builder $query) => $query
++                        ->select('email_id')
++                        ->from('email_templates')
++                        ->where('email_key', $emailKey)
++                        ->orWhere('alternate_to', $emailKey))
++                    ->where('setting_name', $field)
++                    ->where('locale', $locale)
++                    ->get()
++                    ->each(function (object $row) use ($wrong, $right): void {
++                        $text = (string) $row->setting_value;
++                        if (($corrected = $this->correct($text, $wrong, $right)) !== $text) {
++                            DB::table('email_templates_settings')
++                                ->where('email_template_setting_id', $row->email_template_setting_id)
++                                ->update(['setting_value' => $corrected]);
++                        }
++                    });
++            }
++        }
++    }
++
++    /**
++     * Replace the wrong text. One without its closing bracket is not matched where the bracket follows.
++     */
++    protected function correct(string $text, string $wrong, string $right): string
++    {
++        $end = str_ends_with($wrong, '}') ? '' : '(?![\p{L}\p{N}_}])';
++        return preg_replace_callback('/' . preg_quote($wrong, '/') . $end . '/u', fn () => $right, $text) ?? $text;
++    }
++
++    public function down(): void
++    {
++        // The wrong texts are not put back
++    }
++}
+--- /dev/null
++++ b/classes/migration/upgrade/v3_5_0/I00000_RepairEmailPlaceholders.php
+@@ -0,0 +1,28 @@
++<?php
++
++/**
++ * @file classes/migration/upgrade/v3_5_0/I00000_RepairEmailPlaceholders.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class I00000_RepairEmailPlaceholders
++ *
++ * @brief Correct the email template variables that a translation renamed or mistyped.
++ */
++
++namespace APP\migration\upgrade\v3_5_0;
++
++class I00000_RepairEmailPlaceholders extends \PKP\migration\upgrade\v3_5_0\I00000_RepairEmailPlaceholders
++{
++    protected function getCorrections(): array
++    {
++        return [
++            ...parent::getCorrections(),
++            ['EDITOR_DECISION_REVERT_INITIAL_DECLINE', 'pt_BR', '{$assinatura}', '{$signature}'],
++            ['STATISTICS_REPORT_NOTIFICATION', 'pt_BR', '{$ano}', '{$year}'],
++            ['STATISTICS_REPORT_NOTIFICATION', 'pt_BR', '{$mês}', '{$month}'],
++        ];
++    }
++}
+--- /dev/null
++++ b/lib/pkp/tests/classes/i18n/LocalePlaceholdersTest.php
+@@ -0,0 +1,185 @@
++<?php
++
++/**
++ * @file tests/classes/i18n/LocalePlaceholdersTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class LocalePlaceholdersTest
++ *
++ * @ingroup tests_classes_i18n
++ *
++ * @brief Compare the placeholders of every translation, such as {$name}, with those of the English text.
++ *
++ * LocaleBundle replaces only the exact text {$name}, so a renamed or mistyped placeholder is shown to the
++ * reader and its value is lost. A translation marked fuzzy is left to its translator and is not checked.
++ */
++
++namespace PKP\tests\classes\i18n;
++
++use APP\facades\Repo;
++use DirectoryIterator;
++use PHPUnit\Framework\Attributes\CoversNothing;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PKP\core\Core;
++use PKP\db\XMLDAO;
++use PKP\editorialTask\TemplateVariables; // main only
++use PKP\i18n\translation\LocaleFile;
++use PKP\tests\PKPTestCase;
++
++#[CoversNothing]
++class LocalePlaceholdersTest extends PKPTestCase
++{
++    protected const SOURCE_LOCALE = 'en';
++
++    /** Variables an email is given although its mailable does not describe them */
++    protected const UNDESCRIBED_VARIABLES = [
++        'EDITOR_RECOMMENDATION' => ['editors'], // RecommendationNotifyEditors::recipients(), pkp/pkp-lib#9111
++        'REVIEW_REQUEST' => ['messageToReviewer'], // ReviewerForm::getMailable()
++    ];
++
++    /** @var array<string, array<string, string[]>> The placeholders of the English texts, by locale directory and key */
++    protected static array $source = [];
++
++    /** @var ?array<string, string[]> The variables each email or task template text can use, by locale key */
++    protected static ?array $emailVariables = null;
++
++    public static function localeProvider(): array
++    {
++        $locales = [];
++        foreach (static::getLocaleDirectories() as $directory) {
++            foreach (new DirectoryIterator($directory) as $item) {
++                if ($item->isDir() && !$item->isDot() && $item->getFilename() !== static::SOURCE_LOCALE) {
++                    $locales[$item->getFilename()] = [$item->getFilename()];
++                }
++            }
++        }
++        ksort($locales);
++        return $locales;
++    }
++
++    #[DataProvider('localeProvider')]
++    public function testPlaceholdersAreThoseOfTheEnglishText(string $locale)
++    {
++        $faults = [];
++        foreach (static::getLocaleDirectories() as $directory) {
++            $source = static::$source[$directory] ??= static::getSourcePlaceholders($directory);
++            $isCore = !str_contains($directory, '/plugins/');
++            foreach (glob("{$directory}/{$locale}/*.po") as $file) {
++                foreach (LocaleFile::loadTranslations($file) as $translation) {
++                    $key = $translation->getOriginal();
++                    if (!isset($source[$key]) || $translation->isDisabled() || $translation->getFlags()->has('fuzzy')) {
++                        continue;
++                    }
++                    $text = implode("\n", [(string) $translation->getTranslation(), ...$translation->getPluralTranslations()]);
++                    if (trim($text) !== '' && ($fault = static::findFault($key, $text, $source[$key], $isCore))) {
++                        $faults[] = str_replace(Core::getBaseDir() . '/', '', $file) . " {$key}: {$fault}";
++                    }
++                }
++            }
++        }
++        self::assertSame([], $faults);
++    }
++
++    /**
++     * Describe what is wrong with the placeholders of a translation, or null
++     *
++     * @param string[] $source The placeholders of the English text
++     * @param bool $isCore Whether the text is the application's or lib/pkp's, not a plugin's
++     */
++    protected static function findFault(string $key, string $text, array $source, bool $isCore): ?string
++    {
++        $placeholders = static::getPlaceholders($text);
++
++        $rest = preg_replace('/\{\$\w+\}/u', '', $text);
++        $names = implode('|', array_map(fn (string $name) => preg_quote($name, '/'), $source));
++        if (preg_match('/\{\s*\$[^}<]{0,40}\}?|\$[A-Za-z]+\}' . ($names ? "|\\{\\s*(?:{$names})\\s*\\\$?\\}" : '') . '/u', $rest, $matches)) {
++            return "malformed {$matches[0]}";
++        }
++
++        $emailVariables = static::getEmailVariables();
++        if (preg_match('/^emails\..+\.(subject|body)$/', $key) && $isCore && !isset($emailVariables[$key])) {
++            return null; // the text of an email or a task template this application does not have
++        }
++
++        $missing = array_diff($source, $placeholders);
++        $unknown = array_diff($placeholders, $source, $emailVariables[$key] ?? []);
++        return $missing && $unknown
++            ? 'has {$' . implode('}, {$', $unknown) . '}, the English text has {$' . implode('}, {$', $missing) . '}'
++            : null;
++    }
++
++    /**
++     * @return string[]
++     */
++    protected static function getPlaceholders(string $text): array
++    {
++        preg_match_all('/\{\$(\w+)\}/u', $text, $matches);
++        return array_values(array_unique($matches[1]));
++    }
++
++    /**
++     * @return array<string, string[]>
++     */
++    protected static function getSourcePlaceholders(string $directory): array
++    {
++        $source = [];
++        foreach (glob($directory . '/' . static::SOURCE_LOCALE . '/*.po') as $file) {
++            foreach (LocaleFile::loadTranslations($file) as $translation) {
++                $text = implode("\n", [(string) $translation->getTranslation(), ...$translation->getPluralTranslations()]);
++                $source[$translation->getOriginal()] = static::getPlaceholders($text);
++            }
++        }
++        return $source;
++    }
++
++    /**
++     * @return array<string, string[]>
++     */
++    protected static function getEmailVariables(): array
++    {
++        if (static::$emailVariables !== null) {
++            return static::$emailVariables;
++        }
++
++        $variables = static::UNDESCRIBED_VARIABLES;
++        foreach (Repo::mailable()->map() as $mailable) {
++            $templateKey = $mailable::getEmailTemplateKey();
++            $variables[$templateKey] = [...($variables[$templateKey] ?? []), ...array_keys($mailable::getDataDescriptions())];
++        }
++
++        static::$emailVariables = [];
++        $data = (new XMLDAO())->parseStruct(Repo::emailTemplate()->dao->getMainEmailTemplatesFilename(), ['email']);
++        foreach ($data['email'] as ['attributes' => $email]) {
++            foreach (['subject', 'body'] as $field) {
++                static::$emailVariables[$email[$field]] = $variables[$email['alternateTo'] ?? $email['key']] ?? $variables[$email['key']] ?? [];
++            }
++        }
++
++        // main only: from here
++        $data = (new XMLDAO())->parseStruct(Core::getBaseDir() . '/registry/taskTemplates.xml', ['template']);
++        foreach ($data['template'] as ['attributes' => $template]) {
++            static::$emailVariables[$template['description']] = [
++                ...(static::$emailVariables[$template['description']] ?? []),
++                ...array_keys(TemplateVariables::getDataDescriptions()),
++            ];
++        }
++
++        // main only: to here
++        return static::$emailVariables;
++    }
++
++    /**
++     * @return string[]
++     */
++    protected static function getLocaleDirectories(): array
++    {
++        $base = Core::getBaseDir();
++        return array_merge(...array_map(
++            fn (string $pattern) => glob("{$base}/{$pattern}", GLOB_ONLYDIR) ?: [],
++            ['lib/pkp/locale', 'locale', 'lib/pkp/plugins/*/*/locale', 'plugins/*/*/locale']
++        ));
++    }
++}
+--- a/dbscripts/xml/upgrade.xml
++++ b/dbscripts/xml/upgrade.xml
+@@ -174,6 +174,7 @@
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I12792_FixInvitationEmailButtons"/>
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I12513_MissingSiteLocaleUserNames"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13128_FixEmailUrlLinks"/>
++		<migration class="APP\migration\upgrade\v3_5_0\I00000_RepairEmailPlaceholders"/>
+         <migration class="PKP\migration\upgrade\v3_5_0\I13283_RestoreDegradedOrcidFunctionality"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13562_RepairWeblateUILocales"/>
+ 		<migration class="PKP\migration\upgrade\v3_4_0\I11758_RedispatchRegionCodesFixingJobs"/>
+@@ -223,6 +224,7 @@
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I13059_EventLogImpersonation" />
+ 		<migration class="PKP\migration\upgrade\v3_6_0\InstallEmailTemplates"/>
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I13117_AddReviewAssignmentLastModifiedBy"/>
++		<migration class="APP\migration\upgrade\v3_5_0\I00000_RepairEmailPlaceholders"/><!-- Before the emails become task templates -->
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I12593_EmailToTaskTemplates"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13128_FixEmailUrlLinks"/><!-- Already executed with 3.5.0-6 but idempotent -->
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I12347_FixRevisionUploadLogData" />

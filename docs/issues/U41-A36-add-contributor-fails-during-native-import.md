@@ -176,7 +176,10 @@ Reach, on every journal of the install while an import runs:
   wizard sends the same request: in the code.
 - "Begin Submission" (`PKPSubmissionController::add()`, which adds the
   submitter as a contributor): on screen, the same 500 after 50 seconds
-  on MySQL and MariaDB.
+  on MySQL and MariaDB. When the start form offers "Submit As" (the
+  submitter holds two roles that may submit), the save waits earlier, on
+  the second cause below, and never reaches the contributor (on screen,
+  OJS on MariaDB, 2026-12-22).
 - "Edit", when it gives a new CRediT role to the last contributor stored
   before the import: on screen, the same 500, and the change is not saved.
 - Every other save of a contributor runs both methods through
@@ -195,8 +198,9 @@ Reach, on every journal of the install while an import runs:
 ## Proposed fix
 
 This cures "Add Contributor" and the CRediT "Edit". "Begin Submission"
-gets one step further and then still fails, when its title is saved. Its
-second cause is another `DELETE` that may match no row, the second of the
+gets one step further and then still fails, when its title is saved; with
+"Submit As" on the form it fails as before, when the chosen role is
+saved. Its second cause is another `DELETE` that may match no row, the second of the
 three in `EntityUpdate::updateSettings()` (lib/pkp
 `classes/core/traits/EntityUpdate.php`, lines 141 to 144), which removes
 the settings an object no longer has. That one is to be reported on its

@@ -1,7 +1,7 @@
 // U57 claim check, chunk I1222 (incidentals row 2026-12-22): a translated text that renames or breaks the
 // "{$name}" it carries. What a reader, an author, an editor and an email's recipient see, English beside it.
 // docs/specs/U57-languages-and-locales.md A18 (Montenegrin "{$stavka}") and Rule 21a; the list of every such
-// text is placeholders.js in this folder (no browser):  node …/I1222/placeholders.js [stable-3_5_0]
+// text is checks/issues/translated-texts-print-placeholder-codes/list.js [main|stable-3_5_0] (no browser).
 //
 // PHASES (comma separated; default "seed,walk"):
 //   install  ONCE before the runs: `admin` installs the app's LANGS below in one "Install Locale" Save

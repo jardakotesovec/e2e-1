@@ -1008,6 +1008,10 @@ Left out of the scenarios above, by reason:
     `docs/issues/U57-A1-site-language-change-unticks-submission-languages.md`): a language the site does not enable, ticked under "Submissions" and made the "Default", keeping both ticks and its place on "Make a Submission" after the Site Administrator installs another language [report 2026-10-01]
   - the guard for A8 (issue report
     `docs/issues/U57-A8-french-default-texts-stored-as-codes.md`): a press and a server created with French under "UI", and French "Reload defaults", leaving no "##" code on the French "Submissions", "Privacy Statement" and "Editorial Masthead" pages {OMP OPS} [report 2026-10-01]
+  - the guard for A18 (Rule 21c; issue report
+    `docs/issues/U57-A18-translated-texts-print-placeholder-codes.md`): the
+    notice of a refused save on Settings › Journal, Press or Server ›
+    "Contact", read in French (Canada), giving the number of errors [report 2026-12-22]
   - the guard for A19 (Rule 18; issue report
     `docs/issues/U57-A19-remembered-language-logs-error-every-request.md`): "français"
     chosen on a journal in two languages, then a journal in English alone
@@ -1109,7 +1113,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A8](#a8) | A press's or preprint server's French (Canada) guidelines, checklist, privacy statement, role and component names show internal text codes | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A14](#a14) | Norwegian (Bokmål) vanishes from a site after an update: its pages are "Not Found", its submissions cannot be finished or edited | 🐞 | high · crash: server | issues (claude), 2026-12-22 — re-verified |
 | [A16](#a16) | Two saves at once on a journal's "Languages" tab: one change is silently undone | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
-| [A18](#a18) | In some fifty languages, texts and emails show a code such as "{$jaar}" or "{$ count}" where a date, a name or a number belongs | 🐞 | user-visible | — |
+| [A18](#a18) | In over fifty languages, texts and emails show a code such as "{$jaar}" where a date, name or number belongs | 🐞 | medium | issues (claude), 2026-12-22 — re-verified |
 | [A19](#a19) | A one-language journal logs an error for every request of a visitor who chose another language elsewhere | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
 | [A2](#a2) | "Reload defaults" is offered to the Site Administrator alone | ❓ | minor | — |
 | [A10](#a10) | With German the site's primary, the site's home once named a press in French | ❓ | minor | — |
@@ -1369,45 +1373,31 @@ save putting back the "Metadata" ticks it read before the
 Basis: probe, 2026-11-27. <sup>[f-a17](#fn-a17)</sup>
 
 <a id="a18"></a>
-**A18 — In some fifty languages, texts and emails show a code such as "{$jaar}" or "{$ count}" where a date, a name or a number belongs** · 🐞 · user-visible.
-Many of the application's texts hold a place for a value, such as
-"{$year}". Where a translator renamed the place, or a space or a missing
-bracket slipped into it, the application no longer recognises it: the
-reader sees the code and the value is lost. The same screens in English
-show the value.
+**A18 — In over fifty languages, texts and emails show a code such as "{$jaar}" where a date, name or number belongs** · 🐞 · medium.
+In 56 languages, some translated texts print a code in braces where the
+English text shows a value. A reviewer invited in Lithuanian gets an
+email with "{$submissionTitle" for the submission's title,
+"{$responseDueDate" for the date to reply by and "{$parašas}" for the
+editor's name. The translator dropped a closing bracket or translated
+the code itself. A preprint server read in German lists every preprint
+as "Eingereicht {$eingereicht} - Veröffentlicht {$veröffentlicht}"
+instead of its two dates.
 
-- **All three apps, French (Canada)**: a settings form refused for two
-  malformed email addresses says "Le formulaire n'a pas été enregistré car
-  {$ count} erreurs ont été rencontrées."
-- **Journal, Dutch**: "Editorial Masthead" thanks "de reviewers van
-  {$jaar}", the year missing. In Lithuanian the submission wizard's line
-  under the title names neither the section nor the language:
-  "Pateikiama {$section skiltyje {$language kalba."
-- **Press, Macedonian**: an Edited Volume's page names its editor
-  "{$имеНаУредник} (ed)", and "Editorial Masthead" shows "{$од} – {$до}"
-  beside each member. In French (Canada) the "Activity Log" names no
-  submission: "… de la soumission {$monographId}."
-- **Preprint server, German**: the home page and the preprint list read
-  "Eingereicht {$eingereicht} - Veröffentlicht {$veröffentlicht}" under
-  every preprint, and the section list on a preprint's "Preprint entry"
-  offers an inactive section as "{$abschnitt} (inaktiv)".
-- **All three apps, Montenegrin**: the site's "Languages" list names each
-  language "{$stavka}/English", "{$stavka}/français *", "Website
-  Languages" the same without the asterisk, and "Install Locale"
-  "{$stavka}/español (es)". "Change Language", the sidebar "Language"
-  block and the language buttons of Settings › Journal name French
-  (Canada) "{$stavka} (Canada)" where French (France) is offered too.
-- **Emails**: a journal's Lithuanian review request shows
-  "{$submissionTitle" for the title and "{$responseDueDate" for the date
-  to answer by, and is signed "{$parašas}". A press's Macedonian "Cancel
-  Reviewer" email names neither the book nor the press
-  ("{$missionTitle}", "{$textName}"), and a preprint server's Portuguese
-  (Brazil) "Revert Decline" email is signed "{$assinatura}". The sender
-  can see the code in the letter before sending it and correct it by
-  hand; nothing warns of it.
+Nothing warns the person who sends such an email. An email can be
+corrected by hand, before it is sent or in its template; a page can only
+be read in another language, where the site offers one.
 
-The same fault, recorded for particular texts: [Journal identity & about pages](U07-journal-identity-and-about-pages.md#a14); [Subscriptions & open access control](U51-subscriptions.md#a31); [Emails management](U56-emails-management.md#omp3).
-Basis: probe, 2026-12-22; the number of languages: code. <sup>[f-a18](#fn-a18)</sup>
+The applications show about 540 texts with the fault, counting each
+language's text once: some 120 are emails and discussion messages, 55
+are on public pages, and the rest are on screens behind the sign-in, in
+the installer or on the command line. French (Canada) and Dutch have 12
+each, French 10 and German 5; Uzbek (Latin), Lithuanian and Vietnamese
+have the most.
+The same fault, recorded for particular texts: [Journal identity & about
+pages](U07-journal-identity-and-about-pages.md#a14); [Subscriptions &
+open access control](U51-subscriptions.md#a31); [Emails
+management](U56-emails-management.md#omp3).
+Basis: issue report walk, 2026-12-22. <sup>[f-a18](#fn-a18)</sup>
 
 <a id="a19"></a>
 **A19 — A one-language journal logs an error for every request of a visitor who chose another language elsewhere** · 🐞 · low.
@@ -1591,7 +1581,8 @@ Issue report: [pkp-e2e#1139](https://github.com/pkp/e2e/issues/1139) ([docs/issu
 **f-a17** — Live-probed 2026-11-27, the combined "Forms" and "Submissions" rounds of note f-a16 (three per run, two runs per app). OJS run 1, round 3: the "Forms" tick's `POST …/manage-language-grid/save-language-setting?rowId=fr_CA&setting=supportedFormLocales&value=1` answered 500, `duplicate key value violates unique constraint "email_templates_default_data_unique"` in the server log (A6's cause: both ticks run `Locale::installLocale()`, note r); its box unticked with no notice. OPS run 1, all three rounds: after a reload the French (Canada) row had "Submissions" ticked and "Metadata" unticked, the database `supportedSubmissionLocales` `["en","fr_CA"]` and `supportedSubmissionMetadataLocales` `["en"]`. Neither showed in the other five runs.
 
 <a id="fn-a18"></a>
-**f-a18** — `LocaleBundle::_format()` replaces only the exact text `{$name}` of each value it is given, so a place written any other way stays as typed. **The list**: `shared/playwright/checks/U57/I1222/placeholders.js` compares, key by key and by name, the places of every translated text with those of the English text (lib/pkp, the three apps, the bundled plugins). Run 2026-12-22 on `main` (OJS `dee1cf2291` with lib/pkp `5e06408cbf`; OMP `23029face` and OPS `17927c3c95` with lib/pkp `9c2fa5dd11`): 1332 texts carry a place the English text lacks, or a malformed one; 458 of them (268 keys, 53 languages, 88 emails) are in use and lose a value: 398 reach a journal, 269 a press, 223 a preprint server. The 458 is a script's estimate, not a reading text by text: "in use" means the key stands in the app's code or its list of email templates, and a name the code near the key does fill is left out. Most on OJS: Uzbek (Latin) 69, Lithuanian 41, Hindi 22; on OMP: Lithuanian 25, Macedonian 22; on OPS: Lithuanian 25; French (Canada) has 8 on OJS, 12 on OMP, 8 on OPS, Dutch 11 on each, German 3, 3 and 5. The count includes 14 Norwegian Bokmål (`nb_NO`) texts, a language "Install Locale" no longer offers (A14). `stable-3_5_0`, read in the files the same day: 1294 and 512 (282 keys, 54 languages, 116 emails). **Live-probed** 2026-12-22 on `main`, two runs per app, each screen read in English beside the translation, the languages installed for the runs and removed after: `form.errors` on Settings › Journal, Press and Server › "Contact" in French (Canada), all three ("… because 2 error(s) were encountered. …" in English); OJS `common.editorialMasthead.peerReviewers.description` in Dutch ("… the reviewers for 2025 listed below."), `submission.wizard.submittingToSectionInLanguage` in Lithuanian ("Submitting to the Articles section in English.") and `emails.reviewRequest.body` in Lithuanian, in the "Add Reviewer" letter and in the email received; OMP `submission.editorName` ("Lee Volume (ed)") and `common.fromUntil` ("2026 –") in Macedonian, `log.review.reviewAccepted` in French (Canada) ("… for submission 3 has been accepted."), `emails.reviewCancel.body` in Macedonian, letter and email; OPS `submission.dates` ("Submitted 2026-12-22 - Posted 2026-12-22") and `publication.inactiveSection` ("Old Notes (Inactive)") in German, `emails.editorDecisionRevertInitialDecline.body` in Portuguese (Brazil), letter (the code in small gray capitals) and email. In the same languages the preprint's own page showed its date and the press's catalog page its names. **Montenegrin**: the languages' names are `common.withForwardSlash` "{$item}/{$afterSlash}" and `common.withParenthesis` "{$item} ({$inParenthesis})" (note a), filled by `LocaleMetadata::getDisplayName()` and `Locale::getFormattedDisplayNames()` with `item`; `lib/pkp/locale/cnr/common.po` translates them "{$stavka}/{$afterSlash}" and "{$stavka} ({$inParenthesis})". lib/pkp's Montenegrin files rename the places of three texts more: `common.categorySeparator` ("{$roditelj} > {$dijete}" for "{$parent} > {$child}"), `user.login.accountDisabledWithReason` ("{$razlog}" for "{$reason}") and `user.logOutAs` ("{$korisničko ime}" for "{$username}"); OJS's rename one in each of two emails, `emails.subscriptionPurchaseInstl.body` and `emails.subscriptionRenewInstl.body` ("{$domena}" for "{$domain}") (files read 2026-12-22, not driven). Live-probed 2026-12-14 on OJS, OMP and OPS `main`, two runs each (OPS four), as `admin`, Montenegrin (`cnr`) installed for the runs and removed after: in Montenegrin the site's list read "{$stavka}/English", "{$stavka}/français *", "{$stavka} (Canada) *" for `fr_CA`, "{$stavka}/o‘zbek (lotin) *", "{$stavka}/العربية *"; a scratch journal's "Website Languages" the same without asterisks; "Install Locale" "{$stavka}/español (es)", "{$stavka} ({$stavka}/México) (es_MX)", "{$stavka} ({$stavka}/Brasil) (pt_BR)"; Settings › Journal's language buttons "French", "{$stavka} (Canada)", "English"; "Change Language" on the journal and on "Site Settings", and the visitor's block, "{$stavka} (Canada)" for `fr_CA` and the other names unchanged. The site's list read the same on 2026-12-22, without French (France) installed. The "Add/Remove Languages" window, which joins its names with a literal "/" rather than this text, read "[ fr_CA ] French (Canada)" in Montenegrin as in English. **Not this fault**: [Submission wizard](U21-submission-wizard.md#a5) A5, [Reviewer assignment & management](U27-reviewer-assignment-and-management.md#a37) A37 and [Submission activity log & notes](U38-submission-activity-log-and-notes.md#omp1) OMP1 print a code in English too. **A fix** has two parts: corrected texts in the translation files (Weblate), and a check that compares each translation's places with the English text's. The default email texts are stored when a language is installed, so a corrected file does not reach a site that already has the language ([Emails management](U56-emails-management.md#omp3), its OMP3).
+**f-a18** — `LocaleBundle::_format()` replaces only the exact text `{$name}` of each value it is given, so a place written any other way stays as typed. **The list**: `shared/playwright/checks/issues/translated-texts-print-placeholder-codes/list.js` compares, key by key and by name, the places of every translated text with those of the English text (lib/pkp, the three apps, the bundled plugins). Run 2026-12-22 on `main` (OJS `dee1cf2291` with lib/pkp `5e06408cbf`; OMP `23029face` and OPS `17927c3c95` with lib/pkp `9c2fa5dd11`): 538 texts in use lose a value (297 keys, 56 languages, 117 emails and discussion messages); an OJS install can show 449 of them, OMP 312, OPS 236. A script's estimate, not a reading text by text: "in use" means the key stands in the app's code, its lists of email templates or `registry/taskTemplates.xml`, and a name the code near the key does fill is left out. Uzbek (Latin), Lithuanian and Vietnamese have the most; French (Canada) has 12, French 10, Dutch 12, German 5. `stable-3_5_0`, read in the files the same day: 567 (304 keys, 56 languages, 120 emails). **Live-probed** 2026-12-22 on `main`, two runs per app, each screen read in English beside the translation, the languages installed for the runs and removed after: `form.errors` on Settings › Journal, Press and Server › "Contact" in French (Canada), all three ("… because 2 error(s) were encountered. …" in English); OJS `common.editorialMasthead.peerReviewers.description` in Dutch ("… the reviewers for 2025 listed below."), `submission.wizard.submittingToSectionInLanguage` in Lithuanian ("Submitting to the Articles section in English.") and `emails.reviewRequest.body` in Lithuanian, in the "Add Reviewer" letter and in the email received; OMP `submission.editorName` ("Lee Volume (ed)") and `common.fromUntil` ("2026 –") in Macedonian, `log.review.reviewAccepted` in French (Canada) ("… for submission 3 has been accepted."), `emails.reviewCancel.body` in Macedonian, letter and email; OPS `submission.dates` ("Submitted 2026-12-22 - Posted 2026-12-22") and `publication.inactiveSection` ("Old Notes (Inactive)") in German, `emails.editorDecisionRevertInitialDecline.body` in Portuguese (Brazil), letter (the code in small gray capitals) and email. In the same languages the preprint's own page showed its date and the press's catalog page its names. **Montenegrin**: the languages' names are `common.withForwardSlash` "{$item}/{$afterSlash}" and `common.withParenthesis` "{$item} ({$inParenthesis})" (note a), filled by `LocaleMetadata::getDisplayName()` and `Locale::getFormattedDisplayNames()` with `item`; `lib/pkp/locale/cnr/common.po` translates them "{$stavka}/{$afterSlash}" and "{$stavka} ({$inParenthesis})". lib/pkp's Montenegrin files rename the places of three texts more: `common.categorySeparator` ("{$roditelj} > {$dijete}" for "{$parent} > {$child}"), `user.login.accountDisabledWithReason` ("{$razlog}" for "{$reason}") and `user.logOutAs` ("{$korisničko ime}" for "{$username}"); OJS's rename one in each of two emails, `emails.subscriptionPurchaseInstl.body` and `emails.subscriptionRenewInstl.body` ("{$domena}" for "{$domain}") (files read 2026-12-22, not driven). Live-probed 2026-12-14 on OJS, OMP and OPS `main`, two runs each (OPS four), as `admin`, Montenegrin (`cnr`) installed for the runs and removed after: in Montenegrin the site's list read "{$stavka}/English", "{$stavka}/français *", "{$stavka} (Canada) *" for `fr_CA`, "{$stavka}/o‘zbek (lotin) *", "{$stavka}/العربية *"; a scratch journal's "Website Languages" the same without asterisks; "Install Locale" "{$stavka}/español (es)", "{$stavka} ({$stavka}/México) (es_MX)", "{$stavka} ({$stavka}/Brasil) (pt_BR)"; Settings › Journal's language buttons "French", "{$stavka} (Canada)", "English"; "Change Language" on the journal and on "Site Settings", and the visitor's block, "{$stavka} (Canada)" for `fr_CA` and the other names unchanged. The site's list read the same on 2026-12-22, without French (France) installed. The "Add/Remove Languages" window, which joins its names with a literal "/" rather than this text, read "[ fr_CA ] French (Canada)" in Montenegrin as in English. **Not this fault**: [Submission wizard](U21-submission-wizard.md#a5) A5, [Reviewer assignment & management](U27-reviewer-assignment-and-management.md#a37) A37 and [Submission activity log & notes](U38-submission-activity-log-and-notes.md#omp1) OMP1 print a code in English too. **A fix** has two parts: corrected texts in the translation files (Weblate), and a check that compares each translation's places with the English text's. The default email texts are stored when a language is installed, so a corrected file does not reach a site that already has the language ([Emails management](U56-emails-management.md#omp3), its OMP3).
+Issue report: [docs/issues/U57-A18-translated-texts-print-placeholder-codes.md](../issues/U57-A18-translated-texts-print-placeholder-codes.md).
 
 <a id="fn-a19"></a>
 **f-a19** — `Locale::getLocale()` passes the session's `currentLocale` to `setLocale()`, which `error_log`s `InvalidArgumentException: Invalid/unsupported locale "<code>", default locale restored` with its trace for an unsupported one and falls back to the primary language; `PKPPageRouter::_setLocale()` returns early on a one-language journal's well-formed address, so the remembered value is never replaced (note m). The first call comes from `DefaultThemePlugin::init()` → `__()` → `Locale::translate()` → `getLocale()` → `setLocale()`. Live-probed 2026-12-21 on OJS (`66a863333d`, lib/pkp `9ad78fb9db`), OMP (`085e01ca7`) and OPS (`58e50592eb`, both lib/pkp `9c2fa5dd11`) `main`, two runs each: one exception per request, in both directions (`fr_CA` remembered on an English-only journal, `en` on a French-only one), signed out and signed in, and kept across signing out and in; a page with its two style sheet requests logged 3, an OAI or sitemap view with its raw read 2, a Dashboard 4–5, Settings › Website 9; every request answered 200 (but the Plugin Gallery's known 500 on Settings › Website). None on a fresh browser, after French and then English on the two-language journal, on a journal offering the remembered language, or after the one-language journal's `/en/about`. Reported upstream as pkp/pkp-lib#13839, "Unsupported session/cookie locale logs an exception on every request in single-language contexts" (open, read on GitHub 2026-12-21). On the test installs each server writes its log to `apps/<app>/playwright/.server-logs/server-<port>.log`; on a production install the line goes to PHP's error log.
