@@ -75,7 +75,13 @@ The queue and the state are the version's progress file,
 `docs/tracking/PROGRESS-<branch>.md`: one row per feature, in build
 order.
 
-1. **Claim.** As step 1; the row is the progress file's.
+1. **Claim.** Pull, set the row of the version's progress file to
+   `in_progress`, commit and push that one line to `main` before any
+   other work. The push is the claim, so it holds between machines. When
+   it is refused, pull again: if another session took the row meanwhile,
+   take the next one. On the VM also run
+   `node bin/slot.js claim U<nn>-<branch>`; the plain `U<nn>` is
+   `main`'s feature and stays free for `main`'s sessions.
 2. **Fleet prep.** As step 2, on the version:
    `PKP_E2E_LINE=<branch> npm run fleet-prep -- --feature U<nn>-<branch>`.
    `U<nn>-<branch>` is the build's token: it fills the `{{feature}}`
@@ -164,19 +170,41 @@ script as evidence, for that feature's own build to drive.
 
 ## Starting a build-out
 
-A request that names a version and a count starts a **build-out
-session**: "start the build-out for 3.5 for 3 specs". The session reads
-`RUNBOOK.md`, this file and the version's progress file, then takes the
-rows from the top: an `in_progress` row first ("Resuming a feature
-mid-flight"), then `pending` ones, until it has built the count. A
-request may name the features instead ("build out 3.5: U40, U41").
+A request that names a version starts a **build-out session**: "start
+the build-out for 3.5". The session builds **one feature**, then
+reports and stops, as a feature session of `main` does. It reads
+`RUNBOOK.md`, this file and the version's progress file, and takes the
+first `pending` row. A request may name the feature instead ("build out
+3.5: U40"). An `in_progress` row belongs to the session that claimed
+it; it is taken over only when the maintainer asks for it ("Resuming a
+feature mid-flight").
 
-Features are built one after another, never two at once. Each is
-committed and pushed on its own before the next starts, so a session
-that ends early (the model discipline's stops, or context running low)
-leaves whole features behind and the row of the unfinished one says the
-last gate reached. The report names each feature built, its counts, and
-how many of the requested count were done.
+**Every feature takes the full loop**, however little it seems to
+differ from `main`: every line of the version's spec is driven on the
+version's install. A copied test that passes shows only what it
+asserts, and the spec says more than the tests do.
+
+A session that has to end early (the model discipline's stops, or
+context running low) pushes what is commit-worthy, and the row's note
+says the last gate reached.
+
+### Several sessions at once
+
+Sessions may build different features at the same time. Each works in
+its own clone with its own slot number (harness.md "Slots"), so
+installs, ports, databases and mail stay apart. What they share is the
+version's folder:
+
+- **The rows the progress file marks "one at a time"** change the
+  screens and page objects most other features use. No second session
+  starts until they are done.
+- **A shared file** (a page object, the test library, the seeding code,
+  the glossary) is changed only as far as the feature needs. A function
+  another feature's tests call keeps working for them.
+- **Before the last CI run, rebase onto `origin/main`**, keeping both
+  sides of a conflict, so the version's whole suite runs with what the
+  other sessions pushed. When a shared file of the folder changed on
+  `main` after that run, rebase and run again before pushing.
 
 ## CI
 

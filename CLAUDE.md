@@ -21,8 +21,8 @@ the clone folders and the `pkp-e2e#N` issue labels use.
 - **Start every feature session with `docs/process/RUNBOOK.md`** (the loop,
   what goes where, model discipline) **and `docs/tracking/PROGRESS.md`**
   (live state and the mode banner). Never re-derive the process from memory.
-- **A build-out session** builds a stable version's features: a request
-  such as "start the build-out for 3.5 for 3 specs". It reads
+- **A build-out session** builds one feature of a stable version: a
+  request such as "start the build-out for 3.5". It reads
   `docs/process/VERSIONS.md` and the version's progress file
   (`docs/tracking/PROGRESS-stable-3_5_0.md`) beside the RUNBOOK, and
   works in the version's folder, `lines/<branch>/`, never in `main`'s
