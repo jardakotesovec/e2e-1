@@ -36,3 +36,8 @@ reads every translated string at a ref, not only a PR's changed ones,
 and lists the links whose address holds a broken placeholder, a name the
 English string lacks, or stray characters. Rounds 1 to 3 had not looked
 there; the result is in the review file.
+
+Round 4, 2026-12-22 (the follow-up PRs): `scan.py <repo dir> <ref> <label>`
+looks at every string for stray backslashes, typographic quotes round an
+attribute and attributes unlike the English ones, which the other scripts
+do not see.
