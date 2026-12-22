@@ -11,10 +11,12 @@
 //   nb               what a fix must leave alone (runs alone): messages under fields the new type still
 //                    requires, a refused address under Email, one field typed into, the requirement on the
 //                    way back to "Person", and a form without conditions (Settings › Journal › "Contact").
+//   edit             the same type change in "Edit" of the submission's own contributor, whose email and country
+//                    are emptied first; then the way round and "Save".
 //   look             the "Add Contributor" form's required fields only (3.5, which has no Contributor Type).
 //
 // Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
-// Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/contributor-type-switch-keeps-required-messages/walk.js [steps|nb]
+// Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/contributor-type-switch-keeps-required-messages/walk.js [steps|nb|edit]
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 in front, the line's feature, PROBE_RUN=r35, mode look.
 // Fix trial:    PROBE_RUN=fix (steps), nb-in / nb-out (nb), with fix.diff applied or not.
 // Facts: .reports/<feature>/<id>/a34-facts-<mode>[-<run>]-<app>.json
@@ -45,10 +47,10 @@ forEachApp(async (app) => {
     const author = (dlg) => dlg.getByRole('checkbox', {name: 'Author', exact: true});
 
     try {
-        // steps 1-3
+        // steps 1-2
         await signIn(page, 'dbarnes');
-        fact('3 Contributors page', await L.openContributors(wf, page, L.SUBMISSION[app.name]));
-        fact('3 list', await L.listRows(wf));
+        fact('2 Contributors page', await L.openContributors(wf, page, L.SUBMISSION[app.name]));
+        fact('2 list', await L.listRows(wf));
 
         if (mode === 'look') {
             const dlg = await L.openAdd(page, wf);
@@ -57,6 +59,32 @@ forEachApp(async (app) => {
             fact('save with nothing typed', await L.save(page, dlg));
             fact('after', await L.readForm(dlg));
             await keep('look');
+            return;
+        }
+
+        if (mode === 'edit') {
+            await wf.dialog().locator('li.listPanel__item').first().getByRole('button', {name: /^Edit/}).click();
+            const dlg = page.getByRole('dialog', {name: 'Edit', exact: true});
+            await dlg.locator('input[name="email"]').waitFor({timeout: L.T});
+            await idle(page);
+            await L.sleep(500);
+            fact('edit opened', await L.readForm(dlg));
+            await field(dlg, 'email').fill('');
+            await field(dlg, 'country').selectOption({index: 0});
+            fact('edit save, both emptied', await L.save(page, dlg));
+            fact('edit Person', await L.readForm(dlg));
+            await L.chooseType(dlg, 'Anonymous');
+            fact('edit Anonymous', await L.readForm(dlg));
+            await keep('edit');
+            const press = await L.save(page, dlg);
+            fact('edit save', press);
+            if (press.disabled) {
+                await L.touchEmail(dlg);
+                await L.touchCountry(dlg);
+                fact('edit both typed or picked and emptied', await L.readForm(dlg));
+                fact('edit save after it', await L.save(page, dlg));
+            }
+            fact('edit list', await L.listRows(wf));
             return;
         }
 
@@ -109,13 +137,13 @@ forEachApp(async (app) => {
             return;
         }
 
-        // Organization: steps 4-8
+        // Organization: steps 3-7
         let dlg = await L.openAdd(page, wf);
         await field(dlg, 'givenName-en').fill(`Delta Research Group ${L.TAG}`);
         await author(dlg).check();
-        fact('5 save', await L.save(page, dlg));
-        fact('5 form', await L.readForm(dlg));
-        await keep('5');
+        fact('4 save', await L.save(page, dlg));
+        fact('4 form', await L.readForm(dlg));
+        await keep('4');
         await L.chooseType(dlg, 'Organization or group');
         await field(dlg, 'organizationName-en').fill(`Delta Research Group ${L.TAG}`);
         await field(dlg, 'country').selectOption({label: 'Canada'});
@@ -123,33 +151,33 @@ forEachApp(async (app) => {
         fact('6 form', await L.readForm(dlg));
         await keep('6');
         let first = await L.save(page, dlg);
-        fact('7 save', first);
+        fact('6 Save pressed as it stands', first);
         if (first.disabled) {
             await L.touchEmail(dlg);
-            fact('8 form, Email typed into and emptied', await L.readForm(dlg));
-            fact('8 save', await L.save(page, dlg));
+            fact('7 form, Email typed into and emptied', await L.readForm(dlg));
+            fact('7 save', await L.save(page, dlg));
         }
-        fact('8 list', await L.listRows(wf));
+        fact('7 list', await L.listRows(wf));
 
-        // Anonymous: steps 9-12
+        // Anonymous: steps 8-10
         await L.sleep(700);
         dlg = await L.openAdd(page, wf);
         await field(dlg, 'givenName-en').fill(`Sam ${L.TAG}`);
         await author(dlg).check();
-        fact('9 save', await L.save(page, dlg));
+        fact('8 save', await L.save(page, dlg));
         await L.chooseType(dlg, 'Anonymous');
-        fact('10 form', await L.readForm(dlg));
-        await keep('10');
+        fact('9 form', await L.readForm(dlg));
+        await keep('9');
         first = await L.save(page, dlg);
-        fact('11 save', first);
+        fact('9 Save pressed as it stands', first);
         if (first.disabled) {
             await L.touchEmail(dlg);
-            fact('12 form, Email done', await L.readForm(dlg));
+            fact('10 form, Email done', await L.readForm(dlg));
             await L.touchCountry(dlg);
-            fact('12 form, Country done', await L.readForm(dlg));
-            fact('12 save', await L.save(page, dlg));
+            fact('10 form, Country done', await L.readForm(dlg));
+            fact('10 save', await L.save(page, dlg));
         }
-        fact('12 list', await L.listRows(wf));
+        fact('10 list', await L.listRows(wf));
 
         // Control: the type chosen before the first save
         await L.sleep(700);

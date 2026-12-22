@@ -13,36 +13,39 @@
 - **Upstream** none found (2026-12-22)
 - **Tracked in** spec U41 [A34](https://github.com/pkp/e2e/blob/main/docs/specs/U41-contributors-and-affiliations.md#a34)
 - **Checked** 2026-12-22, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-6
 
 ## Summary
 
-In "Add Contributor", a "Person" saved with the email and the country
-left empty is refused, with "This field is required." under both. If the
-user then changes the Contributor Type to "Anonymous", which needs
-neither, both messages stay and "Save" stays greyed out. With
-"Organization or group", which needs no email, the message under Email
-stays.
+In "Add Contributor" or a contributor's "Edit", a "Person" saved with
+the email and the country empty is refused, with "This field is
+required." under both. If the user then changes the Contributor Type to
+"Anonymous", which needs neither, both messages stay and "Save" stays
+greyed out. With "Organization or group", which needs a country but no
+email, the message under the email stays.
 
 The form is telling the user to enter an email or a country that it does
-not need. Typing anything into each flagged field and deleting it again
-clears the message, but nothing on the screen says so.
+not need. Filling each flagged field and emptying it again clears the
+message, but nothing on the screen says so.
 
-It happens only when the type is changed after a refused save. Choosing
-the type first avoids it.
+It happens only when the type is changed after a refused save.
 
 ## Impact
 
-- **Lost**: nothing stored. The user loses time, or enters an email or a
+- **Lost**: no saved data. The user loses time, or enters an email or a
   country they did not mean to give.
-- **Who**: editors, managers and authors who add an organization or an
-  anonymous contributor and change the type only after "Save" was
+- **Who**: editors, managers and authors who add or edit an organization
+  or an anonymous contributor and change the type only after "Save" was
   refused. "Person" is preselected, so the type is easy to miss at first.
-- **Way round**: type into each flagged field and empty it again, or
-  close the window and start over with the type chosen first.
+- **Way round**: type a letter in "Email address" and delete it; in
+  "Country", pick any country and then the blank entry at the top of the
+  list. "Save" then works, with both fields empty. Or close the window
+  and start over with the type chosen first.
 
-Low: the refusal is in plain sight, nothing is lost, and the contributor
-can be saved from the same window. It would be medium if the messages
-could be cleared only by entering a real email and country.
+Low: the greyed-out "Save" and the messages are in plain sight, and the
+contributor can be saved from the same window with the fields left empty.
+It would be medium if the messages could be cleared only by saving a real
+email and country.
 
 ## Steps to reproduce
 
@@ -76,10 +79,12 @@ Anonymous:
    "Author" and press "Save". It is refused as in step 4.
 9. Choose "Anonymous", and look at "Email address", "Country" and
    "Save".
+10. Type `x` in "Email address" and delete it. In "Country", pick
+    "Canada" and then the blank entry. Press "Save".
 
 **Expected**: at step 6 "Email address", which has lost its "*", shows no
 message, and "Save" can be pressed. At step 9 the same holds for "Email
-address" and "Country".
+address" and "Country". Steps 7 and 10 then need only "Save".
 
 **Observed**: at step 6 "Email address" has no "*" but still reads "This
 field is required.". The foot of the form reads "Please correct one
@@ -88,9 +93,8 @@ first letter typed, and the organization is saved without an email.
 
 At step 9 neither field has a "*", both still read "This field is
 required.", the foot reads "Please correct 2 errors." and "Save" is
-greyed out. Typing into "Email address" and emptying it, and picking a
-country and then the blank entry, enables "Save", and the contributor is
-saved with neither.
+greyed out. At step 10 each message goes when its field is changed, and
+the contributor is saved with neither an email nor a country.
 
 Control: in a new "Add Contributor", choosing "Anonymous" first, ticking
 "Author" and pressing "Save" saves at once.
@@ -105,8 +109,8 @@ address" has `'isRequired' => $showWhenPerson` and "Country"
 `'isRequired' => $showWhenPersOrg`
 ([lines 111-119](https://github.com/pkp/pkp-lib/blob/5e06408cbfdd1aa10bf20680866114421f521463/classes/components/forms/publication/ContributorForm.php#L111-L119)).
 `requireWhen()` in ui-library's `formHelpers.js` evaluates that
-condition. The "*" follows it at once, and so does `validateRequired()`
-in `Form.vue`, which runs on "Save".
+condition. The "*" is redrawn from it as soon as the type changes, and
+`validateRequired()` in `Form.vue` reads it when "Save" is pressed.
 
 The messages do not follow it. When a field changes, `fieldChanged()`
 calls `removeError()` for that field alone
@@ -129,18 +133,29 @@ A field that the new type hides ("Given Name") does lose its message:
 Reach:
 
 - "Add Contributor" and "Edit" use this form, in the workflow and on the
-  submission wizard's "Contributors" step (the "Edit" window read in the
-  code; the wizard walked on 2026-12-08).
-- No other form in the three apps has a conditional `isRequired` (code).
-  A plugin that adds one to a field that stays visible gets the same
-  fault.
+  submission wizard's "Contributors" step (walked,
+  except "Edit" on the wizard).
+- No other field that stays on screen has a requirement that changes with
+  another field (code). In ui-library's own forms, the due date and the
+  assignee of a task (`useDiscussionManagerForm.js`) and the due date of a
+  task template (`useTaskTemplateManagerForm.js`) are required only while
+  the task box is ticked. They leave the page when it is unticked, so
+  they lose their message.
+- A plugin that adds a condition to a field that stays visible gets the
+  same fault (code).
 
 ## Proposed fix
 
 When a field changes, also drop the errors of the fields whose
 requirement depends on it, if they are now optional and empty. This goes
-in `removeError()` in `Form.vue`, so that both errors go in one update of
-the form
+in `removeError()` in `Form.vue`, which then removes all of them in one
+update.
+
+Calling `removeError()` once per field would not work:
+`this.errors` is a prop that keeps its old value until the next render,
+so each call would put back the errors the earlier ones removed.
+
+This is an extract; the new helper and its import are in the full diff
 ([fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/contributor-type-switch-keeps-required-messages/fix.diff)):
 
 ```diff
@@ -167,18 +182,25 @@ the form
 ```
 
 `isValueMissing()` is the "is it empty?" check that `validateRequired()`
-already does inline, moved to `formHelpers.js` beside `requireWhen()` so
-that both use it. Only an empty field loses its message: an address the
-server refused as malformed keeps its own message, because the server
-would refuse it again.
+does inline today, rewritten shorter with the same answers in
+`formHelpers.js`, so that both use it. Only an empty field loses its
+message: an address the server refused as malformed keeps its own
+message, because the server would refuse it again.
+
+The fix covers a requirement written as an array, as in
+`['contributorType', ['PERSON']]`. It does not cover one that a form's
+own JavaScript computes, as the two task forms above do; those need
+nothing today.
 
 Tried on the three apps on `main`. With the fix, the messages in the
-Steps are gone as soon as the type is chosen, "Save" is enabled, and both contributors
-save at once. What must stay did: "Country" keeps its message for an
-organization, "Contributor Roles" keeps its message for every type, "This
-is not a valid email address." stays under a malformed address, and
-choosing "Person" again still refuses a save without an email and a
-country. Settings › Journal › "Contact" ("Press", "Server"), whose
+Steps are gone as soon as the type is chosen, "Save" is enabled, and
+both contributors save at once.
+
+The messages that are still right remain. "Country" keeps its message
+for an organization, "Contributor Roles" keeps its message for every
+type, and "This is not a valid email address." stays under a malformed
+address. After choosing "Person" again, a save without an email and a
+country is still refused. Settings › Journal › "Contact" ("Press", "Server"), whose
 requirements depend on no other field, behaves the same with and without
 the fix.
 
@@ -194,14 +216,14 @@ the fix.
 
 **What goes with it**:
 
-- Test: an e2e scenario that saves a "Person" without email and country,
-  switches to "Anonymous" and saves. ui-library has no unit test of
-  `Form.vue`.
-- No stored data to repair, and no change to the REST API.
+- Tests: with the fix, a vitest unit test of `isValueMissing()` in
+  ui-library, which has none for `Form.vue`; in `pkp/e2e`, a scenario that
+  saves a "Person" without email and country, switches to "Anonymous" and
+  saves.
 - `ore`: `fix.diff` applies there as written.
 
-Small: one method and one moved check in ui-library's form, plus the
-test.
+Small: two files in ui-library, following a check the form already does,
+with no stored data to repair and no change to the REST API.
 
 ## Evidence
 
@@ -210,14 +232,16 @@ test.
   (helpers in
   [lib.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/contributor-type-switch-keeps-required-messages/lib.js)),
   run on an install freshly loaded with the default dataset:
-  `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/contributor-type-switch-keeps-required-messages/walk.js [steps|nb|look]`.
-  `steps` takes the Steps, then empties both fields after step 9 and
-  saves, then the control. `nb` is the fix trial's neighbour check.
+  `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/contributor-type-switch-keeps-required-messages/walk.js [steps|nb|edit|look]`.
+  `steps` takes the Steps, then the control. `nb` checks the messages that
+  must remain with the fix in. `edit` makes the same type change in "Edit".
   `look` records the "Add Contributor" form's required fields.
 - Walked 2026-12-22 on `main`, OJS, OMP and OPS, on PostgreSQL, with
   pkp/datasets 68c0a808 (2026-12-21): the same result on each. No
-  response of 500 or more and no page script error. The fault is in the
-  browser, so it does not depend on the database.
+  response of 500 or more and no page script error.
+- "Edit" was walked the same day on OMP `main` alone: Arthur Clark's email
+  and country emptied, "Save" refused, "Anonymous" chosen. Both messages
+  stayed and "Save" was greyed out; the way round then saved it.
 - 3.5: `look` on the three apps shows no "Contributor Type"; "Given
   Name", "Email address" and "Country" are always required. The Steps
   cannot be taken there.
@@ -232,8 +256,9 @@ test.
   - `main`: OJS dee1cf2291 (lib/pkp 5e06408cbf, lib/ui-library
     2d8999b932), OMP 23029face0 and OPS 17927c3c95 (lib/pkp 9c2fa5dd11,
     lib/ui-library f8f56a674f). `Form.vue` and `formHelpers.js` are the
-    same in the three. Every `isRequired` in the apps' and pkp-lib's form
-    classes was searched for a condition; only `ContributorForm` has one.
+    same in the three. Every `isRequired` in the PHP of the apps, their
+    plugins and pkp-lib, and in ui-library's JavaScript, was searched for
+    a requirement that changes with another field.
   - `ore`: OJS 0a5beda7d3 (lib/pkp f09af4d2f5, lib/ui-library fb3d9fdf).
     `Form.vue` and `formHelpers.js` are identical to `main`'s and
     `ContributorForm` has the same conditions. `fix.diff` passes
@@ -256,5 +281,5 @@ test.
   optional for organizations; the "*" shown wrongly) and
   `pkp/ui-library#1080` (messages of the affiliations and CRediT roles
   fields) are other faults, both fixed.
-- Not driven: "Edit" with a type change; a plugin's conditional field; a
+- Not driven: "Edit" on OJS and OPS; a plugin's conditional field; a
   screen reader.

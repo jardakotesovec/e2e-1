@@ -1123,6 +1123,9 @@ Left out of the scenarios above, by reason:
   - a contributor whose hand-entered institution is named in a language
     then unticked under "Metadata" saved with nothing changed, the save
     going through ([A28](#a28)): the guard the issue report proposes [report 2026-10-13]
+  - a "Person" refused for an empty email and country, then changed to
+    "Anonymous" and saved with both empty ([A34](#a34)): the guard the
+    issue report proposes [report 2026-12-22]
 - **Nothing new to test**:
   - a fresh hand-entered institution's status on a journal with English
     alone under "Metadata", "All translations available" (Fields
@@ -1273,7 +1276,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A32](#a32) | A program that sends a contributor back as it read it gets a server error on `main`, a refusal in 3.5, and nothing is saved | 🐞 | low · crash: server | issues (claude), 2026-10-21 — re-verified |
 | [A33](#a33) | A program that names a contributor type the install does not have gets a server error, and the contributor's affiliations are deleted | 🐞 | low · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A36](#a36) | On MySQL and MariaDB, "Add Contributor" fails while a long Native XML import runs | 🐞 | medium · crash: server | issues (claude), 2026-12-22 — re-verified |
-| [A34](#a34) | After a refused save, another contributor type keeps "This field is required." under Email and Country, and Save stays disabled until each is typed into | 🐞 | minor | — |
+| [A34](#a34) | Changing Contributor Type after a refused save keeps "This field is required." on optional fields | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
 | [A2](#a2) | Deleting the primary contact silently leaves the publication with none | ❓ | user-visible | — |
 | [A16](#a16) | The auto-created contributor can arrive without a Country — every later edit is then refused until one is supplied | ❓ | user-visible | — |
 | [A4](#a4) | The organization contributor's "ROR ID" box accepts any text without a shape check | ❓ | minor | — |
@@ -1740,23 +1743,21 @@ Version 3.5 has no contributor types (read from the code).
 Basis: probe, 2026-10-29; issue report walk, 2026-10-29. <sup>f-a33</sup>
 
 <a id="a34"></a>
-**A34 — After a refused save, another contributor type keeps "This field is required." under Email and Country, and Save stays disabled** · 🐞 · minor.
-In "Add Contributor" or "Edit", in the workflow and on the wizard's
-Contributors step, a "Person" saved with Email and Country empty is
-refused, with "This field is required." under both. Choosing
-"Anonymous" then keeps that message under Email and Country, and
-choosing "Organization or group" keeps it under Email, though neither
-type marks those fields "* Required" and either saves with them empty.
-The foot keeps counting them ("Please correct 2 errors."), and Save
-stays disabled until each such field is typed into; emptied again, the
-field no longer holds Save back. So a user adding an anonymous
-contributor or an organization without an email is told the email is
-required, and cannot save until they type into it. A field the new
-type hides, Given Name for one, loses its message, and choosing
-"Person" again does not bring it back. Choosing the type before the
-first save avoids all of this.
+**A34 — Changing Contributor Type after a refused save keeps "This field is required." on optional fields** · 🐞 · low.
+In "Add Contributor" or a contributor's "Edit", a "Person" saved with
+the email and the country empty is refused, with "This field is
+required." under both. If the user then changes the Contributor Type to
+"Anonymous", which needs neither, both messages stay and "Save" stays
+greyed out. With "Organization or group", which needs a country but no
+email, the message under the email stays.
+
+The form is telling the user to enter an email or a country that it does
+not need. Filling each flagged field and emptying it again clears the
+message, but nothing on the screen says so.
+
+It happens only when the type is changed after a refused save.
 A field a plugin requires for some contributor types only keeps its message the same way (read from the code).
-Basis: probe, 2026-12-08. <sup>f-a34</sup>
+Since: 2025-11-11 (pkp/ui-library#696, pkp/pkp-lib#11765) · Basis: issue report walk, 2026-12-22. <sup>f-a34</sup>
 
 <a id="a36"></a>
 **A36 — On MySQL and MariaDB, "Add Contributor" fails while a long Native XML import runs** {OJS OMP OPS} · 🐞 · medium · crash: server.
@@ -3691,6 +3692,7 @@ contributor type takes the same `requireWhen()` path (a reading of
 the code: the plugin is on none of the test installs); pkp-lib#13993's example plugin
 (backendUiExample, CRediT roles required for some types), walked at
 that PR's heads on 2026-12-07, kept its error the same way.
+Issue report: [docs/issues/U41-A34-contributor-type-switch-keeps-required-messages.md](../issues/U41-A34-contributor-type-switch-keeps-required-messages.md).
 
 <a id="fn-f-a36"></a>
 **f-a36 — A36 evidence.** Live-probed 2026-12-20 (Rule 4; A36) on the
