@@ -1339,7 +1339,7 @@ Re-walked 2026-11-05 at each line's tip on fresh datasets: `main`
 (OJS `1e12158722`, OMP `828150a8fe`, OPS `0acd73102d`, every
 `lib/pkp` containing `58c2998847`) shows the Expected in all three;
 `stable-3_5_0` (pkp-lib `40990d1523`) still answers 500 in all three.
-Issue report: [pkp-e2e#899](https://github.com/pkp/e2e/issues/899) ([docs/issues/U11-A5-site-highlights-cannot-be-saved.md](../issues/U11-A5-site-highlights-cannot-be-saved.md)).
+Issue report: [pkp-e2e#899](https://github.com/pkp/e2e/issues/899) ([docs/issues/U11-A5-site-highlights-cannot-be-saved.md](../issues/U11-A5-site-highlights-cannot-be-saved.md)). The team's copy is `pkp/pkp-lib#14096` (2026-12-21).
 
 <a id="fn-f-a6"></a>
 **f-a6 — A6 evidence.** The default theme's `js/main.js` initialises

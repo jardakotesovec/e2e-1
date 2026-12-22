@@ -10,7 +10,7 @@
   - 3.4: none (code; the older API has no such middleware)
   - 3.3: none (code; no highlights)
 - **Introduced** `pkp/pkp-lib#10267` for `pkp/pkp-lib#10266` · [6f727bb567](https://github.com/pkp/pkp-lib/commit/6f727bb567c1b68d6efc5748b3ac6264389edce0) · 2024-08-02 · Taslan Graham (taslangraham)
-- **Upstream** pkp/pkp-lib#13521 (for pkp/pkp-lib#13520, the Confirm Access fix) fixes it on `main`, merged 2026-10-20, by its `HasRoles` change (pkp/pkp-lib#13577 ports it to `ore`); nothing yet for 3.5
+- **Upstream** pkp/pkp-lib#14096 (open), the team's copy of this issue (2026-12-21), with the fix for 3.5 in pkp/pkp-lib#14097 (open). pkp/pkp-lib#13521 (for pkp/pkp-lib#13520, the Confirm Access fix) fixes it on `main`, merged 2026-10-20, by its `HasRoles` change (pkp/pkp-lib#13577 ports it to `ore`)
 - **Tracked in** spec U11 [A5](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a5)
 - **Checked** 2026-10-04, each branch's tip; 2026-10-20, `main` with pkp-lib `58c2998847` in `lib/pkp`; 2026-11-05, `main` and `stable-3_5_0` tips (the commits in Evidence)
 - **Model** claude-opus-5-5
@@ -21,9 +21,8 @@
 three apps' `lib/pkp` pointers now carry `pkp/pkp-lib#13521`, and the
 Steps end as Expected in each. `stable-3_5_0` still fails exactly as
 below in all three apps. Its pkp-lib tip has the line the Cause names
-unchanged, and no 3.5 port of the fix exists (the only PRs for
-`pkp/pkp-lib#13520` are #13521 for `main` and #13577 for `ore`). This
-issue stays open for 3.5.
+unchanged, and the 3.5 port of the fix, `pkp/pkp-lib#14097` (opened
+2026-12-21), is not merged yet. This issue stays open for 3.5.
 
 **Update 2026-10-20.** `pkp/pkp-lib#13521`, merged on pkp-lib `main` as
 `58c2998847`, changes the line the Cause names
