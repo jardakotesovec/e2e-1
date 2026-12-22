@@ -1,0 +1,80 @@
+--- a/lib/pkp/api/v1/reviews/resources/ReviewRoundAuthorResponseResource.php
++++ b/lib/pkp/api/v1/reviews/resources/ReviewRoundAuthorResponseResource.php
+@@ -39,7 +39,7 @@
+         $reviewRound = $response->reviewRound;
+         $loggedInUser = Application::get()->getRequest()->getUser();
+         $context = Application::get()->getRequest()->getContext();
+-        $canAccessEditorialData = $loggedInUser && $reviewRound->canUserAccessAuthorResponses($loggedInUser, [Role::ROLE_ID_SUB_EDITOR], $context);
++        $canAccessEditorialData = $loggedInUser && $reviewRound->canUserAccessAuthorResponses($loggedInUser, [Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_ASSISTANT], $context);
+         $isAssignedAuthor = $loggedInUser && $reviewRound->canUserAccessAuthorResponses($loggedInUser, [Role::ROLE_ID_AUTHOR], $context);
+ 
+         return [
+--- a/lib/ui-library/src/managers/ReviewRoundResponseManager/useAuthorResponseForm.js
++++ b/lib/ui-library/src/managers/ReviewRoundResponseManager/useAuthorResponseForm.js
+@@ -60,6 +60,15 @@
+ 
+ 	const isEditor = computed(() => canManageAuthorResponse(submission, stageId));
+ 
++	// Assistants read the status that editors set, and cannot change it
++	const canViewStatus = computed(
++		() =>
++			isEditor.value ||
++			hasCurrentUserAtLeastOneAssignedRoleInStage(submission, stageId, [
++				pkp.const.ROLE_ID_ASSISTANT,
++			]),
++	);
++
+ 	const canUserSubmitForm = computed(() => {
+ 		const hasFormData = hasFormResponseValue.value && hasFormAuthorsValue.value;
+ 
+@@ -112,14 +121,18 @@
+ 			'responseInfo',
+ 			{
+ 				component: AuthorResponseInfo,
+-				componentProps: {authorResponse, inDisplayMode},
++				componentProps: {
++					authorResponse,
++					inDisplayMode,
++					canManage: isEditor.value,
++				},
+ 				groupId: 'responseInfo',
+ 			},
+ 			{override},
+ 		);
+ 	}
+ 
+-	if (reviewRound.authorResponse && isEditor.value) {
++	if (reviewRound.authorResponse && canViewStatus.value) {
+ 		addGroup('responseInfo');
+ 		addInfoComponent(reviewRound.authorResponse);
+ 	}
+@@ -161,7 +174,7 @@
+ 	}
+ 
+ 	function setAuthorResponseValues(authorResponse) {
+-		if (isEditor.value) {
++		if (canViewStatus.value) {
+ 			addInfoComponent(authorResponse, {override: true});
+ 		}
+ 		if (inDisplayMode) {
+--- a/lib/ui-library/src/managers/ReviewRoundResponseManager/AuthorResponseInfo.vue
++++ b/lib/ui-library/src/managers/ReviewRoundResponseManager/AuthorResponseInfo.vue
+@@ -4,7 +4,9 @@
+ 			:group-id="headerId"
+ 			:label="authorResponse.submittedByUser.fullName"
+ 		/>
+-		<p class="text-lg-normal text-secondary">{{ description }}</p>
++		<p v-if="canManage" class="text-lg-normal text-secondary">
++			{{ description }}
++		</p>
+ 		<Notification v-if="latestActivity.date" class="mt-6">
+ 			<div class="flex flex-wrap items-baseline gap-x-1 text-lg-normal">
+ 				<h2 class="text-lg-bold">
+@@ -27,6 +29,7 @@
+ const props = defineProps({
+ 	authorResponse: {type: Object, required: true},
+ 	inDisplayMode: {type: Boolean, default: false},
++	canManage: {type: Boolean, default: false},
+ });
+ 
+ const {formatShortDateTime} = useDate();
