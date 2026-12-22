@@ -1032,6 +1032,10 @@ dispatches on pkp/e2e.
   on that fleet writes to it. A server
   adopted through `reuseExistingServer` (a stray one on a worker port)
   keeps logging wherever it was started.
+  500s whose log line says "the database system is shutting down" or "is
+  starting up" come from the VM restarting PostgreSQL (a package
+  upgrade), not from the app: the run is taken again, and what its
+  cleanup step should have undone is looked at first.
 - **Project chain**: `setup → {shared, <app>} → <app>-serial → <app>-solo`.
   The setup project probes `GET /api/v1/_test/bootstrap`. Warm, it is a no-op
   in under a second. Cold, it installs the schema through

@@ -348,8 +348,8 @@ plan. The rest
 are driven, grouped by feature, by fresh checkers rendered from
 `briefs/claim-check.md` (the rows are the chunk, each named by the
 register IDs and rule numbers it bears on, never spec line numbers,
-which the morning's folds move; one or two checkers
-at a time on the fleets). A row that reproduces goes into its spec
+which the morning's folds move, and `claims.txt` cut afresh from the
+spec first; one or two checkers at a time on the fleets). A row that reproduces goes into its spec
 through a fold agent (`briefs/fold.md`): a register entry, or a
 corrected claim with a dated footnote, the reader on the rewritten
 spans and lint zero, as "Fix stale artifacts as you go" says; when it
