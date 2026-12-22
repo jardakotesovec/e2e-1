@@ -3740,7 +3740,7 @@ OPS on MariaDB and OJS on MySQL 8.0.46 too, with the same result; an
 "Edit" that gives a new CRediT role to the last contributor stored
 before the import fails the same way. 3.5 has no table of contributor
 roles.
-Issue report: [docs/issues/U41-A36-add-contributor-fails-during-native-import.md](../issues/U41-A36-add-contributor-fails-during-native-import.md).
+Issue report: [pkp-e2e#1276](https://github.com/pkp/e2e/issues/1276) ([docs/issues/U41-A36-add-contributor-fails-during-native-import.md](../issues/U41-A36-add-contributor-fails-during-native-import.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1 evidence.** OMP
