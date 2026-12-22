@@ -178,10 +178,10 @@ applied to OJS, OMP and OPS (each with its own rebuilt `js/pkp.min.js`).
   `sec-report` agent and can run now. The PRs drop
   pkp-lib#13933's normalisation before it (the maintainer's ruling), and
   the check reads the port as it is in them.
-- 3.3 (the `modern` theme, the Vue field's prepared-content button, the
-  word counter rewrite).
-- Image upload itself, right to
-  left, WebKit, and the apps' Cypress suites on the port.
+- Image upload itself, right to left and WebKit. (3.3 is ported:
+  `shared/playwright/checks/sync/tinymce8-real/port-3_3/PORT-NOTES.md`. The
+  apps' Cypress suites run on the pull requests' CI, 3.4's green on
+  2026-12-21.)
 
 ## Reproducing
 

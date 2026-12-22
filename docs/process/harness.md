@@ -363,6 +363,10 @@ sandbox's (slot 0: 23000, the probe server 23050).
   `/tmp/.X11-unix` for Xvfb (`systemd-tmpfiles --create` makes it).
   The branches pin Cypress 5.6 (3.3), 12 (3.4), 15 (3.5) and 15 (`main`);
   3.3's fails from Chrome 144 on (141–143 and Electron 85 pass).
+  With TinyMCE 8 on 3.3 (pkp-lib#14066's port) Electron 85 no longer works
+  and the apps move to Cypress 9.7 (Electron 100). Two runs of the same app
+  at once are fine with different `--n` and `--label` (letters, digits, `-`,
+  `_`).
 
 ### Other databases and PHP versions
 
@@ -975,7 +979,8 @@ has three tokens, each in its own `gh` folder:
   issues, so the default token, which covers one of them, is refused.
   Only `bin/hk.mjs` uses it for the link (`hk file --post` and
   `hk related --post`), the dependency update for its pull requests,
-  and a fix the team asks for in the thread for its pull requests and
+  and a fix the team asks for in the thread for its pull requests (on
+  pkp/tinymce too, since 2026-12-22) and
   the one evidence comment on the issue (MAINTENANCE "Fix PRs on
   request"); nothing else is written on pkp's repositories with it,
   though the token would allow more (comments, and on pkp/pkp-lib

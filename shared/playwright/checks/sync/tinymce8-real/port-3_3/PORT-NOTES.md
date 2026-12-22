@@ -1,6 +1,6 @@
 # TinyMCE 8.12.0 on stable-3_3_0 (OJS, OMP, OPS): port notes
 
-Port of 2026-12-21, from TinyMCE 4.9.11 to 8.12.0. Opened the same day as pkp-lib#14091, ui-library#1108, ojs#6306, omp#2688, ops#1617 (on ops#1607) and the pkp/tinymce branch `pkp-e2e-bot:i14066-3_3_0`, branches `i14066-3_3_0` on the bot's forks.
+Port of 2026-12-21, from TinyMCE 4.9.11 to 8.12.0. Opened the same day as pkp-lib#14091, ui-library#1108, ojs#6306, omp#2688, ops#1617 (on ops#1607) and (2026-12-22) tinymce#101, branches `i14066-3_3_0` on the bot's forks.
 
 - **The rule** (the maintainer's): follow what 3.5/main did, except where that upgrade lost something 3.3 does; there 3.3's behaviour is kept. The rulings given in the thread are marked "ruled".
 - **The spec**: `docs/reports/dep-update/2026-12-18-tinymce-8-port-inventory.md`, §1 (rows 1–39 below).
@@ -98,7 +98,7 @@ The scratch trees are `/home/e2e/tmce8-s2/port33/{ojs,omp,ops}`, and their diffs
 |---|---|---|
 | 37 | `@foreachbe/cypress-tinymce` is removed from each app's `devDependencies`, from both sections of each lock, and from `cypress/support/index.js`. Its four commands (`getTinyMce`, `setContent`, `setTinyMceContent`, `getTinyMceContent`) are now in lib/pkp's `commands.js` and look the editor up with `win.tinymce.get(id)` (as 3.5's `1165ce9aff`). | `lib/pkp/cypress/support/commands.js:13-37`; each app's `package.json:32`, `cypress/support/index.js:19` |
 | 38 | No change (`cy.wait(2000)`) | — |
-| 39 | **Not verified**: no Cypress suite was run. Whether `setTinyMceContent` reaches the Vue model of an inline field on 8 is open. | — |
+| 39 | The suite needs a newer browser than Cypress 5.6's Electron 85: TinyMCE 8 calls `crypto.randomUUID()` in a secure context (Chrome 92, Firefox 95, Safari 15.4) and uses complex `:not()` selectors (Chrome 88), so on Electron 85 every page with an editor throws and the data suite fails from `20-CreateContext` on (the PRs' first CI runs, 2026-12-21). On plain `http://` TinyMCE makes the id itself. Each app moves to `cypress` `^9.7.0` (Electron 100; the last version with `cypress.json` and Node 12), development packages only in the lock. The commands in pkp-lib's `commands.js` wait until the editor is initialized (as 3.4's do): without it OMP's `LelderSubmission` set the review comment before the editor existed. `setTinyMceContent` does not reach the Vue model of `20-CreateContext`'s description, and did not on 4.9 either (pkp's 3.3 datasets hold no `description`). Local runs, 2026-12-22, `npm run cypress` on the three apps: OMP 24 of 25 (the race above, passed with the wait), OPS 27 of 28, OJS the branch's own 6 local reds plus `50-CreateIssues`, which clicked Create Issue while the grids reloaded after the publish (failed 2 of 2 after `40-CreateUsers`, passed 2 of 2 with a `cy.waitJQuery()` in the test) and takes `Vkarbasizaed` with it. Seen on the way, no editor involved, not explained: OPS's galley save stalled for 12 s in 2 of 22 saves, and `50-SubmissionGroups` found no moderators in 2 of 7 runs. | `lib/pkp/cypress/support/commands.js`; each app's `package.json`, `package-lock.json`; OJS's `cypress/tests/data/50-CreateIssues.spec.js` |
 
 ## The vendor copy and the builds
 
@@ -147,7 +147,7 @@ These are listed for the reader; this port gives no view on them.
 - **A selection made before opening the link dialog is no longer kept** after the dialog closes (cosmetic, 8's behaviour).
 - **The read-only review form**: 8 keeps the body `contenteditable="true"` in readonly mode but blocks input; the walk typed into it and nothing changed.
 - **Language packs** (row 21/35) not done.
-- **Cypress** (row 39) not run; **WebKit** not run; **Firefox** only for an OJS subset (steps 01, 05, 06, 10 and 13 on the port before the menu-bar ruling, then 06 and 08 on the final port), before the maintainer's "Chromium is enough"; its screenshot pairs show the port before the menu-bar ruling.
+- **WebKit** not run; **Firefox** only for an OJS subset (steps 01, 05, 06, 10 and 13 on the port before the menu-bar ruling, then 06 and 08 on the final port), before the maintainer's "Chromium is enough"; its screenshot pairs show the port before the menu-bar ruling.
 - **Not walkable in 3.3 core**: tables (no core field loads the table plugin) and a Vue field with a `wordLimit` (3.3's abstract is legacy).
 - **OPS**: ops#1607 (pkp-lib#14066) is still open; see "Bases".
 
