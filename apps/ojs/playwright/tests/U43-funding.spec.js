@@ -636,12 +636,14 @@ test.describe('funding', () => {
         await expect(funding.dialog('Add Funder')).toHaveCount(0);
         expect(asked).toEqual([]);
 
-        // A registry funder the install already holds: NSERC's suggestion
-        // shows its country and the ROR mark with its registry link; the
-        // pick is answered from the install's copy (no error window, on a
-        // server that cannot reach the registry); Save closes the panel and
-        // the list shows the registry name with the ROR mark beside it
-        // (Fields).
+        // A registry funder the install already holds, added after the
+        // saved order: NSERC's suggestion shows its country and the ROR
+        // mark with its registry link; the pick is answered from the
+        // install's copy (no error window, on a server that cannot reach
+        // the registry); Save closes the panel and the list shows the
+        // registry name with the ROR mark beside it, last, below the
+        // typed-name funder the saved order holds, at once and after a
+        // reload (Fields; Rule 7).
         await funding.addFunderButton().click();
         const registryPanel = funding.dialog('Add Funder');
         await expect(registryPanel).toBeVisible({timeout: 30_000});
@@ -664,6 +666,10 @@ test.describe('funding', () => {
         await expect(funding.rorMark(NSERC_NAME)).toHaveCount(1);
         // Control: the typed-name row beside it carries no ROR mark.
         await expect(funding.rorMark(nameA)).toHaveCount(0);
+        await expect(funding.rows()).toContainText([nameA, NSERC_NAME]);
+        await expect(funding.rows()).toHaveCount(2);
+        await page.reload();
+        await expect(funding.rows()).toContainText([nameA, NSERC_NAME], {timeout: 30_000});
         await expect(funding.rows()).toHaveCount(2);
 
         // Nothing else happens: the Activity Log has no new entry from the

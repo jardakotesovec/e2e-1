@@ -654,13 +654,14 @@ test.describe('Funding (U43)', () => {
         await expect(funding.dialog('Add Funder')).toHaveCount(0);
         expect(browserDialogs).toEqual([]);
 
-        // A registry funder the install already holds: "Add Funder", NSERC
-        // typed, its suggestion showing the country and the ROR mark picked
-        // (the browser-side search answered with the held record): the
-        // pick's own POST rors answers 200 with no error window, the panel
-        // shows the name and its registry link; Save: the panel closes and
-        // the list shows the registry name with the ROR mark beside it
-        // (Fields; A10's held-copy half).
+        // A registry funder the install already holds, added after the saved
+        // order: "Add Funder", NSERC typed, its suggestion showing the
+        // country and the ROR mark picked (the browser-side search answered
+        // with the held record): the pick's own POST rors answers 200 with
+        // no error window, the panel shows the name and its registry link;
+        // Save: the panel closes and the list shows the registry name with
+        // the ROR mark beside it, last, below "Test Foundation", at once and
+        // after a reload (Fields; Rule 7; A10's held-copy half).
         await funding.addFunderButton().click();
         const rorPanel = funding.dialog('Add Funder');
         await expect(rorPanel).toBeVisible({timeout: 30_000});
@@ -678,7 +679,15 @@ test.describe('Funding (U43)', () => {
         expect(funderPosts.slice(postsAtPress)).toHaveLength(1);
         await expect(funding.row(NSERC_NAME)).toBeVisible({timeout: 30_000});
         await expect(funding.rowRorMark(NSERC_NAME)).toBeVisible();
+        await expect(funding.rows()).toContainText([TEST_FOUNDATION, NSERC_NAME]);
         await expect(funding.rows()).toHaveCount(2);
+        await page.reload();
+        await expect(
+            page.getByRole('heading', {name: 'Publication: Funding'})
+        ).toBeVisible({timeout: 30_000});
+        await expect(funding.rows()).toHaveCount(2, {timeout: 30_000});
+        await expect(funding.rows()).toContainText([TEST_FOUNDATION, NSERC_NAME]);
+        await expect(funding.rowRorMark(NSERC_NAME)).toBeVisible();
 
         // Nothing else happens: the Activity Log has no new line after the
         // adds, edits, deletes and reorders (the count read before them,

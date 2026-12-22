@@ -286,7 +286,10 @@ and the mail catcher's address are in its footnote.
      suggestions: the name box marked "* Required" arrives pre-filled
      with it; press "Delete" under the chosen funder: the field clears;
      type "Test Foundation" again, pick the typed text, and leave the
-     pre-filled box as it is (Fields; Rule 5).
+     pre-filled box as it is. If typing raises a window "Error" or "ROR
+     API Error", the registry did not answer in the browser, which fails
+     nothing here: press "OK" and complete the name in its box, which
+     holds the text typed so far ⚠ [A16](#a16) (Fields; Rule 5).
    - **The grants**: add one grant row with "Add" under "Funder Grants"
      and fill it: "Field Study" as Grant Name, "1234" as Grant Number and
      "not-a-doi" as Grant DOI; Save: "This is not formatted
@@ -301,17 +304,16 @@ and the mail catcher's address are in its footnote.
      a country and the ROR mark: the panel shows the name and its
      registry link; Save: the row shows the name with the ROR mark beside
      it. This is the *registry funder*. Two exceptions, neither failing
-     this scenario. If typing raises a window "Error" or "ROR API Error",
-     the registry did not answer in the browser ("A registry search that
-     fails" below): press "OK", then "Close" at the panel's top without
-     saving (Rule 5), and skip Ordering and Delete, which need the
-     registry funder. If the pick instead pops up "An unexpected error has
-     occurred. Please reload the page and try again.", the journal's
-     server cannot reach the registry and the install's copy lacks the
-     funder ⚠ [A3](#a3): press Escape: the window closes; Save: the row
-     shows the ROR mark and serves as the registry funder below; what the
-     row shows beside the mark is A3's and is not judged here (Fields;
-     Rule 4).
+     this scenario. If typing raises either window, press "OK", then
+     "Close" at the panel's top without saving (Rule 5), and skip
+     Ordering and Delete, which need the registry funder; no later bullet
+     needs the public registry. If the pick instead pops up "An
+     unexpected error has occurred. Please reload the page and try
+     again.", the journal's server cannot reach the registry and the
+     install's copy lacks the funder ⚠ [A3](#a3): press Escape: the
+     window closes; Save: the row shows the ROR mark and serves as the
+     registry funder below; what the row shows beside the mark is A3's
+     and is not judged here (Fields; Rule 4).
    - **Ordering**: press "Order", move the registry funder up with its
      arrow, and press "Save Order"; reload the page: the registry funder
      is still listed first (Rule 7).
@@ -332,22 +334,21 @@ and the mail catcher's address are in its footnote.
      "Search for a funder by name": a window titled "Error" opens over the
      panel, reading "An unexpected error has occurred. Please reload the
      page and try again."; press "OK": the window closes; press "Delete"
-     under the chosen funder: the search box is back. Behind the window
-     the typed text already stood in a name box as if picked
-     ⚠ [A16](#a16); this scenario only clears it with "Delete". With the
-     registry out of service, type it again: the window is titled "ROR
-     API Error" and reads "The ROR API service is currently unavailable.
-     Please refresh the page or try again later."; press Escape: the
-     window closes; press "Delete". With the registry refusing too many
-     searches, type it again: the window is titled "ROR API Error" and
-     reads "Too many requests have been sent to the ROR API. Please wait
-     a moment before continuing to search."; press, outside the window,
-     the spot where the panel's "Save" sits: the window closes and the
-     press does nothing else, so nothing is saved (the list read in the
-     next bullet still shows "Test Foundation" alone); press "Delete".
-     With the registry answering again, type "Natural Sciences and
-     Engineering Research Council of Canada": the suggestion of that name
-     shows, with a country and the ROR mark (Fields).
+     under the typed text, which stands as if picked ⚠ [A16](#a16): the
+     search box is back. With the registry out of service, type it again:
+     the window is titled "ROR API Error" and reads "The ROR API
+     service is currently unavailable. Please refresh the page or try
+     again later."; press Escape: the window closes; press "Delete". With
+     the registry refusing too many searches, type it again: the window
+     is titled "ROR API Error" and reads "Too many requests have been sent to the
+     ROR API. Please wait a moment before continuing to search."; press,
+     outside the window, the spot where the panel's "Save" sits: the
+     window closes and the press does nothing else, so nothing is saved
+     (the list read in the next bullet still shows "Test Foundation"
+     alone); press "Delete".
+     With the registry made to answer again, now to the scenario's end,
+     type "Natural Sciences and Engineering Research Council of Canada":
+     its suggestion shows, with a country and the ROR mark (Fields).
    - **An unsaved funder dropped**: pick that suggestion: the panel shows
      the name and its registry link; press "Close" at the panel's top
      without saving: nothing is asked, the panel closes and the list
@@ -355,14 +356,15 @@ and the mail catcher's address are in its footnote.
      opens empty; type "Unsaved Foundation", pick the typed text, and
      reload the page with the panel open: nothing is asked, and after the
      reload the list still shows "Test Foundation" alone (Rule 5).
-   - **A registry funder the install already holds**: press "Add
-     Funder", type "Natural Sciences and Engineering Research Council of
-     Canada" and pick the suggestion of that name showing a country and
-     the ROR mark (the search must answer in the browser, as for the
-     registry funder above); Save: the panel closes and the list shows
-     "Natural Sciences and Engineering Research Council of Canada" with
-     the ROR mark beside it, whether or not the journal's server can
-     reach the registry (Fields).
+   - **A registry funder the install already holds, added after the
+     saved order**: press "Add Funder", type "Natural Sciences and
+     Engineering Research Council of Canada" and pick the suggestion of
+     that name showing a country and the ROR mark; Save: the panel closes
+     and the list shows "Natural Sciences and Engineering Research
+     Council of Canada" with the ROR mark beside it, whether or not the
+     journal's server can reach the registry; it is listed last, below
+     "Test Foundation"; reload the page: it is still listed last (Fields;
+     Rule 7).
    - **Nothing else happens**: no email arrived in the mail catcher from
      these adds, edits, deletes and reorders, and the submission's
      Activity Log & Notes → History has no new entry (Side effects).
@@ -401,8 +403,8 @@ and the mail catcher's address are in its footnote.
    - **A registry funder the install already holds**: press "Add
      Funder", type "Natural Sciences and Engineering Research Council of
      Canada" and pick the suggestion of that name showing a country and
-     the ROR mark (the search must answer in the browser, as in scenario
-     1); Save, and on a press or preprint server reload and return to the
+     the ROR mark (the registry made to answer as in scenario 1);
+     Save, and on a press or preprint server reload and return to the
      Details step again: the section's table shows "Natural Sciences and
      Engineering Research Council of Canada" (Fields; Rule 10).
    - **The Review step**: go on to the Review step: "Test Foundation"
@@ -541,10 +543,6 @@ Left out of the scenarios above, by reason:
     `docs/issues/U41-A10-name-boxes-labels-run-together.md`): a
     hand-entered funder's name boxes, each named for its own language
     alone [report 2026-10-03]
-  - Rule 7, a funder added after a saved order (A7 retired): in scenario
-    1, a funder added after "Save Order" is listed last, also after a
-    reload; waits for the apps' `main` to take the merged fix with their next `lib/pkp` update
-    [upstream 2026-12-21]
   - the guard for A4 (issue report `docs/issues/U42-A10-wizard-data-citations-funders-stale-press-server.md`): on a press and a preprint server, a funder added in the submission wizard shows in its table and on "Review" at once, without a reload [report 2026-10-04]
 - **Nothing new to test**:
   - grant validation on while the registry service is unreachable, the
@@ -1078,16 +1076,14 @@ up/down while sorting; save PUTs the id sequence to `…/funders/order`
 (`PKPFunderController::saveOrder()`, sequence numbers written 0..n-1;
 `add()` gives a new funder the next one, `Repo::funder()->getNextSeq()`:
 0 for the first, otherwise the highest + 1; `getMany` orders by sequence,
-then the row id). Driven at the PR head `a7a785c623` (pkp/pkp-lib#13917,
-for pkp/pkp-lib#13436), before its merge, 2026-12-21, on OJS through the
-API (`checks/sync/pkp-lib-13917/walk-order.js`): A, B, C added list A, B,
-C; saved as C, A, B; D and E added after list C, A, B, D, E, where the
-base listed D, E, C, A, B (a new funder held sequence 0 and ordering wrote
-1..n; live-probed 2026-08-28 before that change). Delete dialog and
-ordering flow live-confirmed 2026-08-28. Silence: `PKPFunderController`
-writes no email, no
-notification and no event-log entry on any of its five operations (code
-reading — the controller's methods touch only the funder rows).
+then the row id; pkp/pkp-lib#13917, for pkp/pkp-lib#13436). Test run
+2026-12-22 (Rule 7; scenario 1), all three apps with `lib/pkp` at
+`5b605986df`: the registry funder added after "Save Order" was listed
+last, below "Test Foundation", at once and after a reload. Delete dialog
+and ordering flow live-confirmed 2026-08-28. Silence:
+`PKPFunderController` writes no email, no notification and no event-log
+entry on any of its five operations (code reading — the controller's
+methods touch only the funder rows).
 
 <a id="fn-f"></a>
 **f — the reader block.** OJS `templates/frontend/objects/
@@ -1276,7 +1272,11 @@ a query its names match, and an empty set to every other query. The pick then ne
 holds on the test installs' blocked egress: on the 2026-11-12 runs, on
 all three apps, the pick's `POST rors` answered 200 with the held
 record, no error window appeared, and the list showed "Natural Sciences
-and Engineering Research Council of Canada" with the ROR mark. The
+and Engineering Research Council of Canada" with the ROR mark. NSERC is
+also the funder added after a saved order (Rule 7, fn e): "Ordering"
+saved the order and "Delete" then took the registry funder off, so "Test
+Foundation" is the one ordered row left, and NSERC's row is read below
+it, at once and after a reload. The
 French leg uses the seeded journal's `fr_CA` interface language
 (seed-facts: supported `en`, `fr_CA`); the French strings it meets are
 fn i's.

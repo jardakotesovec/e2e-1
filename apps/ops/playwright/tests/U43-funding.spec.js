@@ -525,13 +525,15 @@ test.describe('Funding (U43)', () => {
         await expect(funding.row(unsavedName)).toHaveCount(0);
         expect(asked).toEqual([]);
 
-        // "A registry funder the install already holds": "Add Funder",
-        // NSERC typed and its suggestion picked — the one showing a
-        // country and the ROR mark (the browser-side search answered with
-        // the record the copy holds); the pick answers from the copy with
-        // no error window (no server fetch, fn d); Save: the panel closes
-        // and the list shows the registry's name with the ROR mark beside
-        // it (Fields).
+        // "A registry funder the install already holds, added after the
+        // saved order": "Add Funder", NSERC typed and its suggestion
+        // picked — the one showing a country and the ROR mark (the
+        // browser-side search answered with the record the copy holds);
+        // the pick answers from the copy with no error window (no server
+        // fetch, fn d); Save: the panel closes and the list shows the
+        // registry's name with the ROR mark beside it, last, below "Test
+        // Foundation", the one row left of the saved order; still last
+        // after a reload (Fields; Rule 7).
         await funding.addFunderButton().click();
         const registryPanel = funding.dialog('Add Funder');
         await expect(registryPanel).toBeVisible({timeout: 30_000});
@@ -552,9 +554,18 @@ test.describe('Funding (U43)', () => {
         await expect(funding.row(NSERC)).toBeVisible({timeout: 30_000});
         await expect(funding.rorMark(NSERC)).toBeVisible();
         await expect(funding.rows()).toHaveCount(2);
+        await expect(funding.rows().nth(0)).toContainText(nameA);
+        await expect(funding.rows().nth(1)).toContainText(NSERC);
         // The typed-name funder's row carries no mark (the same read, its
         // positive control the NSERC row's mark above).
         await expect(funding.rorMark(nameA)).toHaveCount(0);
+        await page.reload();
+        await expect(page.getByRole('heading', {name: 'Preprint: Funding'})).toBeVisible({
+            timeout: 30_000,
+        });
+        await expect(funding.rows()).toHaveCount(2, {timeout: 30_000});
+        await expect(funding.rows().nth(0)).toContainText(nameA);
+        await expect(funding.rows().nth(1)).toContainText(NSERC);
 
         // "Nothing else happens": the submission's Activity Log & Notes →
         // History has no new entry after the adds, edits, deletes and
